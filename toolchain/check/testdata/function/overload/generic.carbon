@@ -89,6 +89,7 @@ fn Use() -> i32 { return Only(true); }
 // CHECK:STDOUT:   %Kind.b34fea.1: %Kind.type.49b37c.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Kind.overload_set.type: type = overload_set_type @Kind.overload_set [concrete]
 // CHECK:STDOUT:   %Kind.overload_set.value: %Kind.overload_set.type = overload_set_value @Kind.overload_set [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
@@ -262,6 +263,10 @@ fn Use() -> i32 { return Only(true); }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc10_34.2(%.loc10_32.2, %.loc10_45.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_31.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_31.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Kind.loc6(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc6_19.2 => constants.%T.patt.f66

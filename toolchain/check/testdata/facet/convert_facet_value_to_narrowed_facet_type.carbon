@@ -99,16 +99,16 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %Self.d8b: %Animal.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.39e: type = pattern_type %Eats.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: %Eats.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
-// CHECK:STDOUT:   %pattern_type.a58: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.patt.d75: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.f6f: %Eats.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.16a: type = facet_access_type %T.f6f [symbolic]
+// CHECK:STDOUT:   %pattern_type.a58: type = pattern_type %T.as_type.16a [symbolic]
 // CHECK:STDOUT:   %e.param_patt.733: %pattern_type.a58 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %e.patt.293: %pattern_type.a58 = wrapper_binding_pattern e, %e.param_patt.733 [symbolic]
 // CHECK:STDOUT:   %Feed.type: type = fn_type @Feed [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Feed: %Feed.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.1df: <witness> = require_complete_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.1df: <witness> = require_complete_type %T.as_type.16a [symbolic]
 // CHECK:STDOUT:   %BitAndWith.type.a06: type = generic_interface_type @BitAndWith [concrete]
 // CHECK:STDOUT:   %BitAndWith.generic: %BitAndWith.type.a06 = struct_value () [concrete]
 // CHECK:STDOUT:   %BitAndWith.type.968: type = facet_type <@BitAndWith, @BitAndWith(type)> [concrete]
@@ -119,10 +119,10 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.type: type = fn_type @type.as.BitAndWith.impl.Op [concrete]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op: %type.as.BitAndWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound: <bound method> = bound_method %Animal.type, %type.as.BitAndWith.impl.Op [concrete]
-// CHECK:STDOUT:   %facet_type: type = facet_type <@Eats & @Animal> [concrete]
-// CHECK:STDOUT:   %pattern_type.9c3: type = pattern_type %facet_type [concrete]
+// CHECK:STDOUT:   %facet_type.7d1: type = facet_type <@Eats & @Animal> [concrete]
+// CHECK:STDOUT:   %pattern_type.9c3: type = pattern_type %facet_type.7d1 [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic]
-// CHECK:STDOUT:   %U: %facet_type = symbolic_binding U, 0 [symbolic]
+// CHECK:STDOUT:   %U: %facet_type.7d1 = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %U.as_type: type = facet_access_type %U [symbolic]
 // CHECK:STDOUT:   %pattern_type.bf0: type = pattern_type %U.as_type [symbolic]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.bf0 = value_param_pattern [symbolic]
@@ -135,17 +135,26 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %e.param_patt.bb3: %pattern_type.bf0 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %e.patt.4b9: %pattern_type.bf0 = wrapper_binding_pattern e, %e.param_patt.bb3 [symbolic]
 // CHECK:STDOUT:   %Feed.specific_fn: <specific function> = specific_function %Feed, @Feed(%Eats.facet) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .BitAndWith = %Core.BitAndWith
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.BitAndWith: %BitAndWith.type.a06 = import_ref Core//prelude/parts/as, BitAndWith, loaded [concrete = constants.%BitAndWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.ed7: %type.as.BitAndWith.impl.Op.type = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table = impl_witness_table (%Core.import_ref.ed7), @type.as.BitAndWith.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -160,7 +169,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %Eats.decl: type = interface_decl @Eats [concrete = constants.%Eats.type] {} {}
 // CHECK:STDOUT:   %Animal.decl: type = interface_decl @Animal [concrete = constants.%Animal.type] {} {}
 // CHECK:STDOUT:   %Feed.decl: %Feed.type = fn_decl @Feed [concrete = constants.%Feed] {
-// CHECK:STDOUT:     %T.patt.loc6_10.1: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc6_10.1: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.d75)]
 // CHECK:STDOUT:     %e.param_patt.loc6_26.1: @Feed.%pattern_type (%pattern_type.a58) = value_param_pattern [symbolic = %e.param_patt.loc6_26.2 (constants.%e.param_patt.733)]
 // CHECK:STDOUT:     %e.patt.loc6_26.1: @Feed.%pattern_type (%pattern_type.a58) = wrapper_binding_pattern e, %e.param_patt.loc6_26.1 [symbolic = %e.patt.loc6_26.2 (constants.%e.patt.293)]
 // CHECK:STDOUT:   } {
@@ -168,34 +177,34 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Eats.ref: type = name_ref Eats, file.%Eats.decl [concrete = constants.%Eats.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc6_10.2: %Eats.type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T)]
-// CHECK:STDOUT:     %e.param: @Feed.%T.as_type.loc6_28.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc6_28.1: type = splice_block %.loc6_28.2 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type)] {
-// CHECK:STDOUT:       %T.ref: %Eats.type = name_ref T, %T.loc6_10.2 [symbolic = %T.loc6_10.1 (constants.%T)]
-// CHECK:STDOUT:       %T.as_type.loc6_28.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc6_28.2: type = converted %T.ref, %T.as_type.loc6_28.2 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.loc6_10.2: %Eats.type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.f6f)]
+// CHECK:STDOUT:     %e.param: @Feed.%T.as_type.loc6_28.1 (%T.as_type.16a) = value_param call_param0
+// CHECK:STDOUT:     %.loc6_28.1: type = splice_block %.loc6_28.2 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type.16a)] {
+// CHECK:STDOUT:       %T.ref: %Eats.type = name_ref T, %T.loc6_10.2 [symbolic = %T.loc6_10.1 (constants.%T.f6f)]
+// CHECK:STDOUT:       %T.as_type.loc6_28.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type.16a)]
+// CHECK:STDOUT:       %.loc6_28.2: type = converted %T.ref, %T.as_type.loc6_28.2 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type.16a)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %e: @Feed.%T.as_type.loc6_28.1 (%T.as_type) = wrapper_binding e, %e.param
+// CHECK:STDOUT:     %e: @Feed.%T.as_type.loc6_28.1 (%T.as_type.16a) = wrapper_binding e, %e.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %HandleAnimal.decl: %HandleAnimal.type = fn_decl @HandleAnimal [concrete = constants.%HandleAnimal] {
 // CHECK:STDOUT:     %U.patt.loc8_18.1: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
 // CHECK:STDOUT:     %a.param_patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.bf0) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
 // CHECK:STDOUT:     %a.patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.bf0) = wrapper_binding_pattern a, %a.param_patt.loc8_36.1 [symbolic = %a.patt.loc8_36.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc8_27.1: type = splice_block %.loc8_27.3 [concrete = constants.%facet_type] {
+// CHECK:STDOUT:     %.loc8_27.1: type = splice_block %.loc8_27.3 [concrete = constants.%facet_type.7d1] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Animal.ref: type = name_ref Animal, file.%Animal.decl [concrete = constants.%Animal.type]
 // CHECK:STDOUT:       %Eats.ref: type = name_ref Eats, file.%Eats.decl [concrete = constants.%Eats.type]
 // CHECK:STDOUT:       %impl.elem0: %.b2b = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:       %bound_method: <bound method> = bound_method %Animal.ref, %impl.elem0 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
-// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call: init type = call %bound_method(%Animal.ref, %Eats.ref) [concrete = constants.%facet_type]
-// CHECK:STDOUT:       %.loc8_27.2: type = value_of_initializer %type.as.BitAndWith.impl.Op.call [concrete = constants.%facet_type]
-// CHECK:STDOUT:       %.loc8_27.3: type = converted %type.as.BitAndWith.impl.Op.call, %.loc8_27.2 [concrete = constants.%facet_type]
+// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call: init type = call %bound_method(%Animal.ref, %Eats.ref) [concrete = constants.%facet_type.7d1]
+// CHECK:STDOUT:       %.loc8_27.2: type = value_of_initializer %type.as.BitAndWith.impl.Op.call [concrete = constants.%facet_type.7d1]
+// CHECK:STDOUT:       %.loc8_27.3: type = converted %type.as.BitAndWith.impl.Op.call, %.loc8_27.2 [concrete = constants.%facet_type.7d1]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %U.loc8_18.2: %facet_type = symbolic_binding U, 0 [symbolic = %U.loc8_18.1 (constants.%U)]
+// CHECK:STDOUT:     %U.loc8_18.2: %facet_type.7d1 = symbolic_binding U, 0 [symbolic = %U.loc8_18.1 (constants.%U)]
 // CHECK:STDOUT:     %a.param: @HandleAnimal.%U.as_type.loc8_38.1 (%U.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc8_38.1: type = splice_block %.loc8_38.2 [symbolic = %U.as_type.loc8_38.1 (constants.%U.as_type)] {
-// CHECK:STDOUT:       %U.ref: %facet_type = name_ref U, %U.loc8_18.2 [symbolic = %U.loc8_18.1 (constants.%U)]
+// CHECK:STDOUT:       %U.ref: %facet_type.7d1 = name_ref U, %U.loc8_18.2 [symbolic = %U.loc8_18.1 (constants.%U)]
 // CHECK:STDOUT:       %U.as_type.loc8_38.2: type = facet_access_type %U.ref [symbolic = %U.as_type.loc8_38.1 (constants.%U.as_type)]
 // CHECK:STDOUT:       %.loc8_38.2: type = converted %U.ref, %U.as_type.loc8_38.2 [symbolic = %U.as_type.loc8_38.1 (constants.%U.as_type)]
 // CHECK:STDOUT:     }
@@ -226,9 +235,9 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Feed(%T.loc6_10.2: %Eats.type) {
-// CHECK:STDOUT:   %T.patt.loc6_10.2: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc6_10.1: %Eats.type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T)]
-// CHECK:STDOUT:   %T.as_type.loc6_28.1: type = facet_access_type %T.loc6_10.1 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.patt.loc6_10.2: %pattern_type.39e = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_10.2 (constants.%T.patt.d75)]
+// CHECK:STDOUT:   %T.loc6_10.1: %Eats.type = symbolic_binding T, 0 [symbolic = %T.loc6_10.1 (constants.%T.f6f)]
+// CHECK:STDOUT:   %T.as_type.loc6_28.1: type = facet_access_type %T.loc6_10.1 [symbolic = %T.as_type.loc6_28.1 (constants.%T.as_type.16a)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.as_type.loc6_28.1 [symbolic = %pattern_type (constants.%pattern_type.a58)]
 // CHECK:STDOUT:   %e.param_patt.loc6_26.2: @Feed.%pattern_type (%pattern_type.a58) = value_param_pattern [symbolic = %e.param_patt.loc6_26.2 (constants.%e.param_patt.733)]
 // CHECK:STDOUT:   %e.patt.loc6_26.2: @Feed.%pattern_type (%pattern_type.a58) = wrapper_binding_pattern e, %e.param_patt.loc6_26.2 [symbolic = %e.patt.loc6_26.2 (constants.%e.patt.293)]
@@ -236,15 +245,15 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.as_type.loc6_28.1 [symbolic = %require_complete (constants.%require_complete.1df)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%e.param: @Feed.%T.as_type.loc6_28.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%e.param: @Feed.%T.as_type.loc6_28.1 (%T.as_type.16a)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HandleAnimal(%U.loc8_18.2: %facet_type) {
+// CHECK:STDOUT: generic fn @HandleAnimal(%U.loc8_18.2: %facet_type.7d1) {
 // CHECK:STDOUT:   %U.patt.loc8_18.2: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
-// CHECK:STDOUT:   %U.loc8_18.1: %facet_type = symbolic_binding U, 0 [symbolic = %U.loc8_18.1 (constants.%U)]
+// CHECK:STDOUT:   %U.loc8_18.1: %facet_type.7d1 = symbolic_binding U, 0 [symbolic = %U.loc8_18.1 (constants.%U)]
 // CHECK:STDOUT:   %U.as_type.loc8_38.1: type = facet_access_type %U.loc8_18.1 [symbolic = %U.as_type.loc8_38.1 (constants.%U.as_type)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %U.as_type.loc8_38.1 [symbolic = %pattern_type (constants.%pattern_type.bf0)]
 // CHECK:STDOUT:   %a.param_patt.loc8_36.2: @HandleAnimal.%pattern_type (%pattern_type.bf0) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
@@ -270,14 +279,16 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Eats.WithSelf(constants.%Self.f6f) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Animal.WithSelf(constants.%Self.d8b) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Feed(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc6_10.1 => constants.%T
-// CHECK:STDOUT:   %T.as_type.loc6_28.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @Feed(constants.%T.f6f) {
+// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt.d75
+// CHECK:STDOUT:   %T.loc6_10.1 => constants.%T.f6f
+// CHECK:STDOUT:   %T.as_type.loc6_28.1 => constants.%T.as_type.16a
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a58
 // CHECK:STDOUT:   %e.param_patt.loc6_26.2 => constants.%e.param_patt.733
 // CHECK:STDOUT:   %e.patt.loc6_26.2 => constants.%e.patt.293
@@ -293,7 +304,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Feed(constants.%Eats.facet) {
-// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt.d75
 // CHECK:STDOUT:   %T.loc6_10.1 => constants.%Eats.facet
 // CHECK:STDOUT:   %T.as_type.loc6_28.1 => constants.%U.as_type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bf0
@@ -357,17 +368,26 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %v.param_patt.49e: %pattern_type.0b3 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %v.patt.a43: %pattern_type.0b3 = wrapper_binding_pattern v, %v.param_patt.49e [symbolic]
 // CHECK:STDOUT:   %FeedTame.specific_fn: <specific function> = specific_function %FeedTame, @FeedTame(%facet_value) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .BitAndWith = %Core.BitAndWith
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.BitAndWith: %BitAndWith.type.a06 = import_ref Core//prelude/parts/as, BitAndWith, loaded [concrete = constants.%BitAndWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.ed7: %type.as.BitAndWith.impl.Op.type = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table = impl_witness_table (%Core.import_ref.ed7), @type.as.BitAndWith.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -518,6 +538,8 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Eats.WithSelf(constants.%Self.f6f) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Animal.WithSelf(constants.%Self.d8b) {}
@@ -616,17 +638,26 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %v.param_patt.750: %pattern_type.315 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %v.patt.246: %pattern_type.315 = wrapper_binding_pattern v, %v.param_patt.750 [symbolic]
 // CHECK:STDOUT:   %FeedTame2.specific_fn: <specific function> = specific_function %FeedTame2, @FeedTame2(%facet_value) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .BitAndWith = %Core.BitAndWith
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.BitAndWith: %BitAndWith.type.a06 = import_ref Core//prelude/parts/as, BitAndWith, loaded [concrete = constants.%BitAndWith.generic]
 // CHECK:STDOUT:   %Core.import_ref.ed7: %type.as.BitAndWith.impl.Op.type = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table = impl_witness_table (%Core.import_ref.ed7), @type.as.BitAndWith.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -804,6 +835,8 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Eats.WithSelf(constants.%Self.f6f) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
@@ -867,19 +900,19 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %A.type: type = facet_type <@A> [concrete]
-// CHECK:STDOUT:   %Self: %A.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.9e5: %A.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.2a6: type = pattern_type %A.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: %A.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
-// CHECK:STDOUT:   %pattern_type.ba34da.1: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.patt.e3e: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.9e5: %A.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.656: type = facet_access_type %T.9e5 [symbolic]
+// CHECK:STDOUT:   %pattern_type.ba34da.1: type = pattern_type %T.as_type.656 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.a55e7c.1: %pattern_type.ba34da.1 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.1c85f0.1: %pattern_type.ba34da.1 = wrapper_binding_pattern x, %x.param_patt.a55e7c.1 [symbolic]
 // CHECK:STDOUT:   %TakesA.type: type = fn_type @TakesA [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %TakesA: %TakesA.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.17b585.1: <witness> = require_complete_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.17b585.1: <witness> = require_complete_type %T.as_type.656 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.881: %A.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.881 [symbolic_self]
 // CHECK:STDOUT:   %.Self: %A.type = symbolic_binding .Self [symbolic_self]
@@ -896,13 +929,22 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %x.param_patt.a55e7c.2: %pattern_type.ba34da.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.1c85f0.2: %pattern_type.ba34da.2 = wrapper_binding_pattern x, %x.param_patt.a55e7c.2 [symbolic]
 // CHECK:STDOUT:   %TakesA.specific_fn: <specific function> = specific_function %TakesA, @TakesA(%U) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -915,7 +957,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %A.decl: type = interface_decl @A [concrete = constants.%A.type] {} {}
 // CHECK:STDOUT:   %TakesA.decl: %TakesA.type = fn_decl @TakesA [concrete = constants.%TakesA] {
-// CHECK:STDOUT:     %T.patt.loc7_12.1: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc7_12.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc7_12.1: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc7_12.2 (constants.%T.patt.e3e)]
 // CHECK:STDOUT:     %x.param_patt.loc7_25.1: @TakesA.%pattern_type (%pattern_type.ba34da.1) = value_param_pattern [symbolic = %x.param_patt.loc7_25.2 (constants.%x.param_patt.a55e7c.1)]
 // CHECK:STDOUT:     %x.patt.loc7_25.1: @TakesA.%pattern_type (%pattern_type.ba34da.1) = wrapper_binding_pattern x, %x.param_patt.loc7_25.1 [symbolic = %x.patt.loc7_25.2 (constants.%x.patt.1c85f0.1)]
 // CHECK:STDOUT:   } {
@@ -923,14 +965,14 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc7_12.2: %A.type = symbolic_binding T, 0 [symbolic = %T.loc7_12.1 (constants.%T)]
-// CHECK:STDOUT:     %x.param: @TakesA.%T.as_type.loc7_27.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc7_27.1: type = splice_block %.loc7_27.2 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type)] {
-// CHECK:STDOUT:       %T.ref: %A.type = name_ref T, %T.loc7_12.2 [symbolic = %T.loc7_12.1 (constants.%T)]
-// CHECK:STDOUT:       %T.as_type.loc7_27.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc7_27.2: type = converted %T.ref, %T.as_type.loc7_27.2 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.loc7_12.2: %A.type = symbolic_binding T, 0 [symbolic = %T.loc7_12.1 (constants.%T.9e5)]
+// CHECK:STDOUT:     %x.param: @TakesA.%T.as_type.loc7_27.1 (%T.as_type.656) = value_param call_param0
+// CHECK:STDOUT:     %.loc7_27.1: type = splice_block %.loc7_27.2 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type.656)] {
+// CHECK:STDOUT:       %T.ref: %A.type = name_ref T, %T.loc7_12.2 [symbolic = %T.loc7_12.1 (constants.%T.9e5)]
+// CHECK:STDOUT:       %T.as_type.loc7_27.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type.656)]
+// CHECK:STDOUT:       %.loc7_27.2: type = converted %T.ref, %T.as_type.loc7_27.2 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type.656)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %x: @TakesA.%T.as_type.loc7_27.1 (%T.as_type) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %x: @TakesA.%T.as_type.loc7_27.1 (%T.as_type.656) = wrapper_binding x, %x.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %WithExtraWhere.decl: %WithExtraWhere.type = fn_decl @WithExtraWhere [concrete = constants.%WithExtraWhere] {
 // CHECK:STDOUT:     %U.patt.loc9_20.1: %pattern_type.2a6 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_20.2 (constants.%U.patt)]
@@ -969,7 +1011,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @A {
-// CHECK:STDOUT:   %Self: %A.type = symbolic_binding Self, 0 [symbolic = constants.%Self]
+// CHECK:STDOUT:   %Self: %A.type = symbolic_binding Self, 0 [symbolic = constants.%Self.9e5]
 // CHECK:STDOUT:   %A.WithSelf.decl = interface_with_self_decl @A [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -980,9 +1022,9 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TakesA(%T.loc7_12.2: %A.type) {
-// CHECK:STDOUT:   %T.patt.loc7_12.2: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc7_12.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc7_12.1: %A.type = symbolic_binding T, 0 [symbolic = %T.loc7_12.1 (constants.%T)]
-// CHECK:STDOUT:   %T.as_type.loc7_27.1: type = facet_access_type %T.loc7_12.1 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.patt.loc7_12.2: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc7_12.2 (constants.%T.patt.e3e)]
+// CHECK:STDOUT:   %T.loc7_12.1: %A.type = symbolic_binding T, 0 [symbolic = %T.loc7_12.1 (constants.%T.9e5)]
+// CHECK:STDOUT:   %T.as_type.loc7_27.1: type = facet_access_type %T.loc7_12.1 [symbolic = %T.as_type.loc7_27.1 (constants.%T.as_type.656)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.as_type.loc7_27.1 [symbolic = %pattern_type (constants.%pattern_type.ba34da.1)]
 // CHECK:STDOUT:   %x.param_patt.loc7_25.2: @TakesA.%pattern_type (%pattern_type.ba34da.1) = value_param_pattern [symbolic = %x.param_patt.loc7_25.2 (constants.%x.param_patt.a55e7c.1)]
 // CHECK:STDOUT:   %x.patt.loc7_25.2: @TakesA.%pattern_type (%pattern_type.ba34da.1) = wrapper_binding_pattern x, %x.param_patt.loc7_25.2 [symbolic = %x.patt.loc7_25.2 (constants.%x.patt.1c85f0.1)]
@@ -990,7 +1032,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.as_type.loc7_27.1 [symbolic = %require_complete (constants.%require_complete.17b585.1)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @TakesA.%T.as_type.loc7_27.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%x.param: @TakesA.%T.as_type.loc7_27.1 (%T.as_type.656)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -1020,12 +1062,14 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @A.WithSelf(constants.%Self) {}
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TakesA(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc7_12.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc7_12.1 => constants.%T
-// CHECK:STDOUT:   %T.as_type.loc7_27.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @A.WithSelf(constants.%Self.9e5) {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @TakesA(constants.%T.9e5) {
+// CHECK:STDOUT:   %T.patt.loc7_12.2 => constants.%T.patt.e3e
+// CHECK:STDOUT:   %T.loc7_12.1 => constants.%T.9e5
+// CHECK:STDOUT:   %T.as_type.loc7_27.1 => constants.%T.as_type.656
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ba34da.1
 // CHECK:STDOUT:   %x.param_patt.loc7_25.2 => constants.%x.param_patt.a55e7c.1
 // CHECK:STDOUT:   %x.patt.loc7_25.2 => constants.%x.patt.1c85f0.1
@@ -1041,7 +1085,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesA(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc7_12.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc7_12.2 => constants.%T.patt.e3e
 // CHECK:STDOUT:   %T.loc7_12.1 => constants.%U
 // CHECK:STDOUT:   %T.as_type.loc7_27.1 => constants.%U.as_type
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ba34da.2
@@ -1058,7 +1102,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.d9fe7a.1: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T.d9fe7a.1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.488099.1: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
@@ -1079,6 +1123,9 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %x.param_patt.488099.2: %pattern_type.e6836e.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.c5e486.2: %pattern_type.e6836e.2 = wrapper_binding_pattern x, %x.param_patt.488099.2 [symbolic]
 // CHECK:STDOUT:   %TakesTypeDeduced.specific_fn: <specific function> = specific_function %TakesTypeDeduced, @TakesTypeDeduced(%U) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %T.d9fe7a.2: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %TakesTypeExplicit.type: type = fn_type @TakesTypeExplicit [concrete]
 // CHECK:STDOUT:   %TakesTypeExplicit: %TakesTypeExplicit.type = struct_value () [concrete]
@@ -1089,9 +1136,15 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1104,7 +1157,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %TakesTypeDeduced.decl: %TakesTypeDeduced.type = fn_decl @TakesTypeDeduced [concrete = constants.%TakesTypeDeduced] {
-// CHECK:STDOUT:     %T.patt.loc3_22.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_22.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc3_22.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_22.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %x.param_patt.loc3_38.1: @TakesTypeDeduced.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc3_38.2 (constants.%x.param_patt.488099.1)]
 // CHECK:STDOUT:     %x.patt.loc3_38.1: @TakesTypeDeduced.%pattern_type (%pattern_type.e6836e.1) = wrapper_binding_pattern x, %x.param_patt.loc3_38.1 [symbolic = %x.patt.loc3_38.2 (constants.%x.patt.c5e486.1)]
 // CHECK:STDOUT:   } {
@@ -1144,7 +1197,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:     %y: @CallsWithExtraWhere.%U.loc4_25.1 (%U) = wrapper_binding y, %y.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %TakesTypeExplicit.decl: %TakesTypeExplicit.type = fn_decl @TakesTypeExplicit [concrete = constants.%TakesTypeExplicit] {
-// CHECK:STDOUT:     %T.patt.loc8_38.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_38.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc8_38.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_38.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_40.1: type = splice_block %.loc8_40.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -1176,7 +1229,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TakesTypeDeduced(%T.loc3_22.2: type) {
-// CHECK:STDOUT:   %T.patt.loc3_22.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_22.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc3_22.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_22.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   %T.loc3_22.1: type = symbolic_binding T, 0 [symbolic = %T.loc3_22.1 (constants.%T.d9fe7a.1)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc3_22.1 [symbolic = %pattern_type (constants.%pattern_type.e6836e.1)]
 // CHECK:STDOUT:   %x.param_patt.loc3_38.2: @TakesTypeDeduced.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc3_38.2 (constants.%x.param_patt.488099.1)]
@@ -1212,8 +1265,10 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TakesTypeExplicit(%T.loc8_38.3: type) {
-// CHECK:STDOUT:   %T.patt.loc8_38.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_38.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc8_38.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_38.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   %T.loc8_38.1: type = symbolic_binding T, 0 [symbolic = %T.loc8_38.1 (constants.%T.d9fe7a.1)]
 // CHECK:STDOUT:   %T.loc8_38.2: type = symbolic_binding T, 0 [symbolic = %T.loc8_38.2 (constants.%T.d9fe7a.2)]
 // CHECK:STDOUT:
@@ -1243,7 +1298,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesTypeDeduced(constants.%T.d9fe7a.1) {
-// CHECK:STDOUT:   %T.patt.loc3_22.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc3_22.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc3_22.1 => constants.%T.d9fe7a.1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.1
 // CHECK:STDOUT:   %x.param_patt.loc3_38.2 => constants.%x.param_patt.488099.1
@@ -1259,7 +1314,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesTypeDeduced(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc3_22.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc3_22.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc3_22.1 => constants.%U
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.2
 // CHECK:STDOUT:   %x.param_patt.loc3_38.2 => constants.%x.param_patt.488099.2
@@ -1270,7 +1325,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesTypeExplicit(constants.%T.d9fe7a.2) {
-// CHECK:STDOUT:   %T.patt.loc8_38.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc8_38.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc8_38.1 => constants.%T.d9fe7a.2
 // CHECK:STDOUT:   %T.loc8_38.2 => constants.%T.d9fe7a.2
 // CHECK:STDOUT: }
@@ -1281,7 +1336,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesTypeExplicit(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc8_38.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc8_38.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc8_38.1 => constants.%U
 // CHECK:STDOUT:   %T.loc8_38.2 => constants.%U
 // CHECK:STDOUT:
@@ -1295,7 +1350,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.d9fe7a.1: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T.d9fe7a.1 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.488099.1: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
@@ -1315,6 +1370,9 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %x.param_patt.488099.2: %pattern_type.e6836e.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.c5e486.2: %pattern_type.e6836e.2 = wrapper_binding_pattern x, %x.param_patt.488099.2 [symbolic]
 // CHECK:STDOUT:   %TakesExtraWhereDeduced.specific_fn: <specific function> = specific_function %TakesExtraWhereDeduced, @TakesExtraWhereDeduced(%U) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %T.d9fe7a.2: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %TakesExtraWhereExplicit.type: type = fn_type @TakesExtraWhereExplicit [concrete]
 // CHECK:STDOUT:   %TakesExtraWhereExplicit: %TakesExtraWhereExplicit.type = struct_value () [concrete]
@@ -1325,9 +1383,15 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1340,7 +1404,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %TakesExtraWhereDeduced.decl: %TakesExtraWhereDeduced.type = fn_decl @TakesExtraWhereDeduced [concrete = constants.%TakesExtraWhereDeduced] {
-// CHECK:STDOUT:     %T.patt.loc3_28.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_28.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc3_28.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_28.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %x.param_patt.loc3_67.1: @TakesExtraWhereDeduced.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc3_67.2 (constants.%x.param_patt.488099.1)]
 // CHECK:STDOUT:     %x.patt.loc3_67.1: @TakesExtraWhereDeduced.%pattern_type (%pattern_type.e6836e.1) = wrapper_binding_pattern x, %x.param_patt.loc3_67.1 [symbolic = %x.patt.loc3_67.2 (constants.%x.patt.c5e486.1)]
 // CHECK:STDOUT:   } {
@@ -1380,7 +1444,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:     %y: @CallsWithType.%U.loc4_19.1 (%U) = wrapper_binding y, %y.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %TakesExtraWhereExplicit.decl: %TakesExtraWhereExplicit.type = fn_decl @TakesExtraWhereExplicit [concrete = constants.%TakesExtraWhereExplicit] {
-// CHECK:STDOUT:     %T.patt.loc8_44.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_44.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc8_44.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_44.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_51.1: type = splice_block %.loc8_51.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc8_44: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -1412,7 +1476,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TakesExtraWhereDeduced(%T.loc3_28.2: type) {
-// CHECK:STDOUT:   %T.patt.loc3_28.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_28.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc3_28.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc3_28.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   %T.loc3_28.1: type = symbolic_binding T, 0 [symbolic = %T.loc3_28.1 (constants.%T.d9fe7a.1)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc3_28.1 [symbolic = %pattern_type (constants.%pattern_type.e6836e.1)]
 // CHECK:STDOUT:   %x.param_patt.loc3_67.2: @TakesExtraWhereDeduced.%pattern_type (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %x.param_patt.loc3_67.2 (constants.%x.param_patt.488099.1)]
@@ -1448,8 +1512,10 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @TakesExtraWhereExplicit(%T.loc8_44.3: type) {
-// CHECK:STDOUT:   %T.patt.loc8_44.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_44.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc8_44.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc8_44.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   %T.loc8_44.1: type = symbolic_binding T, 0 [symbolic = %T.loc8_44.1 (constants.%T.d9fe7a.1)]
 // CHECK:STDOUT:   %T.loc8_44.2: type = symbolic_binding T, 0 [symbolic = %T.loc8_44.2 (constants.%T.d9fe7a.2)]
 // CHECK:STDOUT:
@@ -1479,7 +1545,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesExtraWhereDeduced(constants.%T.d9fe7a.1) {
-// CHECK:STDOUT:   %T.patt.loc3_28.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc3_28.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc3_28.1 => constants.%T.d9fe7a.1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.1
 // CHECK:STDOUT:   %x.param_patt.loc3_67.2 => constants.%x.param_patt.488099.1
@@ -1495,7 +1561,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesExtraWhereDeduced(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc3_28.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc3_28.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc3_28.1 => constants.%U
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e6836e.2
 // CHECK:STDOUT:   %x.param_patt.loc3_67.2 => constants.%x.param_patt.488099.2
@@ -1506,7 +1572,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesExtraWhereExplicit(constants.%T.d9fe7a.2) {
-// CHECK:STDOUT:   %T.patt.loc8_44.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc8_44.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc8_44.1 => constants.%T.d9fe7a.2
 // CHECK:STDOUT:   %T.loc8_44.2 => constants.%T.d9fe7a.2
 // CHECK:STDOUT: }
@@ -1517,7 +1583,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TakesExtraWhereExplicit(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc8_44.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc8_44.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc8_44.1 => constants.%U
 // CHECK:STDOUT:   %T.loc8_44.2 => constants.%U
 // CHECK:STDOUT:

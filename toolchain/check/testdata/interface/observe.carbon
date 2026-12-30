@@ -1101,6 +1101,8 @@ fn F[T: D](x: T) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @RequiresA(constants.%T.9e5) {
 // CHECK:STDOUT:   %T.patt.loc16_15.2 => constants.%T.patt.e3e
 // CHECK:STDOUT:   %T.loc16_15.1 => constants.%T.9e5

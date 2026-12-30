@@ -506,35 +506,63 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:FromUInt.f5af272546a63e61.3fa2aa02d99af68f.Core.4c7e8c839ca7fcc8"(i8 %from) #0 !dbg !656 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !661
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !661
-// CHECK:STDOUT:   %2 = zext i8 %1 to i16, !dbg !664
-// CHECK:STDOUT:   ret i16 %2, !dbg !665
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !661
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !661
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !661
+// CHECK:STDOUT:   %3 = zext i8 %2 to i16, !dbg !664
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1bd06762a9a753db(ptr %temp), !dbg !661
+// CHECK:STDOUT:   ret i16 %3, !dbg !665
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:FromUInt.f5af272546a63e61.3fa2aa02d99af68f.Core.10bb50015a363a63"(i8 %from) #0 !dbg !667 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !672
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !672
-// CHECK:STDOUT:   %2 = zext i8 %1 to i32, !dbg !673
-// CHECK:STDOUT:   ret i32 %2, !dbg !674
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !672
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !672
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !672
+// CHECK:STDOUT:   %3 = zext i8 %2 to i32, !dbg !673
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1bd06762a9a753db(ptr %temp), !dbg !672
+// CHECK:STDOUT:   ret i32 %3, !dbg !674
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.e2c39d92b895ed5b"(i8 %from) #0 !dbg !676 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !681
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !681
-// CHECK:STDOUT:   %2 = zext i8 %1 to i16, !dbg !682
-// CHECK:STDOUT:   ret i16 %2, !dbg !683
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !681
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !681
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !681
+// CHECK:STDOUT:   %3 = zext i8 %2 to i16, !dbg !682
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1bd06762a9a753db(ptr %temp), !dbg !681
+// CHECK:STDOUT:   ret i16 %3, !dbg !683
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.e45a26840c84668e"(i8 %from) #0 !dbg !685 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !690
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !690
-// CHECK:STDOUT:   %2 = zext i8 %1 to i32, !dbg !691
-// CHECK:STDOUT:   ret i32 %2, !dbg !692
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !690
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !690
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !690
+// CHECK:STDOUT:   %3 = zext i8 %2 to i32, !dbg !691
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1bd06762a9a753db(ptr %temp), !dbg !690
+// CHECK:STDOUT:   ret i32 %3, !dbg !692
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !694 {
 // CHECK:STDOUT:   ret i8 %self, !dbg !700
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1bd06762a9a753db(ptr %t) #0 !dbg !703 {
+// CHECK:STDOUT:   ret void, !dbg !708
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -547,8 +575,11 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.0fa611c2cd254ff8.Core.46d65e2c0408b82b", { 0, 1, 2, 3, 5, 4 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.a4c7fafe8a72cac4, { 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8", { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.1bd06762a9a753db, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -1003,4 +1034,9 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: !695 = !DILocalVariable(arg: 1, scope: !694, type: !6)
 // CHECK:STDOUT: !700 = !DILocation(line: 60, column: 29, scope: !694)
 // CHECK:STDOUT: !701 = !{!695}
+// CHECK:STDOUT: !702 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !703 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1bd06762a9a753db", scope: null, file: !702, line: 32, type: !48, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !709)
+// CHECK:STDOUT: !704 = !DILocalVariable(arg: 1, scope: !703, type: !6)
+// CHECK:STDOUT: !708 = !DILocation(line: 32, column: 1, scope: !703)
+// CHECK:STDOUT: !709 = !{!704}
 // CHECK:STDOUT:

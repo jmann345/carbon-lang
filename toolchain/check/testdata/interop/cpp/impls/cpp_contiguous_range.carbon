@@ -222,12 +222,18 @@ fn Test() {
 // CHECK:STDOUT:   %IsContiguous.impl_witness.f4d: <witness> = impl_witness imports.%IsContiguous.impl_witness_table.cd5, @T.as.IsContiguous.impl(%N.531) [concrete]
 // CHECK:STDOUT:   %facet_value: %IsContiguous_where.type.eed = facet_value %N.531, (%IsContiguous.impl_witness.f4d) [concrete]
 // CHECK:STDOUT:   %AssertIsNotContiguous.specific_fn: <specific function> = specific_function %AssertIsNotContiguous, @AssertIsNotContiguous(%facet_value) [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .AssertIsNotContiguous = %Core.AssertIsNotContiguous
 // CHECK:STDOUT:     .Int = %Core.Int
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//cpp_contiguous_range
 // CHECK:STDOUT:     import Core//prelude/...
@@ -241,6 +247,9 @@ fn Test() {
 // CHECK:STDOUT:   %Core.import_ref.d18: bool = import_ref Core//cpp_contiguous_range, loc{{\d+_\d+}}, loaded [concrete = constants.%false]
 // CHECK:STDOUT:   %IsContiguous.impl_witness_table.cd5 = impl_witness_table (%Core.import_ref.d18), @T.as.IsContiguous.impl [concrete]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -259,4 +268,6 @@ fn Test() {
 // CHECK:STDOUT:   %AssertIsNotContiguous.call: init %empty_tuple.type = call %AssertIsNotContiguous.specific_fn()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

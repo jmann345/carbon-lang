@@ -1174,6 +1174,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %Cell: type = class_type @Cell [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %int_42.20e: Core.IntLiteral = int_value 42 [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
@@ -1220,6 +1221,10 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc14: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(%c.ref.loc14, %n.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_7.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_7.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- copy_and_move.carbon = $copy_and_move
 // CHECK:STDOUT:
@@ -1341,6 +1346,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %Int.f670f2.1: type = class_type @Int, @Int(%N) [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %U.elem.ac3: type = unbound_element_type %U.316, %i32 [concrete]
 // CHECK:STDOUT:   %const.f26: type = const_type %Trivial [concrete]
 // CHECK:STDOUT:   %ptr.af2: type = ptr_type %const.f26 [concrete]
@@ -1448,6 +1454,12 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_9.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_9.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_7(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- carbon_impl_where_cpp_has_no_candidate.carbon = $carbon_impl_where_cpp_has_no_candidate
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1538,6 +1550,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %ptr.bf0: type = ptr_type %Pt [concrete]
 // CHECK:STDOUT:   %Pt__carbon_thunk.type: type = fn_type @Pt__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Pt__carbon_thunk: %Pt__carbon_thunk.type = struct_value () [concrete]
@@ -1609,6 +1622,10 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call: ref %Pt = call imports.%operator_Equal__carbon_thunk.decl(%p.ref, %.loc13_5.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_8.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_8.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- struct_literal_to_union.carbon = $struct_literal_to_union
 // CHECK:STDOUT:
@@ -1852,8 +1869,8 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %pattern_type.966: type = pattern_type %Copy.type [concrete]
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %dst.param_patt.5c4: %pattern_type.e86ed7.2 = ref_param_pattern [symbolic]
 // CHECK:STDOUT:   %dst.patt.176: %pattern_type.e86ed7.2 = wrapper_binding_pattern dst, %dst.param_patt.5c4 [symbolic]
 // CHECK:STDOUT:   %src.param_patt.f06: %pattern_type.e86ed7.2 = value_param_pattern [symbolic]
@@ -1866,7 +1883,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.265 [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %C.Op.type: type = fn_type @C.Op [concrete]
 // CHECK:STDOUT:   %C.Op: %C.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.2e0: <witness> = custom_witness (%C.Op), @Copy [concrete]
@@ -1890,16 +1907,16 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %impl.elem0.loc17_9.2: @CopyInto.%.loc17_9 (%.544) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:   %specific_impl_fn.loc17_9.2: <specific function> = specific_impl_function %impl.elem0.loc17_9.2, @Copy.WithSelf.Op(%T.loc15_14.1) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type), %src.param: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501), %src.param: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref dst, %dst
-// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = name_ref src, %src
+// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501) = name_ref dst, %dst
+// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501) = name_ref src, %src
 // CHECK:STDOUT:     %impl.elem0.loc17_9.1: @CopyInto.%.loc17_9 (%.544) = impl_witness_access constants.%Copy.lookup_impl_witness.765, element0 [symbolic = %impl.elem0.loc17_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:     %bound_method.loc17_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc17_9.1
 // CHECK:STDOUT:     %specific_impl_fn.loc17_9.1: <specific function> = specific_impl_function %impl.elem0.loc17_9.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc17_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:     %bound_method.loc17_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc17_9.1
-// CHECK:STDOUT:     %.loc17_7: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) = assign_storage %dst.ref
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type) to %.loc17_7 = call %bound_method.loc17_9.2(%src.ref)
+// CHECK:STDOUT:     %.loc17_7: ref @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501) = assign_storage %dst.ref
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc15_36.1 (%T.as_type.501) to %.loc17_7 = call %bound_method.loc17_9.2(%src.ref)
 // CHECK:STDOUT:     assign %.loc17_7, %Copy.WithSelf.Op.call
 // CHECK:STDOUT:     finish_assign %dst.ref, %.loc17_7
 // CHECK:STDOUT:     <elided>
@@ -1909,7 +1926,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: specific @CopyInto(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc15_14.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc15_14.1 => constants.%T.ceb
-// CHECK:STDOUT:   %T.as_type.loc15_36.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc15_36.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e86ed7.2
 // CHECK:STDOUT:   %dst.param_patt.loc15_34.2 => constants.%dst.param_patt.5c4
 // CHECK:STDOUT:   %dst.patt.loc15_34.2 => constants.%dst.patt.176
@@ -1928,7 +1945,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %src.patt.loc15_42.2 => constants.%src.patt.8a8
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.d47
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type => constants.%Copy.WithSelf.Op.type.93f
 // CHECK:STDOUT:   %.loc17_9 => constants.%.4af
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%custom_witness.2e0
@@ -1941,9 +1958,9 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [template]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [template]
 // CHECK:STDOUT:   %dst.param_patt.d21: %pattern_type.e68 = ref_param_pattern [template]
 // CHECK:STDOUT:   %dst.patt.df1: %pattern_type.e68 = wrapper_binding_pattern dst, %dst.param_patt.d21 [template]
 // CHECK:STDOUT:   %src.param_patt.531: %pattern_type.e68 = value_param_pattern [template]
@@ -1957,13 +1974,13 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.265 [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %dst.param_patt.30f: %pattern_type.bbc = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %dst.patt.801: %pattern_type.bbc = wrapper_binding_pattern dst, %dst.param_patt.30f [concrete]
 // CHECK:STDOUT:   %src.param_patt.cbe: %pattern_type.bbc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.8a8: %pattern_type.bbc = wrapper_binding_pattern src, %src.param_patt.cbe [concrete]
-// CHECK:STDOUT:   %const: type = const_type %C [concrete]
-// CHECK:STDOUT:   %ptr.0d3: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.a57: type = const_type %C [concrete]
+// CHECK:STDOUT:   %ptr.0d3: type = ptr_type %const.a57 [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.0a2: type = ptr_type %C [concrete]
@@ -2009,10 +2026,10 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc16_7.10: <instruction> = destroy_temporaries_action (%.loc16_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc16_7.11: %empty_tuple.type = splice_inst %.loc16_7.10 [template = %.loc16_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%dst.param: ref @AssignTemplate.%T.loc14_29.1 (%T), %src.param: @AssignTemplate.%T.loc14_29.1 (%T)) {
+// CHECK:STDOUT:   fn(%dst.param: ref @AssignTemplate.%T.loc14_29.1 (%T.d9f), %src.param: @AssignTemplate.%T.loc14_29.1 (%T.d9f)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc14_29.1 (%T) = name_ref dst, %dst
-// CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc14_29.1 (%T) = name_ref src, %src
+// CHECK:STDOUT:     %dst.ref: ref @AssignTemplate.%T.loc14_29.1 (%T.d9f) = name_ref dst, %dst
+// CHECK:STDOUT:     %src.ref: @AssignTemplate.%T.loc14_29.1 (%T.d9f) = name_ref src, %src
 // CHECK:STDOUT:     %.loc16_7.1: type = type_of_inst %.loc16_7.5 [template = %.loc16_7.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc16_7.2: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.5 [template = %.loc16_7.7 (constants.%.96e)]
 // CHECK:STDOUT:     %.loc16_7.3: @AssignTemplate.%.loc16_7.6 (%.a73) = splice_inst %.loc16_7.8 [template = %.loc16_7.9 (constants.%.eab)]
@@ -2021,9 +2038,9 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AssignTemplate(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc14_29.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc14_29.1 => constants.%T
+// CHECK:STDOUT: specific @AssignTemplate(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc14_29.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc14_29.1 => constants.%T.d9f
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
 // CHECK:STDOUT:   %dst.param_patt.loc14_44.2 => constants.%dst.param_patt.d21
 // CHECK:STDOUT:   %dst.patt.loc14_44.2 => constants.%dst.patt.df1
@@ -2032,7 +2049,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AssignTemplate(constants.%C) {
-// CHECK:STDOUT:   %T.patt.loc14_29.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc14_29.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc14_29.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bbc
 // CHECK:STDOUT:   %dst.param_patt.loc14_44.2 => constants.%dst.param_patt.30f
@@ -2041,11 +2058,11 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %src.patt.loc14_52.2 => constants.%src.patt.8a8
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc14 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc14 => constants.%complete_type.d47
 // CHECK:STDOUT:   %.loc16_7.5 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc16_7.6 => constants.%C
 // CHECK:STDOUT:   %.loc16_7.7 => <not constant>
-// CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.d47
 // CHECK:STDOUT:   %.loc16_7.8 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc16_7.9 => <not constant>
 // CHECK:STDOUT:   %.loc16_7.10 => constants.%inst.splice_block.426619.3
@@ -2081,13 +2098,13 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.569: ref %Cell = splice_block %operator_Equal__carbon_thunk.call {
+// CHECK:STDOUT:     %.569a: ref %Cell = splice_block %operator_Equal__carbon_thunk.call {
 // CHECK:STDOUT:       %.988: %i32 = specific_inst @AssignFrom.%src.ref, @AssignFrom(%i32)
 // CHECK:STDOUT:       %operator_Equal__carbon_thunk.call: ref %Cell = call imports.%operator_Equal__carbon_thunk.decl(@AssignFrom.%dst.ref, %.988)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f52: ref %Cell = splice_block %.569 {}
+// CHECK:STDOUT:     %.f52: ref %Cell = splice_block %.569a {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
@@ -2161,11 +2178,11 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0, template [template]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1, template [template]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1, template [template]
-// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [template]
 // CHECK:STDOUT:   %dst.param_patt.d21: %pattern_type.e68 = ref_param_pattern [template]
 // CHECK:STDOUT:   %dst.patt.df1: %pattern_type.e68 = wrapper_binding_pattern dst, %dst.param_patt.d21 [template]
 // CHECK:STDOUT:   %pattern_type.984: type = pattern_type %U [template]
@@ -2191,8 +2208,8 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %dst.patt.35c: %pattern_type.2e9 = wrapper_binding_pattern dst, %dst.param_patt.b36 [concrete]
 // CHECK:STDOUT:   %src.param_patt.53d: %pattern_type.ae4 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.219: %pattern_type.ae4 = wrapper_binding_pattern src, %src.param_patt.53d [concrete]
-// CHECK:STDOUT:   %const: type = const_type %Source [concrete]
-// CHECK:STDOUT:   %ptr.70f: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.68a: type = const_type %Source [concrete]
+// CHECK:STDOUT:   %ptr.70f: type = ptr_type %const.68a [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.type: type = fn_type @operator_Equal__carbon_thunk [concrete]
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk: %operator_Equal__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.5f6: type = ptr_type %Source [concrete]
@@ -2238,9 +2255,9 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc18_7.10: <instruction> = destroy_temporaries_action (%.loc18_7.8), invalid [template]
 // CHECK:STDOUT:   %.loc18_7.11: %empty_tuple.type = splice_inst %.loc18_7.10 [template = %.loc18_7.11 (constants.%.8e7)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%dst.param: ref @AssignFrom.%T.loc16_25.1 (%T), %src.param: @AssignFrom.%U.loc16_43.1 (%U)) {
+// CHECK:STDOUT:   fn(%dst.param: ref @AssignFrom.%T.loc16_25.1 (%T.d9f), %src.param: @AssignFrom.%U.loc16_43.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %dst.ref: ref @AssignFrom.%T.loc16_25.1 (%T) = name_ref dst, %dst
+// CHECK:STDOUT:     %dst.ref: ref @AssignFrom.%T.loc16_25.1 (%T.d9f) = name_ref dst, %dst
 // CHECK:STDOUT:     %src.ref: @AssignFrom.%U.loc16_43.1 (%U) = name_ref src, %src
 // CHECK:STDOUT:     %.loc18_7.1: type = type_of_inst %.loc18_7.5 [template = %.loc18_7.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc18_7.2: @AssignFrom.%.loc18_7.6 (%.a73) = splice_inst %.loc18_7.5 [template = %.loc18_7.7 (constants.%.96e)]
@@ -2250,9 +2267,9 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AssignFrom(constants.%T, constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc16_25.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc16_25.1 => constants.%T
+// CHECK:STDOUT: specific @AssignFrom(constants.%T.d9f, constants.%U) {
+// CHECK:STDOUT:   %T.patt.loc16_25.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc16_25.1 => constants.%T.d9f
 // CHECK:STDOUT:   %U.patt.loc16_43.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc16_43.1 => constants.%U
 // CHECK:STDOUT:   %pattern_type.loc16_58 => constants.%pattern_type.e68
@@ -2264,7 +2281,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AssignFrom(constants.%Target, constants.%Source) {
-// CHECK:STDOUT:   %T.patt.loc16_25.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc16_25.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc16_25.1 => constants.%Target
 // CHECK:STDOUT:   %U.patt.loc16_43.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc16_43.1 => constants.%Source
@@ -2311,7 +2328,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %.265 [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %dst.param_patt.30f: %pattern_type.bbc = ref_param_pattern [concrete]
 // CHECK:STDOUT:   %dst.patt.801: %pattern_type.bbc = wrapper_binding_pattern dst, %dst.param_patt.30f [concrete]
 // CHECK:STDOUT:   %C.Make.cpp_overload_set.type: type = cpp_overload_set_type @C.Make.cpp_overload_set [concrete]
@@ -2416,7 +2433,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %dst.patt.loc17_40.2 => constants.%dst.patt.801
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc17 => constants.%complete_type.d47
 // CHECK:STDOUT:   %Make => constants.%inst.name_ref
 // CHECK:STDOUT:   %.loc19_10.3 => constants.%C.Make.cpp_overload_set.type
 // CHECK:STDOUT:   %.loc19_10.4 => constants.%C.Make.cpp_overload_set.value
@@ -2426,7 +2443,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc19_7.5 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc19_7.6 => constants.%C
 // CHECK:STDOUT:   %.loc19_7.7 => <not constant>
-// CHECK:STDOUT:   %require_complete.loc19 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc19 => constants.%complete_type.d47
 // CHECK:STDOUT:   %.loc19_7.8 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc19_7.9 => <not constant>
 // CHECK:STDOUT:   %.loc19_7.10 => constants.%inst.splice_block.426619.4
@@ -2716,6 +2733,7 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.8e7: %empty_tuple.type = splice_inst @AssignInt.%.loc9_5.10 [template]
 // CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %AssignWith.type.496: type = facet_type <@AssignWith, @AssignWith(%i32)> [concrete]
 // CHECK:STDOUT:   %Int.as.AssignWith.impl.Op.type.b9a: type = fn_type @Int.as.AssignWith.impl.Op.1, @Int.as.AssignWith.impl.749(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.AssignWith.impl.Op.924: %Int.as.AssignWith.impl.Op.type.b9a = struct_value () [symbolic]
@@ -2736,7 +2754,6 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:       %Int.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.5c5(@AssignInt.%n.ref, %.e50)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.d5a: init %empty_tuple.type = splice_block %.946 {}
 // CHECK:STDOUT:   }
@@ -3135,4 +3152,6 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref, %n.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

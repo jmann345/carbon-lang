@@ -140,6 +140,7 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %C.N.type: type = fn_type @C.N [concrete]
 // CHECK:STDOUT:   %C.N: %C.N.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %HasN.type: type = facet_type <@HasN> [concrete]
 // CHECK:STDOUT:   %HasN.WithSelf.N.requirement.type: type = structural_requirement_type @HasN.WithSelf.N [concrete]
 // CHECK:STDOUT:   %HasN.WithSelf.N.requirement: %HasN.WithSelf.N.requirement.type = struct_value () [concrete]
@@ -260,4 +261,8 @@ fn Mismatch(p: typeof(Has(i32).N)*) -> i32 { return P(p); }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call.loc13_44: init %i32 = call %bound_method.loc13_44.2(%.loc13_15.2, %.loc13_52.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call.loc13_44
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_13.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_13.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:

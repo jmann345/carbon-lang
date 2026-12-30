@@ -770,6 +770,7 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %n.param_patt: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %n.patt: %pattern_type.d94 = wrapper_binding_pattern n, %n.param_patt [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %struct_type.n.m: type = struct_type {.n: %i32, .m: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.28b: <witness> = complete_type_witness %struct_type.n.m [concrete]
 // CHECK:STDOUT:   %.128: Core.Form = init_form %D [concrete]
@@ -803,6 +804,9 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method.98b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_0.753: %i32 = int_value 0 [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %C.920: type = class_type @C, @C(%int_0.753) [concrete]
 // CHECK:STDOUT:   %C.val.95f: %C.920 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.dce: type = facet_type <@ImplicitAs, @ImplicitAs(%D)> [concrete]
@@ -828,9 +832,6 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.14b: %C.as.ImplicitAs.impl.Convert.type.3eb = struct_value () [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.bound.4c4: <bound method> = bound_method %C.val.95f, %C.as.ImplicitAs.impl.Convert.14b [concrete]
 // CHECK:STDOUT:   %.2eb: ref %C.920 = temporary invalid, %C.val.95f [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.121: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
@@ -850,7 +851,7 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.ee2: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.029 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.b50: %ImplicitAs.type.dce = facet_value %C.6d6, (%ImplicitAs.impl_witness.ee2) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.fa4: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%D, %ImplicitAs.facet.b50) [concrete]
-// CHECK:STDOUT:   %.563: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.fa4, %ImplicitAs.facet.b50 [concrete]
+// CHECK:STDOUT:   %.5631: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.fa4, %ImplicitAs.facet.b50 [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.type.c57: type = fn_type @C.as.ImplicitAs.impl.Convert.3 [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.5f5: %C.as.ImplicitAs.impl.Convert.type.c57 = struct_value () [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.bound.070: <bound method> = bound_method %C.val.bfb, %C.as.ImplicitAs.impl.Convert.5f5 [concrete]
@@ -948,6 +949,9 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/parts/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
 // CHECK:STDOUT:   %Core.import_ref.6f5: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %P.import_ref.d5b: <witness> = import_ref P//library, loc8_33, loaded [concrete = constants.%ImplicitAs.impl_witness.f2a]
 // CHECK:STDOUT:   %P.import_ref.58e: type = import_ref P//library, loc8_9, loaded [concrete = constants.%C.920]
 // CHECK:STDOUT:   %P.import_ref.74f0fa.1: type = import_ref P//library, loc8_31, loaded [concrete = constants.%ImplicitAs.type.dce]
@@ -974,9 +978,6 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %P.import_ref.74f0fa.8: type = import_ref P//library, loc15_31, loaded [concrete = constants.%ImplicitAs.type.dce]
 // CHECK:STDOUT:   %P.import_ref.ad9: %C.as.ImplicitAs.impl.Convert.type.3eb = import_ref P//library, loc8_64, loaded [concrete = constants.%C.as.ImplicitAs.impl.Convert.14b]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f0f = impl_witness_table (%P.import_ref.ad9), @C.as.ImplicitAs.impl.d54 [concrete]
-// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
-// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
-// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %P.import_ref.e1f: %C.as.ImplicitAs.impl.Convert.type.0fb = import_ref P//library, loc9_64, loaded [concrete = constants.%C.as.ImplicitAs.impl.Convert.582]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.afa = impl_witness_table (%P.import_ref.e1f), @C.as.ImplicitAs.impl.4c8 [concrete]
 // CHECK:STDOUT:   %P.import_ref.b72: %C.as.ImplicitAs.impl.Convert.type.c57 = import_ref P//library, loc10_64, loaded [concrete = constants.%C.as.ImplicitAs.impl.Convert.5f5]
@@ -1161,7 +1162,7 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   %.loc9_24.2: ref %C.6d6 = temporary_storage
 // CHECK:STDOUT:   %.loc9_24.3: init %C.6d6 to %.loc9_24.2 = class_init () [concrete = constants.%C.val.bfb]
 // CHECK:STDOUT:   %.loc9_26.1: init %C.6d6 = converted %.loc9_24.1, %.loc9_24.3 [concrete = constants.%C.val.bfb]
-// CHECK:STDOUT:   %impl.elem0.loc9_35: %.563 = impl_witness_access constants.%ImplicitAs.impl_witness.ee2, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert.5f5]
+// CHECK:STDOUT:   %impl.elem0.loc9_35: %.5631 = impl_witness_access constants.%ImplicitAs.impl_witness.ee2, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert.5f5]
 // CHECK:STDOUT:   %bound_method.loc9_35: <bound method> = bound_method %.loc9_26.1, %impl.elem0.loc9_35 [concrete = constants.%C.as.ImplicitAs.impl.Convert.bound.070]
 // CHECK:STDOUT:   %.loc6_26.3: ref %D = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc9_26.2: ref %C.6d6 = temporary %.loc9_24.2, %.loc9_26.1 [concrete = constants.%.88b]
@@ -1323,9 +1324,13 @@ fn F0(unused n: i32) -> P.D {
 // CHECK:STDOUT:   return %Make.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_34.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_34.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @C.as.ImplicitAs.impl.Convert.1 [from "library.carbon"];
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %C.920) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_26(%self.param: ref %C.920) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @C.as.ImplicitAs.impl.Convert.2 [from "library.carbon"];
 // CHECK:STDOUT:

@@ -63,17 +63,31 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i64 @"_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.55cf956c5242af2a"(i8 %from) #0 !dbg !57 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !62
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !62
-// CHECK:STDOUT:   %2 = zext i8 %1 to i64, !dbg !65
-// CHECK:STDOUT:   ret i64 %2, !dbg !66
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !62
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !62
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !62
+// CHECK:STDOUT:   %3 = zext i8 %2 to i64, !dbg !65
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a9048e6b08d58b27(ptr %temp), !dbg !62
+// CHECK:STDOUT:   ret i64 %3, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !68 {
-// CHECK:STDOUT:   ret i8 %self, !dbg !74
+// CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !70 {
+// CHECK:STDOUT:   ret i8 %self, !dbg !76
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a9048e6b08d58b27(ptr %t) #0 !dbg !79 {
+// CHECK:STDOUT:   ret void, !dbg !84
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -117,16 +131,23 @@ fn Signed(s: str, i: i64) -> char { return s[i]; }
 // CHECK:STDOUT: !54 = !DILocation(line: 89, column: 12, scope: !48)
 // CHECK:STDOUT: !55 = !DILocation(line: 89, column: 5, scope: !48)
 // CHECK:STDOUT: !56 = !{!49}
-// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.55cf956c5242af2a", scope: null, file: !47, line: 80, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
+// CHECK:STDOUT: !57 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.55cf956c5242af2a", scope: null, file: !47, line: 80, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !69)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !7)
 // CHECK:STDOUT: !62 = !DILocation(line: 82, column: 17, scope: !57)
 // CHECK:STDOUT: !63 = !{!7, !7}
 // CHECK:STDOUT: !64 = !DISubroutineType(types: !63)
 // CHECK:STDOUT: !65 = !DILocation(line: 82, column: 12, scope: !57)
-// CHECK:STDOUT: !66 = !DILocation(line: 82, column: 5, scope: !57)
-// CHECK:STDOUT: !67 = !{!58}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "AsUInt", linkageName: "_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8", scope: null, file: !47, line: 60, type: !64, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !75)
-// CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !7)
-// CHECK:STDOUT: !74 = !DILocation(line: 60, column: 29, scope: !68)
-// CHECK:STDOUT: !75 = !{!69}
+// CHECK:STDOUT: !66 = !{null, !7}
+// CHECK:STDOUT: !67 = !DISubroutineType(types: !66)
+// CHECK:STDOUT: !68 = !DILocation(line: 82, column: 5, scope: !57)
+// CHECK:STDOUT: !69 = !{!58}
+// CHECK:STDOUT: !70 = distinct !DISubprogram(name: "AsUInt", linkageName: "_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8", scope: null, file: !47, line: 60, type: !64, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !77)
+// CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !7)
+// CHECK:STDOUT: !76 = !DILocation(line: 60, column: 29, scope: !70)
+// CHECK:STDOUT: !77 = !{!71}
+// CHECK:STDOUT: !78 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a9048e6b08d58b27", scope: null, file: !78, line: 32, type: !67, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !85)
+// CHECK:STDOUT: !80 = !DILocalVariable(arg: 1, scope: !79, type: !7)
+// CHECK:STDOUT: !84 = !DILocation(line: 32, column: 1, scope: !79)
+// CHECK:STDOUT: !85 = !{!80}
 // CHECK:STDOUT:

@@ -279,7 +279,9 @@ fn G() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.edd) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_39(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_38(%self.param: ref %.edd) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- convert_method_ptr.carbon = $convert_method_ptr
 // CHECK:STDOUT:

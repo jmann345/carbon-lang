@@ -1623,11 +1623,11 @@ fn G(generic T: N) {
 // CHECK:STDOUT:   %rewrite.elem1.c51: type = rewrite_target %.Self, @Z, element1 [symbolic_self]
 // CHECK:STDOUT:   %Z_where.type.cdf: type = facet_type <@Z where %rewrite.elem0.d28 = %empty_struct_type and %rewrite.elem1.c51 = %empty_struct_type> [concrete]
 // CHECK:STDOUT:   %pattern_type.562: type = pattern_type %Z_where.type.cdf [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.562 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: %Z_where.type.cdf = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
-// CHECK:STDOUT:   %Z.lookup_impl_witness.ebe: <witness> = lookup_impl_witness %T, @Z [symbolic]
-// CHECK:STDOUT:   %facet_value: %Z_where.type.ed2 = facet_value %T.as_type, (%Z.lookup_impl_witness.ebe) [symbolic]
+// CHECK:STDOUT:   %T.patt.021: %pattern_type.562 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.fed: %Z_where.type.cdf = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.4ce: type = facet_access_type %T.fed [symbolic]
+// CHECK:STDOUT:   %Z.lookup_impl_witness.ebe: <witness> = lookup_impl_witness %T.fed, @Z [symbolic]
+// CHECK:STDOUT:   %facet_value: %Z_where.type.ed2 = facet_value %T.as_type.4ce, (%Z.lookup_impl_witness.ebe) [symbolic]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%facet_value) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1635,7 +1635,7 @@ fn G(generic T: N) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %T.as_type.loc14_6.2: type = facet_access_type %T.loc10_15.1 [symbolic = %T.as_type.loc14_6.2 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.as_type.loc14_6.2: type = facet_access_type %T.loc10_15.1 [symbolic = %T.as_type.loc14_6.2 (constants.%T.as_type.4ce)]
 // CHECK:STDOUT:   %Z.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc10_15.1, @Z [symbolic = %Z.lookup_impl_witness (constants.%Z.lookup_impl_witness.ebe)]
 // CHECK:STDOUT:   %facet_value.loc14_6.2: %Z_where.type.ed2 = facet_value %T.as_type.loc14_6.2, (%Z.lookup_impl_witness) [symbolic = %facet_value.loc14_6.2 (constants.%facet_value)]
 // CHECK:STDOUT:   %F.specific_fn.loc14_3.2: <specific function> = specific_function constants.%F, @F(%facet_value.loc14_6.2) [symbolic = %F.specific_fn.loc14_3.2 (constants.%F.specific_fn)]
@@ -1643,8 +1643,8 @@ fn G(generic T: N) {
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
-// CHECK:STDOUT:     %T.ref: %Z_where.type.cdf = name_ref T, %T.loc10_15.2 [symbolic = %T.loc10_15.1 (constants.%T)]
-// CHECK:STDOUT:     %T.as_type.loc14_6.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc14_6.2 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.ref: %Z_where.type.cdf = name_ref T, %T.loc10_15.2 [symbolic = %T.loc10_15.1 (constants.%T.fed)]
+// CHECK:STDOUT:     %T.as_type.loc14_6.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc14_6.2 (constants.%T.as_type.4ce)]
 // CHECK:STDOUT:     %facet_value.loc14_6.1: %Z_where.type.ed2 = facet_value %T.as_type.loc14_6.1, (constants.%Z.lookup_impl_witness.ebe) [symbolic = %facet_value.loc14_6.2 (constants.%facet_value)]
 // CHECK:STDOUT:     %.loc14: %Z_where.type.ed2 = converted %T.ref, %facet_value.loc14_6.1 [symbolic = %facet_value.loc14_6.2 (constants.%facet_value)]
 // CHECK:STDOUT:     %F.specific_fn.loc14_3.1: <specific function> = specific_function %F.ref, @F(constants.%facet_value) [symbolic = %F.specific_fn.loc14_3.2 (constants.%F.specific_fn)]
@@ -1653,8 +1653,10 @@ fn G(generic T: N) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @G(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc10_15.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc10_15.1 => constants.%T
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @G(constants.%T.fed) {
+// CHECK:STDOUT:   %T.patt.loc10_15.2 => constants.%T.patt.021
+// CHECK:STDOUT:   %T.loc10_15.1 => constants.%T.fed
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

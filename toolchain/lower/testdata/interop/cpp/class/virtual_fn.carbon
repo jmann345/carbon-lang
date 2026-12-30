@@ -240,7 +240,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.28387b086eba9957:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !56 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !58
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc12_13.1.base), !dbg !58
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1cc488a032313c30(ptr %.loc12_13.1.base), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -254,12 +254,12 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.294df737cd074d60:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !64 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_17.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %.loc17_17.1.base), !dbg !66
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1cc488a032313c30(ptr %.loc17_17.1.base), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4a698a539354d2a9(ptr %t) #8 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1cc488a032313c30(ptr %t) #8 !dbg !68 {
 // CHECK:STDOUT:   call void @_ZN1AD1Ev(ptr %t), !dbg !72
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
@@ -337,7 +337,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main5FinalD2Ev, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.4a698a539354d2a9, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.1cc488a032313c30, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_pure_virtual, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main4BaseD2Ev, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN1AC2Ev, { 1, 0 }
@@ -409,10 +409,10 @@ void delete_new_Base() {
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !31)
 // CHECK:STDOUT: !66 = !DILocation(line: 17, column: 1, scope: !64)
 // CHECK:STDOUT: !67 = !{!65}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4a698a539354d2a9", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !74)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1cc488a032313c30", scope: null, file: !21, line: 34, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !74)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
-// CHECK:STDOUT: !72 = !DILocation(line: 30, column: 5, scope: !68)
-// CHECK:STDOUT: !73 = !DILocation(line: 28, column: 1, scope: !68)
+// CHECK:STDOUT: !72 = !DILocation(line: 36, column: 5, scope: !68)
+// CHECK:STDOUT: !73 = !DILocation(line: 34, column: 1, scope: !68)
 // CHECK:STDOUT: !74 = !{!69}
 // CHECK:STDOUT: !75 = !{!"p1 _ZTS1A", !2, i64 0}
 // CHECK:STDOUT: !76 = !{!75, !75, i64 0}

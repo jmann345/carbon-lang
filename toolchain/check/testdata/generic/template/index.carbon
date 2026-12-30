@@ -1308,8 +1308,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %complete_type.89d: <witness> = complete_type_witness %struct_type.tag [concrete]
 // CHECK:STDOUT:   %T.patt.f66dc0.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.d9fe7a.2: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %.910: type = type_of_inst @Get.%.loc11_34.1 [template]
-// CHECK:STDOUT:   %.f71: %.910 = splice_inst @Get.%.loc11_34.1 [template]
+// CHECK:STDOUT:   %.9103: type = type_of_inst @Get.%.loc11_34.1 [template]
+// CHECK:STDOUT:   %.f71: %.9103 = splice_inst @Get.%.loc11_34.1 [template]
 // CHECK:STDOUT:   %.942bfe.1: type = splice_inst @Get.%.loc11_34.4 [template]
 // CHECK:STDOUT:   %pattern_type.23a627.1: type = pattern_type %.942bfe.1 [template]
 // CHECK:STDOUT:   %v.param_patt.bdeaaf.1: %pattern_type.23a627.1 = value_param_pattern [template]
@@ -1387,8 +1387,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %.loc11_34.6: type = splice_block %.loc11_34.9 [template = %.loc11_34.5 (constants.%.942bfe.1)] {
 // CHECK:STDOUT:       %Vec.ref: %Vec.type = name_ref Vec, file.%Vec.decl [concrete = constants.%Vec.generic]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc11_18.2 [template = %T.loc11_18.1 (constants.%T.d9fe7a.2)]
-// CHECK:STDOUT:       %.loc11_34.7: type = type_of_inst %.loc11_34.1 [template = %.loc11_34.2 (constants.%.910)]
-// CHECK:STDOUT:       %.loc11_34.8: @Get.%.loc11_34.2 (%.910) = splice_inst %.loc11_34.1 [template = %.loc11_34.3 (constants.%.f71)]
+// CHECK:STDOUT:       %.loc11_34.7: type = type_of_inst %.loc11_34.1 [template = %.loc11_34.2 (constants.%.9103)]
+// CHECK:STDOUT:       %.loc11_34.8: @Get.%.loc11_34.2 (%.9103) = splice_inst %.loc11_34.1 [template = %.loc11_34.3 (constants.%.f71)]
 // CHECK:STDOUT:       %.loc11_34.9: type = splice_inst %.loc11_34.4 [template = %.loc11_34.5 (constants.%.942bfe.1)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %v: @Get.%.loc11_34.5 (%.942bfe.1) = wrapper_binding v, %v.param
@@ -1404,8 +1404,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %T.patt.loc11_18.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc11_18.2 (constants.%T.patt.f66dc0.2)]
 // CHECK:STDOUT:   %T.loc11_18.1: type = symbolic_binding T, 0, template [template = %T.loc11_18.1 (constants.%T.d9fe7a.2)]
 // CHECK:STDOUT:   %.loc11_34.1: <instruction> = call_action (%Vec.ref, %T.ref), false [template]
-// CHECK:STDOUT:   %.loc11_34.2: type = type_of_inst %.loc11_34.1 [template = %.loc11_34.2 (constants.%.910)]
-// CHECK:STDOUT:   %.loc11_34.3: @Get.%.loc11_34.2 (%.910) = splice_inst %.loc11_34.1 [template = %.loc11_34.3 (constants.%.f71)]
+// CHECK:STDOUT:   %.loc11_34.2: type = type_of_inst %.loc11_34.1 [template = %.loc11_34.2 (constants.%.9103)]
+// CHECK:STDOUT:   %.loc11_34.3: @Get.%.loc11_34.2 (%.9103) = splice_inst %.loc11_34.1 [template = %.loc11_34.3 (constants.%.f71)]
 // CHECK:STDOUT:   %.loc11_34.4: <instruction> = convert_to_value_action %.loc11_34.8, type [template]
 // CHECK:STDOUT:   %.loc11_34.5: type = splice_inst %.loc11_34.4 [template = %.loc11_34.5 (constants.%.942bfe.1)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %.loc11_34.5 [template = %pattern_type (constants.%pattern_type.23a627.1)]

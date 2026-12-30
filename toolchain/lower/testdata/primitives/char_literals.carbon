@@ -233,14 +233,27 @@ fn AddSubInt8() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Int.e1be0ef58f3b95bf.Core:FromUInt.e9faf9c17f548ef3.3fa2aa02d99af68f.Core.e45a26840c84668e"(i8 %from) #0 !dbg !201 {
+// CHECK:STDOUT:   %temp = alloca i8, align 1, !dbg !206
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !206
-// CHECK:STDOUT:   %2 = zext i8 %1 to i32, !dbg !209
-// CHECK:STDOUT:   ret i32 %2, !dbg !210
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !206
+// CHECK:STDOUT:   store i8 %1, ptr %temp, align 1, !dbg !206
+// CHECK:STDOUT:   %2 = load i8, ptr %temp, align 1, !dbg !206
+// CHECK:STDOUT:   %3 = zext i8 %2 to i32, !dbg !209
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a9048e6b08d58b27(ptr %temp), !dbg !206
+// CHECK:STDOUT:   ret i32 %3, !dbg !210
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i8 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.ca1ac10d3fc7c1a8"(i8 %self) #0 !dbg !212 {
 // CHECK:STDOUT:   ret i8 %self, !dbg !218
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a9048e6b08d58b27(ptr %t) #0 !dbg !221 {
+// CHECK:STDOUT:   ret void, !dbg !226
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -252,6 +265,7 @@ fn AddSubInt8() {
 // CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.0fa611c2cd254ff8.Core.46d65e2c0408b82b", { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -406,4 +420,9 @@ fn AddSubInt8() {
 // CHECK:STDOUT: !213 = !DILocalVariable(arg: 1, scope: !212, type: !6)
 // CHECK:STDOUT: !218 = !DILocation(line: 60, column: 29, scope: !212)
 // CHECK:STDOUT: !219 = !{!213}
+// CHECK:STDOUT: !220 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !221 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a9048e6b08d58b27", scope: null, file: !220, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !227)
+// CHECK:STDOUT: !222 = !DILocalVariable(arg: 1, scope: !221, type: !6)
+// CHECK:STDOUT: !226 = !DILocation(line: 32, column: 1, scope: !221)
+// CHECK:STDOUT: !227 = !{!222}
 // CHECK:STDOUT:

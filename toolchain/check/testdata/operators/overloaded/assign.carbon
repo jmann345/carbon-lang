@@ -331,6 +331,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- other_type.carbon = $other_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -361,6 +363,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %C.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref, %d.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- checked_generic.carbon = $checked_generic
 // CHECK:STDOUT:
@@ -455,6 +459,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AssignSame(constants.%T.728) {
 // CHECK:STDOUT:   %T.patt.loc6_16.2 => constants.%T.patt.040
@@ -598,7 +604,6 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %AssignWith.type.ec6: type = facet_type <@AssignWith, @AssignWith(%D)> [concrete]
 // CHECK:STDOUT:   %AssignWith.impl_witness.1a3: <witness> = impl_witness @E.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
@@ -658,11 +663,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.3(%self.param: ref %E) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %E) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- todo_assigned_above_impl.carbon = $todo_assigned_above_impl
 // CHECK:STDOUT:
@@ -723,8 +724,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %pattern_type.966: type = pattern_type %Copy.type [concrete]
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %dst.param_patt.5c4: %pattern_type.e86ed7.2 = ref_param_pattern [symbolic]
 // CHECK:STDOUT:   %dst.patt.176: %pattern_type.e86ed7.2 = wrapper_binding_pattern dst, %dst.param_patt.5c4 [symbolic]
 // CHECK:STDOUT:   %src.param_patt.f06: %pattern_type.e86ed7.2 = value_param_pattern [symbolic]
@@ -768,16 +769,16 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %impl.elem0.loc10_9.2: @CopyInto.%.loc10_9 (%.544) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:   %specific_impl_fn.loc10_9.2: <specific function> = specific_impl_function %impl.elem0.loc10_9.2, @Copy.WithSelf.Op(%T.loc8_14.1) [symbolic = %specific_impl_fn.loc10_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type), %src.param: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501), %src.param: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = name_ref dst, %dst
-// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = name_ref src, %src
+// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = name_ref dst, %dst
+// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = name_ref src, %src
 // CHECK:STDOUT:     %impl.elem0.loc10_9.1: @CopyInto.%.loc10_9 (%.544) = impl_witness_access constants.%Copy.lookup_impl_witness.765, element0 [symbolic = %impl.elem0.loc10_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:     %bound_method.loc10_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc10_9.1
 // CHECK:STDOUT:     %specific_impl_fn.loc10_9.1: <specific function> = specific_impl_function %impl.elem0.loc10_9.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc10_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:     %bound_method.loc10_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc10_9.1
-// CHECK:STDOUT:     %.loc10_7: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = assign_storage %dst.ref
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) to %.loc10_7 = call %bound_method.loc10_9.2(%src.ref)
+// CHECK:STDOUT:     %.loc10_7: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = assign_storage %dst.ref
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) to %.loc10_7 = call %bound_method.loc10_9.2(%src.ref)
 // CHECK:STDOUT:     assign %.loc10_7, %Copy.WithSelf.Op.call
 // CHECK:STDOUT:     finish_assign %dst.ref, %.loc10_7
 // CHECK:STDOUT:     <elided>
@@ -787,7 +788,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT: specific @CopyInto(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc8_14.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc8_14.1 => constants.%T.ceb
-// CHECK:STDOUT:   %T.as_type.loc8_36.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc8_36.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e86ed7.2
 // CHECK:STDOUT:   %dst.param_patt.loc8_34.2 => constants.%dst.param_patt.5c4
 // CHECK:STDOUT:   %dst.patt.loc8_34.2 => constants.%dst.patt.176
@@ -842,6 +843,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %dst.patt.057: %pattern_type.b70 = wrapper_binding_pattern dst, %dst.param_patt.88c [concrete]
 // CHECK:STDOUT:   %src.param_patt.dad: %pattern_type.b70 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %src.patt.067: %pattern_type.b70 = wrapper_binding_pattern src, %src.param_patt.dad [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %AssignWith.type.3a4: type = facet_type <@AssignWith, @AssignWith(%K)> [concrete]
 // CHECK:STDOUT:   %AssignWith.impl_witness.a9a: <witness> = impl_witness imports.%AssignWith.impl_witness_table.9c4 [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.364: %AssignWith.type.3a4 = facet_value %K, (%AssignWith.impl_witness.a9a) [concrete]
@@ -858,7 +860,6 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:       %K.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.457, %.114)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.6c7: init %empty_tuple.type = splice_block %.f5e {}
 // CHECK:STDOUT:   }

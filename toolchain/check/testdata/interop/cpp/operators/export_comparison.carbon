@@ -529,6 +529,8 @@ fn Check() -> bool {
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.7d0: %Int.as.EqWith.impl.Equal.type.777 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %EqWith.impl_witness.027: <witness> = impl_witness imports.%EqWith.impl_witness_table.6ce, @Int.as.EqWith.impl.da0(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %EqWith.facet.210: %EqWith.type.4ba = facet_value %i32, (%EqWith.impl_witness.027) [concrete]
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.3d9: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%i32, %EqWith.facet.210) [concrete]
@@ -537,8 +539,6 @@ fn Check() -> bool {
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.3a6: %Int.as.EqWith.impl.Equal.type.95a = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.specific_fn.ae2: <specific function> = specific_function %Int.as.EqWith.impl.Equal.3a6, @Int.as.EqWith.impl.Equal.1(%int_32, %int_32) [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -726,6 +726,8 @@ fn Check() -> bool {
 // CHECK:STDOUT: !and.result:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- cpp_left_operand_cpp_operator.carbon = $cpp_left_operand_cpp_operator
 // CHECK:STDOUT:

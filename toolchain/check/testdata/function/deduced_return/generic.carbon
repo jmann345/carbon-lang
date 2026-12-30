@@ -270,6 +270,7 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %As.type.f78: type = facet_type <@As, @As(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -332,6 +333,10 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   return %F.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_28.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_28.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- call_from_generic.carbon = $call_from_generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -367,6 +372,9 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   %complete_type.f8a: <witness> = complete_type_witness %i32.builtin [concrete]
 // CHECK:STDOUT:   %As.type.116: type = generic_interface_type @As [concrete]
 // CHECK:STDOUT:   %As.generic: %As.type.116 = struct_value () [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -381,12 +389,18 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .As = %Core.As
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.As: %As.type.116 = import_ref Core//prelude/parts/as, As, loaded [concrete = constants.%As.generic]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
@@ -486,14 +500,14 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   %pattern_type.966: type = pattern_type %Copy.type [concrete]
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.7496a7.1: %pattern_type.e86ed7.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.e3b83c.1: %pattern_type.e86ed7.2 = wrapper_binding_pattern x, %x.param_patt.7496a7.1 [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.19d148.1: <witness> = require_complete_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %tuple.type.4a6b62.1: type = tuple_type (%T.as_type, %T.as_type) [symbolic]
+// CHECK:STDOUT:   %require_complete.19d148.1: <witness> = require_complete_type %T.as_type.501 [symbolic]
+// CHECK:STDOUT:   %tuple.type.4a6b62.1: type = tuple_type (%T.as_type.501, %T.as_type.501) [symbolic]
 // CHECK:STDOUT:   %.9c67fb.1: Core.Form = init_form %tuple.type.4a6b62.1 [symbolic]
 // CHECK:STDOUT:   %pattern_type.f57cf7.1: type = pattern_type %tuple.type.4a6b62.1 [symbolic]
 // CHECK:STDOUT:   %return.param_patt.0fdb5e.1: %pattern_type.f57cf7.1 = out_param_pattern [symbolic]
@@ -519,6 +533,9 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   %As.type.116: type = generic_interface_type @As [concrete]
 // CHECK:STDOUT:   %As.generic: %As.type.116 = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
@@ -555,12 +572,18 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .As = %Core.As
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.As: %As.type.116 = import_ref Core//prelude/parts/as, As, loaded [concrete = constants.%As.generic]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
@@ -579,13 +602,13 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:       %Copy.ref: type = name_ref Copy, imports.%Core.Copy [concrete = constants.%Copy.type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc6_7.2: %Copy.type = symbolic_binding T, 0 [symbolic = %T.loc6_7.1 (constants.%T.ceb)]
-// CHECK:STDOUT:     %x.param: @F.%T.as_type.loc6_23.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc6_23.1: type = splice_block %.loc6_23.2 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type)] {
+// CHECK:STDOUT:     %x.param: @F.%T.as_type.loc6_23.1 (%T.as_type.501) = value_param call_param0
+// CHECK:STDOUT:     %.loc6_23.1: type = splice_block %.loc6_23.2 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type.501)] {
 // CHECK:STDOUT:       %T.ref: %Copy.type = name_ref T, %T.loc6_7.2 [symbolic = %T.loc6_7.1 (constants.%T.ceb)]
-// CHECK:STDOUT:       %T.as_type.loc6_23.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc6_23.2: type = converted %T.ref, %T.as_type.loc6_23.2 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type)]
+// CHECK:STDOUT:       %T.as_type.loc6_23.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type.501)]
+// CHECK:STDOUT:       %.loc6_23.2: type = converted %T.ref, %T.as_type.loc6_23.2 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type.501)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %x: @F.%T.as_type.loc6_23.1 (%T.as_type) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %x: @F.%T.as_type.loc6_23.1 (%T.as_type.501) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %.loc6_48.6: type = type_literal constants.%tuple.type.4a6b62.1 [symbolic = %tuple.type (constants.%tuple.type.4a6b62.1)]
 // CHECK:STDOUT:     %.loc6_48.7: Core.Form = init_form %.loc6_48.6 [symbolic = %.loc6_48.5 (constants.%.9c67fb.1)]
 // CHECK:STDOUT:     %return.param: ref @F.%tuple.type (%tuple.type.4a6b62.1) = out_param call_param1
@@ -596,7 +619,7 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT: generic fn @F(%T.loc6_7.2: %Copy.type) {
 // CHECK:STDOUT:   %T.patt.loc6_7.2: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_7.2 (constants.%T.patt.d0f)]
 // CHECK:STDOUT:   %T.loc6_7.1: %Copy.type = symbolic_binding T, 0 [symbolic = %T.loc6_7.1 (constants.%T.ceb)]
-// CHECK:STDOUT:   %T.as_type.loc6_23.1: type = facet_access_type %T.loc6_7.1 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.as_type.loc6_23.1: type = facet_access_type %T.loc6_7.1 [symbolic = %T.as_type.loc6_23.1 (constants.%T.as_type.501)]
 // CHECK:STDOUT:   %pattern_type.loc6_21: type = pattern_type %T.as_type.loc6_23.1 [symbolic = %pattern_type.loc6_21 (constants.%pattern_type.e86ed7.2)]
 // CHECK:STDOUT:   %x.param_patt.loc6_21.2: @F.%pattern_type.loc6_21 (%pattern_type.e86ed7.2) = value_param_pattern [symbolic = %x.param_patt.loc6_21.2 (constants.%x.param_patt.7496a7.1)]
 // CHECK:STDOUT:   %x.patt.loc6_21.2: @F.%pattern_type.loc6_21 (%pattern_type.e86ed7.2) = wrapper_binding_pattern x, %x.param_patt.loc6_21.2 [symbolic = %x.patt.loc6_21.2 (constants.%x.patt.e3b83c.1)]
@@ -615,26 +638,26 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   %impl.elem0.loc6_44.2: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
 // CHECK:STDOUT:   %specific_impl_fn.loc6_44.2: <specific function> = specific_impl_function %impl.elem0.loc6_44.2, @Copy.WithSelf.Op(%T.loc6_7.1) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @F.%T.as_type.loc6_23.1 (%T.as_type)) -> out %return.param: @F.%tuple.type (%tuple.type.4a6b62.1) [deduced] {
+// CHECK:STDOUT:   fn(%x.param: @F.%T.as_type.loc6_23.1 (%T.as_type.501)) -> out %return.param: @F.%tuple.type (%tuple.type.4a6b62.1) [deduced] {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref.loc6_44: @F.%T.as_type.loc6_23.1 (%T.as_type) = name_ref x, %x
-// CHECK:STDOUT:     %x.ref.loc6_47: @F.%T.as_type.loc6_23.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc6_44: @F.%T.as_type.loc6_23.1 (%T.as_type.501) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc6_47: @F.%T.as_type.loc6_23.1 (%T.as_type.501) = name_ref x, %x
 // CHECK:STDOUT:     %.loc6_48.1: @F.%tuple.type (%tuple.type.4a6b62.1) = tuple_literal (%x.ref.loc6_44, %x.ref.loc6_47)
 // CHECK:STDOUT:     %.loc6_49.1: init @F.%tuple.type (%tuple.type.4a6b62.1) = splice_block %.loc6_49.2 {
 // CHECK:STDOUT:       %impl.elem0.loc6_44.1: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access constants.%Copy.lookup_impl_witness.765302.1, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
 // CHECK:STDOUT:       %bound_method.loc6_44.1: <bound method> = bound_method %x.ref.loc6_44, %impl.elem0.loc6_44.1
 // CHECK:STDOUT:       %specific_impl_fn.loc6_44.1: <specific function> = specific_impl_function %impl.elem0.loc6_44.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
 // CHECK:STDOUT:       %bound_method.loc6_44.2: <bound method> = bound_method %x.ref.loc6_44, %specific_impl_fn.loc6_44.1
-// CHECK:STDOUT:       %tuple.elem0: ref @F.%T.as_type.loc6_23.1 (%T.as_type) = tuple_access %return.param, element0
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_44: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = call %bound_method.loc6_44.2(%x.ref.loc6_44)
-// CHECK:STDOUT:       %.loc6_48.2: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = in_place_init %Copy.WithSelf.Op.call.loc6_44
+// CHECK:STDOUT:       %tuple.elem0: ref @F.%T.as_type.loc6_23.1 (%T.as_type.501) = tuple_access %return.param, element0
+// CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_44: init @F.%T.as_type.loc6_23.1 (%T.as_type.501) to %tuple.elem0 = call %bound_method.loc6_44.2(%x.ref.loc6_44)
+// CHECK:STDOUT:       %.loc6_48.2: init @F.%T.as_type.loc6_23.1 (%T.as_type.501) to %tuple.elem0 = in_place_init %Copy.WithSelf.Op.call.loc6_44
 // CHECK:STDOUT:       %impl.elem0.loc6_47: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access constants.%Copy.lookup_impl_witness.765302.1, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
 // CHECK:STDOUT:       %bound_method.loc6_47.1: <bound method> = bound_method %x.ref.loc6_47, %impl.elem0.loc6_47
 // CHECK:STDOUT:       %specific_impl_fn.loc6_47: <specific function> = specific_impl_function %impl.elem0.loc6_47, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
 // CHECK:STDOUT:       %bound_method.loc6_47.2: <bound method> = bound_method %x.ref.loc6_47, %specific_impl_fn.loc6_47
-// CHECK:STDOUT:       %tuple.elem1: ref @F.%T.as_type.loc6_23.1 (%T.as_type) = tuple_access %return.param, element1
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_47: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem1 = call %bound_method.loc6_47.2(%x.ref.loc6_47)
-// CHECK:STDOUT:       %.loc6_48.3: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem1 = in_place_init %Copy.WithSelf.Op.call.loc6_47
+// CHECK:STDOUT:       %tuple.elem1: ref @F.%T.as_type.loc6_23.1 (%T.as_type.501) = tuple_access %return.param, element1
+// CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_47: init @F.%T.as_type.loc6_23.1 (%T.as_type.501) to %tuple.elem1 = call %bound_method.loc6_47.2(%x.ref.loc6_47)
+// CHECK:STDOUT:       %.loc6_48.3: init @F.%T.as_type.loc6_23.1 (%T.as_type.501) to %tuple.elem1 = in_place_init %Copy.WithSelf.Op.call.loc6_47
 // CHECK:STDOUT:       %.loc6_48.4: init @F.%tuple.type (%tuple.type.4a6b62.1) to %return.param = tuple_init (%.loc6_48.2, %.loc6_48.3)
 // CHECK:STDOUT:       %.loc6_49.2: init @F.%tuple.type (%tuple.type.4a6b62.1) = converted %.loc6_48.1, %.loc6_48.4
 // CHECK:STDOUT:     }
@@ -645,7 +668,7 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT: specific @F(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc6_7.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc6_7.1 => constants.%T.ceb
-// CHECK:STDOUT:   %T.as_type.loc6_23.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc6_23.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %pattern_type.loc6_21 => constants.%pattern_type.e86ed7.2
 // CHECK:STDOUT:   %x.param_patt.loc6_21.2 => constants.%x.param_patt.7496a7.1
 // CHECK:STDOUT:   %x.patt.loc6_21.2 => constants.%x.patt.e3b83c.1

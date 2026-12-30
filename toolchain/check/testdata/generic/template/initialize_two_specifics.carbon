@@ -528,6 +528,10 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:   return %Mix.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_16.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_16.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @UseStruct(%s.param: %struct_type.a.b) -> out %return.param: %tuple.type.f3e {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Mix.ref: %Mix.type = name_ref Mix, file.%Mix.decl [concrete = constants.%Mix]
@@ -670,6 +674,7 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:   %require_complete.56b: <witness> = require_complete_type %.fd0 [template]
 // CHECK:STDOUT:   %.7f3: %.fd0 = splice_inst @Call.%.loc26_32.8 [template]
 // CHECK:STDOUT:   %.e85: %empty_tuple.type = splice_inst @Call.%.loc26_32.10 [template]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %x.param_patt.051: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.0f7: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt.051 [concrete]
 // CHECK:STDOUT:   %x.param_patt.24c: %pattern_type.b84 = value_param_pattern [concrete]
@@ -708,7 +713,6 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:       %Take.call.bd5: init %empty_tuple.type = call %Take(%.d10)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.86d: init %empty_tuple.type = splice_block %.276 {}
 // CHECK:STDOUT:   }
@@ -807,13 +811,9 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.1(%self.param: ref %Item) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.2(%self.param: ref %i32) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.3(%self.param: ref %Item) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.4(%self.param: ref %Holder) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_31.2(%self.param: ref %Holder) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Call(constants.%T.d9fe7a.1) {
 // CHECK:STDOUT:   %T.patt.loc25_19.2 => constants.%T.patt.f66dc0.1
@@ -1039,6 +1039,8 @@ fn UseBool(n: i32) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_51(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_50.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:

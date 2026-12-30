@@ -175,17 +175,20 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
-// CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.51d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Self.6d7: %Swap.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.51d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self.6d7) [symbolic]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.586: %Swap.WithSelf.Op.type.51d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
+// CHECK:STDOUT:   %assoc0.bf3: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op.3f3 [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
 // CHECK:STDOUT:   %swap: %swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type: type = fn_type @swap__carbon_thunk [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk: %swap__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Op.type: type = fn_type @Op [concrete]
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %custom_witness.810: <witness> = custom_witness (%Op), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.def: %Swap.type = facet_value %Derived, (%custom_witness.810) [concrete]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.692: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.def) [concrete]
@@ -196,13 +199,16 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .Swap = %Core.Swap
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.89e: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.51d) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.586)]
+// CHECK:STDOUT:   %Core.import_ref.89e: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.bf3]
+// CHECK:STDOUT:   %Core.Op.3f3: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.51d) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.586)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -213,6 +219,9 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test(%x.param: ref %Derived, %y.param: ref %Derived) {
@@ -220,7 +229,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %x.ref: ref %Derived = name_ref x, %x
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.89e [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.89e [concrete = constants.%assoc0.bf3]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %impl.elem0: %.07f = impl_witness_access constants.%custom_witness.810, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
@@ -242,17 +251,20 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %Defaulted: type = class_type @Defaulted [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Swap.type: type = facet_type <@Swap> [concrete]
-// CHECK:STDOUT:   %Self: %Swap.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Swap.WithSelf.Op.type.51d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Self.6d7: %Swap.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Swap.WithSelf.Op.type.51d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Self.6d7) [symbolic]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.586: %Swap.WithSelf.Op.type.51d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Swap.assoc_type: type = assoc_entity_type @Swap [concrete]
-// CHECK:STDOUT:   %assoc0: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
+// CHECK:STDOUT:   %assoc0.bf3: %Swap.assoc_type = assoc_entity element0, imports.%Core.Op.3f3 [concrete]
 // CHECK:STDOUT:   %swap.type: type = fn_type @swap [concrete]
 // CHECK:STDOUT:   %swap: %swap.type = struct_value () [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk.type: type = fn_type @swap__carbon_thunk [concrete]
 // CHECK:STDOUT:   %swap__carbon_thunk: %swap__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Op.type: type = fn_type @Op [concrete]
 // CHECK:STDOUT:   %Op: %Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %custom_witness.397: <witness> = custom_witness (%Op), @Swap [concrete]
 // CHECK:STDOUT:   %Swap.facet.021: %Swap.type = facet_value %Defaulted, (%custom_witness.397) [concrete]
 // CHECK:STDOUT:   %Swap.WithSelf.Op.type.70d: type = fn_type @Swap.WithSelf.Op, @Swap.WithSelf(%Swap.facet.021) [concrete]
@@ -262,12 +274,15 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .Swap = %Core.Swap
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Swap: type = import_ref Core//prelude/parts/swap, Swap, loaded [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Core.import_ref.89e: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Core.Op: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.51d) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.586)]
+// CHECK:STDOUT:   %Core.import_ref.89e: %Swap.assoc_type = import_ref Core//prelude/parts/swap, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.bf3]
+// CHECK:STDOUT:   %Core.Op.3f3: @Swap.WithSelf.%Swap.WithSelf.Op.type (%Swap.WithSelf.Op.type.51d) = import_ref Core//prelude/parts/swap, Op, loaded [symbolic = @Swap.WithSelf.%Swap.WithSelf.Op (constants.%Swap.WithSelf.Op.586)]
 // CHECK:STDOUT:   %swap.decl: %swap.type = fn_decl @swap [concrete = constants.%swap] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -278,6 +293,9 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test(%x.param: ref %Defaulted, %y.param: ref %Defaulted) {
@@ -285,7 +303,7 @@ fn Test(ref x: Cpp.del.DelInt, ref y: Cpp.del.DelInt,
 // CHECK:STDOUT:   %x.ref: ref %Defaulted = name_ref x, %x
 // CHECK:STDOUT:   %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %Swap.ref: type = name_ref Swap, imports.%Core.Swap [concrete = constants.%Swap.type]
-// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.89e [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Op.ref.loc9_15: %Swap.assoc_type = name_ref Op, imports.%Core.import_ref.89e [concrete = constants.%assoc0.bf3]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %impl.elem0: %.1fd = impl_witness_access constants.%custom_witness.397, element0 [concrete = constants.%Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0

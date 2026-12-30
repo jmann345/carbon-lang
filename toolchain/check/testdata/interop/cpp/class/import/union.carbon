@@ -323,6 +323,8 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_static_data_member.carbon = $import_static_data_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

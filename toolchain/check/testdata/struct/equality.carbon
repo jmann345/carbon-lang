@@ -310,6 +310,8 @@ fn F(a: {.x: i32}, b: {.y: i32}) -> bool {
 // CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call.loc5_12.3
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @EqWith.WithSelf.NotEqual.loc5(%self.param: %struct_type.x.y, %_.param: %struct_type.x.y) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc5_12.1: %i32 = struct_access %self.param, element0

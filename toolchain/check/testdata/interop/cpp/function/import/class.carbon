@@ -767,6 +767,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_import_non_copyable_param_type.carbon = $fail_import_non_copyable_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -802,6 +804,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_non_copyable_param.call: init %empty_tuple.type = call imports.%foo_non_copyable_param.decl(%c.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pass_move_only_param_temporary.carbon = $pass_move_only_param_temporary
 // CHECK:STDOUT:
@@ -856,6 +860,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_single_data_member_value_param_type.carbon = $import_definition_single_data_member_value_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -895,6 +901,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_multiple_data_members_value_param_type.carbon = $import_definition_multiple_data_members_value_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -933,6 +941,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_multiple_members_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_multiple_members_param__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_in_namespace_value_param_type.carbon = $import_definition_in_namespace_value_param_type
 // CHECK:STDOUT:
@@ -1012,6 +1022,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_in_relative_namespace_value_param_type.carbon = $import_definition_in_relative_namespace_value_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1059,6 +1071,8 @@ fn F() {
 // CHECK:STDOUT:   %foo__carbon_thunk.call: init %empty_tuple.type = call imports.%foo__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_in_outer_definition.carbon = $import_definition_in_outer_definition
 // CHECK:STDOUT:
@@ -1134,6 +1148,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_and_static_method_call_before.carbon = $import_definition_and_static_method_call_before
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1182,6 +1198,8 @@ fn F() {
 // CHECK:STDOUT:   %foo_static_method_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_static_method_param__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_and_static_method_call_after.carbon = $import_definition_and_static_method_call_after
 // CHECK:STDOUT:
@@ -1232,12 +1250,14 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_decl_pointer_param_type.carbon = $import_decl_pointer_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DeclPointerParamClass: type = class_type @DeclPointerParamClass [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %DeclPointerParamClass [concrete]
+// CHECK:STDOUT:   %ptr.17d: type = ptr_type %DeclPointerParamClass [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_decl_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_param.cpp_overload_set.value: %foo_decl_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_param.cpp_overload_set [concrete]
@@ -1260,21 +1280,23 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%c.param: %ptr) {
+// CHECK:STDOUT: fn @F(%c.param: %ptr.17d) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_param.ref: %foo_decl_pointer_param.cpp_overload_set.type = name_ref foo_decl_pointer_param, imports.%foo_decl_pointer_param.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %c.ref: %ptr = name_ref c, %c
+// CHECK:STDOUT:   %c.ref: %ptr.17d = name_ref c, %c
 // CHECK:STDOUT:   %foo_decl_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_decl_pointer_param__carbon_thunk.decl(%c.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_pointer_param_type.carbon = $import_definition_pointer_param_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DefPointerParamClass: type = class_type @DefPointerParamClass [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %DefPointerParamClass [concrete]
+// CHECK:STDOUT:   %ptr.909: type = ptr_type %DefPointerParamClass [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_def_pointer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_param.cpp_overload_set.value: %foo_def_pointer_param.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_param.cpp_overload_set [concrete]
@@ -1297,14 +1319,16 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%c.param: %ptr) {
+// CHECK:STDOUT: fn @F(%c.param: %ptr.909) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc8: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_param.ref: %foo_def_pointer_param.cpp_overload_set.type = name_ref foo_def_pointer_param, imports.%foo_def_pointer_param.cpp_overload_set.value [concrete = constants.%foo_def_pointer_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %c.ref: %ptr = name_ref c, %c
+// CHECK:STDOUT:   %c.ref: %ptr.909 = name_ref c, %c
 // CHECK:STDOUT:   %foo_def_pointer_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_def_pointer_param__carbon_thunk.decl(%c.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_value_return_type.carbon = $import_definition_value_return_type
 // CHECK:STDOUT:
@@ -1351,7 +1375,7 @@ fn F() {
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.type: type = cpp_overload_set_type @foo_decl_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_return.cpp_overload_set.value: %foo_decl_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_decl_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DeclPointerReturnClass: type = class_type @DeclPointerReturnClass [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %DeclPointerReturnClass [concrete]
+// CHECK:STDOUT:   %ptr.233: type = ptr_type %DeclPointerReturnClass [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.type: type = fn_type @foo_decl_pointer_return__carbon_thunk [concrete]
 // CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk: %foo_decl_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -1373,9 +1397,11 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_decl_pointer_return.ref: %foo_decl_pointer_return.cpp_overload_set.type = name_ref foo_decl_pointer_return, imports.%foo_decl_pointer_return.cpp_overload_set.value [concrete = constants.%foo_decl_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_decl_pointer_return__carbon_thunk.decl()
+// CHECK:STDOUT:   %foo_decl_pointer_return__carbon_thunk.call: init %ptr.233 = call imports.%foo_decl_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %ptr.233) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- import_definition_pointer_return_type.carbon = $import_definition_pointer_return_type
 // CHECK:STDOUT:
@@ -1384,7 +1410,7 @@ fn F() {
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.type: type = cpp_overload_set_type @foo_def_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_return.cpp_overload_set.value: %foo_def_pointer_return.cpp_overload_set.type = cpp_overload_set_value @foo_def_pointer_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %DefPointerReturnClass: type = class_type @DefPointerReturnClass [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %DefPointerReturnClass [concrete]
+// CHECK:STDOUT:   %ptr.a26: type = ptr_type %DefPointerReturnClass [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.type: type = fn_type @foo_def_pointer_return__carbon_thunk [concrete]
 // CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk: %foo_def_pointer_return__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -1406,7 +1432,9 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_def_pointer_return.ref: %foo_def_pointer_return.cpp_overload_set.type = name_ref foo_def_pointer_return, imports.%foo_def_pointer_return.cpp_overload_set.value [concrete = constants.%foo_def_pointer_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.call: init %ptr = call imports.%foo_def_pointer_return__carbon_thunk.decl()
+// CHECK:STDOUT:   %foo_def_pointer_return__carbon_thunk.call: init %ptr.a26 = call imports.%foo_def_pointer_return__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %ptr.a26) = "no_op";
 // CHECK:STDOUT:

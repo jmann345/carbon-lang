@@ -200,6 +200,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %return.patt.809: %pattern_type.2d5 = return_slot_pattern %return.param_patt.73d, %P.e16 [symbolic]
 // CHECK:STDOUT:   %P.Both.type.835: type = fn_type @P.Both, @P(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %P.Both.e3c: %P.Both.type.835 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %require_complete.27e: <witness> = require_complete_type %P.e16 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
@@ -552,6 +553,12 @@ fn Call() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_1.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_19.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_19.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_19.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @P(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc4_11.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc4_11.1 => constants.%T.d9f
@@ -672,6 +679,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %.9275: type = custom_layout_type {size=0, align=0, .Both@0: %tuple.type.39d} [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %P.e16: type = class_type @P, @P(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %uninit.01b: %.9275 = uninitialized_value [symbolic]
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
@@ -805,6 +813,12 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   return %.loc17
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- imported_global_constant.carbon = $imported_global_constant
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -825,6 +839,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %.9275: type = custom_layout_type {size=0, align=0, .Both@0: %tuple.type.39d} [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %P.e16: type = class_type @P, @P(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %uninit.01b: %.9275 = uninitialized_value [symbolic]
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
@@ -957,6 +972,12 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   return %.loc14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- by_value_param.carbon = $by_value_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -992,6 +1013,7 @@ fn Call() -> i32 {
 // CHECK:STDOUT:   %return.patt.809: %pattern_type.2d5 = return_slot_pattern %return.param_patt.73d, %P.e16 [symbolic]
 // CHECK:STDOUT:   %P.Both.type.835: type = fn_type @P.Both, @P(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %P.Both.e3c: %P.Both.type.835 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %require_complete.27e: <witness> = require_complete_type %P.e16 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
@@ -1348,6 +1370,12 @@ fn Call() -> i32 {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_1.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_1.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_19.3(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:

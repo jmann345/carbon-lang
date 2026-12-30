@@ -79,7 +79,7 @@ fn G() {
 // CHECK:STDOUT:   %.be5: %empty_tuple.type = splice_inst @F.%.loc8_24.11 [template]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %pattern_type.fa7: type = pattern_type %X [concrete]
 // CHECK:STDOUT:   %x.param_patt.468: %pattern_type.fa7 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.af8: %pattern_type.fa7 = wrapper_binding_pattern x, %x.param_patt.468 [concrete]
@@ -276,14 +276,14 @@ fn G() {
 // CHECK:STDOUT:   %x.patt.loc7_23.2 => constants.%x.patt.af8
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc7 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc7 => constants.%complete_type.357
 // CHECK:STDOUT:   %.loc8_23.2 => constants.%X
 // CHECK:STDOUT:   %.loc8_24.6 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc8_24.7 => type
 // CHECK:STDOUT:   %.loc8_24.8 => constants.%S
 // CHECK:STDOUT:   %.loc8_24.9 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc8_24.10 => constants.%S
-// CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.357
 // CHECK:STDOUT:   %pattern_type.loc8 => constants.%pattern_type.981
 // CHECK:STDOUT:   %v.patt.loc8_15.2 => constants.%v.patt.5fa
 // CHECK:STDOUT:   %v.var_patt.loc8_3.2 => constants.%v.var_patt.e69

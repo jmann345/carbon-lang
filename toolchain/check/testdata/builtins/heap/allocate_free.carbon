@@ -107,6 +107,11 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   %MaybeUnformed.generic: %MaybeUnformed.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %Alloc.type: type = fn_type @Alloc [concrete]
 // CHECK:STDOUT:   %Alloc: %Alloc.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Free.type: type = fn_type @Free [concrete]
@@ -115,12 +120,12 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %pattern_type.7dc: type = pattern_type %ptr.a17 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb: type = fn_type @SubobjectDestroy.WithSelf.Op.loc8 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f2: %SubobjectDestroy.WithSelf.Op.type.2cb = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.d60: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.22f: %SubobjectDestroy.type = facet_value %ptr.a17, (%custom_witness.d60) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc8 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.1: %SubobjectDestroy.WithSelf.Op.type.2cb159.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.22f: %SubobjectDestroy.type = facet_value %ptr.a17, (%custom_witness.d60edf.1) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.22a: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.22f) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.1b3: %Destroy.type = facet_value %ptr.a17, (%custom_witness.d60, %DestroyImpl.impl_witness.22a) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.1b3: %Destroy.type = facet_value %ptr.a17, (%custom_witness.d60edf.1, %DestroyImpl.impl_witness.22a) [concrete]
 // CHECK:STDOUT:   %MaybeUnformed.105: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.1b3) [concrete]
 // CHECK:STDOUT:   %.4c6: Core.Form = init_form %MaybeUnformed.105 [concrete]
 // CHECK:STDOUT:   %pattern_type.d1f: type = pattern_type %MaybeUnformed.105 [concrete]
@@ -140,13 +145,19 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .MaybeUnformed = %Core.MaybeUnformed
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.MaybeUnformed: %MaybeUnformed.type = import_ref Core//prelude/types/maybe_unformed, MaybeUnformed, loaded [concrete = constants.%MaybeUnformed.generic]
-// CHECK:STDOUT:   %Core.import_ref.91e = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.91e), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -160,7 +171,7 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:     %MaybeUnformed.ref: %MaybeUnformed.type = name_ref MaybeUnformed, imports.%Core.MaybeUnformed [concrete = constants.%MaybeUnformed.generic]
 // CHECK:STDOUT:     %i32.loc8: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %ptr: type = ptr_type %i32.loc8 [concrete = constants.%ptr.a17]
-// CHECK:STDOUT:     %Destroy.facet: %Destroy.type = facet_value %ptr, (constants.%custom_witness.d60, constants.%DestroyImpl.impl_witness.22a) [concrete = constants.%Destroy.facet.1b3]
+// CHECK:STDOUT:     %Destroy.facet: %Destroy.type = facet_value %ptr, (constants.%custom_witness.d60edf.1, constants.%DestroyImpl.impl_witness.22a) [concrete = constants.%Destroy.facet.1b3]
 // CHECK:STDOUT:     %.loc8_40.1: %Destroy.type = converted %ptr, %Destroy.facet [concrete = constants.%Destroy.facet.1b3]
 // CHECK:STDOUT:     %MaybeUnformed: type = class_type @MaybeUnformed, @MaybeUnformed(constants.%Destroy.facet.1b3) [concrete = constants.%MaybeUnformed.105]
 // CHECK:STDOUT:     %.loc8_40.2: Core.Form = init_form %MaybeUnformed [concrete = constants.%.4c6]
@@ -203,4 +214,6 @@ fn Bad[T: type](p: T*) -> i32 = "heap.free";
 // CHECK:STDOUT:   %Free.call: init %empty_tuple.type = call %Free.specific_fn(%p.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

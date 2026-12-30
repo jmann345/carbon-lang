@@ -109,8 +109,8 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 0, template [template]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 0, template [template]
 // CHECK:STDOUT:   %Cell: type = class_type @Cell [concrete]
-// CHECK:STDOUT:   %const: type = const_type %Cell [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.ab5: type = const_type %Cell [concrete]
+// CHECK:STDOUT:   %ptr.c25: type = ptr_type %const.ab5 [concrete]
 // CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %U [template]
 // CHECK:STDOUT:   %src.param_patt.531: %pattern_type.e68 = value_param_pattern [template]
 // CHECK:STDOUT:   %src.patt.609: %pattern_type.e68 = wrapper_binding_pattern src, %src.param_patt.531 [template]
@@ -130,10 +130,10 @@ fn F(c: const Cpp.Cell*, d: Cpp.Cell*) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%c.param: %ptr, %src.param: @F.%U.loc14_16.1 (%U)) {
+// CHECK:STDOUT:   fn(%c.param: %ptr.c25, %src.param: @F.%U.loc14_16.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %c.ref: %ptr = name_ref c, %c
-// CHECK:STDOUT:     %.loc22: ref %const = deref %c.ref
+// CHECK:STDOUT:     %c.ref: %ptr.c25 = name_ref c, %c
+// CHECK:STDOUT:     %.loc22: ref %const.ab5 = deref %c.ref
 // CHECK:STDOUT:     %src.ref: @F.%U.loc14_16.1 (%U) = name_ref src, %src
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }

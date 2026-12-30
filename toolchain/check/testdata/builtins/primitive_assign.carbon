@@ -121,12 +121,12 @@ fn ThreeParams(ref a: i32, b: i32, c: i32) = "primitive_assign";
 // CHECK:STDOUT:   %AssignInt: %AssignInt.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AssignBool.type: type = fn_type @AssignBool [concrete]
 // CHECK:STDOUT:   %AssignBool: %AssignBool.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %AssignPointer.type: type = fn_type @AssignPointer [concrete]
 // CHECK:STDOUT:   %AssignPointer: %AssignPointer.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Call(%n.param: ref %i32, %m.param: %i32, %b.param: ref bool, %c.param: bool, %p.param: ref %ptr, %q.param: %ptr) {
+// CHECK:STDOUT: fn @Call(%n.param: ref %i32, %m.param: %i32, %b.param: ref bool, %c.param: bool, %p.param: ref %ptr.a17, %q.param: %ptr.a17) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %AssignInt.ref: %AssignInt.type = name_ref AssignInt, file.%AssignInt.decl [concrete = constants.%AssignInt]
 // CHECK:STDOUT:   %n.ref: ref %i32 = name_ref n, %n
@@ -139,10 +139,12 @@ fn ThreeParams(ref a: i32, b: i32, c: i32) = "primitive_assign";
 // CHECK:STDOUT:   %c.ref: bool = name_ref c, %c
 // CHECK:STDOUT:   %AssignBool.call: init %empty_tuple.type = call %AssignBool.ref(%b.ref, %c.ref)
 // CHECK:STDOUT:   %AssignPointer.ref: %AssignPointer.type = name_ref AssignPointer, file.%AssignPointer.decl [concrete = constants.%AssignPointer]
-// CHECK:STDOUT:   %p.ref: ref %ptr = name_ref p, %p
-// CHECK:STDOUT:   %.loc12: %ptr = ref_tag %p.ref
-// CHECK:STDOUT:   %q.ref: %ptr = name_ref q, %q
+// CHECK:STDOUT:   %p.ref: ref %ptr.a17 = name_ref p, %p
+// CHECK:STDOUT:   %.loc12: %ptr.a17 = ref_tag %p.ref
+// CHECK:STDOUT:   %q.ref: %ptr.a17 = name_ref q, %q
 // CHECK:STDOUT:   %AssignPointer.call: init %empty_tuple.type = call %AssignPointer.ref(%p.ref, %q.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

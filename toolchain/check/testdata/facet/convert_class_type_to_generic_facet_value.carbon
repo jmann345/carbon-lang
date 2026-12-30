@@ -81,7 +81,7 @@ fn G() {
 // CHECK:STDOUT:   %assoc0.13e: %Generic.assoc_type.fb6 = assoc_entity element0, @Generic.WithSelf.%Generic.WithSelf.F.decl [symbolic]
 // CHECK:STDOUT:   %GenericParam: type = class_type @GenericParam [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %ImplsGeneric: type = class_type @ImplsGeneric [concrete]
 // CHECK:STDOUT:   %Generic.type.d4b: type = facet_type <@Generic, @Generic(%GenericParam)> [concrete]
 // CHECK:STDOUT:   %.f1b: <witness> = impl_self_witness %ImplsGeneric, @Generic, @Generic(%GenericParam) [symbolic_self]
@@ -96,9 +96,9 @@ fn G() {
 // CHECK:STDOUT:   %Generic.facet: %Generic.type.d4b = facet_value %ImplsGeneric, (%Generic.impl_witness) [concrete]
 // CHECK:STDOUT:   %Generic.WithSelf.F.type.be2: type = fn_type @Generic.WithSelf.F, @Generic.WithSelf(%GenericParam, %Generic.facet) [concrete]
 // CHECK:STDOUT:   %Generic.WithSelf.F.1fb: %Generic.WithSelf.F.type.be2 = struct_value () [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Generic.type.786ffd.2: type = facet_type <@Generic, @Generic(%T)> [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %Generic.type.786ffd.2: type = facet_type <@Generic, @Generic(%T.d9f)> [symbolic]
 // CHECK:STDOUT:   %pattern_type.4d6: type = pattern_type %Generic.type.786ffd.2 [symbolic]
 // CHECK:STDOUT:   %U.patt.995588.1: %pattern_type.4d6 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U.0409f1.1: %Generic.type.786ffd.2 = symbolic_binding U, 1 [symbolic]
@@ -109,11 +109,14 @@ fn G() {
 // CHECK:STDOUT:   %pattern_type.f6e: type = pattern_type %Generic.type.d4b [concrete]
 // CHECK:STDOUT:   %U.patt.c252b7.1: %pattern_type.f6e = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %CallGenericMethod.specific_fn.14f: <specific function> = specific_function %CallGenericMethod, @CallGenericMethod(%GenericParam, %Generic.facet) [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %U.patt.995588.2: %pattern_type.4d6 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U.0409f1.2: %Generic.type.786ffd.2 = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %PassThroughToGenericMethod.type: type = fn_type @PassThroughToGenericMethod [concrete]
 // CHECK:STDOUT:   %PassThroughToGenericMethod: %PassThroughToGenericMethod.type = struct_value () [concrete]
-// CHECK:STDOUT:   %CallGenericMethod.specific_fn.871: <specific function> = specific_function %CallGenericMethod, @CallGenericMethod(%T, %U.0409f1.2) [symbolic]
+// CHECK:STDOUT:   %CallGenericMethod.specific_fn.871: <specific function> = specific_function %CallGenericMethod, @CallGenericMethod(%T.d9f, %U.0409f1.2) [symbolic]
 // CHECK:STDOUT:   %H.type: type = fn_type @H [concrete]
 // CHECK:STDOUT:   %H: %H.type = struct_value () [concrete]
 // CHECK:STDOUT:   %U.patt.c252b7.2: %pattern_type.f6e = symbolic_binding_pattern U, 1 [symbolic]
@@ -122,9 +125,15 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -158,37 +167,37 @@ fn G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc11: <witness> = impl_self_witness @ImplsGeneric.as.Generic.impl.%ImplsGeneric.ref, @Generic, @Generic(constants.%GenericParam) [symbolic_self = constants.%.f1b]
 // CHECK:STDOUT:   %CallGenericMethod.decl: %CallGenericMethod.type = fn_decl @CallGenericMethod [concrete = constants.%CallGenericMethod] {
-// CHECK:STDOUT:     %T.patt.loc15_31.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_31.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc15_31.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_31.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %U.patt.loc15_55.1: @CallGenericMethod.%pattern_type (%pattern_type.4d6) = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc15_55.2 (constants.%U.patt.995588.1)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc15_33.1: type = splice_block %.loc15_33.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc15_31: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc15_33.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc15_31.2: type = symbolic_binding T, 0 [symbolic = %T.loc15_31.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc15_31.2: type = symbolic_binding T, 0 [symbolic = %T.loc15_31.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %.loc15_66: type = splice_block %Generic.type.loc15_66.2 [symbolic = %Generic.type.loc15_66.1 (constants.%Generic.type.786ffd.2)] {
 // CHECK:STDOUT:       %.Self.frozen.loc15_55: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Generic.ref: %Generic.type.30d = name_ref Generic, file.%Generic.decl [concrete = constants.%Generic.generic]
-// CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc15_31.2 [symbolic = %T.loc15_31.1 (constants.%T)]
-// CHECK:STDOUT:       %Generic.type.loc15_66.2: type = facet_type <@Generic, @Generic(constants.%T)> [symbolic = %Generic.type.loc15_66.1 (constants.%Generic.type.786ffd.2)]
+// CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc15_31.2 [symbolic = %T.loc15_31.1 (constants.%T.d9f)]
+// CHECK:STDOUT:       %Generic.type.loc15_66.2: type = facet_type <@Generic, @Generic(constants.%T.d9f)> [symbolic = %Generic.type.loc15_66.1 (constants.%Generic.type.786ffd.2)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %U.loc15_55.2: @CallGenericMethod.%Generic.type.loc15_66.1 (%Generic.type.786ffd.2) = symbolic_binding U, 1 [symbolic = %U.loc15_55.1 (constants.%U.0409f1.1)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {} {}
 // CHECK:STDOUT:   %PassThroughToGenericMethod.decl: %PassThroughToGenericMethod.type = fn_decl @PassThroughToGenericMethod [concrete = constants.%PassThroughToGenericMethod] {
-// CHECK:STDOUT:     %T.patt.loc21_40.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc21_40.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc21_40.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc21_40.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %U.patt.loc21_57.1: @PassThroughToGenericMethod.%pattern_type (%pattern_type.4d6) = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_57.2 (constants.%U.patt.995588.2)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc21_42.1: type = splice_block %.loc21_42.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc21_40: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc21_42.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc21_40.2: type = symbolic_binding T, 0 [symbolic = %T.loc21_40.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc21_40.2: type = symbolic_binding T, 0 [symbolic = %T.loc21_40.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %.loc21_68: type = splice_block %Generic.type.loc21_68.2 [symbolic = %Generic.type.loc21_68.1 (constants.%Generic.type.786ffd.2)] {
 // CHECK:STDOUT:       %.Self.frozen.loc21_57: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Generic.ref: %Generic.type.30d = name_ref Generic, file.%Generic.decl [concrete = constants.%Generic.generic]
-// CHECK:STDOUT:       %T.ref.loc21: type = name_ref T, %T.loc21_40.2 [symbolic = %T.loc21_40.1 (constants.%T)]
-// CHECK:STDOUT:       %Generic.type.loc21_68.2: type = facet_type <@Generic, @Generic(constants.%T)> [symbolic = %Generic.type.loc21_68.1 (constants.%Generic.type.786ffd.2)]
+// CHECK:STDOUT:       %T.ref.loc21: type = name_ref T, %T.loc21_40.2 [symbolic = %T.loc21_40.1 (constants.%T.d9f)]
+// CHECK:STDOUT:       %Generic.type.loc21_68.2: type = facet_type <@Generic, @Generic(constants.%T.d9f)> [symbolic = %Generic.type.loc21_68.1 (constants.%Generic.type.786ffd.2)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %U.loc21_57.2: @PassThroughToGenericMethod.%Generic.type.loc21_68.1 (%Generic.type.786ffd.2) = symbolic_binding U, 1 [symbolic = %U.loc21_57.1 (constants.%U.0409f1.2)]
 // CHECK:STDOUT:   }
@@ -232,7 +241,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @GenericParam {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -240,7 +249,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @ImplsGeneric {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -257,8 +266,8 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @CallGenericMethod(%T.loc15_31.2: type, %U.loc15_55.2: @CallGenericMethod.%Generic.type.loc15_66.1 (%Generic.type.786ffd.2)) {
-// CHECK:STDOUT:   %T.patt.loc15_31.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_31.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc15_31.1: type = symbolic_binding T, 0 [symbolic = %T.loc15_31.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc15_31.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_31.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc15_31.1: type = symbolic_binding T, 0 [symbolic = %T.loc15_31.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   %Generic.type.loc15_66.1: type = facet_type <@Generic, @Generic(%T.loc15_31.1)> [symbolic = %Generic.type.loc15_66.1 (constants.%Generic.type.786ffd.2)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Generic.type.loc15_66.1 [symbolic = %pattern_type (constants.%pattern_type.4d6)]
 // CHECK:STDOUT:   %U.patt.loc15_55.2: @CallGenericMethod.%pattern_type (%pattern_type.4d6) = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc15_55.2 (constants.%U.patt.995588.1)]
@@ -284,9 +293,11 @@ fn G() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @PassThroughToGenericMethod(%T.loc21_40.2: type, %U.loc21_57.2: @PassThroughToGenericMethod.%Generic.type.loc21_68.1 (%Generic.type.786ffd.2)) {
-// CHECK:STDOUT:   %T.patt.loc21_40.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc21_40.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc21_40.1: type = symbolic_binding T, 0 [symbolic = %T.loc21_40.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc21_40.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc21_40.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc21_40.1: type = symbolic_binding T, 0 [symbolic = %T.loc21_40.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   %Generic.type.loc21_68.1: type = facet_type <@Generic, @Generic(%T.loc21_40.1)> [symbolic = %Generic.type.loc21_68.1 (constants.%Generic.type.786ffd.2)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Generic.type.loc21_68.1 [symbolic = %pattern_type (constants.%pattern_type.4d6)]
 // CHECK:STDOUT:   %U.patt.loc21_57.2: @PassThroughToGenericMethod.%pattern_type (%pattern_type.4d6) = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_57.2 (constants.%U.patt.995588.2)]
@@ -298,9 +309,9 @@ fn G() {
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %CallGenericMethod.ref: %CallGenericMethod.type = name_ref CallGenericMethod, file.%CallGenericMethod.decl [concrete = constants.%CallGenericMethod]
-// CHECK:STDOUT:     %T.ref.loc22: type = name_ref T, %T.loc21_40.2 [symbolic = %T.loc21_40.1 (constants.%T)]
+// CHECK:STDOUT:     %T.ref.loc22: type = name_ref T, %T.loc21_40.2 [symbolic = %T.loc21_40.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %U.ref: @PassThroughToGenericMethod.%Generic.type.loc21_68.1 (%Generic.type.786ffd.2) = name_ref U, %U.loc21_57.2 [symbolic = %U.loc21_57.1 (constants.%U.0409f1.2)]
-// CHECK:STDOUT:     %CallGenericMethod.specific_fn.loc22_3.1: <specific function> = specific_function %CallGenericMethod.ref, @CallGenericMethod(constants.%T, constants.%U.0409f1.2) [symbolic = %CallGenericMethod.specific_fn.loc22_3.2 (constants.%CallGenericMethod.specific_fn.871)]
+// CHECK:STDOUT:     %CallGenericMethod.specific_fn.loc22_3.1: <specific function> = specific_function %CallGenericMethod.ref, @CallGenericMethod(constants.%T.d9f, constants.%U.0409f1.2) [symbolic = %CallGenericMethod.specific_fn.loc22_3.2 (constants.%CallGenericMethod.specific_fn.871)]
 // CHECK:STDOUT:     %CallGenericMethod.call: init %empty_tuple.type = call %CallGenericMethod.specific_fn.loc22_3.1()
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -360,14 +371,14 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Generic.WithSelf.F(constants.%GenericParam, constants.%Generic.facet) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Generic(constants.%T) {
+// CHECK:STDOUT: specific @Generic(constants.%T.d9f) {
 // CHECK:STDOUT:   %Scalar.patt.loc4_25.2 => constants.%Scalar.patt
-// CHECK:STDOUT:   %Scalar.loc4_25.1 => constants.%T
+// CHECK:STDOUT:   %Scalar.loc4_25.1 => constants.%T.d9f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @CallGenericMethod(constants.%T, constants.%U.0409f1.1) {
-// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc15_31.1 => constants.%T
+// CHECK:STDOUT: specific @CallGenericMethod(constants.%T.d9f, constants.%U.0409f1.1) {
+// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc15_31.1 => constants.%T.d9f
 // CHECK:STDOUT:   %Generic.type.loc15_66.1 => constants.%Generic.type.786ffd.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4d6
 // CHECK:STDOUT:   %U.patt.loc15_55.2 => constants.%U.patt.995588.1
@@ -375,7 +386,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @CallGenericMethod(constants.%GenericParam, constants.%Generic.facet) {
-// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc15_31.1 => constants.%GenericParam
 // CHECK:STDOUT:   %Generic.type.loc15_66.1 => constants.%Generic.type.d4b
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f6e
@@ -385,18 +396,18 @@ fn G() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @PassThroughToGenericMethod(constants.%T, constants.%U.0409f1.2) {
-// CHECK:STDOUT:   %T.patt.loc21_40.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc21_40.1 => constants.%T
+// CHECK:STDOUT: specific @PassThroughToGenericMethod(constants.%T.d9f, constants.%U.0409f1.2) {
+// CHECK:STDOUT:   %T.patt.loc21_40.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc21_40.1 => constants.%T.d9f
 // CHECK:STDOUT:   %Generic.type.loc21_68.1 => constants.%Generic.type.786ffd.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4d6
 // CHECK:STDOUT:   %U.patt.loc21_57.2 => constants.%U.patt.995588.2
 // CHECK:STDOUT:   %U.loc21_57.1 => constants.%U.0409f1.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @CallGenericMethod(constants.%T, constants.%U.0409f1.2) {
-// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc15_31.1 => constants.%T
+// CHECK:STDOUT: specific @CallGenericMethod(constants.%T.d9f, constants.%U.0409f1.2) {
+// CHECK:STDOUT:   %T.patt.loc15_31.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc15_31.1 => constants.%T.d9f
 // CHECK:STDOUT:   %Generic.type.loc15_66.1 => constants.%Generic.type.786ffd.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4d6
 // CHECK:STDOUT:   %U.patt.loc15_55.2 => constants.%U.patt.995588.1
@@ -406,7 +417,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @PassThroughToGenericMethod(constants.%GenericParam, constants.%Generic.facet) {
-// CHECK:STDOUT:   %T.patt.loc21_40.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc21_40.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc21_40.1 => constants.%GenericParam
 // CHECK:STDOUT:   %Generic.type.loc21_68.1 => constants.%Generic.type.d4b
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f6e
@@ -436,7 +447,7 @@ fn G() {
 // CHECK:STDOUT:   %assoc0.13e: %Generic.assoc_type.fb6 = assoc_entity element0, @Generic.WithSelf.%Generic.WithSelf.F.decl [symbolic]
 // CHECK:STDOUT:   %GenericParam: type = class_type @GenericParam [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %ImplsGeneric: type = class_type @ImplsGeneric [concrete]
 // CHECK:STDOUT:   %Generic.type.d4b: type = facet_type <@Generic, @Generic(%GenericParam)> [concrete]
 // CHECK:STDOUT:   %.f1b: <witness> = impl_self_witness %ImplsGeneric, @Generic, @Generic(%GenericParam) [symbolic_self]
@@ -582,7 +593,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @GenericParam {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -590,7 +601,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @ImplsGeneric {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -644,7 +655,9 @@ fn G() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %GenericParam) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_53(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_38(%self.param: ref %GenericParam) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Generic(constants.%Scalar) {
 // CHECK:STDOUT:   %Scalar.patt.loc4_25.2 => constants.%Scalar.patt
@@ -717,6 +730,6 @@ fn G() {
 // CHECK:STDOUT:   %t.patt.loc15_69.2 => constants.%t.patt.89c
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

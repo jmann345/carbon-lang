@@ -95,9 +95,9 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.std::__1::span", align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %s, ptr %s.addr, align 8, !tbaa !75
-// CHECK:STDOUT:   %0 = load ptr, ptr %s.addr, align 8, !tbaa !75
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !82
+// CHECK:STDOUT:   store ptr %s, ptr %s.addr, align 8, !tbaa !83
+// CHECK:STDOUT:   %0 = load ptr, ptr %s.addr, align 8, !tbaa !83
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %0, i64 16, i1 false), !tbaa.struct !90
 // CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8
 // CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 8
@@ -151,8 +151,8 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !84
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !84
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !92
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !92
 // CHECK:STDOUT:   %call = invoke { ptr, i64 } @_Z7Producev()
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -200,9 +200,14 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_CConvert.Slice.bb44557d40faee25.Core:ImplicitAs.3eb0d0d465926eb9.Core.3fa9c6de9f27f94e"(ptr sret({ ptr, i64 }) %return, ptr %self) #0 !dbg !29 {
+// CHECK:STDOUT:   %temp = alloca ptr, align 8, !dbg !34
 // CHECK:STDOUT:   %1 = call ptr @_CData.Slice.Core.3fa9c6de9f27f94e(ptr %self), !dbg !34
-// CHECK:STDOUT:   %2 = call i64 @_CSize.Slice.Core.3fa9c6de9f27f94e(ptr %self), !dbg !35
-// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.6847e608ef688165(ptr %return, ptr %1, i64 %2), !dbg !38
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !34
+// CHECK:STDOUT:   store ptr %1, ptr %temp, align 8, !dbg !34
+// CHECK:STDOUT:   %2 = load ptr, ptr %temp, align 8, !dbg !34
+// CHECK:STDOUT:   %3 = call i64 @_CSize.Slice.Core.3fa9c6de9f27f94e(ptr %self), !dbg !35
+// CHECK:STDOUT:   call void @_CUnsafeMake.Slice.Core.6847e608ef688165(ptr %return, ptr %2, i64 %3), !dbg !38
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7acbde085111086b(ptr %temp), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -227,6 +232,11 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:   %size1 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !68
 // CHECK:STDOUT:   store i64 %size, ptr %size1, align 8, !dbg !68
 // CHECK:STDOUT:   ret void, !dbg !69
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7acbde085111086b(ptr %t) #0 !dbg !72 {
+// CHECK:STDOUT:   ret void, !dbg !77
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z7ConsumeNSt3__14spanIKiLm18446744073709551615EEE(ptr, i64) #3
@@ -271,8 +281,8 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: attributes #7 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!86, !87, !88, !89, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!91}
+// CHECK:STDOUT: !llvm.module.flags = !{!94, !95, !96, !97, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!99}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -323,23 +333,28 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: !68 = !DILocation(line: 32, column: 12, scope: !59)
 // CHECK:STDOUT: !69 = !DILocation(line: 32, column: 5, scope: !59)
 // CHECK:STDOUT: !70 = !{!60, !61}
-// CHECK:STDOUT: !71 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !72 = !{!"omnipotent char", !71, i64 0}
-// CHECK:STDOUT: !73 = !{!"any pointer", !72, i64 0}
-// CHECK:STDOUT: !74 = !{!"p1 _ZTSNSt3__14spanIKiLm18446744073709551615EEE", !73, i64 0}
-// CHECK:STDOUT: !75 = !{!74, !74, i64 0}
-// CHECK:STDOUT: !76 = !{!"int", !72, i64 0}
-// CHECK:STDOUT: !77 = !{!"p1 int", !73, i64 0}
-// CHECK:STDOUT: !78 = !{!"long", !72, i64 0}
-// CHECK:STDOUT: !80 = !{!77, !77, i64 0}
-// CHECK:STDOUT: !81 = !{!78, !78, i64 0}
-// CHECK:STDOUT: !82 = !{i64 0, i64 8, !80, i64 8, i64 8, !81}
-// CHECK:STDOUT: !83 = !{!"p1 _ZTSNSt3__14spanIiLm18446744073709551615EEE", !73, i64 0}
-// CHECK:STDOUT: !84 = !{!83, !83, i64 0}
-// CHECK:STDOUT: !86 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !87 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !88 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !89 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !90 = !{!"__libc_errno", !76, i64 0}
-// CHECK:STDOUT: !91 = !{!90, !76, i64 0}
+// CHECK:STDOUT: !71 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7acbde085111086b", scope: null, file: !71, line: 32, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !78)
+// CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !8)
+// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 1, scope: !72)
+// CHECK:STDOUT: !78 = !{!73}
+// CHECK:STDOUT: !79 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !80 = !{!"omnipotent char", !79, i64 0}
+// CHECK:STDOUT: !81 = !{!"any pointer", !80, i64 0}
+// CHECK:STDOUT: !82 = !{!"p1 _ZTSNSt3__14spanIKiLm18446744073709551615EEE", !81, i64 0}
+// CHECK:STDOUT: !83 = !{!82, !82, i64 0}
+// CHECK:STDOUT: !84 = !{!"int", !80, i64 0}
+// CHECK:STDOUT: !85 = !{!"p1 int", !81, i64 0}
+// CHECK:STDOUT: !86 = !{!"long", !80, i64 0}
+// CHECK:STDOUT: !88 = !{!85, !85, i64 0}
+// CHECK:STDOUT: !89 = !{!86, !86, i64 0}
+// CHECK:STDOUT: !90 = !{i64 0, i64 8, !88, i64 8, i64 8, !89}
+// CHECK:STDOUT: !91 = !{!"p1 _ZTSNSt3__14spanIiLm18446744073709551615EEE", !81, i64 0}
+// CHECK:STDOUT: !92 = !{!91, !91, i64 0}
+// CHECK:STDOUT: !94 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !95 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !96 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !97 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !98 = !{!"__libc_errno", !84, i64 0}
+// CHECK:STDOUT: !99 = !{!98, !84, i64 0}
 // CHECK:STDOUT:

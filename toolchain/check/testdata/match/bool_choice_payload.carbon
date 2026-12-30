@@ -61,6 +61,7 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT:   %return.patt.41d: %pattern_type.c16 = return_slot_pattern %return.param_patt.b76, %Wrap [concrete]
 // CHECK:STDOUT:   %Wrap.Tag.type: type = fn_type @Wrap.Tag [concrete]
 // CHECK:STDOUT:   %Wrap.Tag: %Wrap.Tag.type = struct_value () [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -424,4 +425,10 @@ fn F(w: Wrap) -> i32 {
 // CHECK:STDOUT: !match.case.else.loc34:
 // CHECK:STDOUT:   br !match.case.then.loc34
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32_21.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32_21.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:

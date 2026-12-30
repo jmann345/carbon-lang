@@ -489,8 +489,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %pattern_type.687: type = pattern_type %OrderedWith.type.e4079b.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.f74: %pattern_type.687 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.ead: %OrderedWith.type.e4079b.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ead [symbolic]
-// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.1ba: type = facet_access_type %T.ead [symbolic]
+// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type.1ba [symbolic]
 // CHECK:STDOUT:   %x.param_patt.229: %pattern_type.642f3f.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.f77: %pattern_type.642f3f.2 = wrapper_binding_pattern x, %x.param_patt.229 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
@@ -596,9 +596,9 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %impl.elem3.loc18_5.2: @OrderedWith.loc13.%.loc18_5.2 (%.9b6) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc18_5.2 (constants.%impl.elem3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc18_5.2: <specific function> = specific_impl_function %impl.elem3.loc18_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc13_17.1, %T.loc13_26.1) [symbolic = %specific_impl_fn.loc18_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type), %y.param: @OrderedWith.loc13.%U.loc13_17.1 (%U)) {
+// CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type.1ba), %y.param: @OrderedWith.loc13.%U.loc13_17.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref.loc15: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc15: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc15: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc15: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc15_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.a80, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
@@ -608,7 +608,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc15_5.1: <specific function> = specific_impl_function %impl.elem0.loc15_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc15_5.2 (constants.%specific_impl_fn.ba6)]
 // CHECK:STDOUT:     %bound_method.loc15_5.2: <bound method> = bound_method %x.ref.loc15, %specific_impl_fn.loc15_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Less.call: init bool = call %bound_method.loc15_5.2(%x.ref.loc15, %y.ref.loc15)
-// CHECK:STDOUT:     %x.ref.loc16: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc16: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc16: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc16: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc16_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.455, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
@@ -618,7 +618,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc16_5.1: <specific function> = specific_impl_function %impl.elem1.loc16_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc16_5.2 (constants.%specific_impl_fn.039)]
 // CHECK:STDOUT:     %bound_method.loc16_5.2: <bound method> = bound_method %x.ref.loc16, %specific_impl_fn.loc16_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.LessOrEquivalent.call: init bool = call %bound_method.loc16_5.2(%x.ref.loc16, %y.ref.loc16)
-// CHECK:STDOUT:     %x.ref.loc17: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc17: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc17: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc17: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc17_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.7c0, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
@@ -628,7 +628,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc17_5.1: <specific function> = specific_impl_function %impl.elem2.loc17_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc17_5.2 (constants.%specific_impl_fn.963)]
 // CHECK:STDOUT:     %bound_method.loc17_5.2: <bound method> = bound_method %x.ref.loc17, %specific_impl_fn.loc17_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Greater.call: init bool = call %bound_method.loc17_5.2(%x.ref.loc17, %y.ref.loc17)
-// CHECK:STDOUT:     %x.ref.loc18: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc18: @OrderedWith.loc13.%T.as_type.loc13_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc18: @OrderedWith.loc13.%U.loc13_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc18: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc13_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc18_5.1: @OrderedWith.loc13.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.67584, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
@@ -642,6 +642,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @OrderedWith.loc13(constants.%U, constants.%T.ead) {
 // CHECK:STDOUT:   %U.patt.loc13_17.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc13_17.1 => constants.%U
@@ -649,7 +651,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %pattern_type.loc13_26 => constants.%pattern_type.687
 // CHECK:STDOUT:   %T.patt.loc13_26.2 => constants.%T.patt.f74
 // CHECK:STDOUT:   %T.loc13_26.1 => constants.%T.ead
-// CHECK:STDOUT:   %T.as_type.loc13_52.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc13_52.1 => constants.%T.as_type.1ba
 // CHECK:STDOUT:   %pattern_type.loc13_50 => constants.%pattern_type.642f3f.2
 // CHECK:STDOUT:   %x.param_patt.loc13_50.2 => constants.%x.param_patt.229
 // CHECK:STDOUT:   %x.patt.loc13_50.2 => constants.%x.patt.f77
@@ -728,8 +730,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %pattern_type.687: type = pattern_type %OrderedWith.type.e4079b.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.f74: %pattern_type.687 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.ead: %OrderedWith.type.e4079b.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ead [symbolic]
-// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.1ba: type = facet_access_type %T.ead [symbolic]
+// CHECK:STDOUT:   %pattern_type.642f3f.2: type = pattern_type %T.as_type.1ba [symbolic]
 // CHECK:STDOUT:   %x.param_patt.229: %pattern_type.642f3f.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.f77: %pattern_type.642f3f.2 = wrapper_binding_pattern x, %x.param_patt.229 [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
@@ -969,9 +971,9 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %impl.elem3.loc59_5.2: @OrderedWith.loc54.%.loc59_5.2 (%.9b6) = impl_witness_access %OrderedWith.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc59_5.2 (constants.%impl.elem3)]
 // CHECK:STDOUT:   %specific_impl_fn.loc59_5.2: <specific function> = specific_impl_function %impl.elem3.loc59_5.2, @OrderedWith.WithSelf.GreaterOrEquivalent(%U.loc54_17.1, %T.loc54_26.1) [symbolic = %specific_impl_fn.loc59_5.2 (constants.%specific_impl_fn.438)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type), %y.param: @OrderedWith.loc54.%U.loc54_17.1 (%U)) {
+// CHECK:STDOUT:   fn(%x.param: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type.1ba), %y.param: @OrderedWith.loc54.%U.loc54_17.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref.loc56: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc56: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc56: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc56: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc56_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.a80, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc0 (constants.%assoc0.5bc118.2)]
@@ -981,7 +983,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc56_5.1: <specific function> = specific_impl_function %impl.elem0.loc56_5.1, @OrderedWith.WithSelf.Less(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc56_5.2 (constants.%specific_impl_fn.ba6)]
 // CHECK:STDOUT:     %bound_method.loc56_5.2: <bound method> = bound_method %x.ref.loc56, %specific_impl_fn.loc56_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Less.call: init bool = call %bound_method.loc56_5.2(%x.ref.loc56, %y.ref.loc56)
-// CHECK:STDOUT:     %x.ref.loc57: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc57: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc57: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc57: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc57_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.455, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc1 (constants.%assoc1.cba7b5.2)]
@@ -991,7 +993,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc57_5.1: <specific function> = specific_impl_function %impl.elem1.loc57_5.1, @OrderedWith.WithSelf.LessOrEquivalent(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc57_5.2 (constants.%specific_impl_fn.039)]
 // CHECK:STDOUT:     %bound_method.loc57_5.2: <bound method> = bound_method %x.ref.loc57, %specific_impl_fn.loc57_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.LessOrEquivalent.call: init bool = call %bound_method.loc57_5.2(%x.ref.loc57, %y.ref.loc57)
-// CHECK:STDOUT:     %x.ref.loc58: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc58: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc58: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc58: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc58_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.7c0, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc2 (constants.%assoc2.840ec1.2)]
@@ -1001,7 +1003,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:     %specific_impl_fn.loc58_5.1: <specific function> = specific_impl_function %impl.elem2.loc58_5.1, @OrderedWith.WithSelf.Greater(constants.%U, constants.%T.ead) [symbolic = %specific_impl_fn.loc58_5.2 (constants.%specific_impl_fn.963)]
 // CHECK:STDOUT:     %bound_method.loc58_5.2: <bound method> = bound_method %x.ref.loc58, %specific_impl_fn.loc58_5.1
 // CHECK:STDOUT:     %OrderedWith.WithSelf.Greater.call: init bool = call %bound_method.loc58_5.2(%x.ref.loc58, %y.ref.loc58)
-// CHECK:STDOUT:     %x.ref.loc59: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc59: @OrderedWith.loc54.%T.as_type.loc54_52.1 (%T.as_type.1ba) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc59: @OrderedWith.loc54.%U.loc54_17.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %OrderedWith.type.loc59: type = facet_type <@OrderedWith.1, @OrderedWith.1(constants.%U)> [symbolic = %OrderedWith.type.loc54_46.1 (constants.%OrderedWith.type.e4079b.2)]
 // CHECK:STDOUT:     %.loc59_5.1: @OrderedWith.loc54.%OrderedWith.assoc_type (%OrderedWith.assoc_type.c15305.2) = specific_constant imports.%Core.import_ref.67584, @OrderedWith.WithSelf(constants.%U, constants.%Self.ead3e4.1) [symbolic = %assoc3 (constants.%assoc3.c39576.2)]
@@ -1015,6 +1017,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc56(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @OrderedWith.loc54(constants.%U, constants.%T.ead) {
 // CHECK:STDOUT:   %U.patt.loc54_17.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc54_17.1 => constants.%U
@@ -1022,7 +1026,7 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %pattern_type.loc54_26 => constants.%pattern_type.687
 // CHECK:STDOUT:   %T.patt.loc54_26.2 => constants.%T.patt.f74
 // CHECK:STDOUT:   %T.loc54_26.1 => constants.%T.ead
-// CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc54_52.1 => constants.%T.as_type.1ba
 // CHECK:STDOUT:   %pattern_type.loc54_50 => constants.%pattern_type.642f3f.2
 // CHECK:STDOUT:   %x.param_patt.loc54_50.2 => constants.%x.param_patt.229
 // CHECK:STDOUT:   %x.patt.loc54_50.2 => constants.%x.patt.f77

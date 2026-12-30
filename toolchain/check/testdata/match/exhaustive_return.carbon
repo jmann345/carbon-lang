@@ -143,3 +143,5 @@ fn Get(m: Maybe, fallback: bool) -> i32 {
 // CHECK:STDOUT:   br !match.case.then.loc18
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:

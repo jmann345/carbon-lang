@@ -109,6 +109,9 @@ fn G() {
 // CHECK:STDOUT:   %self.param_patt.6d8: %pattern_type.49a = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.305: %pattern_type.49a = wrapper_binding_pattern self, %self.param_patt.6d8 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.9e1: <specific function> = specific_impl_function %impl.elem0.cc2, @J.WithSelf.JJ(%J.facet.f24) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
@@ -130,7 +133,7 @@ fn G() {
 // CHECK:STDOUT:   %J.WithSelf.JJ.type.ee2: type = fn_type @J.WithSelf.JJ, @J.WithSelf(%J.facet.eca) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.JJ.2b4: %J.WithSelf.JJ.type.ee2 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.val: %C = struct_value () [concrete]
 // CHECK:STDOUT:   %J.WithSelf.JJ.type.29f: type = fn_type @J.WithSelf.JJ, @J.WithSelf(%C) [concrete]
@@ -140,9 +143,6 @@ fn G() {
 // CHECK:STDOUT:   %.1aa: type = fn_type_with_self_type %J.WithSelf.JJ.type.ee2, %J.facet.eca [concrete]
 // CHECK:STDOUT:   %.44f: ref %C = temporary invalid, %C.val [concrete]
 // CHECK:STDOUT:   %C.as.J.impl.JJ.bound: <bound method> = bound_method %.44f, %C.as.J.impl.JJ [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %facet_value: %facet_type.0e1 = facet_value %C, (%I.impl_witness, %J.impl_witness) [concrete]
 // CHECK:STDOUT:   %t.param_patt.52e: %pattern_type.bd0 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.005: %pattern_type.bd0 = wrapper_binding_pattern t, %t.param_patt.52e [concrete]
@@ -307,7 +307,7 @@ fn G() {
 // CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc34: <witness> = impl_self_witness @C.as.J.impl.%Self.ref, @J [symbolic_self = constants.%.391]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -395,6 +395,8 @@ fn G() {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
@@ -583,7 +585,7 @@ fn G() {
 // CHECK:STDOUT:   %t.patt.loc22_25.2 => constants.%t.patt.005
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
 // CHECK:STDOUT:   %I.lookup_impl_witness => constants.%I.impl_witness
 // CHECK:STDOUT:   %I.facet.loc26_18.2 => constants.%I.facet.0aa
 // CHECK:STDOUT:   %J.lookup_impl_witness => constants.%J.impl_witness

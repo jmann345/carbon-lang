@@ -379,46 +379,71 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.46e288f475118664.Core:UInt.e1be0ef58f3b95bf.Core:AddAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !236 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !240
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !240
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !240
-// CHECK:STDOUT:   %3 = add i32 %2, %1, !dbg !240
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !240
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !240
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !240
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !240
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !240
+// CHECK:STDOUT:   %4 = add i32 %3, %2, !dbg !240
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !240
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !240
 // CHECK:STDOUT:   ret void, !dbg !240
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:SubAssignWith.bcdebb759e799c82.Core:UInt.e1be0ef58f3b95bf.Core:SubAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !244 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !248
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !248
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !248
-// CHECK:STDOUT:   %3 = sub i32 %2, %1, !dbg !248
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !248
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !248
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !248
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !248
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !248
+// CHECK:STDOUT:   %4 = sub i32 %3, %2, !dbg !248
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !248
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !248
 // CHECK:STDOUT:   ret void, !dbg !248
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:MulAssignWith.810c40efb1266f25.Core:UInt.e1be0ef58f3b95bf.Core:MulAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !250 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !254
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !254
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !254
-// CHECK:STDOUT:   %3 = mul i32 %2, %1, !dbg !254
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !254
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !254
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !254
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !254
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !254
+// CHECK:STDOUT:   %4 = mul i32 %3, %2, !dbg !254
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !254
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !254
 // CHECK:STDOUT:   ret void, !dbg !254
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:DivAssignWith.dfe8726b468c95eb.Core:UInt.e1be0ef58f3b95bf.Core:DivAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !256 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !260
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !260
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !260
-// CHECK:STDOUT:   %3 = udiv i32 %2, %1, !dbg !260
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !260
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !260
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !260
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !260
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !260
+// CHECK:STDOUT:   %4 = udiv i32 %3, %2, !dbg !260
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !260
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !260
 // CHECK:STDOUT:   ret void, !dbg !260
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:ModAssignWith.ad5a763039317969.Core:UInt.e1be0ef58f3b95bf.Core:ModAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !262 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !266
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !266
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !266
-// CHECK:STDOUT:   %3 = urem i32 %2, %1, !dbg !266
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !266
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !266
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !266
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !266
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !266
+// CHECK:STDOUT:   %4 = urem i32 %3, %2, !dbg !266
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !266
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !266
 // CHECK:STDOUT:   ret void, !dbg !266
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -429,46 +454,71 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:BitAndAssignWith.b3d40bf2dc7eda31.Core:UInt.e1be0ef58f3b95bf.Core:BitAndAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !276 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !280
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !280
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !280
-// CHECK:STDOUT:   %3 = and i32 %2, %1, !dbg !280
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !280
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !280
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !280
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !280
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !280
+// CHECK:STDOUT:   %4 = and i32 %3, %2, !dbg !280
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !280
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !280
 // CHECK:STDOUT:   ret void, !dbg !280
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:BitOrAssignWith.43fb6ef99beff1b4.Core:UInt.e1be0ef58f3b95bf.Core:BitOrAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !282 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !286
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !286
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !286
-// CHECK:STDOUT:   %3 = or i32 %2, %1, !dbg !286
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !286
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !286
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !286
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !286
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !286
+// CHECK:STDOUT:   %4 = or i32 %3, %2, !dbg !286
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !286
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !286
 // CHECK:STDOUT:   ret void, !dbg !286
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:BitXorAssignWith.ff44ff8ea45ffc58.Core:UInt.e1be0ef58f3b95bf.Core:BitXorAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !288 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !292
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !292
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !292
-// CHECK:STDOUT:   %3 = xor i32 %2, %1, !dbg !292
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !292
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !292
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !292
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !292
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !292
+// CHECK:STDOUT:   %4 = xor i32 %3, %2, !dbg !292
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !292
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !292
 // CHECK:STDOUT:   ret void, !dbg !292
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:LeftShiftAssignWith.7cd92662192e4a9c.Core:UInt.e1be0ef58f3b95bf.Core:LeftShiftAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !294 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !298
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !298
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !298
-// CHECK:STDOUT:   %3 = shl i32 %2, %1, !dbg !298
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !298
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !298
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !298
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !298
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !298
+// CHECK:STDOUT:   %4 = shl i32 %3, %2, !dbg !298
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !298
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !298
 // CHECK:STDOUT:   ret void, !dbg !298
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:RightShiftAssignWith.9ead3a3edb13e303.Core:UInt.e1be0ef58f3b95bf.Core:RightShiftAssignWith.eca9d808c7079585.Core.07f99e75924bd766"(ptr %self, i32 %other) #2 !dbg !300 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !304
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632"(i32 %other), !dbg !304
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !304
-// CHECK:STDOUT:   %3 = lshr i32 %2, %1, !dbg !304
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !304
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !304
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !304
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !304
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !304
+// CHECK:STDOUT:   %4 = lshr i32 %3, %2, !dbg !304
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !304
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !304
 // CHECK:STDOUT:   ret void, !dbg !304
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -480,8 +530,13 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.UInt.e1be0ef58f3b95bf.Core:FromUInt.f5af272546a63e61.3fa2aa02d99af68f.Core.bd3b70525377da1e"(i32 %from) #0 !dbg !315 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !320
 // CHECK:STDOUT:   %1 = call i32 @"_CAsUInt.UInt.e1be0ef58f3b95bf.Core:AnyUInt.f4c78449bc7c2c72.Core.be1e879c1ad406d8"(i32 %from), !dbg !320
-// CHECK:STDOUT:   ret i32 %1, !dbg !322
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !320
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !320
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !320
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.5d865c92b4b82ec2(ptr %temp), !dbg !320
+// CHECK:STDOUT:   ret i32 %2, !dbg !322
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -490,8 +545,8 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 13, 12 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.5d865c92b4b82ec2, { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 24, 23 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.5d865c92b4b82ec2, { 0, 1, 2, 3, 4, 5, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6 }
 // CHECK:STDOUT: uselistorder ptr @"_CConvert.UInt.e1be0ef58f3b95bf.Core:ImplicitAs.eb0d44803ca5688c.Core.3ac8cd822b49e632", { 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

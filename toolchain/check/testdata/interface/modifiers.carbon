@@ -252,15 +252,15 @@ interface C {
 // CHECK:STDOUT:   %assoc0.5f4: %DefaultFn.assoc_type = assoc_entity element0, @DefaultFn.WithSelf.%DefaultFn.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %DefaultMethod.type: type = facet_type <@DefaultMethod> [concrete]
 // CHECK:STDOUT:   %Self.353: %DefaultMethod.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.353 [symbolic]
-// CHECK:STDOUT:   %pattern_type.97eb6d.1: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %Self.as_type.295: type = facet_access_type %Self.353 [symbolic]
+// CHECK:STDOUT:   %pattern_type.97eb6d.1: type = pattern_type %Self.as_type.295 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.52ee01.1: %pattern_type.97eb6d.1 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.764b8a.1: %pattern_type.97eb6d.1 = wrapper_binding_pattern self, %self.param_patt.52ee01.1 [symbolic]
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M.type.a0a217.1: type = fn_type @DefaultMethod.WithSelf.M, @DefaultMethod.WithSelf(%Self.353) [symbolic]
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M.d0312d.1: %DefaultMethod.WithSelf.M.type.a0a217.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DefaultMethod.assoc_type: type = assoc_entity_type @DefaultMethod [concrete]
 // CHECK:STDOUT:   %assoc0.bba: %DefaultMethod.assoc_type = assoc_entity element0, @DefaultMethod.WithSelf.%DefaultMethod.WithSelf.M.decl [concrete]
-// CHECK:STDOUT:   %require_complete.954c25.1: <witness> = require_complete_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.954c25.1: <witness> = require_complete_type %Self.as_type.295 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.bcc: type = pattern_type %DefaultFn.type [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.bcc = symbolic_binding_pattern d, 0 [symbolic]
@@ -275,23 +275,23 @@ interface C {
 // CHECK:STDOUT:   %impl.elem0.e30: %.654 = impl_witness_access %DefaultFn.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.5dc: <specific function> = specific_impl_function %impl.elem0.e30, @DefaultFn.WithSelf.F(%d) [symbolic]
 // CHECK:STDOUT:   %pattern_type.dd9: type = pattern_type %DefaultMethod.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: %DefaultMethod.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
-// CHECK:STDOUT:   %pattern_type.97eb6d.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.patt.096: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.353: %DefaultMethod.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.295: type = facet_access_type %T.353 [symbolic]
+// CHECK:STDOUT:   %pattern_type.97eb6d.2: type = pattern_type %T.as_type.295 [symbolic]
 // CHECK:STDOUT:   %t.param_patt: %pattern_type.97eb6d.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %t.patt: %pattern_type.97eb6d.2 = wrapper_binding_pattern t, %t.param_patt [symbolic]
 // CHECK:STDOUT:   %CallMethod.type: type = fn_type @CallMethod [concrete]
 // CHECK:STDOUT:   %CallMethod: %CallMethod.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.954c25.2: <witness> = require_complete_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %DefaultMethod.WithSelf.M.type.a0a217.2: type = fn_type @DefaultMethod.WithSelf.M, @DefaultMethod.WithSelf(%T) [symbolic]
+// CHECK:STDOUT:   %require_complete.954c25.2: <witness> = require_complete_type %T.as_type.295 [symbolic]
+// CHECK:STDOUT:   %DefaultMethod.WithSelf.M.type.a0a217.2: type = fn_type @DefaultMethod.WithSelf.M, @DefaultMethod.WithSelf(%T.353) [symbolic]
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M.d0312d.2: %DefaultMethod.WithSelf.M.type.a0a217.2 = struct_value () [symbolic]
-// CHECK:STDOUT:   %DefaultMethod.lookup_impl_witness: <witness> = lookup_impl_witness %T, @DefaultMethod [symbolic]
-// CHECK:STDOUT:   %.61a: type = fn_type_with_self_type %DefaultMethod.WithSelf.M.type.a0a217.2, %T [symbolic]
+// CHECK:STDOUT:   %DefaultMethod.lookup_impl_witness: <witness> = lookup_impl_witness %T.353, @DefaultMethod [symbolic]
+// CHECK:STDOUT:   %.61a: type = fn_type_with_self_type %DefaultMethod.WithSelf.M.type.a0a217.2, %T.353 [symbolic]
 // CHECK:STDOUT:   %impl.elem0.6e7: %.61a = impl_witness_access %DefaultMethod.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.52ee01.2: %pattern_type.97eb6d.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.764b8a.2: %pattern_type.97eb6d.2 = wrapper_binding_pattern self, %self.param_patt.52ee01.2 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.fcd: <specific function> = specific_impl_function %impl.elem0.6e7, @DefaultMethod.WithSelf.M(%T) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.fcd: <specific function> = specific_impl_function %impl.elem0.6e7, @DefaultMethod.WithSelf.M(%T.353) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -307,7 +307,7 @@ interface C {
 // CHECK:STDOUT:     %d.loc13_20.2: %DefaultFn.type = symbolic_binding d, 0 [symbolic = %d.loc13_20.1 (constants.%d)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %CallMethod.decl: %CallMethod.type = fn_decl @CallMethod [concrete = constants.%CallMethod] {
-// CHECK:STDOUT:     %T.patt.loc17_16.1: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc17_16.1: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt.096)]
 // CHECK:STDOUT:     %t.param_patt.loc17_34.1: @CallMethod.%pattern_type (%pattern_type.97eb6d.2) = value_param_pattern [symbolic = %t.param_patt.loc17_34.2 (constants.%t.param_patt)]
 // CHECK:STDOUT:     %t.patt.loc17_34.1: @CallMethod.%pattern_type (%pattern_type.97eb6d.2) = wrapper_binding_pattern t, %t.param_patt.loc17_34.1 [symbolic = %t.patt.loc17_34.2 (constants.%t.patt)]
 // CHECK:STDOUT:   } {
@@ -315,14 +315,14 @@ interface C {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %DefaultMethod.ref: type = name_ref DefaultMethod, file.%DefaultMethod.decl [concrete = constants.%DefaultMethod.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc17_16.2: %DefaultMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:     %t.param: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc17_36.1: type = splice_block %.loc17_36.2 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type)] {
-// CHECK:STDOUT:       %T.ref: %DefaultMethod.type = name_ref T, %T.loc17_16.2 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:       %T.as_type.loc17_36.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc17_36.2: type = converted %T.ref, %T.as_type.loc17_36.2 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.loc17_16.2: %DefaultMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T.353)]
+// CHECK:STDOUT:     %t.param: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type.295) = value_param call_param0
+// CHECK:STDOUT:     %.loc17_36.1: type = splice_block %.loc17_36.2 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type.295)] {
+// CHECK:STDOUT:       %T.ref: %DefaultMethod.type = name_ref T, %T.loc17_16.2 [symbolic = %T.loc17_16.1 (constants.%T.353)]
+// CHECK:STDOUT:       %T.as_type.loc17_36.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type.295)]
+// CHECK:STDOUT:       %.loc17_36.2: type = converted %T.ref, %T.as_type.loc17_36.2 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type.295)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %t: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type) = wrapper_binding t, %t.param
+// CHECK:STDOUT:     %t: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type.295) = wrapper_binding t, %t.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -351,13 +351,13 @@ interface C {
 // CHECK:STDOUT:     %self.param_patt.loc10_23.1: @DefaultMethod.WithSelf.M.%pattern_type (%pattern_type.97eb6d.1) = value_param_pattern [symbolic = %self.param_patt.loc10_23.2 (constants.%self.param_patt.52ee01.1)]
 // CHECK:STDOUT:     %self.patt.loc10_23.1: @DefaultMethod.WithSelf.M.%pattern_type (%pattern_type.97eb6d.1) = wrapper_binding_pattern self, %self.param_patt.loc10_23.1 [symbolic = %self.patt.loc10_23.2 (constants.%self.patt.764b8a.1)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc10_23.1: type = splice_block %.loc10_23.2 [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type)] {
+// CHECK:STDOUT:     %self.param: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type.295) = value_param call_param0
+// CHECK:STDOUT:     %.loc10_23.1: type = splice_block %.loc10_23.2 [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type.295)] {
 // CHECK:STDOUT:       %Self.ref: %DefaultMethod.type = name_ref Self, @DefaultMethod.%Self [symbolic = %Self (constants.%Self.353)]
-// CHECK:STDOUT:       %Self.as_type.loc10_23.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:       %.loc10_23.2: type = converted %Self.ref, %Self.as_type.loc10_23.2 [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type)]
+// CHECK:STDOUT:       %Self.as_type.loc10_23.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type.295)]
+// CHECK:STDOUT:       %.loc10_23.2: type = converted %Self.ref, %Self.as_type.loc10_23.2 [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type.295)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %self: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type) = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %self: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type.295) = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %assoc0: %DefaultMethod.assoc_type = assoc_entity element0, %DefaultMethod.WithSelf.M.decl [concrete = constants.%assoc0.bba]
 // CHECK:STDOUT:
@@ -380,7 +380,7 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @DefaultMethod.WithSelf.M(@DefaultMethod.%Self: %DefaultMethod.type) {
 // CHECK:STDOUT:   %Self: %DefaultMethod.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.353)]
-// CHECK:STDOUT:   %Self.as_type.loc10_23.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Self.as_type.loc10_23.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc10_23.1 (constants.%Self.as_type.295)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc10_23.1 [symbolic = %pattern_type (constants.%pattern_type.97eb6d.1)]
 // CHECK:STDOUT:   %self.param_patt.loc10_23.2: @DefaultMethod.WithSelf.M.%pattern_type (%pattern_type.97eb6d.1) = value_param_pattern [symbolic = %self.param_patt.loc10_23.2 (constants.%self.param_patt.52ee01.1)]
 // CHECK:STDOUT:   %self.patt.loc10_23.2: @DefaultMethod.WithSelf.M.%pattern_type (%pattern_type.97eb6d.1) = wrapper_binding_pattern self, %self.param_patt.loc10_23.2 [symbolic = %self.patt.loc10_23.2 (constants.%self.patt.764b8a.1)]
@@ -388,7 +388,7 @@ interface C {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type.loc10_23.1 [symbolic = %require_complete (constants.%require_complete.954c25.1)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type)) {
+// CHECK:STDOUT:   fn(%self.param: @DefaultMethod.WithSelf.M.%Self.as_type.loc10_23.1 (%Self.as_type.295)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -419,10 +419,12 @@ interface C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @CallMethod(%T.loc17_16.2: %DefaultMethod.type) {
-// CHECK:STDOUT:   %T.patt.loc17_16.2: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc17_16.1: %DefaultMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:   %T.as_type.loc17_36.1: type = facet_access_type %T.loc17_16.1 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.patt.loc17_16.2: %pattern_type.dd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt.096)]
+// CHECK:STDOUT:   %T.loc17_16.1: %DefaultMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T.353)]
+// CHECK:STDOUT:   %T.as_type.loc17_36.1: type = facet_access_type %T.loc17_16.1 [symbolic = %T.as_type.loc17_36.1 (constants.%T.as_type.295)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.as_type.loc17_36.1 [symbolic = %pattern_type (constants.%pattern_type.97eb6d.2)]
 // CHECK:STDOUT:   %t.param_patt.loc17_34.2: @CallMethod.%pattern_type (%pattern_type.97eb6d.2) = value_param_pattern [symbolic = %t.param_patt.loc17_34.2 (constants.%t.param_patt)]
 // CHECK:STDOUT:   %t.patt.loc17_34.2: @CallMethod.%pattern_type (%pattern_type.97eb6d.2) = wrapper_binding_pattern t, %t.param_patt.loc17_34.2 [symbolic = %t.patt.loc17_34.2 (constants.%t.patt)]
@@ -435,13 +437,13 @@ interface C {
 // CHECK:STDOUT:   %impl.elem0.loc18_4.2: @CallMethod.%.loc18 (%.61a) = impl_witness_access %DefaultMethod.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc18_4.2 (constants.%impl.elem0.6e7)]
 // CHECK:STDOUT:   %specific_impl_fn.loc18_4.2: <specific function> = specific_impl_function %impl.elem0.loc18_4.2, @DefaultMethod.WithSelf.M(%T.loc17_16.1) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.fcd)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%t.param: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%t.param: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type.295)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %t.ref: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type) = name_ref t, %t
+// CHECK:STDOUT:     %t.ref: @CallMethod.%T.as_type.loc17_36.1 (%T.as_type.295) = name_ref t, %t
 // CHECK:STDOUT:     %M.ref: %DefaultMethod.assoc_type = name_ref M, @DefaultMethod.WithSelf.%assoc0 [concrete = constants.%assoc0.bba]
 // CHECK:STDOUT:     %impl.elem0.loc18_4.1: @CallMethod.%.loc18 (%.61a) = impl_witness_access constants.%DefaultMethod.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc18_4.2 (constants.%impl.elem0.6e7)]
 // CHECK:STDOUT:     %bound_method.loc18_4: <bound method> = bound_method %t.ref, %impl.elem0.loc18_4.1
-// CHECK:STDOUT:     %specific_impl_fn.loc18_4.1: <specific function> = specific_impl_function %impl.elem0.loc18_4.1, @DefaultMethod.WithSelf.M(constants.%T) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.fcd)]
+// CHECK:STDOUT:     %specific_impl_fn.loc18_4.1: <specific function> = specific_impl_function %impl.elem0.loc18_4.1, @DefaultMethod.WithSelf.M(constants.%T.353) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.fcd)]
 // CHECK:STDOUT:     %bound_method.loc18_7: <bound method> = bound_method %t.ref, %specific_impl_fn.loc18_4.1
 // CHECK:STDOUT:     %DefaultMethod.WithSelf.M.call: init %empty_tuple.type = call %bound_method.loc18_7(%t.ref)
 // CHECK:STDOUT:     return
@@ -466,7 +468,7 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DefaultMethod.WithSelf.M(constants.%Self.353) {
 // CHECK:STDOUT:   %Self => constants.%Self.353
-// CHECK:STDOUT:   %Self.as_type.loc10_23.1 => constants.%Self.as_type
+// CHECK:STDOUT:   %Self.as_type.loc10_23.1 => constants.%Self.as_type.295
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.97eb6d.1
 // CHECK:STDOUT:   %self.param_patt.loc10_23.2 => constants.%self.param_patt.52ee01.1
 // CHECK:STDOUT:   %self.patt.loc10_23.2 => constants.%self.patt.764b8a.1
@@ -486,25 +488,25 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DefaultFn.WithSelf.F(constants.%d) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @CallMethod(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc17_16.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc17_16.1 => constants.%T
-// CHECK:STDOUT:   %T.as_type.loc17_36.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @CallMethod(constants.%T.353) {
+// CHECK:STDOUT:   %T.patt.loc17_16.2 => constants.%T.patt.096
+// CHECK:STDOUT:   %T.loc17_16.1 => constants.%T.353
+// CHECK:STDOUT:   %T.as_type.loc17_36.1 => constants.%T.as_type.295
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.97eb6d.2
 // CHECK:STDOUT:   %t.param_patt.loc17_34.2 => constants.%t.param_patt
 // CHECK:STDOUT:   %t.patt.loc17_34.2 => constants.%t.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DefaultMethod.WithSelf(constants.%T) {
+// CHECK:STDOUT: specific @DefaultMethod.WithSelf(constants.%T.353) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%T
+// CHECK:STDOUT:   %Self => constants.%T.353
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M.type => constants.%DefaultMethod.WithSelf.M.type.a0a217.2
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M => constants.%DefaultMethod.WithSelf.M.d0312d.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @DefaultMethod.WithSelf.M(constants.%T) {
-// CHECK:STDOUT:   %Self => constants.%T
-// CHECK:STDOUT:   %Self.as_type.loc10_23.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @DefaultMethod.WithSelf.M(constants.%T.353) {
+// CHECK:STDOUT:   %Self => constants.%T.353
+// CHECK:STDOUT:   %Self.as_type.loc10_23.1 => constants.%T.as_type.295
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.97eb6d.2
 // CHECK:STDOUT:   %self.param_patt.loc10_23.2 => constants.%self.param_patt.52ee01.2
 // CHECK:STDOUT:   %self.patt.loc10_23.2 => constants.%self.patt.764b8a.2
@@ -523,15 +525,15 @@ interface C {
 // CHECK:STDOUT:   %assoc0.4c7: %FinalFn.assoc_type = assoc_entity element0, @FinalFn.WithSelf.%FinalFn.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %FinalMethod.type: type = facet_type <@FinalMethod> [concrete]
 // CHECK:STDOUT:   %Self.dac: %FinalMethod.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.dac [symbolic]
-// CHECK:STDOUT:   %pattern_type.ff61ca.1: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %Self.as_type.2af: type = facet_access_type %Self.dac [symbolic]
+// CHECK:STDOUT:   %pattern_type.ff61ca.1: type = pattern_type %Self.as_type.2af [symbolic]
 // CHECK:STDOUT:   %self.param_patt.a124af.1: %pattern_type.ff61ca.1 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.a79f53.1: %pattern_type.ff61ca.1 = wrapper_binding_pattern self, %self.param_patt.a124af.1 [symbolic]
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M.type.01ac34.1: type = fn_type @FinalMethod.WithSelf.M, @FinalMethod.WithSelf(%Self.dac) [symbolic]
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M.af41d1.1: %FinalMethod.WithSelf.M.type.01ac34.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %FinalMethod.assoc_type: type = assoc_entity_type @FinalMethod [concrete]
 // CHECK:STDOUT:   %assoc0.b38: %FinalMethod.assoc_type = assoc_entity element0, @FinalMethod.WithSelf.%FinalMethod.WithSelf.M.decl [concrete]
-// CHECK:STDOUT:   %require_complete.2f2b40.1: <witness> = require_complete_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.2f2b40.1: <witness> = require_complete_type %Self.as_type.2af [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.545: type = pattern_type %FinalFn.type [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.545 = symbolic_binding_pattern d, 0 [symbolic]
@@ -546,23 +548,23 @@ interface C {
 // CHECK:STDOUT:   %impl.elem0.a60: %.607 = impl_witness_access %FinalFn.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.989: <specific function> = specific_impl_function %impl.elem0.a60, @FinalFn.WithSelf.F(%d) [symbolic]
 // CHECK:STDOUT:   %pattern_type.076: type = pattern_type %FinalMethod.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: %FinalMethod.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
-// CHECK:STDOUT:   %pattern_type.ff61ca.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.patt.d4e: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.dac: %FinalMethod.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.2af: type = facet_access_type %T.dac [symbolic]
+// CHECK:STDOUT:   %pattern_type.ff61ca.2: type = pattern_type %T.as_type.2af [symbolic]
 // CHECK:STDOUT:   %t.param_patt: %pattern_type.ff61ca.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %t.patt: %pattern_type.ff61ca.2 = wrapper_binding_pattern t, %t.param_patt [symbolic]
 // CHECK:STDOUT:   %CallMethod.type: type = fn_type @CallMethod [concrete]
 // CHECK:STDOUT:   %CallMethod: %CallMethod.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.2f2b40.2: <witness> = require_complete_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %FinalMethod.WithSelf.M.type.01ac34.2: type = fn_type @FinalMethod.WithSelf.M, @FinalMethod.WithSelf(%T) [symbolic]
+// CHECK:STDOUT:   %require_complete.2f2b40.2: <witness> = require_complete_type %T.as_type.2af [symbolic]
+// CHECK:STDOUT:   %FinalMethod.WithSelf.M.type.01ac34.2: type = fn_type @FinalMethod.WithSelf.M, @FinalMethod.WithSelf(%T.dac) [symbolic]
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M.af41d1.2: %FinalMethod.WithSelf.M.type.01ac34.2 = struct_value () [symbolic]
-// CHECK:STDOUT:   %FinalMethod.lookup_impl_witness: <witness> = lookup_impl_witness %T, @FinalMethod [symbolic]
-// CHECK:STDOUT:   %.aa4: type = fn_type_with_self_type %FinalMethod.WithSelf.M.type.01ac34.2, %T [symbolic]
+// CHECK:STDOUT:   %FinalMethod.lookup_impl_witness: <witness> = lookup_impl_witness %T.dac, @FinalMethod [symbolic]
+// CHECK:STDOUT:   %.aa4: type = fn_type_with_self_type %FinalMethod.WithSelf.M.type.01ac34.2, %T.dac [symbolic]
 // CHECK:STDOUT:   %impl.elem0.625: %.aa4 = impl_witness_access %FinalMethod.lookup_impl_witness, element0 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.a124af.2: %pattern_type.ff61ca.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.a79f53.2: %pattern_type.ff61ca.2 = wrapper_binding_pattern self, %self.param_patt.a124af.2 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.9d9: <specific function> = specific_impl_function %impl.elem0.625, @FinalMethod.WithSelf.M(%T) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.9d9: <specific function> = specific_impl_function %impl.elem0.625, @FinalMethod.WithSelf.M(%T.dac) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -578,7 +580,7 @@ interface C {
 // CHECK:STDOUT:     %d.loc13_20.2: %FinalFn.type = symbolic_binding d, 0 [symbolic = %d.loc13_20.1 (constants.%d)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %CallMethod.decl: %CallMethod.type = fn_decl @CallMethod [concrete = constants.%CallMethod] {
-// CHECK:STDOUT:     %T.patt.loc17_16.1: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc17_16.1: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt.d4e)]
 // CHECK:STDOUT:     %t.param_patt.loc17_32.1: @CallMethod.%pattern_type (%pattern_type.ff61ca.2) = value_param_pattern [symbolic = %t.param_patt.loc17_32.2 (constants.%t.param_patt)]
 // CHECK:STDOUT:     %t.patt.loc17_32.1: @CallMethod.%pattern_type (%pattern_type.ff61ca.2) = wrapper_binding_pattern t, %t.param_patt.loc17_32.1 [symbolic = %t.patt.loc17_32.2 (constants.%t.patt)]
 // CHECK:STDOUT:   } {
@@ -586,14 +588,14 @@ interface C {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %FinalMethod.ref: type = name_ref FinalMethod, file.%FinalMethod.decl [concrete = constants.%FinalMethod.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc17_16.2: %FinalMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:     %t.param: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc17_34.1: type = splice_block %.loc17_34.2 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type)] {
-// CHECK:STDOUT:       %T.ref: %FinalMethod.type = name_ref T, %T.loc17_16.2 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:       %T.as_type.loc17_34.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc17_34.2: type = converted %T.ref, %T.as_type.loc17_34.2 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.loc17_16.2: %FinalMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T.dac)]
+// CHECK:STDOUT:     %t.param: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type.2af) = value_param call_param0
+// CHECK:STDOUT:     %.loc17_34.1: type = splice_block %.loc17_34.2 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type.2af)] {
+// CHECK:STDOUT:       %T.ref: %FinalMethod.type = name_ref T, %T.loc17_16.2 [symbolic = %T.loc17_16.1 (constants.%T.dac)]
+// CHECK:STDOUT:       %T.as_type.loc17_34.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type.2af)]
+// CHECK:STDOUT:       %.loc17_34.2: type = converted %T.ref, %T.as_type.loc17_34.2 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type.2af)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %t: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type) = wrapper_binding t, %t.param
+// CHECK:STDOUT:     %t: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type.2af) = wrapper_binding t, %t.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -622,13 +624,13 @@ interface C {
 // CHECK:STDOUT:     %self.param_patt.loc10_21.1: @FinalMethod.WithSelf.M.%pattern_type (%pattern_type.ff61ca.1) = value_param_pattern [symbolic = %self.param_patt.loc10_21.2 (constants.%self.param_patt.a124af.1)]
 // CHECK:STDOUT:     %self.patt.loc10_21.1: @FinalMethod.WithSelf.M.%pattern_type (%pattern_type.ff61ca.1) = wrapper_binding_pattern self, %self.param_patt.loc10_21.1 [symbolic = %self.patt.loc10_21.2 (constants.%self.patt.a79f53.1)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %self.param: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc10_21.1: type = splice_block %.loc10_21.2 [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type)] {
+// CHECK:STDOUT:     %self.param: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type.2af) = value_param call_param0
+// CHECK:STDOUT:     %.loc10_21.1: type = splice_block %.loc10_21.2 [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type.2af)] {
 // CHECK:STDOUT:       %Self.ref: %FinalMethod.type = name_ref Self, @FinalMethod.%Self [symbolic = %Self (constants.%Self.dac)]
-// CHECK:STDOUT:       %Self.as_type.loc10_21.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:       %.loc10_21.2: type = converted %Self.ref, %Self.as_type.loc10_21.2 [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type)]
+// CHECK:STDOUT:       %Self.as_type.loc10_21.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type.2af)]
+// CHECK:STDOUT:       %.loc10_21.2: type = converted %Self.ref, %Self.as_type.loc10_21.2 [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type.2af)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %self: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type) = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %self: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type.2af) = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %assoc0: %FinalMethod.assoc_type = assoc_entity element0, %FinalMethod.WithSelf.M.decl [concrete = constants.%assoc0.b38]
 // CHECK:STDOUT:
@@ -651,7 +653,7 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @FinalMethod.WithSelf.M(@FinalMethod.%Self: %FinalMethod.type) {
 // CHECK:STDOUT:   %Self: %FinalMethod.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.dac)]
-// CHECK:STDOUT:   %Self.as_type.loc10_21.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Self.as_type.loc10_21.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc10_21.1 (constants.%Self.as_type.2af)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc10_21.1 [symbolic = %pattern_type (constants.%pattern_type.ff61ca.1)]
 // CHECK:STDOUT:   %self.param_patt.loc10_21.2: @FinalMethod.WithSelf.M.%pattern_type (%pattern_type.ff61ca.1) = value_param_pattern [symbolic = %self.param_patt.loc10_21.2 (constants.%self.param_patt.a124af.1)]
 // CHECK:STDOUT:   %self.patt.loc10_21.2: @FinalMethod.WithSelf.M.%pattern_type (%pattern_type.ff61ca.1) = wrapper_binding_pattern self, %self.param_patt.loc10_21.2 [symbolic = %self.patt.loc10_21.2 (constants.%self.patt.a79f53.1)]
@@ -659,7 +661,7 @@ interface C {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type.loc10_21.1 [symbolic = %require_complete (constants.%require_complete.2f2b40.1)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type)) {
+// CHECK:STDOUT:   fn(%self.param: @FinalMethod.WithSelf.M.%Self.as_type.loc10_21.1 (%Self.as_type.2af)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -690,10 +692,12 @@ interface C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @CallMethod(%T.loc17_16.2: %FinalMethod.type) {
-// CHECK:STDOUT:   %T.patt.loc17_16.2: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc17_16.1: %FinalMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T)]
-// CHECK:STDOUT:   %T.as_type.loc17_34.1: type = facet_access_type %T.loc17_16.1 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.patt.loc17_16.2: %pattern_type.076 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc17_16.2 (constants.%T.patt.d4e)]
+// CHECK:STDOUT:   %T.loc17_16.1: %FinalMethod.type = symbolic_binding T, 0 [symbolic = %T.loc17_16.1 (constants.%T.dac)]
+// CHECK:STDOUT:   %T.as_type.loc17_34.1: type = facet_access_type %T.loc17_16.1 [symbolic = %T.as_type.loc17_34.1 (constants.%T.as_type.2af)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.as_type.loc17_34.1 [symbolic = %pattern_type (constants.%pattern_type.ff61ca.2)]
 // CHECK:STDOUT:   %t.param_patt.loc17_32.2: @CallMethod.%pattern_type (%pattern_type.ff61ca.2) = value_param_pattern [symbolic = %t.param_patt.loc17_32.2 (constants.%t.param_patt)]
 // CHECK:STDOUT:   %t.patt.loc17_32.2: @CallMethod.%pattern_type (%pattern_type.ff61ca.2) = wrapper_binding_pattern t, %t.param_patt.loc17_32.2 [symbolic = %t.patt.loc17_32.2 (constants.%t.patt)]
@@ -706,13 +710,13 @@ interface C {
 // CHECK:STDOUT:   %impl.elem0.loc18_4.2: @CallMethod.%.loc18 (%.aa4) = impl_witness_access %FinalMethod.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc18_4.2 (constants.%impl.elem0.625)]
 // CHECK:STDOUT:   %specific_impl_fn.loc18_4.2: <specific function> = specific_impl_function %impl.elem0.loc18_4.2, @FinalMethod.WithSelf.M(%T.loc17_16.1) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.9d9)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%t.param: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%t.param: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type.2af)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %t.ref: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type) = name_ref t, %t
+// CHECK:STDOUT:     %t.ref: @CallMethod.%T.as_type.loc17_34.1 (%T.as_type.2af) = name_ref t, %t
 // CHECK:STDOUT:     %M.ref: %FinalMethod.assoc_type = name_ref M, @FinalMethod.WithSelf.%assoc0 [concrete = constants.%assoc0.b38]
 // CHECK:STDOUT:     %impl.elem0.loc18_4.1: @CallMethod.%.loc18 (%.aa4) = impl_witness_access constants.%FinalMethod.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc18_4.2 (constants.%impl.elem0.625)]
 // CHECK:STDOUT:     %bound_method.loc18_4: <bound method> = bound_method %t.ref, %impl.elem0.loc18_4.1
-// CHECK:STDOUT:     %specific_impl_fn.loc18_4.1: <specific function> = specific_impl_function %impl.elem0.loc18_4.1, @FinalMethod.WithSelf.M(constants.%T) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.9d9)]
+// CHECK:STDOUT:     %specific_impl_fn.loc18_4.1: <specific function> = specific_impl_function %impl.elem0.loc18_4.1, @FinalMethod.WithSelf.M(constants.%T.dac) [symbolic = %specific_impl_fn.loc18_4.2 (constants.%specific_impl_fn.9d9)]
 // CHECK:STDOUT:     %bound_method.loc18_7: <bound method> = bound_method %t.ref, %specific_impl_fn.loc18_4.1
 // CHECK:STDOUT:     %FinalMethod.WithSelf.M.call: init %empty_tuple.type = call %bound_method.loc18_7(%t.ref)
 // CHECK:STDOUT:     return
@@ -737,7 +741,7 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @FinalMethod.WithSelf.M(constants.%Self.dac) {
 // CHECK:STDOUT:   %Self => constants.%Self.dac
-// CHECK:STDOUT:   %Self.as_type.loc10_21.1 => constants.%Self.as_type
+// CHECK:STDOUT:   %Self.as_type.loc10_21.1 => constants.%Self.as_type.2af
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ff61ca.1
 // CHECK:STDOUT:   %self.param_patt.loc10_21.2 => constants.%self.param_patt.a124af.1
 // CHECK:STDOUT:   %self.patt.loc10_21.2 => constants.%self.patt.a79f53.1
@@ -757,25 +761,25 @@ interface C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @FinalFn.WithSelf.F(constants.%d) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @CallMethod(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc17_16.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc17_16.1 => constants.%T
-// CHECK:STDOUT:   %T.as_type.loc17_34.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @CallMethod(constants.%T.dac) {
+// CHECK:STDOUT:   %T.patt.loc17_16.2 => constants.%T.patt.d4e
+// CHECK:STDOUT:   %T.loc17_16.1 => constants.%T.dac
+// CHECK:STDOUT:   %T.as_type.loc17_34.1 => constants.%T.as_type.2af
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ff61ca.2
 // CHECK:STDOUT:   %t.param_patt.loc17_32.2 => constants.%t.param_patt
 // CHECK:STDOUT:   %t.patt.loc17_32.2 => constants.%t.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @FinalMethod.WithSelf(constants.%T) {
+// CHECK:STDOUT: specific @FinalMethod.WithSelf(constants.%T.dac) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%T
+// CHECK:STDOUT:   %Self => constants.%T.dac
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M.type => constants.%FinalMethod.WithSelf.M.type.01ac34.2
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M => constants.%FinalMethod.WithSelf.M.af41d1.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @FinalMethod.WithSelf.M(constants.%T) {
-// CHECK:STDOUT:   %Self => constants.%T
-// CHECK:STDOUT:   %Self.as_type.loc10_21.1 => constants.%T.as_type
+// CHECK:STDOUT: specific @FinalMethod.WithSelf.M(constants.%T.dac) {
+// CHECK:STDOUT:   %Self => constants.%T.dac
+// CHECK:STDOUT:   %Self.as_type.loc10_21.1 => constants.%T.as_type.2af
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.ff61ca.2
 // CHECK:STDOUT:   %self.param_patt.loc10_21.2 => constants.%self.param_patt.a124af.2
 // CHECK:STDOUT:   %self.patt.loc10_21.2 => constants.%self.patt.a79f53.2
@@ -794,7 +798,7 @@ interface C {
 // CHECK:STDOUT:   %DefaultFn.WithSelf.F.91f: %DefaultFn.WithSelf.F.type.bee = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %CallFn.type: type = fn_type @CallFn [concrete]
@@ -828,7 +832,7 @@ interface C {
 // CHECK:STDOUT:     %DefaultFn.ref: type = name_ref DefaultFn, imports.%Main.DefaultFn [concrete = constants.%DefaultFn.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.DefaultFn.impl.%Self.ref, @DefaultFn [symbolic_self = constants.%.1d8]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -847,6 +851,8 @@ interface C {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- default_method.carbon = $default_method
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -860,7 +866,7 @@ interface C {
 // CHECK:STDOUT:   %DefaultMethod.WithSelf.M.28d: %DefaultMethod.WithSelf.M.type.79c = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
@@ -899,7 +905,7 @@ interface C {
 // CHECK:STDOUT:     %DefaultMethod.ref: type = name_ref DefaultMethod, imports.%Main.DefaultMethod [concrete = constants.%DefaultMethod.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.DefaultMethod.impl.%Self.ref, @DefaultMethod [symbolic_self = constants.%.3e0]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -931,6 +937,8 @@ interface C {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- default_function_overridden.carbon = $default_function_overridden
@@ -948,7 +956,7 @@ interface C {
 // CHECK:STDOUT:   %C.as.DefaultFn.impl.F: %C.as.DefaultFn.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DefaultFn.facet: %DefaultFn.type = facet_value %C, (%DefaultFn.impl_witness) [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %CallFn.type: type = fn_type @CallFn [concrete]
@@ -985,7 +993,7 @@ interface C {
 // CHECK:STDOUT:     %DefaultFn.ref: type = name_ref DefaultFn, imports.%Main.DefaultFn [concrete = constants.%DefaultFn.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @C.as.DefaultFn.impl.%Self.ref, @DefaultFn [symbolic_self = constants.%.1d8]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1007,6 +1015,8 @@ interface C {
 // CHECK:STDOUT:   %C.G.call: init %empty_tuple.type = call %G.ref()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
@@ -1038,7 +1048,7 @@ interface C {
 // CHECK:STDOUT:   %C.as.DefaultMethod.impl.M: %C.as.DefaultMethod.impl.M.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DefaultMethod.facet: %DefaultMethod.type = facet_value %C, (%DefaultMethod.impl_witness) [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.98b = value_binding_pattern c [concrete]
@@ -1092,7 +1102,7 @@ interface C {
 // CHECK:STDOUT:     %DefaultMethod.ref: type = name_ref DefaultMethod, imports.%Main.DefaultMethod [concrete = constants.%DefaultMethod.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @C.as.DefaultMethod.impl.%Self.ref, @DefaultMethod [symbolic_self = constants.%.3e0]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1114,6 +1124,8 @@ interface C {
 // CHECK:STDOUT:   %C.G.call: init %empty_tuple.type = call %C.G.bound(%self.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
@@ -1154,7 +1166,7 @@ interface C {
 // CHECK:STDOUT:   %FinalFn.WithSelf.F.042: %FinalFn.WithSelf.F.type.98b = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %CallFn.type: type = fn_type @CallFn [concrete]
@@ -1188,7 +1200,7 @@ interface C {
 // CHECK:STDOUT:     %FinalFn.ref: type = name_ref FinalFn, imports.%Main.FinalFn [concrete = constants.%FinalFn.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.FinalFn.impl.%Self.ref, @FinalFn [symbolic_self = constants.%.55e]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1207,6 +1219,8 @@ interface C {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- final_method.carbon = $final_method
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1220,7 +1234,7 @@ interface C {
 // CHECK:STDOUT:   %FinalMethod.WithSelf.M.079: %FinalMethod.WithSelf.M.type.9e8 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
@@ -1259,7 +1273,7 @@ interface C {
 // CHECK:STDOUT:     %FinalMethod.ref: type = name_ref FinalMethod, imports.%Main.FinalMethod [concrete = constants.%FinalMethod.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.FinalMethod.impl.%Self.ref, @FinalMethod [symbolic_self = constants.%.864]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1290,6 +1304,8 @@ interface C {
 // CHECK:STDOUT:   %CallMethod.call: init %empty_tuple.type = call %CallMethod.specific_fn(%c.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:

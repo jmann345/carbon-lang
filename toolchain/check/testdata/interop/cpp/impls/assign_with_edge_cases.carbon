@@ -161,6 +161,8 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- uninstantiated_class_operand.carbon = $uninstantiated_class_operand
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -212,6 +214,8 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- by_value_operator.carbon = $by_value_operator
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -251,4 +255,6 @@ fn F(ref a: Cpp.Copyable, b: Undeclared) {
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

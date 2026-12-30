@@ -174,14 +174,14 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T [template]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0, template [template]
+// CHECK:STDOUT:   %pattern_type.e68: type = pattern_type %T.d9f [template]
 // CHECK:STDOUT:   %x.param_patt.488: %pattern_type.e68 = value_param_pattern [template]
 // CHECK:STDOUT:   %x.patt.c5e: %pattern_type.e68 = wrapper_binding_pattern x, %x.param_patt.488 [template]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T [template]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T.d9f [template]
 // CHECK:STDOUT:   %.237: type = type_of_inst @F.%n [template]
 // CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%n [template]
 // CHECK:STDOUT:   %.6c8: type = type_of_inst @F.%.loc20_3.5 [template]
@@ -197,6 +197,9 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %x.param_patt.0f9: %pattern_type.98b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.953: %pattern_type.98b = wrapper_binding_pattern x, %x.param_patt.0f9 [concrete]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%C) [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.554: %i32 = splice_block %.14e {
 // CHECK:STDOUT:       %.a37: %C = specific_inst @F.%x.ref, @F(%C)
@@ -217,10 +220,16 @@ fn F(template c: C) {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
 // CHECK:STDOUT:     .Int = %Core.Int
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -233,7 +242,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %T.patt.loc8_16.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc8_16.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc8_16.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc8_16.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %x.param_patt.loc8_25.1: @F.%pattern_type (%pattern_type.e68) = value_param_pattern [template = %x.param_patt.loc8_25.2 (constants.%x.param_patt.488)]
 // CHECK:STDOUT:     %x.patt.loc8_25.1: @F.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern x, %x.param_patt.loc8_25.1 [template = %x.patt.loc8_25.2 (constants.%x.patt.c5e)]
 // CHECK:STDOUT:   } {
@@ -241,10 +250,10 @@ fn F(template c: C) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc8_18.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc8_16.2: type = symbolic_binding T, 0, template [template = %T.loc8_16.1 (constants.%T)]
-// CHECK:STDOUT:     %x.param: @F.%T.loc8_16.1 (%T) = value_param call_param0
-// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc8_16.2 [template = %T.loc8_16.1 (constants.%T)]
-// CHECK:STDOUT:     %x: @F.%T.loc8_16.1 (%T) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %T.loc8_16.2: type = symbolic_binding T, 0, template [template = %T.loc8_16.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %x.param: @F.%T.loc8_16.1 (%T.d9f) = value_param call_param0
+// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc8_16.2 [template = %T.loc8_16.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %x: @F.%T.loc8_16.1 (%T.d9f) = wrapper_binding x, %x.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
 // CHECK:STDOUT:     %c.param_patt: %pattern_type.98b = value_param_pattern [concrete = constants.%c.param_patt]
@@ -269,8 +278,8 @@ fn F(template c: C) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%T.loc8_16.2: type) {
-// CHECK:STDOUT:   %T.patt.loc8_16.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc8_16.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc8_16.1: type = symbolic_binding T, 0, template [template = %T.loc8_16.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc8_16.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc8_16.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc8_16.1: type = symbolic_binding T, 0, template [template = %T.loc8_16.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc8_16.1 [template = %pattern_type (constants.%pattern_type.e68)]
 // CHECK:STDOUT:   %x.param_patt.loc8_25.2: @F.%pattern_type (%pattern_type.e68) = value_param_pattern [template = %x.param_patt.loc8_25.2 (constants.%x.param_patt.488)]
 // CHECK:STDOUT:   %x.patt.loc8_25.2: @F.%pattern_type (%pattern_type.e68) = wrapper_binding_pattern x, %x.param_patt.loc8_25.2 [template = %x.patt.loc8_25.2 (constants.%x.patt.c5e)]
@@ -289,9 +298,9 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc20_3.10: <instruction> = destroy_temporaries_action (%.loc20_3.8, %.loc20_3.5, %n), invalid [template]
 // CHECK:STDOUT:   %.loc20_3.11: %empty_tuple.type = splice_inst %.loc20_3.10 [template = %.loc20_3.11 (constants.%.986)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @F.%T.loc8_16.1 (%T)) {
+// CHECK:STDOUT:   fn(%x.param: @F.%T.loc8_16.1 (%T.d9f)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref: @F.%T.loc8_16.1 (%T) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref: @F.%T.loc8_16.1 (%T.d9f) = name_ref x, %x
 // CHECK:STDOUT:     %.loc20_5.1: type = type_of_inst %n [template = %.loc20_5.3 (constants.%.237)]
 // CHECK:STDOUT:     %.loc20_5.2: @F.%.loc20_5.3 (%.237) = splice_inst %n [template = %.loc20_5.4 (constants.%.f96)]
 // CHECK:STDOUT:     %.loc20_3.1: type = type_of_inst %.loc20_3.5 [template = %.loc20_3.6 (constants.%.6c8)]
@@ -311,16 +320,18 @@ fn F(template c: C) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc8_16.1 => constants.%T
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @F(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc8_16.1 => constants.%T.d9f
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e68
 // CHECK:STDOUT:   %x.param_patt.loc8_25.2 => constants.%x.param_patt.488
 // CHECK:STDOUT:   %x.patt.loc8_25.2 => constants.%x.patt.c5e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%C) {
-// CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc8_16.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc8_16.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.98b
 // CHECK:STDOUT:   %x.param_patt.loc8_25.2 => constants.%x.param_patt.0f9

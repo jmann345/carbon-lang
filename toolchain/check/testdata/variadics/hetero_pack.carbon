@@ -199,6 +199,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Code.impl_witness.a79: <witness> = impl_witness @A.as.Code.impl.%Code.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Code.facet.127: %Code.type = facet_value %A, (%Code.impl_witness.a79) [concrete]
 // CHECK:STDOUT:   %ptr.c28: type = ptr_type %empty_struct_type [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %B: type = class_type @B [concrete]
 // CHECK:STDOUT:   %Code.impl_witness.da9: <witness> = impl_witness @B.as.Code.impl.%Code.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Code.facet.3cd: %Code.type = facet_value %B, (%Code.impl_witness.da9) [concrete]
@@ -210,12 +211,12 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.86a: type = pack_type %Code.type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.493: type = pattern_type %pack_type.86a [symbolic]
 // CHECK:STDOUT:   %T.patt.a6b: %pattern_type.493 = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.86a = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.202: %pack_type.86a = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %.75c: %pattern_type.493 = pack_expansion_pattern %T.patt.a6b, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T, %.4ee [symbolic]
+// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T.202, %.4ee [symbolic]
 // CHECK:STDOUT:   %as_type.648: type = facet_access_type %.b9c [symbolic]
-// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T.202, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.804: type = pattern_type %pack_type.d03 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0c6: %pattern_type.804 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.e63: %pattern_type.804 = wrapper_binding_pattern x, %x.param_patt.0c6 [symbolic]
@@ -294,10 +295,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Code.ref: type = name_ref Code, file.%Code.decl [concrete = constants.%Code.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc20_22.2: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc20_22.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc20_22.2: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc20_22.1 (constants.%T.202)]
 // CHECK:STDOUT:     %x.param: @ForEach.%pack_type.loc20_40 (%pack_type.d03) = value_param call_param0
 // CHECK:STDOUT:     %.loc20_42.3: type = splice_block %.loc20_42.6 [symbolic = %as_type.loc20_42.1 (constants.%as_type.648)] {
-// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = name_ref T, %T.loc20_22.2 [symbolic = %T.loc20_22.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = name_ref T, %T.loc20_22.2 [symbolic = %T.loc20_22.1 (constants.%T.202)]
 // CHECK:STDOUT:       %.loc20_42.4: Core.IntLiteral = pack_index [symbolic = %.loc20_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc20_42.5: %Code.type = pack_element %T.ref, %.loc20_42.4 [symbolic = %.loc20_42.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc20_42.2: type = facet_access_type %.loc20_42.5 [symbolic = %as_type.loc20_42.1 (constants.%as_type.648)]
@@ -313,7 +314,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.loc20_22: type = pack_type constants.%Code.type, %arity.loc20_12.1 [symbolic = %pack_type.loc20_22 (constants.%pack_type.86a)]
 // CHECK:STDOUT:   %pattern_type.loc20_22: type = pattern_type %pack_type.loc20_22 [symbolic = %pattern_type.loc20_22 (constants.%pattern_type.493)]
 // CHECK:STDOUT:   %T.patt.loc20_22.2: @ForEach.%pattern_type.loc20_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc20_22.2 (constants.%T.patt.a6b)]
-// CHECK:STDOUT:   %T.loc20_22.1: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc20_22.1 (constants.%T)]
+// CHECK:STDOUT:   %T.loc20_22.1: @ForEach.%pack_type.loc20_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc20_22.1 (constants.%T.202)]
 // CHECK:STDOUT:   %.loc20_12.2: @ForEach.%pattern_type.loc20_22 (%pattern_type.493) = pack_expansion_pattern %T.patt.loc20_22.2, %arity.patt.loc20_12.2 [symbolic = %.loc20_12.2 (constants.%.75c)]
 // CHECK:STDOUT:   %.loc20_42.1: Core.IntLiteral = pack_index [symbolic = %.loc20_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc20_42.2: %Code.type = pack_element %T.loc20_22.1, %.loc20_42.1 [symbolic = %.loc20_42.2 (constants.%.b9c)]
@@ -340,7 +341,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %x.ref: @ForEach.%pack_type.loc20_40 (%pack_type.d03) = name_ref x, %x
 // CHECK:STDOUT:       %.loc21_15.1: Core.IntLiteral = pack_index [symbolic = %.loc20_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc21_15.2: Core.IntLiteral = pack_index [symbolic = %.loc20_42.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc21_15.3: %Code.type = pack_element constants.%T, %.loc21_15.2 [symbolic = %.loc20_42.2 (constants.%.b9c)]
+// CHECK:STDOUT:       %.loc21_15.3: %Code.type = pack_element constants.%T.202, %.loc21_15.2 [symbolic = %.loc20_42.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc21: type = facet_access_type %.loc21_15.3 [symbolic = %as_type.loc20_42.1 (constants.%as_type.648)]
 // CHECK:STDOUT:       %.loc21_15.4: type = converted %.loc21_15.3, %as_type.loc21 [symbolic = %as_type.loc20_42.1 (constants.%as_type.648)]
 // CHECK:STDOUT:       %.loc21_15.5: @ForEach.%as_type.loc20_42.1 (%as_type.648) = pack_element %x.ref, %.loc21_15.1
@@ -357,6 +358,12 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_26.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_26.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_27(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call(%a.param: %A, %b.param: %B) {
 // CHECK:STDOUT: !entry:
@@ -397,13 +404,13 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T) {
+// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T.202) {
 // CHECK:STDOUT:   %arity.patt.loc20_12.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc20_12.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc20_22 => constants.%pack_type.86a
 // CHECK:STDOUT:   %pattern_type.loc20_22 => constants.%pattern_type.493
 // CHECK:STDOUT:   %T.patt.loc20_22.2 => constants.%T.patt.a6b
-// CHECK:STDOUT:   %T.loc20_22.1 => constants.%T
+// CHECK:STDOUT:   %T.loc20_22.1 => constants.%T.202
 // CHECK:STDOUT:   %.loc20_12.2 => constants.%.75c
 // CHECK:STDOUT:   %.loc20_42.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc20_42.2 => constants.%.b9c
@@ -480,11 +487,11 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.601: type = pack_type type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.8bd: type = pattern_type %pack_type.601 [symbolic]
 // CHECK:STDOUT:   %T.patt.ad8: %pattern_type.8bd = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.601 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.730: %pack_type.601 = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %.994: %pattern_type.8bd = pack_expansion_pattern %T.patt.ad8, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.3fb: type = pack_element %T, %.4ee [symbolic]
-// CHECK:STDOUT:   %pack_type.fb2: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %.3fb: type = pack_element %T.730, %.4ee [symbolic]
+// CHECK:STDOUT:   %pack_type.fb2: type = pack_type %T.730, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.e72: type = pattern_type %pack_type.fb2 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.ae9: %pattern_type.e72 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.77c: %pattern_type.e72 = wrapper_binding_pattern x, %x.param_patt.ae9 [symbolic]
@@ -496,6 +503,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %As.type.19e: type = facet_type <@As, @As(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.465: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%To) [symbolic]
@@ -563,10 +571,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_22.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc4_20.2: @Count.%pack_type.loc4_20 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_20.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc4_20.2: @Count.%pack_type.loc4_20 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_20.1 (constants.%T.730)]
 // CHECK:STDOUT:     %x.param: @Count.%pack_type.loc4_45 (%pack_type.fb2) = value_param call_param0
 // CHECK:STDOUT:     %.loc4_47.3: type = splice_block %.loc4_47.5 [symbolic = %.loc4_47.2 (constants.%.3fb)] {
-// CHECK:STDOUT:       %T.ref: @Count.%pack_type.loc4_20 (%pack_type.601) = name_ref T, %T.loc4_20.2 [symbolic = %T.loc4_20.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @Count.%pack_type.loc4_20 (%pack_type.601) = name_ref T, %T.loc4_20.2 [symbolic = %T.loc4_20.1 (constants.%T.730)]
 // CHECK:STDOUT:       %.loc4_47.4: Core.IntLiteral = pack_index [symbolic = %.loc4_47.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc4_47.5: type = pack_element %T.ref, %.loc4_47.4 [symbolic = %.loc4_47.2 (constants.%.3fb)]
 // CHECK:STDOUT:     }
@@ -580,7 +588,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.loc4_20: type = pack_type type, %arity.loc4_10.1 [symbolic = %pack_type.loc4_20 (constants.%pack_type.601)]
 // CHECK:STDOUT:   %pattern_type.loc4_20: type = pattern_type %pack_type.loc4_20 [symbolic = %pattern_type.loc4_20 (constants.%pattern_type.8bd)]
 // CHECK:STDOUT:   %T.patt.loc4_20.2: @Count.%pattern_type.loc4_20 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc4_20.2 (constants.%T.patt.ad8)]
-// CHECK:STDOUT:   %T.loc4_20.1: @Count.%pack_type.loc4_20 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_20.1 (constants.%T)]
+// CHECK:STDOUT:   %T.loc4_20.1: @Count.%pack_type.loc4_20 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_20.1 (constants.%T.730)]
 // CHECK:STDOUT:   %.loc4_10.2: @Count.%pattern_type.loc4_20 (%pattern_type.8bd) = pack_expansion_pattern %T.patt.loc4_20.2, %arity.patt.loc4_10.2 [symbolic = %.loc4_10.2 (constants.%.994)]
 // CHECK:STDOUT:   %.loc4_47.1: Core.IntLiteral = pack_index [symbolic = %.loc4_47.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc4_47.2: type = pack_element %T.loc4_20.1, %.loc4_47.1 [symbolic = %.loc4_47.2 (constants.%.3fb)]
@@ -634,13 +642,19 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Count(constants.%arity, constants.%T) {
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_11.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_11.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_23(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Count(constants.%arity, constants.%T.730) {
 // CHECK:STDOUT:   %arity.patt.loc4_10.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc4_10.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc4_20 => constants.%pack_type.601
 // CHECK:STDOUT:   %pattern_type.loc4_20 => constants.%pattern_type.8bd
 // CHECK:STDOUT:   %T.patt.loc4_20.2 => constants.%T.patt.ad8
-// CHECK:STDOUT:   %T.loc4_20.1 => constants.%T
+// CHECK:STDOUT:   %T.loc4_20.1 => constants.%T.730
 // CHECK:STDOUT:   %.loc4_10.2 => constants.%.994
 // CHECK:STDOUT:   %.loc4_47.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc4_47.2 => constants.%.3fb
@@ -788,6 +802,8 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Forward(constants.%arity, constants.%U) {
 // CHECK:STDOUT:   %arity.patt.loc10_12.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc10_12.1 => constants.%arity
@@ -858,6 +874,8 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- qualified_member.carbon = $qualified_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -868,7 +886,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
 // CHECK:STDOUT:   %Code.assoc_type: type = assoc_entity_type @Code [concrete]
-// CHECK:STDOUT:   %assoc0: %Code.assoc_type = assoc_entity element0, @Code.WithSelf.%Code.WithSelf.Get.decl [concrete]
+// CHECK:STDOUT:   %assoc0.37d: %Code.assoc_type = assoc_entity element0, @Code.WithSelf.%Code.WithSelf.Get.decl [concrete]
 // CHECK:STDOUT:   %Consume.type: type = fn_type @Consume [concrete]
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
@@ -876,13 +894,13 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic]
 // CHECK:STDOUT:   %pack_type.86a: type = pack_type %Code.type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.493: type = pattern_type %pack_type.86a [symbolic]
-// CHECK:STDOUT:   %T.patt: %pattern_type.493 = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.86a = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %.75c: %pattern_type.493 = pack_expansion_pattern %T.patt, %arity.patt [symbolic]
+// CHECK:STDOUT:   %T.patt.a6b: %pattern_type.493 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.202: %pack_type.86a = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %.75c: %pattern_type.493 = pack_expansion_pattern %T.patt.a6b, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T, %.4ee [symbolic]
+// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T.202, %.4ee [symbolic]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.b9c [symbolic]
-// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T.202, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.804: type = pattern_type %pack_type.d03 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0c6: %pattern_type.804 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.e63: %pattern_type.804 = wrapper_binding_pattern x, %x.param_patt.0c6 [symbolic]
@@ -893,14 +911,15 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Code.lookup_impl_witness: <witness> = lookup_impl_witness %.b9c, @Code [symbolic]
 // CHECK:STDOUT:   %Code.WithSelf.Get.type.cf2: type = fn_type @Code.WithSelf.Get, @Code.WithSelf(%.b9c) [symbolic]
 // CHECK:STDOUT:   %.073: type = fn_type_with_self_type %Code.WithSelf.Get.type.cf2, %.b9c [symbolic]
-// CHECK:STDOUT:   %impl.elem0: %.073 = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn: <specific function> = specific_impl_function %impl.elem0, @Code.WithSelf.Get(%.b9c) [symbolic]
+// CHECK:STDOUT:   %impl.elem0.326: %.073 = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.188: <specific function> = specific_impl_function %impl.elem0.326, @Code.WithSelf.Get(%.b9c) [symbolic]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %ForEach.decl: %ForEach.type = fn_decl @ForEach [concrete = constants.%ForEach] {
 // CHECK:STDOUT:     %arity.patt.loc10_12.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic = %arity.patt.loc10_12.2 (constants.%arity.patt)]
-// CHECK:STDOUT:     %T.patt.loc10_22.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc10_22.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt.a6b)]
 // CHECK:STDOUT:     %.loc10_12.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = pack_expansion_pattern %T.patt.loc10_22.1, %arity.patt.loc10_12.1 [symbolic = %.loc10_12.2 (constants.%.75c)]
 // CHECK:STDOUT:     %x.param_patt.loc10_40.1: @ForEach.%pattern_type.loc10_40 (%pattern_type.804) = value_param_pattern [symbolic = %x.param_patt.loc10_40.2 (constants.%x.param_patt.0c6)]
 // CHECK:STDOUT:     %x.patt.loc10_40.1: @ForEach.%pattern_type.loc10_40 (%pattern_type.804) = wrapper_binding_pattern x, %x.param_patt.loc10_40.1 [symbolic = %x.patt.loc10_40.2 (constants.%x.patt.e63)]
@@ -911,10 +930,10 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Code.ref.loc10: type = name_ref Code, file.%Code.decl [concrete = constants.%Code.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc10_22.2: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc10_22.2: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:     %x.param: @ForEach.%pack_type.loc10_40 (%pack_type.d03) = value_param call_param0
 // CHECK:STDOUT:     %.loc10_42.3: type = splice_block %.loc10_42.6 [symbolic = %as_type.loc10_42.1 (constants.%as_type)] {
-// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = name_ref T, %T.loc10_22.2 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = name_ref T, %T.loc10_22.2 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:       %.loc10_42.4: Core.IntLiteral = pack_index [symbolic = %.loc10_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc10_42.5: %Code.type = pack_element %T.ref, %.loc10_42.4 [symbolic = %.loc10_42.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc10_42.2: type = facet_access_type %.loc10_42.5 [symbolic = %as_type.loc10_42.1 (constants.%as_type)]
@@ -929,8 +948,8 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %arity.loc10_12.1: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc10_12.1 (constants.%arity)]
 // CHECK:STDOUT:   %pack_type.loc10_22: type = pack_type constants.%Code.type, %arity.loc10_12.1 [symbolic = %pack_type.loc10_22 (constants.%pack_type.86a)]
 // CHECK:STDOUT:   %pattern_type.loc10_22: type = pattern_type %pack_type.loc10_22 [symbolic = %pattern_type.loc10_22 (constants.%pattern_type.493)]
-// CHECK:STDOUT:   %T.patt.loc10_22.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc10_22.1: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc10_22.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt.a6b)]
+// CHECK:STDOUT:   %T.loc10_22.1: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:   %.loc10_12.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = pack_expansion_pattern %T.patt.loc10_22.2, %arity.patt.loc10_12.2 [symbolic = %.loc10_12.2 (constants.%.75c)]
 // CHECK:STDOUT:   %.loc10_42.1: Core.IntLiteral = pack_index [symbolic = %.loc10_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc10_42.2: %Code.type = pack_element %T.loc10_22.1, %.loc10_42.1 [symbolic = %.loc10_42.2 (constants.%.b9c)]
@@ -946,8 +965,8 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Code.WithSelf.Get.type: type = fn_type @Code.WithSelf.Get, @Code.WithSelf(%.loc10_42.2) [symbolic = %Code.WithSelf.Get.type (constants.%Code.WithSelf.Get.type.cf2)]
 // CHECK:STDOUT:   %.loc11_21: type = fn_type_with_self_type %Code.WithSelf.Get.type, %.loc10_42.2 [symbolic = %.loc11_21 (constants.%.073)]
 // CHECK:STDOUT:   %Code.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_42.2, @Code [symbolic = %Code.lookup_impl_witness (constants.%Code.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc11_21.2: @ForEach.%.loc11_21 (%.073) = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_21.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:   %specific_impl_fn.loc11_21.2: <specific function> = specific_impl_function %impl.elem0.loc11_21.2, @Code.WithSelf.Get(%.loc10_42.2) [symbolic = %specific_impl_fn.loc11_21.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:   %impl.elem0.loc11_21.2: @ForEach.%.loc11_21 (%.073) = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_21.2 (constants.%impl.elem0.326)]
+// CHECK:STDOUT:   %specific_impl_fn.loc11_21.2: <specific function> = specific_impl_function %impl.elem0.loc11_21.2, @Code.WithSelf.Get(%.loc10_42.2) [symbolic = %specific_impl_fn.loc11_21.2 (constants.%specific_impl_fn.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @ForEach.%pack_type.loc10_40 (%pack_type.d03)) {
 // CHECK:STDOUT:   !entry:
@@ -956,15 +975,15 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %x.ref: @ForEach.%pack_type.loc10_40 (%pack_type.d03) = name_ref x, %x
 // CHECK:STDOUT:       %.loc11_15.1: Core.IntLiteral = pack_index [symbolic = %.loc10_42.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc11_15.2: Core.IntLiteral = pack_index [symbolic = %.loc10_42.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc11_15.3: %Code.type = pack_element constants.%T, %.loc11_15.2 [symbolic = %.loc10_42.2 (constants.%.b9c)]
+// CHECK:STDOUT:       %.loc11_15.3: %Code.type = pack_element constants.%T.202, %.loc11_15.2 [symbolic = %.loc10_42.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc11: type = facet_access_type %.loc11_15.3 [symbolic = %as_type.loc10_42.1 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc11_15.4: type = converted %.loc11_15.3, %as_type.loc11 [symbolic = %as_type.loc10_42.1 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc11_15.5: @ForEach.%as_type.loc10_42.1 (%as_type) = pack_element %x.ref, %.loc11_15.1
 // CHECK:STDOUT:       %Code.ref.loc11: type = name_ref Code, file.%Code.decl [concrete = constants.%Code.type]
-// CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:       %impl.elem0.loc11_21.1: @ForEach.%.loc11_21 (%.073) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_21.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0.37d]
+// CHECK:STDOUT:       %impl.elem0.loc11_21.1: @ForEach.%.loc11_21 (%.073) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_21.2 (constants.%impl.elem0.326)]
 // CHECK:STDOUT:       %bound_method.loc11_21: <bound method> = bound_method %.loc11_15.5, %impl.elem0.loc11_21.1
-// CHECK:STDOUT:       %specific_impl_fn.loc11_21.1: <specific function> = specific_impl_function %impl.elem0.loc11_21.1, @Code.WithSelf.Get(constants.%.b9c) [symbolic = %specific_impl_fn.loc11_21.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:       %specific_impl_fn.loc11_21.1: <specific function> = specific_impl_function %impl.elem0.loc11_21.1, @Code.WithSelf.Get(constants.%.b9c) [symbolic = %specific_impl_fn.loc11_21.2 (constants.%specific_impl_fn.188)]
 // CHECK:STDOUT:       %bound_method.loc11_33: <bound method> = bound_method %.loc11_15.5, %specific_impl_fn.loc11_21.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc11_33(%.loc11_15.5)
 // CHECK:STDOUT:       %.loc11_33.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
@@ -975,13 +994,19 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T) {
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_33.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_33.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_34(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T.202) {
 // CHECK:STDOUT:   %arity.patt.loc10_12.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc10_12.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc10_22 => constants.%pack_type.86a
 // CHECK:STDOUT:   %pattern_type.loc10_22 => constants.%pattern_type.493
-// CHECK:STDOUT:   %T.patt.loc10_22.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc10_22.1 => constants.%T
+// CHECK:STDOUT:   %T.patt.loc10_22.2 => constants.%T.patt.a6b
+// CHECK:STDOUT:   %T.loc10_22.1 => constants.%T.202
 // CHECK:STDOUT:   %.loc10_12.2 => constants.%.75c
 // CHECK:STDOUT:   %.loc10_42.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc10_42.2 => constants.%.b9c
@@ -1069,6 +1094,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %x.param_patt.68d: %pattern_type.09b = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.b6c: %pattern_type.09b = wrapper_binding_pattern x, %x.param_patt.68d [concrete]
 // CHECK:STDOUT:   %.53a: %pattern_type.09b = pack_expansion_pattern %x.patt.b6c, invalid [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %complete_type.41b: <witness> = complete_type_witness %pack_type.464 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.30668a.1: %i64 = splice_block %.435659.3 {
@@ -1091,7 +1117,6 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %Consume.call.475c30.3: init %empty_tuple.type = call %Consume(%.30668a.1, %.0bb257.3)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.d704d7.1: init %empty_tuple.type = splice_block %.15f16b.1 {}
 // CHECK:STDOUT:   }
@@ -1302,18 +1327,18 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.2a0: type = pack_type type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.34e: type = pattern_type %pack_type.2a0 [symbolic]
 // CHECK:STDOUT:   %T.patt.02b: %pattern_type.34e = symbolic_binding_pattern T, 2 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.2a0 = symbolic_binding T, 2 [symbolic]
+// CHECK:STDOUT:   %T.ba9: %pack_type.2a0 = symbolic_binding T, 2 [symbolic]
 // CHECK:STDOUT:   %.c0a: %pattern_type.34e = pack_expansion_pattern %T.patt.02b, %arity.patt [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.3: type = pattern_type %U [symbolic]
 // CHECK:STDOUT:   %u.param_patt.355: %pattern_type.e6836e.3 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %u.patt.b7a: %pattern_type.e6836e.3 = wrapper_binding_pattern u, %u.param_patt.355 [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.615: type = pack_element %T, %.4ee [symbolic]
-// CHECK:STDOUT:   %pack_type.0e3: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %.615: type = pack_element %T.ba9, %.4ee [symbolic]
+// CHECK:STDOUT:   %pack_type.0e3: type = pack_type %T.ba9, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.140: type = pattern_type %pack_type.0e3 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.2fe: %pattern_type.140 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.b47: %pattern_type.140 = wrapper_binding_pattern x, %x.param_patt.2fe [symbolic]
-// CHECK:STDOUT:   %.107: %pattern_type.140 = pack_expansion_pattern %x.patt.b47, invalid [symbolic]
+// CHECK:STDOUT:   %.10713: %pattern_type.140 = pack_expansion_pattern %x.patt.b47, invalid [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.4b70cb.2: <witness> = require_complete_type %U [symbolic]
@@ -1347,19 +1372,20 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %x.param_patt.8a0: %pattern_type.938 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.6ae: %pattern_type.938 = wrapper_binding_pattern x, %x.param_patt.8a0 [concrete]
 // CHECK:STDOUT:   %.79b: %pattern_type.938 = pack_expansion_pattern %x.patt.6ae, invalid [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %complete_type.1d4: <witness> = complete_type_witness %pack_type.456 [concrete]
 // CHECK:STDOUT:   %Traits: type = class_type @Traits [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.245782.1: type = splice_block imports.%Traits.decl [concrete = %Traits] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %const: type = const_type %i32.72395b.1 [concrete]
-// CHECK:STDOUT:   %pattern_type.a76: type = pattern_type %const [concrete]
+// CHECK:STDOUT:   %const.003: type = const_type %i32.72395b.1 [concrete]
+// CHECK:STDOUT:   %pattern_type.a76: type = pattern_type %const.003 [concrete]
 // CHECK:STDOUT:   %size.patt: %pattern_type.a76 = ref_binding_pattern size [concrete]
 // CHECK:STDOUT:   %size.var_patt: %pattern_type.a76 = var_pattern %size.patt [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.d8f: ref %const = splice_block %size.ref.9e91f8.3 [concrete = imports.%size.var] {
+// CHECK:STDOUT:     %.d8f: ref %const.003 = splice_block %size.ref.9e91f8.3 [concrete = imports.%size.var] {
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %size.ref.9e91f8.3: ref %const = name_ref size, imports.%size.var [concrete = imports.%size.var]
+// CHECK:STDOUT:       %size.ref.9e91f8.3: ref %const.003 = name_ref size, imports.%size.var [concrete = imports.%size.var]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %One.specific_fn.558: <specific function> = specific_function %One, @One(%.388) [symbolic]
@@ -1376,7 +1402,6 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %Consume.call.8d91ef.3: init %empty_tuple.type = call %Consume(%.066aac.3, %.a054f4.3)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.20ccc9.1: init %empty_tuple.type = splice_block %.ad6184.1 {}
 // CHECK:STDOUT:   }
@@ -1395,7 +1420,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Traits.decl: type = class_decl @Traits [concrete = constants.%Traits] {} {}
 // CHECK:STDOUT:   %size.patt: %pattern_type.a76 = ref_binding_pattern size [concrete = constants.%size.patt]
 // CHECK:STDOUT:   %size.var_patt: %pattern_type.a76 = var_pattern %size.patt [concrete = constants.%size.var_patt]
-// CHECK:STDOUT:   %size.var: ref %const = var_storage %size.var_patt [concrete]
+// CHECK:STDOUT:   %size.var: ref %const.003 = var_storage %size.var_patt [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1408,7 +1433,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:     %u.patt.loc10_41.1: @F.%pattern_type.loc10_41 (%pattern_type.e6836e.3) = wrapper_binding_pattern u, %u.param_patt.loc10_41.1 [symbolic = %u.patt.loc10_41.2 (constants.%u.patt.b7a)]
 // CHECK:STDOUT:     %x.param_patt.loc10_56.1: @F.%pattern_type.loc10_56 (%pattern_type.140) = value_param_pattern [symbolic = %x.param_patt.loc10_56.2 (constants.%x.param_patt.2fe)]
 // CHECK:STDOUT:     %x.patt.loc10_56.1: @F.%pattern_type.loc10_56 (%pattern_type.140) = wrapper_binding_pattern x, %x.param_patt.loc10_56.1 [symbolic = %x.patt.loc10_56.2 (constants.%x.patt.b47)]
-// CHECK:STDOUT:     %.loc10_46.1: @F.%pattern_type.loc10_56 (%pattern_type.140) = pack_expansion_pattern %x.patt.loc10_56.1, invalid [symbolic = %.loc10_46.2 (constants.%.107)]
+// CHECK:STDOUT:     %.loc10_46.1: @F.%pattern_type.loc10_56 (%pattern_type.140) = pack_expansion_pattern %x.patt.loc10_56.1, invalid [symbolic = %.loc10_46.2 (constants.%.10713)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc10_9.1: type = splice_block %.loc10_9.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc10_7: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -1420,13 +1445,13 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %.Self.frozen.loc10_25: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc10_27.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc10_25.2: @F.%pack_type.loc10_25 (%pack_type.2a0) = symbolic_binding T, 2 [symbolic = %T.loc10_25.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc10_25.2: @F.%pack_type.loc10_25 (%pack_type.2a0) = symbolic_binding T, 2 [symbolic = %T.loc10_25.1 (constants.%T.ba9)]
 // CHECK:STDOUT:     %u.param: @F.%U.loc10_7.1 (%U) = value_param call_param0
 // CHECK:STDOUT:     %U.ref.loc10: type = name_ref U, %U.loc10_7.2 [symbolic = %U.loc10_7.1 (constants.%U)]
 // CHECK:STDOUT:     %u: @F.%U.loc10_7.1 (%U) = wrapper_binding u, %u.param
 // CHECK:STDOUT:     %x.param: @F.%pack_type.loc10_56 (%pack_type.0e3) = value_param call_param1
 // CHECK:STDOUT:     %.loc10_58.3: type = splice_block %.loc10_58.5 [symbolic = %.loc10_58.2 (constants.%.615)] {
-// CHECK:STDOUT:       %T.ref: @F.%pack_type.loc10_25 (%pack_type.2a0) = name_ref T, %T.loc10_25.2 [symbolic = %T.loc10_25.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @F.%pack_type.loc10_25 (%pack_type.2a0) = name_ref T, %T.loc10_25.2 [symbolic = %T.loc10_25.1 (constants.%T.ba9)]
 // CHECK:STDOUT:       %.loc10_58.4: Core.IntLiteral = pack_index [symbolic = %.loc10_58.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc10_58.5: type = pack_element %T.ref, %.loc10_58.4 [symbolic = %.loc10_58.2 (constants.%.615)]
 // CHECK:STDOUT:     }
@@ -1442,7 +1467,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.loc10_25: type = pack_type type, %arity.loc10_15.1 [symbolic = %pack_type.loc10_25 (constants.%pack_type.2a0)]
 // CHECK:STDOUT:   %pattern_type.loc10_25: type = pattern_type %pack_type.loc10_25 [symbolic = %pattern_type.loc10_25 (constants.%pattern_type.34e)]
 // CHECK:STDOUT:   %T.patt.loc10_25.2: @F.%pattern_type.loc10_25 (%pattern_type.34e) = symbolic_binding_pattern T, 2 [symbolic = %T.patt.loc10_25.2 (constants.%T.patt.02b)]
-// CHECK:STDOUT:   %T.loc10_25.1: @F.%pack_type.loc10_25 (%pack_type.2a0) = symbolic_binding T, 2 [symbolic = %T.loc10_25.1 (constants.%T)]
+// CHECK:STDOUT:   %T.loc10_25.1: @F.%pack_type.loc10_25 (%pack_type.2a0) = symbolic_binding T, 2 [symbolic = %T.loc10_25.1 (constants.%T.ba9)]
 // CHECK:STDOUT:   %.loc10_15.2: @F.%pattern_type.loc10_25 (%pattern_type.34e) = pack_expansion_pattern %T.patt.loc10_25.2, %arity.patt.loc10_15.2 [symbolic = %.loc10_15.2 (constants.%.c0a)]
 // CHECK:STDOUT:   %pattern_type.loc10_41: type = pattern_type %U.loc10_7.1 [symbolic = %pattern_type.loc10_41 (constants.%pattern_type.e6836e.3)]
 // CHECK:STDOUT:   %u.param_patt.loc10_41.2: @F.%pattern_type.loc10_41 (%pattern_type.e6836e.3) = value_param_pattern [symbolic = %u.param_patt.loc10_41.2 (constants.%u.param_patt.355)]
@@ -1453,7 +1478,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pattern_type.loc10_56: type = pattern_type %pack_type.loc10_56 [symbolic = %pattern_type.loc10_56 (constants.%pattern_type.140)]
 // CHECK:STDOUT:   %x.param_patt.loc10_56.2: @F.%pattern_type.loc10_56 (%pattern_type.140) = value_param_pattern [symbolic = %x.param_patt.loc10_56.2 (constants.%x.param_patt.2fe)]
 // CHECK:STDOUT:   %x.patt.loc10_56.2: @F.%pattern_type.loc10_56 (%pattern_type.140) = wrapper_binding_pattern x, %x.param_patt.loc10_56.2 [symbolic = %x.patt.loc10_56.2 (constants.%x.patt.b47)]
-// CHECK:STDOUT:   %.loc10_46.2: @F.%pattern_type.loc10_56 (%pattern_type.140) = pack_expansion_pattern %x.patt.loc10_56.2, invalid [symbolic = %.loc10_46.2 (constants.%.107)]
+// CHECK:STDOUT:   %.loc10_46.2: @F.%pattern_type.loc10_56 (%pattern_type.140) = pack_expansion_pattern %x.patt.loc10_56.2, invalid [symbolic = %.loc10_46.2 (constants.%.10713)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc10_41: <witness> = require_complete_type %U.loc10_7.1 [symbolic = %require_complete.loc10_41 (constants.%require_complete.4b70cb.2)]
@@ -1491,7 +1516,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %x.ref: @F.%pack_type.loc10_56 (%pack_type.0e3) = name_ref x, %x
 // CHECK:STDOUT:       %.loc11_39.1: Core.IntLiteral = pack_index [symbolic = %.loc10_58.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc11_39.2: Core.IntLiteral = pack_index [symbolic = %.loc10_58.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc11_39.3: type = pack_element constants.%T, %.loc11_39.2 [symbolic = %.loc10_58.2 (constants.%.615)]
+// CHECK:STDOUT:       %.loc11_39.3: type = pack_element constants.%T.ba9, %.loc11_39.2 [symbolic = %.loc10_58.2 (constants.%.615)]
 // CHECK:STDOUT:       %.loc11_39.4: @F.%.loc10_58.2 (%.615) = pack_element %x.ref, %.loc11_39.1
 // CHECK:STDOUT:       %One.specific_fn.loc11_35.1: <specific function> = specific_function %One.ref, @One(constants.%.615) [symbolic = %One.specific_fn.loc11_35.2 (constants.%One.specific_fn.a5d)]
 // CHECK:STDOUT:       %One.call: init %i32.72395b.1 = call %One.specific_fn.loc11_35.1(%.loc11_39.4)
@@ -1504,7 +1529,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%U, constants.%arity, constants.%T) {
+// CHECK:STDOUT: specific @F(constants.%U, constants.%arity, constants.%T.ba9) {
 // CHECK:STDOUT:   %U.patt.loc10_7.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc10_7.1 => constants.%U
 // CHECK:STDOUT:   %arity.patt.loc10_15.2 => constants.%arity.patt
@@ -1512,7 +1537,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type.loc10_25 => constants.%pack_type.2a0
 // CHECK:STDOUT:   %pattern_type.loc10_25 => constants.%pattern_type.34e
 // CHECK:STDOUT:   %T.patt.loc10_25.2 => constants.%T.patt.02b
-// CHECK:STDOUT:   %T.loc10_25.1 => constants.%T
+// CHECK:STDOUT:   %T.loc10_25.1 => constants.%T.ba9
 // CHECK:STDOUT:   %.loc10_15.2 => constants.%.c0a
 // CHECK:STDOUT:   %pattern_type.loc10_41 => constants.%pattern_type.e6836e.3
 // CHECK:STDOUT:   %u.param_patt.loc10_41.2 => constants.%u.param_patt.355
@@ -1523,7 +1548,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pattern_type.loc10_56 => constants.%pattern_type.140
 // CHECK:STDOUT:   %x.param_patt.loc10_56.2 => constants.%x.param_patt.2fe
 // CHECK:STDOUT:   %x.patt.loc10_56.2 => constants.%x.patt.b47
-// CHECK:STDOUT:   %.loc10_46.2 => constants.%.107
+// CHECK:STDOUT:   %.loc10_46.2 => constants.%.10713
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%i32.72395b.1, constants.%int_2.ecc, constants.%.037) {
@@ -1555,7 +1580,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc11_27.4 => type
 // CHECK:STDOUT:   %.loc11_27.5 => constants.%Traits
 // CHECK:STDOUT:   %size => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc11_28.3 => constants.%const
+// CHECK:STDOUT:   %.loc11_28.3 => constants.%const.003
 // CHECK:STDOUT:   %.loc11_28.4 => imports.%size.var
 // CHECK:STDOUT:   %One.specific_fn.loc11_35.2 => constants.%One.specific_fn.558
 // CHECK:STDOUT:   %.loc11_46.5 => constants.%inst.splice_block.426619.3
@@ -1582,8 +1607,8 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %T.6cf: %Code.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.95b = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: %Code.type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.6cf [symbolic]
-// CHECK:STDOUT:   %pattern_type.d99f00.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.6d8: type = facet_access_type %T.6cf [symbolic]
+// CHECK:STDOUT:   %pattern_type.d99f00.2: type = pattern_type %T.as_type.6d8 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.983: %pattern_type.d99f00.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.a1d: %pattern_type.d99f00.2 = wrapper_binding_pattern x, %x.param_patt.983 [symbolic]
 // CHECK:STDOUT:   %U.as_type: type = facet_access_type %U [symbolic]
@@ -1592,12 +1617,12 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %y.patt: %pattern_type.335 = wrapper_binding_pattern y, %y.param_patt [symbolic]
 // CHECK:STDOUT:   %Caller.type: type = fn_type @Caller [concrete]
 // CHECK:STDOUT:   %Caller: %Caller.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.f24: <witness> = require_complete_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.f24: <witness> = require_complete_type %T.as_type.6d8 [symbolic]
 // CHECK:STDOUT:   %require_complete.f57: <witness> = require_complete_type %U.as_type [symbolic]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (%T.as_type, %U.as_type, %T.as_type) [symbolic]
+// CHECK:STDOUT:   %tuple.type: type = tuple_type (%T.as_type.6d8, %U.as_type, %T.as_type.6d8) [symbolic]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete]
 // CHECK:STDOUT:   %pack_type.dba: type = pack_type type, %int_3 [concrete]
-// CHECK:STDOUT:   %.2c0: %pack_type.dba = pack_value (%T.as_type, %U.as_type, %T.as_type) [symbolic]
+// CHECK:STDOUT:   %.2c0: %pack_type.dba = pack_value (%T.as_type.6d8, %U.as_type, %T.as_type.6d8) [symbolic]
 // CHECK:STDOUT:   %pack_type.65a: type = pack_type %Code.type, %int_3 [concrete]
 // CHECK:STDOUT:   %.8b4: %pack_type.65a = pack_value (%T.6cf, %U, %T.6cf) [symbolic]
 // CHECK:STDOUT:   %pack_type.144: type = pack_type %.8b4, %int_3 [symbolic]
@@ -1624,13 +1649,13 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:       %Code.ref.loc14_23: type = name_ref Code, file.%Code.decl [concrete = constants.%Code.type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %U.loc14_21.2: %Code.type = symbolic_binding U, 1 [symbolic = %U.loc14_21.1 (constants.%U)]
-// CHECK:STDOUT:     %x.param: @Caller.%T.as_type.loc14_32.1 (%T.as_type) = value_param call_param0
-// CHECK:STDOUT:     %.loc14_32.1: type = splice_block %.loc14_32.2 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type)] {
+// CHECK:STDOUT:     %x.param: @Caller.%T.as_type.loc14_32.1 (%T.as_type.6d8) = value_param call_param0
+// CHECK:STDOUT:     %.loc14_32.1: type = splice_block %.loc14_32.2 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type.6d8)] {
 // CHECK:STDOUT:       %T.ref: %Code.type = name_ref T, %T.loc14_12.2 [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
-// CHECK:STDOUT:       %T.as_type.loc14_32.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc14_32.2: type = converted %T.ref, %T.as_type.loc14_32.2 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type)]
+// CHECK:STDOUT:       %T.as_type.loc14_32.2: type = facet_access_type %T.ref [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type.6d8)]
+// CHECK:STDOUT:       %.loc14_32.2: type = converted %T.ref, %T.as_type.loc14_32.2 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type.6d8)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %x: @Caller.%T.as_type.loc14_32.1 (%T.as_type) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %x: @Caller.%T.as_type.loc14_32.1 (%T.as_type.6d8) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %y.param: @Caller.%U.as_type.loc14_38.1 (%U.as_type) = value_param call_param1
 // CHECK:STDOUT:     %.loc14_38.1: type = splice_block %.loc14_38.2 [symbolic = %U.as_type.loc14_38.1 (constants.%U.as_type)] {
 // CHECK:STDOUT:       %U.ref: %Code.type = name_ref U, %U.loc14_21.2 [symbolic = %U.loc14_21.1 (constants.%U)]
@@ -1646,7 +1671,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %T.loc14_12.1: %Code.type = symbolic_binding T, 0 [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
 // CHECK:STDOUT:   %U.patt.loc14_21.2: %pattern_type.95b = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc14_21.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc14_21.1: %Code.type = symbolic_binding U, 1 [symbolic = %U.loc14_21.1 (constants.%U)]
-// CHECK:STDOUT:   %T.as_type.loc14_32.1: type = facet_access_type %T.loc14_12.1 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.as_type.loc14_32.1: type = facet_access_type %T.loc14_12.1 [symbolic = %T.as_type.loc14_32.1 (constants.%T.as_type.6d8)]
 // CHECK:STDOUT:   %pattern_type.loc14_30: type = pattern_type %T.as_type.loc14_32.1 [symbolic = %pattern_type.loc14_30 (constants.%pattern_type.d99f00.2)]
 // CHECK:STDOUT:   %x.param_patt.loc14_30.2: @Caller.%pattern_type.loc14_30 (%pattern_type.d99f00.2) = value_param_pattern [symbolic = %x.param_patt.loc14_30.2 (constants.%x.param_patt.983)]
 // CHECK:STDOUT:   %x.patt.loc14_30.2: @Caller.%pattern_type.loc14_30 (%pattern_type.d99f00.2) = wrapper_binding_pattern x, %x.param_patt.loc14_30.2 [symbolic = %x.patt.loc14_30.2 (constants.%x.patt.a1d)]
@@ -1665,25 +1690,25 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %pack_type: type = pack_type %.loc15_18.9, constants.%int_3 [symbolic = %pack_type (constants.%pack_type.144)]
 // CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %pack_type [symbolic = %require_complete.loc15 (constants.%require_complete.a66)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @Caller.%T.as_type.loc14_32.1 (%T.as_type), %y.param: @Caller.%U.as_type.loc14_38.1 (%U.as_type)) {
+// CHECK:STDOUT:   fn(%x.param: @Caller.%T.as_type.loc14_32.1 (%T.as_type.6d8), %y.param: @Caller.%U.as_type.loc14_38.1 (%U.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %ForEach.ref: %ForEach.type = name_ref ForEach, file.%ForEach.decl [concrete = constants.%ForEach]
-// CHECK:STDOUT:     %x.ref.loc15_11: @Caller.%T.as_type.loc14_32.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc15_11: @Caller.%T.as_type.loc14_32.1 (%T.as_type.6d8) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref: @Caller.%U.as_type.loc14_38.1 (%U.as_type) = name_ref y, %y
-// CHECK:STDOUT:     %x.ref.loc15_17: @Caller.%T.as_type.loc14_32.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc15_17: @Caller.%T.as_type.loc14_32.1 (%T.as_type.6d8) = name_ref x, %x
 // CHECK:STDOUT:     %.loc15_11.1: @Caller.%tuple.type (%tuple.type) = pack_literal (%x.ref.loc15_11, %y.ref, %x.ref.loc15_17)
 // CHECK:STDOUT:     %int_3.loc15_18.1: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
-// CHECK:STDOUT:     %.loc15_18.1: %pack_type.dba = pack_value (constants.%T.as_type, constants.%U.as_type, constants.%T.as_type) [symbolic = %.loc15_18.8 (constants.%.2c0)]
+// CHECK:STDOUT:     %.loc15_18.1: %pack_type.dba = pack_value (constants.%T.as_type.6d8, constants.%U.as_type, constants.%T.as_type.6d8) [symbolic = %.loc15_18.8 (constants.%.2c0)]
 // CHECK:STDOUT:     %int_3.loc15_18.2: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
-// CHECK:STDOUT:     %.loc15_18.2: %pack_type.dba = pack_value (constants.%T.as_type, constants.%U.as_type, constants.%T.as_type) [symbolic = %.loc15_18.8 (constants.%.2c0)]
-// CHECK:STDOUT:     %.loc15_18.3: %Code.type = converted constants.%T.as_type, constants.%T.6cf [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
+// CHECK:STDOUT:     %.loc15_18.2: %pack_type.dba = pack_value (constants.%T.as_type.6d8, constants.%U.as_type, constants.%T.as_type.6d8) [symbolic = %.loc15_18.8 (constants.%.2c0)]
+// CHECK:STDOUT:     %.loc15_18.3: %Code.type = converted constants.%T.as_type.6d8, constants.%T.6cf [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
 // CHECK:STDOUT:     %.loc15_18.4: %Code.type = converted constants.%U.as_type, constants.%U [symbolic = %U.loc14_21.1 (constants.%U)]
-// CHECK:STDOUT:     %.loc15_18.5: %Code.type = converted constants.%T.as_type, constants.%T.6cf [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
+// CHECK:STDOUT:     %.loc15_18.5: %Code.type = converted constants.%T.as_type.6d8, constants.%T.6cf [symbolic = %T.loc14_12.1 (constants.%T.6cf)]
 // CHECK:STDOUT:     %.loc15_18.6: %pack_type.65a = pack_value (%.loc15_18.3, %.loc15_18.4, %.loc15_18.5) [symbolic = %.loc15_18.9 (constants.%.8b4)]
 // CHECK:STDOUT:     %.loc15_18.7: %pack_type.65a = converted constants.%.2c0, %.loc15_18.6 [symbolic = %.loc15_18.9 (constants.%.8b4)]
 // CHECK:STDOUT:     %ForEach.specific_fn.loc15_3.1: <specific function> = specific_function %ForEach.ref, @ForEach(constants.%int_3, constants.%.8b4) [symbolic = %ForEach.specific_fn.loc15_3.2 (constants.%ForEach.specific_fn)]
-// CHECK:STDOUT:     %.loc15_11.2: %pack_type.dba = pack_value (constants.%T.as_type, constants.%U.as_type, constants.%T.as_type) [symbolic = %.loc15_18.8 (constants.%.2c0)]
-// CHECK:STDOUT:     %.loc15_11.3: %pack_type.dba = pack_value (constants.%T.as_type, constants.%U.as_type, constants.%T.as_type) [symbolic = %.loc15_18.8 (constants.%.2c0)]
+// CHECK:STDOUT:     %.loc15_11.2: %pack_type.dba = pack_value (constants.%T.as_type.6d8, constants.%U.as_type, constants.%T.as_type.6d8) [symbolic = %.loc15_18.8 (constants.%.2c0)]
+// CHECK:STDOUT:     %.loc15_11.3: %pack_type.dba = pack_value (constants.%T.as_type.6d8, constants.%U.as_type, constants.%T.as_type.6d8) [symbolic = %.loc15_18.8 (constants.%.2c0)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %.loc15_11.4: @Caller.%pack_type (%pack_type.144) = pack_value (%x.ref.loc15_11, %y.ref, %x.ref.loc15_17)
 // CHECK:STDOUT:     %.loc15_11.5: @Caller.%pack_type (%pack_type.144) = converted %.loc15_11.1, %.loc15_11.4
@@ -1697,7 +1722,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %T.loc14_12.1 => constants.%T.6cf
 // CHECK:STDOUT:   %U.patt.loc14_21.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc14_21.1 => constants.%U
-// CHECK:STDOUT:   %T.as_type.loc14_32.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc14_32.1 => constants.%T.as_type.6d8
 // CHECK:STDOUT:   %pattern_type.loc14_30 => constants.%pattern_type.d99f00.2
 // CHECK:STDOUT:   %x.param_patt.loc14_30.2 => constants.%x.param_patt.983
 // CHECK:STDOUT:   %x.patt.loc14_30.2 => constants.%x.patt.a1d

@@ -133,6 +133,7 @@ fn SecondGuard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %MyResult.Failure.type.d64: type = fn_type @MyResult.Failure, @MyResult(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %MyResult.Failure.279: %MyResult.Failure.type.d64 = struct_value () [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.type.750: type = fn_type @MyResult.Success, @MyResult(%T.d9f, %E) [symbolic]
@@ -582,6 +583,12 @@ fn SecondGuard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT: !match.case.else.loc13:
 // CHECK:STDOUT:   br !match.case.then.loc13
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_27.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_27.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_27.3(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_24(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:

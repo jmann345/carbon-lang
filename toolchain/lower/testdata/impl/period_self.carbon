@@ -68,7 +68,11 @@ fn G(a: A(B)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.a6a60dfee2d7d273(ptr %x) #0 !dbg !34 {
+// CHECK:STDOUT:   %temp = alloca ptr, align 8, !dbg !37
 // CHECK:STDOUT:   %1 = call ptr @"_CConvert.A.442bbefb84627f93.Main:As.9ff82ecc8dcda39f.Core.e8c8bf877fac882b"(ptr %x), !dbg !37
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !37
+// CHECK:STDOUT:   store ptr %1, ptr %temp, align 8, !dbg !37
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.58e0a2dbf46f4538(ptr %temp), !dbg !37
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -78,13 +82,23 @@ fn G(a: A(B)) {
 // CHECK:STDOUT:   ret ptr %1, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.58e0a2dbf46f4538(ptr %t) #0 !dbg !50 {
+// CHECK:STDOUT:   ret void, !dbg !55
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!23}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !12 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
 // CHECK:STDOUT: !20 = !DIFile(filename: "library_with_period_self_in_impl.carbon", directory: "")
 // CHECK:STDOUT: !22 = !DIFile(filename: "import_period_self_in_impl.carbon", directory: "")
 // CHECK:STDOUT: !23 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !22, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
@@ -108,4 +122,8 @@ fn G(a: A(B)) {
 // CHECK:STDOUT: !47 = !DILocation(line: 12, column: 12, scope: !42)
 // CHECK:STDOUT: !48 = !DILocation(line: 12, column: 5, scope: !42)
 // CHECK:STDOUT: !49 = !{!43}
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.58e0a2dbf46f4538", scope: null, file: !12, line: 34, type: !26, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !56)
+// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !24)
+// CHECK:STDOUT: !55 = !DILocation(line: 34, column: 1, scope: !50)
+// CHECK:STDOUT: !56 = !{!51}
 // CHECK:STDOUT:

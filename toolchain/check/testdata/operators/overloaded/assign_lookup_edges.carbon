@@ -203,7 +203,9 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %D) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_5(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_13(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_generic.carbon = $nested_generic
 // CHECK:STDOUT:
@@ -214,8 +216,8 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %Box.7e2: type = class_type @Box, @Box(%T.as_type) [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %Box.7e2: type = class_type @Box, @Box(%T.as_type.501) [symbolic]
 // CHECK:STDOUT:   %pattern_type.b29: type = pattern_type %Box.7e2 [symbolic]
 // CHECK:STDOUT:   %dst.param_patt.07c: %pattern_type.b29 = ref_param_pattern [symbolic]
 // CHECK:STDOUT:   %dst.patt.be6: %pattern_type.b29 = wrapper_binding_pattern dst, %dst.param_patt.07c [symbolic]
@@ -309,6 +311,8 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%a.param: ref %Box.c70, %b.param: %Box.c70) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
@@ -325,7 +329,7 @@ fn F(ref a: C, b: C) {
 // CHECK:STDOUT: specific @AssignBox(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc6_15.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc6_15.1 => constants.%T.ceb
-// CHECK:STDOUT:   %T.as_type.loc6_42.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc6_42.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %Box.loc6_42.1 => constants.%Box.7e2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.b29
 // CHECK:STDOUT:   %dst.param_patt.loc6_35.2 => constants.%dst.param_patt.07c

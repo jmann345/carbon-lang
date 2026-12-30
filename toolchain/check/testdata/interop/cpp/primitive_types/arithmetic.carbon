@@ -128,6 +128,7 @@ fn F() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %int_8: Core.IntLiteral = int_value 8 [concrete]
 // CHECK:STDOUT:   %i8: type = class_type @Int, @Int(%int_8) [concrete]
+// CHECK:STDOUT:   %i8.builtin: type = int_type signed, %int_8 [concrete]
 // CHECK:STDOUT:   %pattern_type.060: type = pattern_type %i8 [concrete]
 // CHECK:STDOUT:   %cpp_signed_char.patt: %pattern_type.060 = value_binding_pattern cpp_signed_char [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -148,6 +149,7 @@ fn F() {
 // CHECK:STDOUT:   %carbon_signed_char.patt: %pattern_type.060 = value_binding_pattern carbon_signed_char [concrete]
 // CHECK:STDOUT:   %int_16: Core.IntLiteral = int_value 16 [concrete]
 // CHECK:STDOUT:   %i16: type = class_type @Int, @Int(%int_16) [concrete]
+// CHECK:STDOUT:   %i16.builtin: type = int_type signed, %int_16 [concrete]
 // CHECK:STDOUT:   %pattern_type.9bc: type = pattern_type %i16 [concrete]
 // CHECK:STDOUT:   %cpp_short.patt: %pattern_type.9bc = value_binding_pattern cpp_short [concrete]
 // CHECK:STDOUT:   %As.type.845: type = facet_type <@As, @As(%i16)> [concrete]
@@ -164,6 +166,7 @@ fn F() {
 // CHECK:STDOUT:   %carbon_short.patt: %pattern_type.9bc = value_binding_pattern carbon_short [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %cpp_int.patt: %pattern_type.d94 = value_binding_pattern cpp_int [concrete]
 // CHECK:STDOUT:   %As.type.f78: type = facet_type <@As, @As(%i32)> [concrete]
@@ -179,6 +182,7 @@ fn F() {
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %carbon_int.patt: %pattern_type.d94 = value_binding_pattern carbon_int [concrete]
 // CHECK:STDOUT:   %u8: type = class_type @UInt, @UInt(%int_8) [concrete]
+// CHECK:STDOUT:   %u8.builtin: type = int_type unsigned, %int_8 [concrete]
 // CHECK:STDOUT:   %pattern_type.e53: type = pattern_type %u8 [concrete]
 // CHECK:STDOUT:   %cpp_unsigned_char.patt: %pattern_type.e53 = value_binding_pattern cpp_unsigned_char [concrete]
 // CHECK:STDOUT:   %As.type.cd1: type = facet_type <@As, @As(%u8)> [concrete]
@@ -196,6 +200,7 @@ fn F() {
 // CHECK:STDOUT:   %int_1.5dc: %u8 = int_value 1 [concrete]
 // CHECK:STDOUT:   %carbon_unsigned_char.patt: %pattern_type.e53 = value_binding_pattern carbon_unsigned_char [concrete]
 // CHECK:STDOUT:   %u16: type = class_type @UInt, @UInt(%int_16) [concrete]
+// CHECK:STDOUT:   %u16.builtin: type = int_type unsigned, %int_16 [concrete]
 // CHECK:STDOUT:   %pattern_type.bc6: type = pattern_type %u16 [concrete]
 // CHECK:STDOUT:   %cpp_unsigned_short.patt: %pattern_type.bc6 = value_binding_pattern cpp_unsigned_short [concrete]
 // CHECK:STDOUT:   %As.type.3ae: type = facet_type <@As, @As(%u16)> [concrete]
@@ -211,6 +216,7 @@ fn F() {
 // CHECK:STDOUT:   %int_1.f2e: %u16 = int_value 1 [concrete]
 // CHECK:STDOUT:   %carbon_unsigned_short.patt: %pattern_type.bc6 = value_binding_pattern carbon_unsigned_short [concrete]
 // CHECK:STDOUT:   %u32: type = class_type @UInt, @UInt(%int_32) [concrete]
+// CHECK:STDOUT:   %u32.builtin: type = int_type unsigned, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.129: type = pattern_type %u32 [concrete]
 // CHECK:STDOUT:   %cpp_unsigned_int.patt: %pattern_type.129 = value_binding_pattern cpp_unsigned_int [concrete]
 // CHECK:STDOUT:   %As.type.705: type = facet_type <@As, @As(%u32)> [concrete]
@@ -226,6 +232,7 @@ fn F() {
 // CHECK:STDOUT:   %int_1.b0b: %u32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %carbon_unsigned_int.patt: %pattern_type.129 = value_binding_pattern carbon_unsigned_int [concrete]
 // CHECK:STDOUT:   %f32.3bc: type = class_type @Float, @Float(%int_32) [concrete]
+// CHECK:STDOUT:   %f32.9b3: type = float_type %int_32, f32 [concrete]
 // CHECK:STDOUT:   %pattern_type.239: type = pattern_type %f32.3bc [concrete]
 // CHECK:STDOUT:   %cpp_float.patt: %pattern_type.239 = value_binding_pattern cpp_float [concrete]
 // CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
@@ -245,6 +252,7 @@ fn F() {
 // CHECK:STDOUT:   %carbon_float.patt: %pattern_type.239 = value_binding_pattern carbon_float [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %f64.761: type = class_type @Float, @Float(%int_64) [concrete]
+// CHECK:STDOUT:   %f64.794: type = float_type %int_64, f64 [concrete]
 // CHECK:STDOUT:   %pattern_type.667: type = pattern_type %f64.761 [concrete]
 // CHECK:STDOUT:   %cpp_double.patt: %pattern_type.667 = value_binding_pattern cpp_double [concrete]
 // CHECK:STDOUT:   %As.type.6ff: type = facet_type <@As, @As(%f64.761)> [concrete]
@@ -478,6 +486,38 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_45.1(%self.param: ref %i8.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_45.2(%self.param: ref %i8) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_33.1(%self.param: ref %i16.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_33.2(%self.param: ref %i16) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_29.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_29.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_49.1(%self.param: ref %u8.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_49.2(%self.param: ref %u8) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_51.1(%self.param: ref %u16.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_51.2(%self.param: ref %u16) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_47.1(%self.param: ref %u32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_47.2(%self.param: ref %u32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_35.1(%self.param: ref %f32.9b3) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_35.2(%self.param: ref %f32.3bc) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_37.1(%self.param: ref %f64.794) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29_37.2(%self.param: ref %f64.761) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_todo_unsupported_types.carbon = $fail_todo_unsupported_types
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -485,6 +525,7 @@ fn F() {
 // CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %f64.761: type = class_type @Float, @Float(%int_64) [concrete]
+// CHECK:STDOUT:   %f64.794: type = float_type %int_64, f64 [concrete]
 // CHECK:STDOUT:   %As.type.6ff: type = facet_type <@As, @As(%f64.761)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.FloatLiteral.as.As.impl.Convert.type.cbf: type = fn_type @Core.FloatLiteral.as.As.impl.Convert, @Core.FloatLiteral.as.As.impl(%To) [symbolic]
@@ -533,6 +574,10 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_47.1(%self.param: ref %f64.794) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_47.2(%self.param: ref %f64.761) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- override_builtin.carbon = $override_builtin
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -554,6 +599,7 @@ fn F() {
 // CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %unsigned_int, (%DefaultOrUnformed.impl_witness.6bb) [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %u32: type = class_type @UInt, @UInt(%int_32) [concrete]
+// CHECK:STDOUT:   %u32.builtin: type = int_type unsigned, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.129: type = pattern_type %u32 [concrete]
 // CHECK:STDOUT:   %x.patt: %pattern_type.129 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %unsigned_int.foo.cpp_overload_set.type: type = cpp_overload_set_type @unsigned_int.foo.cpp_overload_set [concrete]
@@ -611,4 +657,8 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_40.1(%self.param: ref %u32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_40.2(%self.param: ref %u32) = "no_op";
 // CHECK:STDOUT:

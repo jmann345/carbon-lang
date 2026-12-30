@@ -122,3 +122,5 @@ fn F() -> i32 {
 // CHECK:STDOUT:   return %.loc19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:

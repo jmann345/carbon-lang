@@ -109,6 +109,7 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
 // CHECK:STDOUT:   %Offset.type: type = fn_type @Offset [concrete]
 // CHECK:STDOUT:   %Offset: %Offset.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
@@ -180,6 +181,10 @@ fn Bad(p: i64, n: i64) -> i64 = "pointer.offset";
 // CHECK:STDOUT:   %Offset.call: init %ptr.a17 = call %Offset.specific_fn(%p.ref, %.loc8_20.2)
 // CHECK:STDOUT:   return %Offset.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_20.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_20.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- symbolic_deref.carbon = $symbolic_deref
 // CHECK:STDOUT:

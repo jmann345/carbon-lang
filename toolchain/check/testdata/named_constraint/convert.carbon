@@ -124,6 +124,8 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%T.b94d5b.2) {
 // CHECK:STDOUT:   %T.patt.loc8_15.2 => constants.%T.patt.a80bba.2
 // CHECK:STDOUT:   %T.loc8_15.1 => constants.%T.b94d5b.2
@@ -144,8 +146,8 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   %T.fdf: %E2.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.fdf [symbolic]
-// CHECK:STDOUT:   %E1.facet: %E1.type = facet_value %T.as_type, () [symbolic]
+// CHECK:STDOUT:   %T.as_type.c25: type = facet_access_type %T.fdf [symbolic]
+// CHECK:STDOUT:   %E1.facet: %E1.type = facet_value %T.as_type.c25, () [symbolic]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%E1.facet) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -166,7 +168,7 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   %T.loc9_15.1: %E2.type = symbolic_binding T, 0 [symbolic = %T.loc9_15.1 (constants.%T.fdf)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %T.as_type.loc10_6.2: type = facet_access_type %T.loc9_15.1 [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type)]
+// CHECK:STDOUT:   %T.as_type.loc10_6.2: type = facet_access_type %T.loc9_15.1 [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type.c25)]
 // CHECK:STDOUT:   %E1.facet.loc10_6.2: %E1.type = facet_value %T.as_type.loc10_6.2, () [symbolic = %E1.facet.loc10_6.2 (constants.%E1.facet)]
 // CHECK:STDOUT:   %F.specific_fn.loc10_3.2: <specific function> = specific_function constants.%F, @F(%E1.facet.loc10_6.2) [symbolic = %F.specific_fn.loc10_3.2 (constants.%F.specific_fn)]
 // CHECK:STDOUT:
@@ -174,7 +176,7 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:     %T.ref: %E2.type = name_ref T, %T.loc9_15.2 [symbolic = %T.loc9_15.1 (constants.%T.fdf)]
-// CHECK:STDOUT:     %T.as_type.loc10_6.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type)]
+// CHECK:STDOUT:     %T.as_type.loc10_6.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc10_6.2 (constants.%T.as_type.c25)]
 // CHECK:STDOUT:     %E1.facet.loc10_6.1: %E1.type = facet_value %T.as_type.loc10_6.1, () [symbolic = %E1.facet.loc10_6.2 (constants.%E1.facet)]
 // CHECK:STDOUT:     %.loc10: %E1.type = converted %T.ref, %E1.facet.loc10_6.1 [symbolic = %E1.facet.loc10_6.2 (constants.%E1.facet)]
 // CHECK:STDOUT:     %F.specific_fn.loc10_3.1: <specific function> = specific_function %F.ref, @F(constants.%E1.facet) [symbolic = %F.specific_fn.loc10_3.2 (constants.%F.specific_fn)]
@@ -182,6 +184,8 @@ fn G(generic T: Z) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%T.fdf) {
 // CHECK:STDOUT:   %T.patt.loc9_15.2 => constants.%T.patt.df7

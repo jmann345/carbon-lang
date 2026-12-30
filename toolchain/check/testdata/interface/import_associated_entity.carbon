@@ -100,7 +100,7 @@ fn Reject() {
 // CHECK:STDOUT:   %I.assoc_type.7c8: type = assoc_entity_type @I, @I(bool) [concrete]
 // CHECK:STDOUT:   %assoc0.bc3: %I.assoc_type.7c8 = assoc_entity element0, imports.%Main.import_ref.b21 [concrete]
 // CHECK:STDOUT:   %Tag.0c5: type = class_type @Tag, @Tag(%I.assoc_type.7c8, %assoc0.bc3) [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %Tag.0c5 [concrete]
+// CHECK:STDOUT:   %ptr.ce3: type = ptr_type %Tag.0c5 [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -115,10 +115,14 @@ fn Reject() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Take.ref: %Take.type = name_ref Take, imports.%Main.Take [concrete = constants.%Take]
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, imports.%Main.Make [concrete = constants.%Make]
-// CHECK:STDOUT:   %Make.call: init %ptr = call %Make.ref()
-// CHECK:STDOUT:   %.loc9_13.1: %ptr = value_of_initializer %Make.call
-// CHECK:STDOUT:   %.loc9_13.2: %ptr = converted %Make.call, %.loc9_13.1
+// CHECK:STDOUT:   %Make.call: init %ptr.ce3 = call %Make.ref()
+// CHECK:STDOUT:   %.loc9_13.1: %ptr.ce3 = value_of_initializer %Make.call
+// CHECK:STDOUT:   %.loc9_13.2: %ptr.ce3 = converted %Make.call, %.loc9_13.1
 // CHECK:STDOUT:   %Take.call: init %empty_tuple.type = call %Take.ref(%.loc9_13.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_13(%self.param: ref %ptr.ce3) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_14(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

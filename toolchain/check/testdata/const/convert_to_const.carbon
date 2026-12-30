@@ -179,6 +179,7 @@ fn F(p: Inc*) {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %const.003: type = const_type %i32 [concrete]
 // CHECK:STDOUT:   %pattern_type.a76: type = pattern_type %const.003 [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.a76 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %int_10.64f: Core.IntLiteral = int_value 10 [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -226,6 +227,10 @@ fn F(p: Inc*) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_22.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_22.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- user_impl_wins.carbon = $user_impl_wins
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -241,6 +246,7 @@ fn F(p: Inc*) {
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.dab: %C.as.ImplicitAs.impl.Convert.type.175 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.72e: %ImplicitAs.type.686 = facet_value %C, (%ImplicitAs.impl_witness.8f6) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.928: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%const.003, %ImplicitAs.facet.72e) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %x.patt.924: %pattern_type.a76 = value_binding_pattern x [concrete]
 // CHECK:STDOUT:   %.f8b: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.928, %ImplicitAs.facet.72e [concrete]
 // CHECK:STDOUT: }
@@ -263,4 +269,10 @@ fn F(p: Inc*) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_22.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_22.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26_22.3(%self.param: ref %const.003) = "no_op";
 // CHECK:STDOUT:

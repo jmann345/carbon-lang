@@ -842,6 +842,7 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %WithNontype.968: type = class_type @WithNontype, @WithNontype(%N.ff0) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.f442: type = pattern_type %WithNontype.968 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.ac4: %pattern_type.f442 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.30c: %pattern_type.f442 = wrapper_binding_pattern x, %x.param_patt.ac4 [symbolic]
@@ -883,6 +884,9 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method.98b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_0.753: %i32 = int_value 0 [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %WithNontype.e5d: type = class_type @WithNontype, @WithNontype(%int_0.753) [concrete]
 // CHECK:STDOUT:   %WithNontype.val: %WithNontype.e5d = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.832: type = pattern_type %WithNontype.e5d [concrete]
@@ -890,9 +894,6 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %x.patt.c6a: %pattern_type.832 = wrapper_binding_pattern x, %x.param_patt.b39 [concrete]
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%int_0.753) [concrete]
 // CHECK:STDOUT:   %.f5e: ref %WithNontype.e5d = temporary invalid, %WithNontype.val [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.bound.179: <bound method> = bound_method %int_0.753, %Int.as.Copy.impl.Op.429 [concrete]
 // CHECK:STDOUT:   %bound_method.730: <bound method> = bound_method %int_0.753, %Int.as.Copy.impl.Op.specific_fn [concrete]
 // CHECK:STDOUT: }
@@ -1036,7 +1037,11 @@ fn G() -> i32 {
 // CHECK:STDOUT:   return %F.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %WithNontype.e5d) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_31.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_31.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_15(%self.param: ref %WithNontype.e5d) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @WithNontype(constants.%N.ff0) {
 // CHECK:STDOUT:   %N.patt.loc4_20.2 => constants.%N.patt.0d4

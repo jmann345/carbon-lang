@@ -113,12 +113,12 @@ fn H() {
 // CHECK:STDOUT: !50 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.87d3e3f9c01f6947", scope: null, file: !35, line: 22, type: !38, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !51 = !DILocation(line: 23, column: 3, scope: !50)
 // CHECK:STDOUT: !53 = !DILocation(line: 22, column: 1, scope: !50)
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.425a459814ab10b6", scope: null, file: !25, line: 28, type: !48, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !60)
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.425a459814ab10b6", scope: null, file: !25, line: 34, type: !48, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !60)
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !46)
-// CHECK:STDOUT: !59 = !DILocation(line: 28, column: 1, scope: !54)
+// CHECK:STDOUT: !59 = !DILocation(line: 34, column: 1, scope: !54)
 // CHECK:STDOUT: !60 = !{!55}
-// CHECK:STDOUT: !61 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ab343450320fce02", scope: null, file: !25, line: 28, type: !48, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !67)
+// CHECK:STDOUT: !61 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ab343450320fce02", scope: null, file: !25, line: 34, type: !48, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !67)
 // CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !46)
-// CHECK:STDOUT: !66 = !DILocation(line: 28, column: 1, scope: !61)
+// CHECK:STDOUT: !66 = !DILocation(line: 34, column: 1, scope: !61)
 // CHECK:STDOUT: !67 = !{!62}
 // CHECK:STDOUT:

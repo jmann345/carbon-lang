@@ -575,7 +575,7 @@ fn Second() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CSecond.Main() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Call.call.loc15_71 = call i32 @_Z4CallPFiiEi(ptr @"_Cfn:enclosed.4aa985f23baf4a30", i32 2)
+// CHECK:STDOUT:   %Call.call.loc15_71 = call i32 @_Z4CallPFiiEi(ptr @"_Cfn:enclosed.f4f16f15ffdc13e2", i32 2)
 // CHECK:STDOUT:   %Call.call.loc15_72 = call i32 @_Z4CallPFiiEi(ptr @"_CDouble:enclosed.a7c66186b2074938", i32 %Call.call.loc15_71)
 // CHECK:STDOUT:   ret i32 %Call.call.loc15_72
 // CHECK:STDOUT: }
@@ -588,15 +588,15 @@ fn Second() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @"_Cfn:enclosed.4aa985f23baf4a30"(i32 %n) #0 {
+// CHECK:STDOUT: define i32 @"_Cfn:enclosed.f4f16f15ffdc13e2"(i32 %n) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %n
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_Cfn:cpp_thunk:enclosed.4aa985f23baf4a30"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 {
+// CHECK:STDOUT: define linkonce_odr void @"_Cfn:cpp_thunk:enclosed.f4f16f15ffdc13e2"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %fn.call = call i32 @"_Cfn:enclosed.4aa985f23baf4a30"(i32 %_)
+// CHECK:STDOUT:   %fn.call = call i32 @"_Cfn:enclosed.f4f16f15ffdc13e2"(i32 %_)
 // CHECK:STDOUT:   store i32 %fn.call, ptr %_1, align 4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

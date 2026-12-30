@@ -118,7 +118,7 @@ fn F() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Cpp.void: type = class_type @VoidBase [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %Cpp.void [concrete]
+// CHECK:STDOUT:   %ptr.00a: type = ptr_type %Cpp.void [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_non_nullable_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_param.cpp_overload_set.value: %foo_non_nullable_param.cpp_overload_set.type = cpp_overload_set_value @foo_non_nullable_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_param__carbon_thunk.type: type = fn_type @foo_non_nullable_param__carbon_thunk [concrete]
@@ -139,23 +139,25 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F(%input.param: %ptr) {
+// CHECK:STDOUT: fn @F(%input.param: %ptr.00a) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_non_nullable_param.ref: %foo_non_nullable_param.cpp_overload_set.type = name_ref foo_non_nullable_param, imports.%foo_non_nullable_param.cpp_overload_set.value [concrete = constants.%foo_non_nullable_param.cpp_overload_set.value]
-// CHECK:STDOUT:   %input.ref: %ptr = name_ref input, %input
+// CHECK:STDOUT:   %input.ref: %ptr.00a = name_ref input, %input
 // CHECK:STDOUT:   %foo_non_nullable_param__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_non_nullable_param__carbon_thunk.decl(%input.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- non_nullable_return_value.carbon = $non_nullable_return_value
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Cpp.void: type = class_type @VoidBase [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %Cpp.void [concrete]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr [concrete]
-// CHECK:STDOUT:   %output.patt: %pattern_type = value_binding_pattern output [concrete]
+// CHECK:STDOUT:   %ptr.00a: type = ptr_type %Cpp.void [concrete]
+// CHECK:STDOUT:   %pattern_type.712: type = pattern_type %ptr.00a [concrete]
+// CHECK:STDOUT:   %output.patt: %pattern_type.712 = value_binding_pattern output [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_return.cpp_overload_set.type: type = cpp_overload_set_type @foo_non_nullable_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_return.cpp_overload_set.value: %foo_non_nullable_return.cpp_overload_set.type = cpp_overload_set_value @foo_non_nullable_return.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_non_nullable_return__carbon_thunk.type: type = fn_type @foo_non_nullable_return__carbon_thunk [concrete]
@@ -180,20 +182,22 @@ fn F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref.loc10_34: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_non_nullable_return.ref: %foo_non_nullable_return.cpp_overload_set.type = name_ref foo_non_nullable_return, imports.%foo_non_nullable_return.cpp_overload_set.value [concrete = constants.%foo_non_nullable_return.cpp_overload_set.value]
-// CHECK:STDOUT:   %foo_non_nullable_return__carbon_thunk.call: init %ptr = call imports.%foo_non_nullable_return__carbon_thunk.decl()
-// CHECK:STDOUT:   %.loc10_62.1: %ptr = value_of_initializer %foo_non_nullable_return__carbon_thunk.call
-// CHECK:STDOUT:   %.loc10_62.2: %ptr = converted %foo_non_nullable_return__carbon_thunk.call, %.loc10_62.1
-// CHECK:STDOUT:   %.loc10_30: type = splice_block %ptr [concrete = constants.%ptr] {
+// CHECK:STDOUT:   %foo_non_nullable_return__carbon_thunk.call: init %ptr.00a = call imports.%foo_non_nullable_return__carbon_thunk.decl()
+// CHECK:STDOUT:   %.loc10_62.1: %ptr.00a = value_of_initializer %foo_non_nullable_return__carbon_thunk.call
+// CHECK:STDOUT:   %.loc10_62.2: %ptr.00a = converted %foo_non_nullable_return__carbon_thunk.call, %.loc10_62.1
+// CHECK:STDOUT:   %.loc10_30: type = splice_block %ptr [concrete = constants.%ptr.00a] {
 // CHECK:STDOUT:     %Cpp.ref.loc10_22: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %void.ref: type = name_ref void, constants.%Cpp.void [concrete = constants.%Cpp.void]
-// CHECK:STDOUT:     %ptr: type = ptr_type %void.ref [concrete = constants.%ptr]
+// CHECK:STDOUT:     %ptr: type = ptr_type %void.ref [concrete = constants.%ptr.00a]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %output: %ptr = wrapper_binding output, %.loc10_62.2
+// CHECK:STDOUT:   %output: %ptr.00a = wrapper_binding output, %.loc10_62.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %output.patt: %pattern_type = value_binding_pattern output [concrete = constants.%output.patt]
+// CHECK:STDOUT:     %output.patt: %pattern_type.712 = value_binding_pattern output [concrete = constants.%output.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %ptr.00a) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nullable_param.carbon = $nullable_param
 // CHECK:STDOUT:
@@ -291,7 +295,9 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_31(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_26(%self.param: ref %Optional.908) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- null_param.carbon = $null_param
 // CHECK:STDOUT:
@@ -404,7 +410,9 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_53(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_52(%self.param: ref %Optional.908) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nullable_return_value.carbon = $nullable_return_value
 // CHECK:STDOUT:
@@ -578,6 +586,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %ptr.6f9) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- non_nullable_const.carbon = $non_nullable_const
@@ -647,6 +657,8 @@ fn F() {
 // CHECK:STDOUT:   %Invoke_const__carbon_thunk.call: init %empty_tuple.type = call imports.%Invoke_const__carbon_thunk.decl(%.loc12)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %ptr.e9a) = "no_op";
 // CHECK:STDOUT:

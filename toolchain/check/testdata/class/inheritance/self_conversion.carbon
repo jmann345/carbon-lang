@@ -285,3 +285,5 @@ fn Call(p: Derived*) -> i32 {
 // CHECK:STDOUT:   return %Derived.SelfBase.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc35(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:

@@ -305,6 +305,10 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_36(%self.param: ref %.f25) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_37(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- convert_fn_ptr.carbon = $convert_fn_ptr
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -408,6 +412,8 @@ fn F() {
 // CHECK:STDOUT:   %TakeCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeCallback__carbon_thunk.decl(%.loc9_20.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- call_fn_ptr.carbon = $call_fn_ptr
 // CHECK:STDOUT:
@@ -517,6 +523,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_39(%self.param: ref %.f25) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_41.1(%self.param: ref %f32.9b3) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_41.2(%self.param: ref %f32.3bc) = "no_op";
@@ -573,6 +581,10 @@ fn F() {
 // CHECK:STDOUT:   %TakeComplexCallback__carbon_thunk.call: init %empty_tuple.type = call imports.%TakeComplexCallback__carbon_thunk.decl(%.loc7_50.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_50(%self.param: ref %.e3f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_51(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- convert_complex_fn_ptr.carbon = $convert_complex_fn_ptr
 // CHECK:STDOUT:
@@ -682,6 +694,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- call_complex_fn_ptr.carbon = $call_complex_fn_ptr
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -766,6 +780,8 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %.e3f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- mention_forward_decl.carbon = $mention_forward_decl
 // CHECK:STDOUT:

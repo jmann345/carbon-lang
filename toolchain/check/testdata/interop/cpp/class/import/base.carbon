@@ -672,6 +672,8 @@ class V {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- use_static_member.carbon = $use_static_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -722,6 +724,8 @@ class V {
 // CHECK:STDOUT:   %derived_fn__carbon_thunk.call: init %empty_tuple.type = call imports.%derived_fn__carbon_thunk.decl()
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_base_field.carbon = $use_base_field
 // CHECK:STDOUT:
@@ -841,6 +845,8 @@ class V {
 // CHECK:STDOUT:   %f__carbon_thunk.call: init %empty_tuple.type = call imports.%f__carbon_thunk.decl(%.loc8_3.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @CallQualified(%d.param: %MethodDerived) {
 // CHECK:STDOUT: !entry:

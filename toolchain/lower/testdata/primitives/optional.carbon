@@ -387,8 +387,13 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701"(i32 %self) #0 !dbg !362 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !367
 // CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !367
-// CHECK:STDOUT:   ret i32 %1, !dbg !369
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !367
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !367
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !367
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ff96e1fc24ffe9c2(ptr %temp), !dbg !367
+// CHECK:STDOUT:   ret i32 %2, !dbg !369
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -413,7 +418,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @"_CConvert.543423b4087d3e58:ImplicitAs.1e0b2cb7332809d8.Core.8045e275d4e48520", { 0, 1, 3, 2 }
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 8, 7, 6, 5, 4, 3, 2, 1 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 1, 9, 8, 7, 6, 5, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.c1b227bd040efab6, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.87e54b5641a63e54, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.de3c95b200dbe44c, { 1, 0 }

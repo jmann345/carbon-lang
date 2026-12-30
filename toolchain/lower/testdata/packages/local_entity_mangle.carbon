@@ -383,8 +383,8 @@ fn Use() {
 // CHECK:STDOUT: define void @_CPrivate.Main() #0 !dbg !98 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CG.Local:enclosed.027e25823d74fa5f"(), !dbg !99
-// CHECK:STDOUT:   call void @"_CNamed:enclosed.adeb3007c4c42dcd"(), !dbg !100
-// CHECK:STDOUT:   call void @"_Cfn:enclosed.f35cd512dd1789c2"(), !dbg !103
+// CHECK:STDOUT:   call void @"_CNamed:enclosed.08a139dc83b559e7"(), !dbg !100
+// CHECK:STDOUT:   call void @"_Cfn:enclosed.e733784c8be7a31c"(), !dbg !103
 // CHECK:STDOUT:   ret void, !dbg !104
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -395,13 +395,13 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CNamed:enclosed.adeb3007c4c42dcd"() #0 !dbg !107 {
+// CHECK:STDOUT: define void @"_CNamed:enclosed.08a139dc83b559e7"() #0 !dbg !107 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_Cfn:enclosed.f35cd512dd1789c2"() #0 !dbg !109 {
+// CHECK:STDOUT: define void @"_Cfn:enclosed.e733784c8be7a31c"() #0 !dbg !109 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !110
 // CHECK:STDOUT: }
@@ -431,9 +431,9 @@ fn Use() {
 // CHECK:STDOUT: !104 = !DILocation(line: 8, column: 1, scope: !98)
 // CHECK:STDOUT: !105 = distinct !DISubprogram(name: "G", linkageName: "_CG.Local:enclosed.027e25823d74fa5f", scope: null, file: !96, line: 10, type: !22, spFlags: DISPFlagDefinition, unit: !97)
 // CHECK:STDOUT: !106 = !DILocation(line: 10, column: 5, scope: !105)
-// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Named", linkageName: "_CNamed:enclosed.adeb3007c4c42dcd", scope: null, file: !96, line: 13, type: !22, spFlags: DISPFlagDefinition, unit: !97)
+// CHECK:STDOUT: !107 = distinct !DISubprogram(name: "Named", linkageName: "_CNamed:enclosed.08a139dc83b559e7", scope: null, file: !96, line: 13, type: !22, spFlags: DISPFlagDefinition, unit: !97)
 // CHECK:STDOUT: !108 = !DILocation(line: 13, column: 3, scope: !107)
-// CHECK:STDOUT: !109 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.f35cd512dd1789c2", scope: null, file: !96, line: 15, type: !22, spFlags: DISPFlagDefinition, unit: !97)
+// CHECK:STDOUT: !109 = distinct !DISubprogram(linkageName: "_Cfn:enclosed.e733784c8be7a31c", scope: null, file: !96, line: 15, type: !22, spFlags: DISPFlagDefinition, unit: !97)
 // CHECK:STDOUT: !110 = !DILocation(line: 15, column: 23, scope: !109)
 // CHECK:STDOUT: !111 = distinct !DISubprogram(name: "InImplFile", linkageName: "_CInImplFile.Main", scope: null, file: !96, line: 19, type: !22, spFlags: DISPFlagDefinition, unit: !97)
 // CHECK:STDOUT: !112 = !DILocation(line: 19, column: 19, scope: !111)

@@ -468,8 +468,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %pattern_type.3ea: type = pattern_type %EqWith.type.189b78.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.3f1: %pattern_type.3ea = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.cc6: %EqWith.type.189b78.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.cc6 [symbolic]
-// CHECK:STDOUT:   %pattern_type.448d0a.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.00e: type = facet_access_type %T.cc6 [symbolic]
+// CHECK:STDOUT:   %pattern_type.448d0a.2: type = pattern_type %T.as_type.00e [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0ce: %pattern_type.448d0a.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.a23: %pattern_type.448d0a.2 = wrapper_binding_pattern x, %x.param_patt.0ce [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
@@ -541,9 +541,9 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %impl.elem1.loc14_5.2: @EqWith.loc11.%.loc14_5.2 (%.e46) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc14_5.2 (constants.%impl.elem1.a1a)]
 // CHECK:STDOUT:   %specific_impl_fn.loc14_5.2: <specific function> = specific_impl_function %impl.elem1.loc14_5.2, @EqWith.WithSelf.NotEqual(%U.loc11_12.1, %T.loc11_21.1) [symbolic = %specific_impl_fn.loc14_5.2 (constants.%specific_impl_fn.316)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type), %y.param: @EqWith.loc11.%U.loc11_12.1 (%U)) {
+// CHECK:STDOUT:   fn(%x.param: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type.00e), %y.param: @EqWith.loc11.%U.loc11_12.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref.loc13: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc13: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type.00e) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc13: @EqWith.loc11.%U.loc11_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc13: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc11_36.1 (constants.%EqWith.type.189b78.2)]
 // CHECK:STDOUT:     %.loc13_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.7bdd18.2) = specific_constant imports.%Core.import_ref.266, @EqWith.WithSelf(constants.%U, constants.%Self.cc69f1.1) [symbolic = %assoc0 (constants.%assoc0.9467a3.2)]
@@ -553,7 +553,7 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:     %specific_impl_fn.loc13_5.1: <specific function> = specific_impl_function %impl.elem0.loc13_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.cc6) [symbolic = %specific_impl_fn.loc13_5.2 (constants.%specific_impl_fn.9a7512.2)]
 // CHECK:STDOUT:     %bound_method.loc13_5.2: <bound method> = bound_method %x.ref.loc13, %specific_impl_fn.loc13_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.Equal.call: init bool = call %bound_method.loc13_5.2(%x.ref.loc13, %y.ref.loc13)
-// CHECK:STDOUT:     %x.ref.loc14: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc14: @EqWith.loc11.%T.as_type.loc11_42.1 (%T.as_type.00e) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc14: @EqWith.loc11.%U.loc11_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc14: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc11_36.1 (constants.%EqWith.type.189b78.2)]
 // CHECK:STDOUT:     %.loc14_5.1: @EqWith.loc11.%EqWith.assoc_type (%EqWith.assoc_type.7bdd18.2) = specific_constant imports.%Core.import_ref.8697, @EqWith.WithSelf(constants.%U, constants.%Self.cc69f1.1) [symbolic = %assoc1 (constants.%assoc1.89277e.2)]
@@ -567,6 +567,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @EqWith.loc11(constants.%U, constants.%T.cc6) {
 // CHECK:STDOUT:   %U.patt.loc11_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc11_12.1 => constants.%U
@@ -574,7 +576,7 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %pattern_type.loc11_21 => constants.%pattern_type.3ea
 // CHECK:STDOUT:   %T.patt.loc11_21.2 => constants.%T.patt.3f1
 // CHECK:STDOUT:   %T.loc11_21.1 => constants.%T.cc6
-// CHECK:STDOUT:   %T.as_type.loc11_42.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc11_42.1 => constants.%T.as_type.00e
 // CHECK:STDOUT:   %pattern_type.loc11_40 => constants.%pattern_type.448d0a.2
 // CHECK:STDOUT:   %x.param_patt.loc11_40.2 => constants.%x.param_patt.0ce
 // CHECK:STDOUT:   %x.patt.loc11_40.2 => constants.%x.patt.a23
@@ -637,8 +639,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %pattern_type.3ea: type = pattern_type %EqWith.type.189b78.2 [symbolic]
 // CHECK:STDOUT:   %T.patt.3f1: %pattern_type.3ea = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.cc6: %EqWith.type.189b78.2 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.cc6 [symbolic]
-// CHECK:STDOUT:   %pattern_type.448d0a.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.00e: type = facet_access_type %T.cc6 [symbolic]
+// CHECK:STDOUT:   %pattern_type.448d0a.2: type = pattern_type %T.as_type.00e [symbolic]
 // CHECK:STDOUT:   %x.param_patt.0ce: %pattern_type.448d0a.2 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.a23: %pattern_type.448d0a.2 = wrapper_binding_pattern x, %x.param_patt.0ce [symbolic]
 // CHECK:STDOUT:   %pattern_type.e6836e.2: type = pattern_type %U [symbolic]
@@ -804,9 +806,9 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %impl.elem1.loc37_5.2: @EqWith.loc34.%.loc37_5.2 (%.e46) = impl_witness_access %EqWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc37_5.2 (constants.%impl.elem1.a1a)]
 // CHECK:STDOUT:   %specific_impl_fn.loc37_5.2: <specific function> = specific_impl_function %impl.elem1.loc37_5.2, @EqWith.WithSelf.NotEqual(%U.loc34_12.1, %T.loc34_21.1) [symbolic = %specific_impl_fn.loc37_5.2 (constants.%specific_impl_fn.316)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type), %y.param: @EqWith.loc34.%U.loc34_12.1 (%U)) {
+// CHECK:STDOUT:   fn(%x.param: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type.00e), %y.param: @EqWith.loc34.%U.loc34_12.1 (%U)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %x.ref.loc36: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc36: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type.00e) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc36: @EqWith.loc34.%U.loc34_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc36: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc34_36.1 (constants.%EqWith.type.189b78.2)]
 // CHECK:STDOUT:     %.loc36_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.7bdd18.2) = specific_constant imports.%Core.import_ref.266, @EqWith.WithSelf(constants.%U, constants.%Self.cc69f1.1) [symbolic = %assoc0 (constants.%assoc0.9467a3.2)]
@@ -816,7 +818,7 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:     %specific_impl_fn.loc36_5.1: <specific function> = specific_impl_function %impl.elem0.loc36_5.1, @EqWith.WithSelf.Equal(constants.%U, constants.%T.cc6) [symbolic = %specific_impl_fn.loc36_5.2 (constants.%specific_impl_fn.9a7512.2)]
 // CHECK:STDOUT:     %bound_method.loc36_5.2: <bound method> = bound_method %x.ref.loc36, %specific_impl_fn.loc36_5.1
 // CHECK:STDOUT:     %EqWith.WithSelf.Equal.call: init bool = call %bound_method.loc36_5.2(%x.ref.loc36, %y.ref.loc36)
-// CHECK:STDOUT:     %x.ref.loc37: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %x.ref.loc37: @EqWith.loc34.%T.as_type.loc34_42.1 (%T.as_type.00e) = name_ref x, %x
 // CHECK:STDOUT:     %y.ref.loc37: @EqWith.loc34.%U.loc34_12.1 (%U) = name_ref y, %y
 // CHECK:STDOUT:     %EqWith.type.loc37: type = facet_type <@EqWith.1, @EqWith.1(constants.%U)> [symbolic = %EqWith.type.loc34_36.1 (constants.%EqWith.type.189b78.2)]
 // CHECK:STDOUT:     %.loc37_5.1: @EqWith.loc34.%EqWith.assoc_type (%EqWith.assoc_type.7bdd18.2) = specific_constant imports.%Core.import_ref.8697, @EqWith.WithSelf(constants.%U, constants.%Self.cc69f1.1) [symbolic = %assoc1 (constants.%assoc1.89277e.2)]
@@ -830,6 +832,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @EqWith.loc34(constants.%U, constants.%T.cc6) {
 // CHECK:STDOUT:   %U.patt.loc34_12.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc34_12.1 => constants.%U
@@ -837,7 +841,7 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %pattern_type.loc34_21 => constants.%pattern_type.3ea
 // CHECK:STDOUT:   %T.patt.loc34_21.2 => constants.%T.patt.3f1
 // CHECK:STDOUT:   %T.loc34_21.1 => constants.%T.cc6
-// CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc34_42.1 => constants.%T.as_type.00e
 // CHECK:STDOUT:   %pattern_type.loc34_40 => constants.%pattern_type.448d0a.2
 // CHECK:STDOUT:   %x.param_patt.loc34_40.2 => constants.%x.param_patt.0ce
 // CHECK:STDOUT:   %x.patt.loc34_40.2 => constants.%x.patt.a23

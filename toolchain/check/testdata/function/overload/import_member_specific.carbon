@@ -57,6 +57,7 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT:   %int_7.29f: Core.IntLiteral = int_value 7 [concrete]
 // CHECK:STDOUT:   %int_16: Core.IntLiteral = int_value 16 [concrete]
 // CHECK:STDOUT:   %i16: type = class_type @Int, @Int(%int_16) [concrete]
+// CHECK:STDOUT:   %i16.builtin: type = int_type signed, %int_16 [concrete]
 // CHECK:STDOUT:   %As.type.845: type = facet_type <@As, @As(%i16)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Int.f670f2.2: type = class_type @Int, @Int(%To.586) [symbolic]
@@ -79,9 +80,9 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT:   %Int.as.AnyInt.impl.AsInt.type.9fe: type = fn_type @Int.as.AnyInt.impl.AsInt, @Int.as.AnyInt.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.AnyInt.impl.AsInt.c51: %Int.as.AnyInt.impl.AsInt.type.9fe = struct_value () [symbolic]
 // CHECK:STDOUT:   %facet_type.53e: type = facet_type <@IntFitsIn, @IntFitsIn(%i32) & @AnyInt> [concrete]
-// CHECK:STDOUT:   %custom_witness: <witness> = custom_witness (), @IntFitsIn, @IntFitsIn(%i32) [concrete]
+// CHECK:STDOUT:   %custom_witness.633: <witness> = custom_witness (), @IntFitsIn, @IntFitsIn(%i32) [concrete]
 // CHECK:STDOUT:   %AnyInt.impl_witness.e38: <witness> = impl_witness imports.%AnyInt.impl_witness_table, @Int.as.AnyInt.impl(%int_16) [concrete]
-// CHECK:STDOUT:   %facet_value: %facet_type.53e = facet_value %i16, (%custom_witness, %AnyInt.impl_witness.e38) [concrete]
+// CHECK:STDOUT:   %facet_value: %facet_type.53e = facet_value %i16, (%custom_witness.633, %AnyInt.impl_witness.e38) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.019: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.883, @From.as_type.as.ImplicitAs.impl(%int_32, %facet_value) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value %i16, (%ImplicitAs.impl_witness.019) [concrete]
 // CHECK:STDOUT:   %Gen.specific_fn: <specific function> = specific_function %Gen, @Gen(%ImplicitAs.facet) [concrete]
@@ -130,4 +131,8 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT:   %Gen.call: init %i32 = call %Gen.specific_fn(%.loc7_32.2)
 // CHECK:STDOUT:   return %Gen.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_32.1(%self.param: ref %i16.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_32.2(%self.param: ref %i16) = "no_op";
 // CHECK:STDOUT:

@@ -148,6 +148,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %.2ee: %pattern_type.acc = pack_expansion_pattern %n.patt.6da, %arity.patt [symbolic]
 // CHECK:STDOUT:   %ForEach.type: type = fn_type @ForEach [concrete]
 // CHECK:STDOUT:   %ForEach: %ForEach.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %require_complete.5a3: <witness> = require_complete_type %pack_type.90a [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -238,6 +239,8 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %ForEach.ref.loc13: %ForEach.type = name_ref ForEach, file.%ForEach.decl [concrete = constants.%ForEach]
@@ -282,6 +285,10 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %ForEach.call.loc14: init %empty_tuple.type = call %ForEach.specific_fn.loc14(%.loc14_11.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_11.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_11.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ForEach(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc6_12.2 => constants.%arity.patt
@@ -330,6 +337,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
 // CHECK:STDOUT:   %Middle.type: type = fn_type @Middle [concrete]
 // CHECK:STDOUT:   %Middle: %Middle.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
@@ -441,25 +449,29 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_10.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_10.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- deduced_element_type.carbon = $deduced_element_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e6836e.1: type = pattern_type %T.d9f [symbolic]
 // CHECK:STDOUT:   %Consume.type: type = fn_type @Consume [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T [symbolic]
+// CHECK:STDOUT:   %require_complete.4b7: <witness> = require_complete_type %T.d9f [symbolic]
 // CHECK:STDOUT:   %first.param_patt.c6d: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %first.patt.0b1: %pattern_type.e6836e.1 = wrapper_binding_pattern first, %first.param_patt.c6d [symbolic]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %arity.patt: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 1 [symbolic]
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 1 [symbolic]
-// CHECK:STDOUT:   %pack_type.42c: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %pack_type.42c: type = pack_type %T.d9f, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.a24: type = pattern_type %pack_type.42c [symbolic]
 // CHECK:STDOUT:   %next.param_patt.f00: %pattern_type.a24 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %next.patt.b38: %pattern_type.a24 = wrapper_binding_pattern next, %next.param_patt.f00 [symbolic]
@@ -467,7 +479,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %ForEach.type: type = fn_type @ForEach [concrete]
 // CHECK:STDOUT:   %ForEach: %ForEach.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.ebe: <witness> = require_complete_type %pack_type.42c [symbolic]
-// CHECK:STDOUT:   %Consume.specific_fn.6c0: <specific function> = specific_function %Consume, @Consume(%T) [symbolic]
+// CHECK:STDOUT:   %Consume.specific_fn.6c0: <specific function> = specific_function %Consume, @Consume(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
@@ -533,7 +545,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %ForEach.decl: %ForEach.type = fn_decl @ForEach [concrete = constants.%ForEach] {
-// CHECK:STDOUT:     %T.patt.loc6_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_13.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc6_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_13.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %first.param_patt.loc6_26.1: @ForEach.%pattern_type.loc6_26 (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %first.param_patt.loc6_26.2 (constants.%first.param_patt.c6d)]
 // CHECK:STDOUT:     %first.patt.loc6_26.1: @ForEach.%pattern_type.loc6_26 (%pattern_type.e6836e.1) = wrapper_binding_pattern first, %first.param_patt.loc6_26.1 [symbolic = %first.patt.loc6_26.2 (constants.%first.patt.0b1)]
 // CHECK:STDOUT:     %arity.patt.loc6_31.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 1 [symbolic = %arity.patt.loc6_31.2 (constants.%arity.patt)]
@@ -545,20 +557,20 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc6_15.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc6_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc6_13.1 (constants.%T)]
-// CHECK:STDOUT:     %first.param: @ForEach.%T.loc6_13.1 (%T) = value_param call_param0
-// CHECK:STDOUT:     %T.ref.loc6_28: type = name_ref T, %T.loc6_13.2 [symbolic = %T.loc6_13.1 (constants.%T)]
-// CHECK:STDOUT:     %first: @ForEach.%T.loc6_13.1 (%T) = wrapper_binding first, %first.param
+// CHECK:STDOUT:     %T.loc6_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc6_13.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %first.param: @ForEach.%T.loc6_13.1 (%T.d9f) = value_param call_param0
+// CHECK:STDOUT:     %T.ref.loc6_28: type = name_ref T, %T.loc6_13.2 [symbolic = %T.loc6_13.1 (constants.%T.d9f)]
+// CHECK:STDOUT:     %first: @ForEach.%T.loc6_13.1 (%T.d9f) = wrapper_binding first, %first.param
 // CHECK:STDOUT:     %arity.loc6_31.2: Core.IntLiteral = symbolic_binding <pack arity>, 1 [symbolic = %arity.loc6_31.1 (constants.%arity)]
 // CHECK:STDOUT:     %next.param: @ForEach.%pack_type (%pack_type.42c) = value_param call_param1
-// CHECK:STDOUT:     %T.ref.loc6_46: type = name_ref T, %T.loc6_13.2 [symbolic = %T.loc6_13.1 (constants.%T)]
+// CHECK:STDOUT:     %T.ref.loc6_46: type = name_ref T, %T.loc6_13.2 [symbolic = %T.loc6_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %next: @ForEach.%pack_type (%pack_type.42c) = wrapper_binding next, %next.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @ForEach(%T.loc6_13.2: type, %arity.loc6_31.2: Core.IntLiteral) {
-// CHECK:STDOUT:   %T.patt.loc6_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_13.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc6_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc6_13.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc6_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc6_13.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc6_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc6_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   %pattern_type.loc6_26: type = pattern_type %T.loc6_13.1 [symbolic = %pattern_type.loc6_26 (constants.%pattern_type.e6836e.1)]
 // CHECK:STDOUT:   %first.param_patt.loc6_26.2: @ForEach.%pattern_type.loc6_26 (%pattern_type.e6836e.1) = value_param_pattern [symbolic = %first.param_patt.loc6_26.2 (constants.%first.param_patt.c6d)]
 // CHECK:STDOUT:   %first.patt.loc6_26.2: @ForEach.%pattern_type.loc6_26 (%pattern_type.e6836e.1) = wrapper_binding_pattern first, %first.param_patt.loc6_26.2 [symbolic = %first.patt.loc6_26.2 (constants.%first.patt.0b1)]
@@ -576,23 +588,25 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %Consume.specific_fn.loc7_3.2: <specific function> = specific_function constants.%Consume, @Consume(%T.loc6_13.1) [symbolic = %Consume.specific_fn.loc7_3.2 (constants.%Consume.specific_fn.6c0)]
 // CHECK:STDOUT:   %.loc8_15.3: Core.IntLiteral = pack_index [symbolic = %.loc8_15.3 (constants.%.4ee)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%first.param: @ForEach.%T.loc6_13.1 (%T), %next.param: @ForEach.%pack_type (%pack_type.42c)) {
+// CHECK:STDOUT:   fn(%first.param: @ForEach.%T.loc6_13.1 (%T.d9f), %next.param: @ForEach.%pack_type (%pack_type.42c)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %Consume.ref.loc7: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
-// CHECK:STDOUT:     %first.ref: @ForEach.%T.loc6_13.1 (%T) = name_ref first, %first
-// CHECK:STDOUT:     %Consume.specific_fn.loc7_3.1: <specific function> = specific_function %Consume.ref.loc7, @Consume(constants.%T) [symbolic = %Consume.specific_fn.loc7_3.2 (constants.%Consume.specific_fn.6c0)]
+// CHECK:STDOUT:     %first.ref: @ForEach.%T.loc6_13.1 (%T.d9f) = name_ref first, %first
+// CHECK:STDOUT:     %Consume.specific_fn.loc7_3.1: <specific function> = specific_function %Consume.ref.loc7, @Consume(constants.%T.d9f) [symbolic = %Consume.specific_fn.loc7_3.2 (constants.%Consume.specific_fn.6c0)]
 // CHECK:STDOUT:     %Consume.call.loc7: init %empty_tuple.type = call %Consume.specific_fn.loc7_3.1(%first.ref)
 // CHECK:STDOUT:     pack_expansion_statement %arity.loc6_31.2 {
 // CHECK:STDOUT:       %Consume.ref.loc8: %Consume.type = name_ref Consume, file.%Consume.decl [concrete = constants.%Consume]
 // CHECK:STDOUT:       %next.ref: @ForEach.%pack_type (%pack_type.42c) = name_ref next, %next
 // CHECK:STDOUT:       %.loc8_15.1: Core.IntLiteral = pack_index [symbolic = %.loc8_15.3 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc8_15.2: @ForEach.%T.loc6_13.1 (%T) = pack_element %next.ref, %.loc8_15.1
-// CHECK:STDOUT:       %Consume.specific_fn.loc8: <specific function> = specific_function %Consume.ref.loc8, @Consume(constants.%T) [symbolic = %Consume.specific_fn.loc7_3.2 (constants.%Consume.specific_fn.6c0)]
+// CHECK:STDOUT:       %.loc8_15.2: @ForEach.%T.loc6_13.1 (%T.d9f) = pack_element %next.ref, %.loc8_15.1
+// CHECK:STDOUT:       %Consume.specific_fn.loc8: <specific function> = specific_function %Consume.ref.loc8, @Consume(constants.%T.d9f) [symbolic = %Consume.specific_fn.loc7_3.2 (constants.%Consume.specific_fn.6c0)]
 // CHECK:STDOUT:       %Consume.call.loc8: init %empty_tuple.type = call %Consume.specific_fn.loc8(%.loc8_15.2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call() {
 // CHECK:STDOUT: !entry:
@@ -643,9 +657,13 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ForEach(constants.%T, constants.%arity) {
-// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc6_13.1 => constants.%T
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_13.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_13.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @ForEach(constants.%T.d9f, constants.%arity) {
+// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc6_13.1 => constants.%T.d9f
 // CHECK:STDOUT:   %pattern_type.loc6_26 => constants.%pattern_type.e6836e.1
 // CHECK:STDOUT:   %first.param_patt.loc6_26.2 => constants.%first.param_patt.c6d
 // CHECK:STDOUT:   %first.patt.loc6_26.2 => constants.%first.patt.0b1
@@ -659,7 +677,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ForEach(constants.%i64, constants.%int_2.ecc) {
-// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc6_13.1 => constants.%i64
 // CHECK:STDOUT:   %pattern_type.loc6_26 => constants.%pattern_type.c0e
 // CHECK:STDOUT:   %first.param_patt.loc6_26.2 => constants.%first.param_patt.490
@@ -680,7 +698,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ForEach(bool, constants.%int_0) {
-// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc6_13.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc6_13.1 => bool
 // CHECK:STDOUT:   %pattern_type.loc6_26 => constants.%pattern_type.831
 // CHECK:STDOUT:   %first.param_patt.loc6_26.2 => constants.%first.param_patt.deb
@@ -710,6 +728,7 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %C.ForEach.type: type = fn_type @C.ForEach [concrete]
 // CHECK:STDOUT:   %C.ForEach: %C.ForEach.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (Core.IntLiteral, Core.IntLiteral) [concrete]
@@ -771,6 +790,10 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:   %C.ForEach.call: init %empty_tuple.type = call %bound_method.loc13_17(%c.ref, %.loc13_13.5)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_13.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_13.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- class_element.carbon = $class_element
 // CHECK:STDOUT:
@@ -842,6 +865,8 @@ fn Twice[U: type](a: U) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call(%c.param: %C, %d.param: %C) {
 // CHECK:STDOUT: !entry:

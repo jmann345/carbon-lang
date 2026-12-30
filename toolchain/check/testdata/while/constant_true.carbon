@@ -273,6 +273,8 @@ fn ShortCircuit() -> bool {
 // CHECK:STDOUT:   br !while.cond
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- break.carbon = $break
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -367,4 +369,8 @@ fn ShortCircuit() -> bool {
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method(%false) [concrete = constants.%false]
 // CHECK:STDOUT:   return %bool.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

@@ -86,10 +86,10 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Base.generic: %Base.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %Base.Take.type.796: type = fn_type @Base.Take, @Base(%T) [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %Base.Take.type.796: type = fn_type @Base.Take, @Base(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Base.Take.747: %Base.Take.type.796 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Base.Take.specific_fn.719: <specific function> = specific_function %Base.Take.747, @Base.Take(%T) [symbolic]
+// CHECK:STDOUT:   %Base.Take.specific_fn.719: <specific function> = specific_function %Base.Take.747, @Base.Take(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Token: type = class_type @Token [concrete]
 // CHECK:STDOUT:   %Base.13b: type = class_type @Base, @Base(%Token) [concrete]
 // CHECK:STDOUT:   %pattern_type.240: type = pattern_type %Token [concrete]
@@ -179,4 +179,6 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %Derived.Take.call: init %empty_tuple.type = call %Derived.Take.bound(%.loc10_56.3, %x.param)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

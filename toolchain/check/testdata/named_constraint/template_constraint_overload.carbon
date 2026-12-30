@@ -69,6 +69,7 @@ fn Test(c: C, l: Lacking) -> i32 { return Pick(c) + Pick(l); }
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Lacking: type = class_type @Lacking [concrete]
 // CHECK:STDOUT:   %pattern_type.3e9: type = pattern_type %Lacking [concrete]
 // CHECK:STDOUT:   %Pick.type.113fcf.1: type = fn_type @Pick.loc17 [concrete]
@@ -153,4 +154,8 @@ fn Test(c: C, l: Lacking) -> i32 { return Pick(c) + Pick(l); }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc21_51.2(%.loc21_49.4, %.loc21_59.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_49.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_49.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:

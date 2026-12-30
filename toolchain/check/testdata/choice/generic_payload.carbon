@@ -229,6 +229,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %return.patt.052: %pattern_type.6da = return_slot_pattern %return.param_patt.a29, %Optional.3ae [symbolic]
 // CHECK:STDOUT:   %Optional.Some.type.97e: type = fn_type @Optional.Some, @Optional(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Optional.Some.a22: %Optional.Some.type.97e = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %require_complete.69d: <witness> = require_complete_type %Optional.3ae [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
@@ -632,6 +633,12 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_1.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Optional.ref.loc20_26: %Optional.type = name_ref Optional, file.%Optional.decl [concrete = constants.%Optional.generic]
@@ -838,6 +845,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %return.patt.e19: %pattern_type.491 = return_slot_pattern %return.param_patt.baa, %Opt.bb7 [symbolic]
 // CHECK:STDOUT:   %Opt.Some.type.949: type = fn_type @Opt.Some, @Opt(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Opt.Some.727: %Opt.Some.type.949 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %require_complete.d15: <witness> = require_complete_type %Opt.bb7 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
@@ -1271,6 +1279,14 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_1.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_24.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_24.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_24.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Opt.ref.loc27_21: %Opt.type = name_ref Opt, file.%Opt.decl [concrete = constants.%Opt.generic]
@@ -1427,6 +1443,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %return.patt.c07: %pattern_type.115 = return_slot_pattern %return.param_patt.8bc, %Pair.248 [symbolic]
 // CHECK:STDOUT:   %Pair.Both.type.723: type = fn_type @Pair.Both, @Pair(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Pair.Both.592: %Pair.Both.type.723 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %require_complete.0ab: <witness> = require_complete_type %Pair.248 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.aa2: type = facet_type <@ImplicitAs, @ImplicitAs(%u1)> [concrete]
@@ -1914,6 +1931,12 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_1.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_19.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Classify64(%p.param: %Pair.e38) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: %Pair.e38 = name_ref p, %p
@@ -2244,6 +2267,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %return.patt.bdb: %pattern_type.0a7 = return_slot_pattern %return.param_patt.d91, %M.115 [symbolic]
 // CHECK:STDOUT:   %M.Small.type.968: type = fn_type @M.Small, @M(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %M.Small.15f: %M.Small.type.968 = struct_value () [symbolic]
+// CHECK:STDOUT:   %u2.builtin: type = int_type unsigned, %int_2.ecc [concrete]
 // CHECK:STDOUT:   %require_complete.d0a: <witness> = require_complete_type %M.115 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.173: type = facet_type <@ImplicitAs, @ImplicitAs(%u2)> [concrete]
@@ -2797,6 +2821,12 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_1.2(%self.param: ref %i8) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_16.1(%self.param: ref %u2.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_16.2(%self.param: ref %u2) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_16.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @F64(%m.param: %M.312) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %m.ref: %M.312 = name_ref m, %m
@@ -3112,6 +3142,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %return.patt.809: %pattern_type.2d5 = return_slot_pattern %return.param_patt.73d, %P.e16 [symbolic]
 // CHECK:STDOUT:   %P.Tag.type.88f: type = fn_type @P.Tag, @P(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %P.Tag.f14: %P.Tag.type.88f = struct_value () [symbolic]
+// CHECK:STDOUT:   %u2.builtin: type = int_type unsigned, %int_2.ecc [concrete]
 // CHECK:STDOUT:   %require_complete.27e: <witness> = require_complete_type %P.e16 [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.173: type = facet_type <@ImplicitAs, @ImplicitAs(%u2)> [concrete]
@@ -3205,7 +3236,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %Run.type: type = fn_type @Run [concrete]
 // CHECK:STDOUT:   %Run: %Run.type = struct_value () [concrete]
-// CHECK:STDOUT:   %t.patt: %pattern_type.a09 = value_binding_pattern t [concrete]
+// CHECK:STDOUT:   %t.patt.bbc: %pattern_type.a09 = value_binding_pattern t [concrete]
 // CHECK:STDOUT:   %int_7.29f: Core.IntLiteral = int_value 7 [concrete]
 // CHECK:STDOUT:   %.8f5: Core.Form = init_form %P.69a [concrete]
 // CHECK:STDOUT:   %return.param_patt.376: %pattern_type.a09 = out_param_pattern [concrete]
@@ -3514,6 +3545,12 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   return %.loc19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_16.1(%self.param: ref %u2.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_16.2(%self.param: ref %u2) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_16.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %P.ref.loc24_20: %P.type = name_ref P, file.%P.decl [concrete = constants.%P.generic]
@@ -3541,7 +3578,7 @@ fn Make(tail: L(i32)*) -> L(i32) { return L(i32).Cons(1, tail); }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %t: %P.69a = wrapper_binding t, %.loc24_33.3
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %t.patt: %pattern_type.a09 = value_binding_pattern t [concrete = constants.%t.patt]
+// CHECK:STDOUT:     %t.patt: %pattern_type.a09 = value_binding_pattern t [concrete = constants.%t.patt.bbc]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %P.ref.loc25_20: %P.type = name_ref P, file.%P.decl [concrete = constants.%P.generic]
 // CHECK:STDOUT:   %.loc25_22: type = type_literal bool [concrete = bool]

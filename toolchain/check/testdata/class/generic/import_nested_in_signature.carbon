@@ -125,6 +125,8 @@ fn H() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %ptr.1ef) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %ptr.766) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TakeMid.ref: %TakeMid.type = name_ref TakeMid, imports.%Main.TakeMid [concrete = constants.%TakeMid]
@@ -133,6 +135,8 @@ fn H() {
 // CHECK:STDOUT:   %TakeMid.call: init %empty_tuple.type = call %TakeMid.specific_fn(%p.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @H() {
 // CHECK:STDOUT: !entry:

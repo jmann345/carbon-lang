@@ -55,14 +55,14 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Test: %Test.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Local.type.71f: type = fn_type @Local, @Test(%T) [symbolic]
+// CHECK:STDOUT:   %Local.type.71f: type = fn_type @Local, @Test(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %Local.153: %Local.type.71f = struct_value () [symbolic]
-// CHECK:STDOUT:   %Local.specific_fn.945: <specific function> = specific_function %Local.153, @Local(%T) [symbolic]
+// CHECK:STDOUT:   %Local.specific_fn.945: <specific function> = specific_function %Local.153, @Local(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Local.type.2b5: type = fn_type @Local, @Test(%i32) [concrete]
@@ -72,19 +72,19 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Test.decl: %Test.type = fn_decl @Test [concrete = constants.%Test] {
-// CHECK:STDOUT:     %T.patt.loc4_25.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc4_25.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_27.1: type = splice_block %.loc4_27.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_27.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc4_25.2: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc4_25.2: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Test(%T.loc4_25.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4_25.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc4_25.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc4_25.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc4_25.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T.d9f)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Local.type: type = fn_type @Local, @Test(%T.loc4_25.1) [symbolic = %Local.type (constants.%Local.type.71f)]
@@ -95,7 +95,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %Local.decl: @Test.%Local.type (%Local.type.71f) = fn_decl @Local [symbolic = @Test.%Local (constants.%Local.153)] {} {}
 // CHECK:STDOUT:     %Local.ref: @Test.%Local.type (%Local.type.71f) = name_ref Local, %Local.decl [symbolic = %Local (constants.%Local.153)]
-// CHECK:STDOUT:     %Local.specific_fn.loc7_3.1: <specific function> = specific_function %Local.ref, @Local(constants.%T) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.945)]
+// CHECK:STDOUT:     %Local.specific_fn.loc7_3.1: <specific function> = specific_function %Local.ref, @Local(constants.%T.d9f) [symbolic = %Local.specific_fn.loc7_3.2 (constants.%Local.specific_fn.945)]
 // CHECK:STDOUT:     %Local.call: init %empty_tuple.type = call %Local.specific_fn.loc7_3.1()
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -110,17 +110,19 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Test(constants.%T) {
-// CHECK:STDOUT:   %T.patt.loc4_25.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc4_25.1 => constants.%T
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Test(constants.%T.d9f) {
+// CHECK:STDOUT:   %T.patt.loc4_25.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc4_25.1 => constants.%T.d9f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Local(constants.%T) {
+// CHECK:STDOUT: specific @Local(constants.%T.d9f) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Test(constants.%i32) {
-// CHECK:STDOUT:   %T.patt.loc4_25.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc4_25.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc4_25.1 => constants.%i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:

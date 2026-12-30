@@ -139,6 +139,8 @@ fn F(n: Never, c: bool) -> i32 {
 // CHECK:STDOUT:   return %.loc10
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- guarded_default_vacuous.carbon = $guarded_default_vacuous
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

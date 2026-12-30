@@ -62,14 +62,15 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:   %tuple.0df: %tuple.type.315 = tuple_value (bool, %i32) [concrete]
 // CHECK:STDOUT:   %tuple.type.02f: type = tuple_type (bool, %i32) [concrete]
 // CHECK:STDOUT:   %pattern_type.266: type = pattern_type %tuple.type.02f [concrete]
-// CHECK:STDOUT:   %t.param_patt: %pattern_type.266 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %t.patt: %pattern_type.266 = wrapper_binding_pattern t, %t.param_patt [concrete]
+// CHECK:STDOUT:   %t.param_patt.9c9: %pattern_type.266 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %t.patt.e99: %pattern_type.266 = wrapper_binding_pattern t, %t.param_patt.9c9 [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
@@ -155,8 +156,8 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %t.param_patt: %pattern_type.266 = value_param_pattern [concrete = constants.%t.param_patt]
-// CHECK:STDOUT:     %t.patt: %pattern_type.266 = wrapper_binding_pattern t, %t.param_patt [concrete = constants.%t.patt]
+// CHECK:STDOUT:     %t.param_patt: %pattern_type.266 = value_param_pattern [concrete = constants.%t.param_patt.9c9]
+// CHECK:STDOUT:     %t.patt: %pattern_type.266 = wrapper_binding_pattern t, %t.param_patt [concrete = constants.%t.patt.e99]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32.loc4_25 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
@@ -275,6 +276,14 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:   return %.loc8
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_20(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_17.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_17.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- bool_pair_exhaustive.carbon = $bool_pair_exhaustive
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -283,8 +292,8 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:   %tuple.041: %tuple.type.315 = tuple_value (bool, bool) [concrete]
 // CHECK:STDOUT:   %tuple.type.784: type = tuple_type (bool, bool) [concrete]
 // CHECK:STDOUT:   %pattern_type.860: type = pattern_type %tuple.type.784 [concrete]
-// CHECK:STDOUT:   %t.param_patt: %pattern_type.860 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %t.patt: %pattern_type.860 = wrapper_binding_pattern t, %t.param_patt [concrete]
+// CHECK:STDOUT:   %t.param_patt.01e: %pattern_type.860 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %t.patt.2ad: %pattern_type.860 = wrapper_binding_pattern t, %t.param_patt.01e [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
@@ -348,8 +357,8 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
-// CHECK:STDOUT:     %t.param_patt: %pattern_type.860 = value_param_pattern [concrete = constants.%t.param_patt]
-// CHECK:STDOUT:     %t.patt: %pattern_type.860 = wrapper_binding_pattern t, %t.param_patt [concrete = constants.%t.patt]
+// CHECK:STDOUT:     %t.param_patt: %pattern_type.860 = value_param_pattern [concrete = constants.%t.param_patt.01e]
+// CHECK:STDOUT:     %t.patt: %pattern_type.860 = wrapper_binding_pattern t, %t.param_patt [concrete = constants.%t.patt.2ad]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
@@ -549,4 +558,8 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT: !match.case.else.loc13:
 // CHECK:STDOUT:   br !match.case.then.loc13_23.2
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:

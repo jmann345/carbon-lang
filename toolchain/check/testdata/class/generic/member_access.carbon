@@ -94,28 +94,28 @@ class C {
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Class.f30: type = class_type @Class, @Class(%T.ceb) [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %require_complete.19d: <witness> = require_complete_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %Class.elem.576: type = unbound_element_type %Class.f30, %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %require_complete.19d: <witness> = require_complete_type %T.as_type.501 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type.501 [symbolic]
+// CHECK:STDOUT:   %Class.elem.576: type = unbound_element_type %Class.f30, %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %pattern_type.5a4: type = pattern_type %Class.f30 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.69f: %pattern_type.5a4 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.9f1: %pattern_type.5a4 = wrapper_binding_pattern self, %self.param_patt.69f [symbolic]
-// CHECK:STDOUT:   %.a4cf31.2: Core.Form = init_form %T.as_type [symbolic]
+// CHECK:STDOUT:   %.a4cf31.2: Core.Form = init_form %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %return.param_patt.ae471b.2: %pattern_type.e86ed7.2 = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.3af: %pattern_type.e86ed7.2 = return_slot_pattern %return.param_patt.ae471b.2, %T.as_type [symbolic]
+// CHECK:STDOUT:   %return.patt.3af: %pattern_type.e86ed7.2 = return_slot_pattern %return.param_patt.ae471b.2, %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %Class.Get.type.cf9: type = fn_type @Class.Get, @Class(%T.ceb) [symbolic]
 // CHECK:STDOUT:   %Class.Get.062: %Class.Get.type.cf9 = struct_value () [symbolic]
 // CHECK:STDOUT:   %self.param_patt.e46: %pattern_type.5a4 = ref_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.953: %pattern_type.5a4 = wrapper_binding_pattern self, %self.param_patt.e46 [symbolic]
-// CHECK:STDOUT:   %ptr.1dc: type = ptr_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %ptr.1dc: type = ptr_type %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %.c10: Core.Form = init_form %ptr.1dc [symbolic]
 // CHECK:STDOUT:   %pattern_type.2d2: type = pattern_type %ptr.1dc [symbolic]
 // CHECK:STDOUT:   %return.param_patt.302: %pattern_type.2d2 = out_param_pattern [symbolic]
 // CHECK:STDOUT:   %return.patt.005: %pattern_type.2d2 = return_slot_pattern %return.param_patt.302, %ptr.1dc [symbolic]
 // CHECK:STDOUT:   %Class.GetAddr.type.7b9: type = fn_type @Class.GetAddr, @Class(%T.ceb) [symbolic]
 // CHECK:STDOUT:   %Class.GetAddr.717: %Class.GetAddr.type.7b9 = struct_value () [symbolic]
-// CHECK:STDOUT:   %struct_type.x.4b1: type = struct_type {.x: %T.as_type} [symbolic]
+// CHECK:STDOUT:   %struct_type.x.4b1: type = struct_type {.x: %T.as_type.501} [symbolic]
 // CHECK:STDOUT:   %complete_type.731: <witness> = complete_type_witness %struct_type.x.4b1 [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.765: <witness> = lookup_impl_witness %T.ceb, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.19c6e5.2: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%T.ceb) [symbolic]
@@ -219,18 +219,18 @@ class C {
 // CHECK:STDOUT:   %impl.elem0.loc9_16.2: @Class.Get.%.loc9_16.3 (%.544) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_16.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:   %specific_impl_fn.loc9_16.2: <specific function> = specific_impl_function %impl.elem0.loc9_16.2, @Copy.WithSelf.Op(%T) [symbolic = %specific_impl_fn.loc9_16.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @Class.Get.%Class (%Class.f30)) -> out %return.param: @Class.Get.%T.as_type.loc7_19.1 (%T.as_type) {
+// CHECK:STDOUT:   fn(%self.param: @Class.Get.%Class (%Class.f30)) -> out %return.param: @Class.Get.%T.as_type.loc7_19.1 (%T.as_type.501) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %self.ref: @Class.Get.%Class (%Class.f30) = name_ref self, %self
 // CHECK:STDOUT:     %x.ref: @Class.Get.%Class.elem (%Class.elem.576) = name_ref x, @Class.%field_decl [concrete = @Class.%field_decl]
-// CHECK:STDOUT:     %.loc9_16.1: ref @Class.Get.%T.as_type.loc7_19.1 (%T.as_type) = class_element_access %self.ref, element0
-// CHECK:STDOUT:     %.loc9_16.2: @Class.Get.%T.as_type.loc7_19.1 (%T.as_type) = acquire_value %.loc9_16.1
+// CHECK:STDOUT:     %.loc9_16.1: ref @Class.Get.%T.as_type.loc7_19.1 (%T.as_type.501) = class_element_access %self.ref, element0
+// CHECK:STDOUT:     %.loc9_16.2: @Class.Get.%T.as_type.loc7_19.1 (%T.as_type.501) = acquire_value %.loc9_16.1
 // CHECK:STDOUT:     %impl.elem0.loc9_16.1: @Class.Get.%.loc9_16.3 (%.544) = impl_witness_access constants.%Copy.lookup_impl_witness.765, element0 [symbolic = %impl.elem0.loc9_16.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:     %bound_method.loc9_16.1: <bound method> = bound_method %.loc9_16.2, %impl.elem0.loc9_16.1
 // CHECK:STDOUT:     %specific_impl_fn.loc9_16.1: <specific function> = specific_impl_function %impl.elem0.loc9_16.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc9_16.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:     %bound_method.loc9_16.2: <bound method> = bound_method %.loc9_16.2, %specific_impl_fn.loc9_16.1
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Class.Get.%T.as_type.loc7_19.1 (%T.as_type) to %.loc7_19.1 = call %bound_method.loc9_16.2(%.loc9_16.2)
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Class.Get.%T.as_type.loc7_19.1 (%T.as_type.501) to %.loc7_19.1 = call %bound_method.loc9_16.2(%.loc9_16.2)
 // CHECK:STDOUT:     return %Copy.WithSelf.Op.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -252,7 +252,7 @@ class C {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %self.ref: ref @Class.GetAddr.%Class (%Class.f30) = name_ref self, %self
 // CHECK:STDOUT:     %x.ref: @Class.GetAddr.%Class.elem (%Class.elem.576) = name_ref x, @Class.%field_decl [concrete = @Class.%field_decl]
-// CHECK:STDOUT:     %.loc15_17: ref @Class.GetAddr.%T.as_type.loc13_28.1 (%T.as_type) = class_element_access %self.ref, element0
+// CHECK:STDOUT:     %.loc15_17: ref @Class.GetAddr.%T.as_type.loc13_28.1 (%T.as_type.501) = class_element_access %self.ref, element0
 // CHECK:STDOUT:     %addr: @Class.GetAddr.%ptr.loc13_28.1 (%ptr.1dc) = addr_of %.loc15_17
 // CHECK:STDOUT:     %impl.elem0.loc15_12.1: @Class.GetAddr.%.loc15_12 (%.0a0) = impl_witness_access constants.%Copy.lookup_impl_witness.159, element0 [symbolic = %impl.elem0.loc15_12.2 (constants.%impl.elem0.a51)]
 // CHECK:STDOUT:     %bound_method.loc15_12.1: <bound method> = bound_method %addr, %impl.elem0.loc15_12.1
@@ -311,12 +311,14 @@ class C {
 // CHECK:STDOUT:   return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc34(%self.param: ref %ptr.a17) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc4_14.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc4_14.1 => constants.%T.ceb
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %T.as_type.loc5_10.2 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc5_10.2 => constants.%T.as_type.501
 // CHECK:STDOUT:   %require_complete => constants.%require_complete.19d
 // CHECK:STDOUT:   %Class => constants.%Class.f30
 // CHECK:STDOUT:   %Class.elem => constants.%Class.elem.576
@@ -334,7 +336,7 @@ class C {
 // CHECK:STDOUT:   %pattern_type.loc7_10 => constants.%pattern_type.5a4
 // CHECK:STDOUT:   %self.param_patt.loc7_10.2 => constants.%self.param_patt.69f
 // CHECK:STDOUT:   %self.patt.loc7_10.2 => constants.%self.patt.9f1
-// CHECK:STDOUT:   %T.as_type.loc7_19.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc7_19.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %.loc7_19.2 => constants.%.a4cf31.2
 // CHECK:STDOUT:   %pattern_type.loc7_19 => constants.%pattern_type.e86ed7.2
 // CHECK:STDOUT:   %return.param_patt.loc7_19.2 => constants.%return.param_patt.ae471b.2
@@ -347,7 +349,7 @@ class C {
 // CHECK:STDOUT:   %pattern_type.loc13_18 => constants.%pattern_type.5a4
 // CHECK:STDOUT:   %self.param_patt.loc13_18.2 => constants.%self.param_patt.e46
 // CHECK:STDOUT:   %self.patt.loc13_18.2 => constants.%self.patt.953
-// CHECK:STDOUT:   %T.as_type.loc13_28.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc13_28.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %ptr.loc13_28.1 => constants.%ptr.1dc
 // CHECK:STDOUT:   %.loc13_28.1 => constants.%.c10
 // CHECK:STDOUT:   %pattern_type.loc13_28 => constants.%pattern_type.2d2

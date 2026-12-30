@@ -972,6 +972,8 @@ impl Box as Make {
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %ptr.6b6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- inheritance_value_conversion.carbon = $inheritance_value_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1036,6 +1038,8 @@ impl Box as Make {
 // CHECK:STDOUT:   %B.as.X.impl.F.call: init %empty_tuple.type = call %B.as.X.impl.F.bound(%.loc13_26.3, %.loc13_26.6)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- inheritance_value_conversion_pointer.carbon = $inheritance_value_conversion_pointer
 // CHECK:STDOUT:
@@ -1149,6 +1153,8 @@ impl Box as Make {
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %ptr.6b6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- inheritance_value_conversion_pointer_addr.carbon = $inheritance_value_conversion_pointer_addr
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1261,6 +1267,8 @@ impl Box as Make {
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %ptr.6b6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- inheritance_ref_conversion.carbon = $inheritance_ref_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1324,6 +1332,8 @@ impl Box as Make {
 // CHECK:STDOUT:   %B.as.X.impl.F.call: init %empty_tuple.type = call %B.as.X.impl.F.bound(%.loc13_30.3, %.loc13_30.5)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- form_parameter.carbon = $form_parameter
 // CHECK:STDOUT:
@@ -1409,6 +1419,8 @@ impl Box as Make {
 // CHECK:STDOUT:   %C.as.I.impl.F.call: init %empty_tuple.type = call %F.ref(%x.param, %.loc11_48.3)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_inheritance_value_conversion_copy_return.carbon = $fail_inheritance_value_conversion_copy_return
 // CHECK:STDOUT:
@@ -1561,6 +1573,8 @@ impl Box as Make {
 // CHECK:STDOUT:   %empty_tuple.type.as.I.impl.NoResult.call: init %empty_tuple.type = call %NoResult.ref.loc29_20(%.loc29_19.4)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- call_with_val_result_conversion.carbon = $call_with_val_result_conversion
 // CHECK:STDOUT:

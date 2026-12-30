@@ -181,6 +181,8 @@ fn F(ref n: i32, ref p: i32*) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @ViaInt(constants.%N) {
 // CHECK:STDOUT:   %N.patt.loc6_12.2 => constants.%N.patt
 // CHECK:STDOUT:   %N.loc6_12.1 => constants.%N
@@ -347,8 +349,8 @@ fn F(ref n: i32, ref p: i32*) {
 // CHECK:STDOUT:   %ptr.091: type = ptr_type %Fwd [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %AssignWith.type.a34: type = facet_type <@AssignWith, @AssignWith(%ptr.091)> [concrete]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.973: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.d1b(%T) [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.type.973: type = fn_type @ptr.as.AssignWith.impl.Op.1, @ptr.as.AssignWith.impl.d1b(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.87c: %ptr.as.AssignWith.impl.Op.type.973 = struct_value () [symbolic]
 // CHECK:STDOUT:   %AssignWith.impl_witness.fa4: <witness> = impl_witness imports.%AssignWith.impl_witness_table.291, @ptr.as.AssignWith.impl.d1b(%Fwd) [concrete]
 // CHECK:STDOUT:   %AssignWith.facet.3bc: %AssignWith.type.a34 = facet_value %ptr.091, (%AssignWith.impl_witness.fa4) [concrete]
@@ -375,4 +377,6 @@ fn F(ref n: i32, ref p: i32*) {
 // CHECK:STDOUT:   %ptr.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc8_5.2(%p.ref, %q.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

@@ -189,6 +189,8 @@ class Derived {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- override_in_generic.carbon = $override_in_generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -390,6 +392,8 @@ class Derived {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Derived(constants.%U.d9f) {
 // CHECK:STDOUT:   %U.patt.loc7_16.2 => constants.%U.patt.f66

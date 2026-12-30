@@ -540,6 +540,7 @@ fn F() {
 // CHECK:STDOUT:   %J.facet.088: %J.type = facet_value %empty_tuple.type, (%J.impl_witness.4c1) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.type.e8a: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.088) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.e3e: %J.WithSelf.F.type.e8a = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Negate.type: type = facet_type <@Negate> [concrete]
 // CHECK:STDOUT:   %Int.as.Negate.impl.Op.type.0f7: type = fn_type @Int.as.Negate.impl.Op, @Int.as.Negate.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Negate.impl.Op.faa: %Int.as.Negate.impl.Op.type.0f7 = struct_value () [symbolic]
@@ -743,6 +744,10 @@ fn F() {
 // CHECK:STDOUT:   return %empty_tuple.type.as.J.impl.F.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_18.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_18.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @C.as.J.impl.F(%self.param: %C, %u.param: %C) -> out %return.param: %C {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %self.ref: %C = name_ref self, %self
@@ -849,6 +854,7 @@ fn F() {
 // CHECK:STDOUT:   %J.facet.8df: %J.type = facet_value %E, (%J.impl_witness) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.type.cd2: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.8df) [concrete]
 // CHECK:STDOUT:   %J.WithSelf.G.type.738: type = fn_type @J.WithSelf.G, @J.WithSelf(%J.facet.8df) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %e1.patt: %pattern_type.d94 = value_binding_pattern e1 [concrete]
 // CHECK:STDOUT:   %.9a0: type = fn_type_with_self_type %J.WithSelf.F.type.cd2, %J.facet.8df [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
@@ -999,6 +1005,10 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_28.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_28.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- use_associated_fn_in_impl.carbon = $use_associated_fn_in_impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1028,6 +1038,8 @@ fn F() {
 // CHECK:STDOUT:   %E.as.J.impl.F.call: init %empty_tuple.type = call %F.ref()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_associated_constant_in_impl.carbon = $use_associated_constant_in_impl
 // CHECK:STDOUT:
@@ -1155,6 +1167,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- use_extend_constant.carbon = $use_extend_constant
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1235,6 +1249,8 @@ fn F() {
 // CHECK:STDOUT:   %A.as.J.impl.G.call: init %empty_tuple.type = call %G.ref()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_non-type_in_function.carbon = $use_non-type_in_function
 // CHECK:STDOUT:

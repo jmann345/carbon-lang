@@ -76,6 +76,7 @@ fn UseTwoHops() -> i32 { return F(7) + F(true); }
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Use.type: type = fn_type @Use [concrete]
 // CHECK:STDOUT:   %Use: %Use.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.1 [concrete]
 // CHECK:STDOUT:   %F.7088cc.1: %F.type.eb3ec9.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %F.type.eb3ec9.2: type = fn_type @F.2 [concrete]
@@ -162,6 +163,10 @@ fn UseTwoHops() -> i32 { return F(7) + F(true); }
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_28.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_28.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- use_two_hops.carbon = $use_two_hops
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -175,6 +180,7 @@ fn UseTwoHops() -> i32 { return F(7) + F(true); }
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %UseTwoHops.type: type = fn_type @UseTwoHops [concrete]
 // CHECK:STDOUT:   %UseTwoHops: %UseTwoHops.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.1 [concrete]
 // CHECK:STDOUT:   %F.7088cc.1: %F.type.eb3ec9.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %F.type.eb3ec9.2: type = fn_type @F.2 [concrete]
@@ -260,4 +266,8 @@ fn UseTwoHops() -> i32 { return F(7) + F(true); }
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc13_38.2(%.loc13_36.2, %.loc13_46.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_35.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_35.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:

@@ -98,13 +98,13 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %pack_type.601: type = pack_type type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.8bd: type = pattern_type %pack_type.601 [symbolic]
 // CHECK:STDOUT:   %T.patt.ad8: %pattern_type.8bd = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.601 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %T.730: %pack_type.601 = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %.994: %pattern_type.8bd = pack_expansion_pattern %T.patt.ad8, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.3fb: type = pack_element %T, %.4ee [symbolic]
+// CHECK:STDOUT:   %.3fb: type = pack_element %T.730, %.4ee [symbolic]
 // CHECK:STDOUT:   %tuple.type.66f: type = tuple_type (%pack_type.601) [symbolic]
-// CHECK:STDOUT:   %tuple.21f: %tuple.type.66f = tuple_value (%T) [symbolic]
-// CHECK:STDOUT:   %pack_type.fb2: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %tuple.21f: %tuple.type.66f = tuple_value (%T.730) [symbolic]
+// CHECK:STDOUT:   %pack_type.fb2: type = pack_type %T.730, %arity [symbolic]
 // CHECK:STDOUT:   %tuple.type.328: type = tuple_type (%pack_type.fb2) [symbolic]
 // CHECK:STDOUT:   %pattern_type.ef6: type = pattern_type %tuple.type.328 [symbolic]
 // CHECK:STDOUT:   %t.param_patt.20b: %pattern_type.ef6 = value_param_pattern [symbolic]
@@ -116,6 +116,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %As.type.19e: type = facet_type <@As, @As(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.type.465: type = fn_type @Core.IntLiteral.as.As.impl.Convert, @Core.IntLiteral.as.As.impl(%To) [symbolic]
@@ -147,6 +148,8 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %t.param_patt.6a9: %pattern_type.52a = value_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.fcb: %pattern_type.52a = wrapper_binding_pattern t, %t.param_patt.6a9 [concrete]
 // CHECK:STDOUT:   %F.specific_fn.a26: <specific function> = specific_function %F, @F(%int_2, %.7aa) [concrete]
+// CHECK:STDOUT:   %pattern_type.cb1: type = pattern_type %empty_tuple.type [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %pack_type.258: type = pack_type type, %int_0 [concrete]
@@ -156,12 +159,10 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %.c40: %pattern_type.118 = pack_expansion_pattern %T.patt.453, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.985: type = pack_element %.942, %.4ee [symbolic]
 // CHECK:STDOUT:   %pack_type.487: type = pack_type %.942, %int_0 [concrete]
-// CHECK:STDOUT:   %pattern_type.cb1: type = pattern_type %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %t.param_patt.e86: %pattern_type.cb1 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %t.patt.efd: %pattern_type.cb1 = wrapper_binding_pattern t, %t.param_patt.e86 [concrete]
 // CHECK:STDOUT:   %F.specific_fn.8cb: <specific function> = specific_function %F, @F(%int_0, %.942) [concrete]
 // CHECK:STDOUT:   %complete_type.970: <witness> = complete_type_witness %tuple.type.0ea [concrete]
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -182,10 +183,10 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc4_18.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc4_16.2: @F.%pack_type.loc4_16 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_16.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc4_16.2: @F.%pack_type.loc4_16 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_16.1 (constants.%T.730)]
 // CHECK:STDOUT:     %t.param: @F.%tuple.type.loc4_45.2 (%tuple.type.328) = value_param call_param0
 // CHECK:STDOUT:     %.loc4_45.1: type = splice_block %.loc4_45.3 [symbolic = %tuple.type.loc4_45.2 (constants.%tuple.type.328)] {
-// CHECK:STDOUT:       %.loc4_45.2: @F.%tuple.type.loc4_45.1 (%tuple.type.66f) = tuple_literal (constants.%T) [symbolic = %tuple (constants.%tuple.21f)]
+// CHECK:STDOUT:       %.loc4_45.2: @F.%tuple.type.loc4_45.1 (%tuple.type.66f) = tuple_literal (constants.%T.730) [symbolic = %tuple (constants.%tuple.21f)]
 // CHECK:STDOUT:       %.loc4_45.3: type = converted %.loc4_45.2, constants.%tuple.type.328 [symbolic = %tuple.type.loc4_45.2 (constants.%tuple.type.328)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %t: @F.%tuple.type.loc4_45.2 (%tuple.type.328) = wrapper_binding t, %t.param
@@ -198,7 +199,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %pack_type.loc4_16: type = pack_type type, %arity.loc4_6.1 [symbolic = %pack_type.loc4_16 (constants.%pack_type.601)]
 // CHECK:STDOUT:   %pattern_type.loc4_16: type = pattern_type %pack_type.loc4_16 [symbolic = %pattern_type.loc4_16 (constants.%pattern_type.8bd)]
 // CHECK:STDOUT:   %T.patt.loc4_16.2: @F.%pattern_type.loc4_16 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc4_16.2 (constants.%T.patt.ad8)]
-// CHECK:STDOUT:   %T.loc4_16.1: @F.%pack_type.loc4_16 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_16.1 (constants.%T)]
+// CHECK:STDOUT:   %T.loc4_16.1: @F.%pack_type.loc4_16 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc4_16.1 (constants.%T.730)]
 // CHECK:STDOUT:   %.loc4_6.2: @F.%pattern_type.loc4_16 (%pattern_type.8bd) = pack_expansion_pattern %T.patt.loc4_16.2, %arity.patt.loc4_6.2 [symbolic = %.loc4_6.2 (constants.%.994)]
 // CHECK:STDOUT:   %.loc4_39.1: Core.IntLiteral = pack_index [symbolic = %.loc4_39.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc4_39.2: type = pack_element %T.loc4_16.1, %.loc4_39.1 [symbolic = %.loc4_39.2 (constants.%.3fb)]
@@ -254,13 +255,19 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%arity, constants.%T) {
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_8.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_8.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_21(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @F(constants.%arity, constants.%T.730) {
 // CHECK:STDOUT:   %arity.patt.loc4_6.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc4_6.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc4_16 => constants.%pack_type.601
 // CHECK:STDOUT:   %pattern_type.loc4_16 => constants.%pattern_type.8bd
 // CHECK:STDOUT:   %T.patt.loc4_16.2 => constants.%T.patt.ad8
-// CHECK:STDOUT:   %T.loc4_16.1 => constants.%T
+// CHECK:STDOUT:   %T.loc4_16.1 => constants.%T.730
 // CHECK:STDOUT:   %.loc4_6.2 => constants.%.994
 // CHECK:STDOUT:   %.loc4_39.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc4_39.2 => constants.%.3fb
@@ -367,6 +374,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %pattern_type.52a: type = pattern_type %tuple.type.0ea [concrete]
 // CHECK:STDOUT:   %return.param_patt.f37: %pattern_type.52a = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.f10: %pattern_type.52a = return_slot_pattern %return.param_patt.f37, %tuple.type.0ea [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %As.type.116: type = generic_interface_type @As [concrete]
 // CHECK:STDOUT:   %As.generic: %As.type.116 = struct_value () [concrete]
@@ -384,6 +392,9 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.As.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.As.impl.Convert.861, @Core.IntLiteral.as.As.impl.Convert(%int_64) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.As.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.836: %i64 = int_value 1 [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %pack_type.b7f: type = pack_type type, %int_2 [concrete]
@@ -427,6 +438,9 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:     .Int = %Core.Int
 // CHECK:STDOUT:     .Bool = %Core.Bool
 // CHECK:STDOUT:     .As = %Core.As
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -436,6 +450,9 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Core.As: %As.type.116 = import_ref Core//prelude/parts/as, As, loaded [concrete = constants.%As.generic]
 // CHECK:STDOUT:   %Core.import_ref.b99: @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert.type (%Core.IntLiteral.as.As.impl.Convert.type.465) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.As.impl.%Core.IntLiteral.as.As.impl.Convert (constants.%Core.IntLiteral.as.As.impl.Convert.34c)]
 // CHECK:STDOUT:   %As.impl_witness_table.8db = impl_witness_table (%Core.import_ref.b99), @Core.IntLiteral.as.As.impl [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.613: %bool.as.Copy.impl.Op.type = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [concrete = constants.%bool.as.Copy.impl.Op]
@@ -571,6 +588,10 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   return %MakeTuple.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_22.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_22.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @MakeTuple(constants.%arity, constants.%T.8c5) {
 // CHECK:STDOUT:   %arity.patt.loc4_14.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc4_14.1 => constants.%arity
@@ -643,20 +664,20 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Code.type: type = facet_type <@Code> [concrete]
 // CHECK:STDOUT:   %Code.assoc_type: type = assoc_entity_type @Code [concrete]
-// CHECK:STDOUT:   %assoc0: %Code.assoc_type = assoc_entity element0, @Code.WithSelf.%Code.WithSelf.Get.decl [concrete]
+// CHECK:STDOUT:   %assoc0.37d: %Code.assoc_type = assoc_entity element0, @Code.WithSelf.%Code.WithSelf.Get.decl [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %arity.patt: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic]
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic]
 // CHECK:STDOUT:   %pack_type.86a: type = pack_type %Code.type, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.493: type = pattern_type %pack_type.86a [symbolic]
-// CHECK:STDOUT:   %T.patt: %pattern_type.493 = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.86a = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %.75c: %pattern_type.493 = pack_expansion_pattern %T.patt, %arity.patt [symbolic]
+// CHECK:STDOUT:   %T.patt.a6b: %pattern_type.493 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.202: %pack_type.86a = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %.75c: %pattern_type.493 = pack_expansion_pattern %T.patt.a6b, %arity.patt [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
-// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T, %.4ee [symbolic]
+// CHECK:STDOUT:   %.b9c: %Code.type = pack_element %T.202, %.4ee [symbolic]
 // CHECK:STDOUT:   %tuple.type.9b8: type = tuple_type (%pack_type.86a) [symbolic]
-// CHECK:STDOUT:   %tuple: %tuple.type.9b8 = tuple_value (%T) [symbolic]
-// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %tuple: %tuple.type.9b8 = tuple_value (%T.202) [symbolic]
+// CHECK:STDOUT:   %pack_type.d03: type = pack_type %T.202, %arity [symbolic]
 // CHECK:STDOUT:   %tuple.type.3de: type = tuple_type (%pack_type.d03) [symbolic]
 // CHECK:STDOUT:   %pattern_type.245: type = pattern_type %tuple.type.3de [symbolic]
 // CHECK:STDOUT:   %t.param_patt: %pattern_type.245 = value_param_pattern [symbolic]
@@ -674,14 +695,15 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Code.WithSelf.Get.type.cf2: type = fn_type @Code.WithSelf.Get, @Code.WithSelf(%.b9c) [symbolic]
 // CHECK:STDOUT:   %Code.lookup_impl_witness: <witness> = lookup_impl_witness %.b9c, @Code [symbolic]
 // CHECK:STDOUT:   %.073: type = fn_type_with_self_type %Code.WithSelf.Get.type.cf2, %.b9c [symbolic]
-// CHECK:STDOUT:   %impl.elem0: %.073 = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn: <specific function> = specific_impl_function %impl.elem0, @Code.WithSelf.Get(%.b9c) [symbolic]
+// CHECK:STDOUT:   %impl.elem0.326: %.073 = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.188: <specific function> = specific_impl_function %impl.elem0.326, @Code.WithSelf.Get(%.b9c) [symbolic]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %ForEach.decl: %ForEach.type = fn_decl @ForEach [concrete = constants.%ForEach] {
 // CHECK:STDOUT:     %arity.patt.loc10_12.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic = %arity.patt.loc10_12.2 (constants.%arity.patt)]
-// CHECK:STDOUT:     %T.patt.loc10_22.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc10_22.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt.a6b)]
 // CHECK:STDOUT:     %.loc10_12.1: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = pack_expansion_pattern %T.patt.loc10_22.1, %arity.patt.loc10_12.1 [symbolic = %.loc10_12.2 (constants.%.75c)]
 // CHECK:STDOUT:     %t.param_patt.loc10_31.1: @ForEach.%pattern_type.loc10_31 (%pattern_type.245) = value_param_pattern [symbolic = %t.param_patt.loc10_31.2 (constants.%t.param_patt)]
 // CHECK:STDOUT:     %t.patt.loc10_31.1: @ForEach.%pattern_type.loc10_31 (%pattern_type.245) = wrapper_binding_pattern t, %t.param_patt.loc10_31.1 [symbolic = %t.patt.loc10_31.2 (constants.%t.patt)]
@@ -691,10 +713,10 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Code.ref: type = name_ref Code, file.%Code.decl [concrete = constants.%Code.type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc10_22.2: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc10_22.2: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:     %t.param: @ForEach.%tuple.type.loc10_44.2 (%tuple.type.3de) = value_param call_param0
 // CHECK:STDOUT:     %.loc10_44.1: type = splice_block %.loc10_44.3 [symbolic = %tuple.type.loc10_44.2 (constants.%tuple.type.3de)] {
-// CHECK:STDOUT:       %.loc10_44.2: @ForEach.%tuple.type.loc10_44.1 (%tuple.type.9b8) = tuple_literal (constants.%T) [symbolic = %tuple (constants.%tuple)]
+// CHECK:STDOUT:       %.loc10_44.2: @ForEach.%tuple.type.loc10_44.1 (%tuple.type.9b8) = tuple_literal (constants.%T.202) [symbolic = %tuple (constants.%tuple)]
 // CHECK:STDOUT:       %.loc10_44.3: type = converted %.loc10_44.2, constants.%tuple.type.3de [symbolic = %tuple.type.loc10_44.2 (constants.%tuple.type.3de)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %t: @ForEach.%tuple.type.loc10_44.2 (%tuple.type.3de) = wrapper_binding t, %t.param
@@ -706,8 +728,8 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %arity.loc10_12.1: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc10_12.1 (constants.%arity)]
 // CHECK:STDOUT:   %pack_type.loc10_22: type = pack_type constants.%Code.type, %arity.loc10_12.1 [symbolic = %pack_type.loc10_22 (constants.%pack_type.86a)]
 // CHECK:STDOUT:   %pattern_type.loc10_22: type = pattern_type %pack_type.loc10_22 [symbolic = %pattern_type.loc10_22 (constants.%pattern_type.493)]
-// CHECK:STDOUT:   %T.patt.loc10_22.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc10_22.1: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc10_22.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc10_22.2 (constants.%T.patt.a6b)]
+// CHECK:STDOUT:   %T.loc10_22.1: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = symbolic_binding T, 1 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:   %.loc10_12.2: @ForEach.%pattern_type.loc10_22 (%pattern_type.493) = pack_expansion_pattern %T.patt.loc10_22.2, %arity.patt.loc10_12.2 [symbolic = %.loc10_12.2 (constants.%.75c)]
 // CHECK:STDOUT:   %.loc10_38.1: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc10_38.2: %Code.type = pack_element %T.loc10_22.1, %.loc10_38.1 [symbolic = %.loc10_38.2 (constants.%.b9c)]
@@ -731,8 +753,8 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Code.WithSelf.Get.type: type = fn_type @Code.WithSelf.Get, @Code.WithSelf(%.loc10_38.2) [symbolic = %Code.WithSelf.Get.type (constants.%Code.WithSelf.Get.type.cf2)]
 // CHECK:STDOUT:   %.loc12_21: type = fn_type_with_self_type %Code.WithSelf.Get.type, %.loc10_38.2 [symbolic = %.loc12_21 (constants.%.073)]
 // CHECK:STDOUT:   %Code.lookup_impl_witness: <witness> = lookup_impl_witness %.loc10_38.2, @Code [symbolic = %Code.lookup_impl_witness (constants.%Code.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc12_21.2: @ForEach.%.loc12_21 (%.073) = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc12_21.2 (constants.%impl.elem0)]
-// CHECK:STDOUT:   %specific_impl_fn.loc12_21.2: <specific function> = specific_impl_function %impl.elem0.loc12_21.2, @Code.WithSelf.Get(%.loc10_38.2) [symbolic = %specific_impl_fn.loc12_21.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:   %impl.elem0.loc12_21.2: @ForEach.%.loc12_21 (%.073) = impl_witness_access %Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc12_21.2 (constants.%impl.elem0.326)]
+// CHECK:STDOUT:   %specific_impl_fn.loc12_21.2: <specific function> = specific_impl_function %impl.elem0.loc12_21.2, @Code.WithSelf.Get(%.loc10_38.2) [symbolic = %specific_impl_fn.loc12_21.2 (constants.%specific_impl_fn.188)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @ForEach.%tuple.type.loc10_44.2 (%tuple.type.3de)) {
 // CHECK:STDOUT:   !entry:
@@ -740,13 +762,13 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:     %.loc11_8.1: @ForEach.%pack_type.loc10_44 (%pack_type.d03) = pack_expansion_expr %.loc11_8.8 {
 // CHECK:STDOUT:       %.loc11_8.4: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc11_8.5: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc11_8.6: %Code.type = pack_element constants.%T, %.loc11_8.5 [symbolic = %.loc10_38.2 (constants.%.b9c)]
+// CHECK:STDOUT:       %.loc11_8.6: %Code.type = pack_element constants.%T.202, %.loc11_8.5 [symbolic = %.loc10_38.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc11_8: type = facet_access_type %.loc11_8.6 [symbolic = %as_type.loc11_20.2 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc11_8.7: type = converted %.loc11_8.6, %as_type.loc11_8 [symbolic = %as_type.loc11_20.2 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc11_8.8: @ForEach.%as_type.loc11_20.2 (%as_type) = pack_element %t.ref, %.loc11_8.4
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc11_20.1: type = splice_block %.loc11_20.4 [symbolic = %as_type.loc11_20.2 (constants.%as_type)] {
-// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = name_ref T, %T.loc10_22.2 [symbolic = %T.loc10_22.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @ForEach.%pack_type.loc10_22 (%pack_type.86a) = name_ref T, %T.loc10_22.2 [symbolic = %T.loc10_22.1 (constants.%T.202)]
 // CHECK:STDOUT:       %.loc11_20.2: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc11_20.3: %Code.type = pack_element %T.ref, %.loc11_20.2 [symbolic = %.loc10_38.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc11_20.1: type = facet_access_type %.loc11_20.3 [symbolic = %as_type.loc11_20.2 (constants.%as_type)]
@@ -763,14 +785,14 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %x.ref: @ForEach.%pack_type.loc10_44 (%pack_type.d03) = name_ref x, %x
 // CHECK:STDOUT:       %.loc12_15.1: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc12_15.2: Core.IntLiteral = pack_index [symbolic = %.loc10_38.1 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc12_15.3: %Code.type = pack_element constants.%T, %.loc12_15.2 [symbolic = %.loc10_38.2 (constants.%.b9c)]
+// CHECK:STDOUT:       %.loc12_15.3: %Code.type = pack_element constants.%T.202, %.loc12_15.2 [symbolic = %.loc10_38.2 (constants.%.b9c)]
 // CHECK:STDOUT:       %as_type.loc12: type = facet_access_type %.loc12_15.3 [symbolic = %as_type.loc11_20.2 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc12_15.4: type = converted %.loc12_15.3, %as_type.loc12 [symbolic = %as_type.loc11_20.2 (constants.%as_type)]
 // CHECK:STDOUT:       %.loc12_15.5: @ForEach.%as_type.loc11_20.2 (%as_type) = pack_element %x.ref, %.loc12_15.1
-// CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:       %impl.elem0.loc12_21.1: @ForEach.%.loc12_21 (%.073) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc12_21.2 (constants.%impl.elem0)]
+// CHECK:STDOUT:       %Get.ref: %Code.assoc_type = name_ref Get, @Code.WithSelf.%assoc0 [concrete = constants.%assoc0.37d]
+// CHECK:STDOUT:       %impl.elem0.loc12_21.1: @ForEach.%.loc12_21 (%.073) = impl_witness_access constants.%Code.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc12_21.2 (constants.%impl.elem0.326)]
 // CHECK:STDOUT:       %bound_method.loc12_21: <bound method> = bound_method %.loc12_15.5, %impl.elem0.loc12_21.1
-// CHECK:STDOUT:       %specific_impl_fn.loc12_21.1: <specific function> = specific_impl_function %impl.elem0.loc12_21.1, @Code.WithSelf.Get(constants.%.b9c) [symbolic = %specific_impl_fn.loc12_21.2 (constants.%specific_impl_fn)]
+// CHECK:STDOUT:       %specific_impl_fn.loc12_21.1: <specific function> = specific_impl_function %impl.elem0.loc12_21.1, @Code.WithSelf.Get(constants.%.b9c) [symbolic = %specific_impl_fn.loc12_21.2 (constants.%specific_impl_fn.188)]
 // CHECK:STDOUT:       %bound_method.loc12_26: <bound method> = bound_method %.loc12_15.5, %specific_impl_fn.loc12_21.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc12_26(%.loc12_15.5)
 // CHECK:STDOUT:       %.loc12_26.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
@@ -781,13 +803,19 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T) {
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_26.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_26.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_27(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @ForEach(constants.%arity, constants.%T.202) {
 // CHECK:STDOUT:   %arity.patt.loc10_12.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc10_12.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc10_22 => constants.%pack_type.86a
 // CHECK:STDOUT:   %pattern_type.loc10_22 => constants.%pattern_type.493
-// CHECK:STDOUT:   %T.patt.loc10_22.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc10_22.1 => constants.%T
+// CHECK:STDOUT:   %T.patt.loc10_22.2 => constants.%T.patt.a6b
+// CHECK:STDOUT:   %T.loc10_22.1 => constants.%T.202
 // CHECK:STDOUT:   %.loc10_12.2 => constants.%.75c
 // CHECK:STDOUT:   %.loc10_38.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc10_38.2 => constants.%.b9c
@@ -814,11 +842,11 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Take.type: type = fn_type @Take [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Take: %Take.type = struct_value () [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.8bd = symbolic_binding_pattern T, 1 [symbolic]
-// CHECK:STDOUT:   %T: %pack_type.601 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %.994aca.2: %pattern_type.8bd = pack_expansion_pattern %T.patt, %arity.patt [symbolic]
-// CHECK:STDOUT:   %.3fbb19.2: type = pack_element %T, %.4ee [symbolic]
-// CHECK:STDOUT:   %pack_type.fb256c.2: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %T.patt.ad8: %pattern_type.8bd = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.730: %pack_type.601 = symbolic_binding T, 1 [symbolic]
+// CHECK:STDOUT:   %.994aca.2: %pattern_type.8bd = pack_expansion_pattern %T.patt.ad8, %arity.patt [symbolic]
+// CHECK:STDOUT:   %.3fbb19.2: type = pack_element %T.730, %.4ee [symbolic]
+// CHECK:STDOUT:   %pack_type.fb256c.2: type = pack_type %T.730, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.e72: type = pattern_type %pack_type.fb256c.2 [symbolic]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.e72 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt: %pattern_type.e72 = wrapper_binding_pattern x, %x.param_patt [symbolic]
@@ -827,14 +855,14 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %Pass: %Pass.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.646: <witness> = require_complete_type %pack_type.fb256c.2 [symbolic]
 // CHECK:STDOUT:   %tuple.type.3286c7.2: type = tuple_type (%pack_type.fb256c.2) [symbolic]
-// CHECK:STDOUT:   %Take.specific_fn: <specific function> = specific_function %Take, @Take(%arity, %T) [symbolic]
+// CHECK:STDOUT:   %Take.specific_fn: <specific function> = specific_function %Take, @Take(%arity, %T.730) [symbolic]
 // CHECK:STDOUT:   %require_complete.464a9b.2: <witness> = require_complete_type %tuple.type.3286c7.2 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Pass.decl: %Pass.type = fn_decl @Pass [concrete = constants.%Pass] {
 // CHECK:STDOUT:     %arity.patt.loc6_9.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 0 [symbolic = %arity.patt.loc6_9.2 (constants.%arity.patt)]
-// CHECK:STDOUT:     %T.patt.loc6_19.1: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc6_19.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc6_19.1: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc6_19.2 (constants.%T.patt.ad8)]
 // CHECK:STDOUT:     %.loc6_9.1: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = pack_expansion_pattern %T.patt.loc6_19.1, %arity.patt.loc6_9.1 [symbolic = %.loc6_9.2 (constants.%.994aca.2)]
 // CHECK:STDOUT:     %x.param_patt.loc6_37.1: @Pass.%pattern_type.loc6_37 (%pattern_type.e72) = value_param_pattern [symbolic = %x.param_patt.loc6_37.2 (constants.%x.param_patt)]
 // CHECK:STDOUT:     %x.patt.loc6_37.1: @Pass.%pattern_type.loc6_37 (%pattern_type.e72) = wrapper_binding_pattern x, %x.param_patt.loc6_37.1 [symbolic = %x.patt.loc6_37.2 (constants.%x.patt)]
@@ -845,10 +873,10 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc6_21.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc6_19.2: @Pass.%pack_type.loc6_19 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc6_19.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc6_19.2: @Pass.%pack_type.loc6_19 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc6_19.1 (constants.%T.730)]
 // CHECK:STDOUT:     %x.param: @Pass.%pack_type.loc6_37 (%pack_type.fb256c.2) = value_param call_param0
 // CHECK:STDOUT:     %.loc6_39.3: type = splice_block %.loc6_39.5 [symbolic = %.loc6_39.2 (constants.%.3fbb19.2)] {
-// CHECK:STDOUT:       %T.ref: @Pass.%pack_type.loc6_19 (%pack_type.601) = name_ref T, %T.loc6_19.2 [symbolic = %T.loc6_19.1 (constants.%T)]
+// CHECK:STDOUT:       %T.ref: @Pass.%pack_type.loc6_19 (%pack_type.601) = name_ref T, %T.loc6_19.2 [symbolic = %T.loc6_19.1 (constants.%T.730)]
 // CHECK:STDOUT:       %.loc6_39.4: Core.IntLiteral = pack_index [symbolic = %.loc6_39.1 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc6_39.5: type = pack_element %T.ref, %.loc6_39.4 [symbolic = %.loc6_39.2 (constants.%.3fbb19.2)]
 // CHECK:STDOUT:     }
@@ -861,8 +889,8 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %arity.loc6_9.1: Core.IntLiteral = symbolic_binding <pack arity>, 0 [symbolic = %arity.loc6_9.1 (constants.%arity)]
 // CHECK:STDOUT:   %pack_type.loc6_19: type = pack_type type, %arity.loc6_9.1 [symbolic = %pack_type.loc6_19 (constants.%pack_type.601)]
 // CHECK:STDOUT:   %pattern_type.loc6_19: type = pattern_type %pack_type.loc6_19 [symbolic = %pattern_type.loc6_19 (constants.%pattern_type.8bd)]
-// CHECK:STDOUT:   %T.patt.loc6_19.2: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc6_19.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc6_19.1: @Pass.%pack_type.loc6_19 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc6_19.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc6_19.2: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc6_19.2 (constants.%T.patt.ad8)]
+// CHECK:STDOUT:   %T.loc6_19.1: @Pass.%pack_type.loc6_19 (%pack_type.601) = symbolic_binding T, 1 [symbolic = %T.loc6_19.1 (constants.%T.730)]
 // CHECK:STDOUT:   %.loc6_9.2: @Pass.%pattern_type.loc6_19 (%pattern_type.8bd) = pack_expansion_pattern %T.patt.loc6_19.2, %arity.patt.loc6_9.2 [symbolic = %.loc6_9.2 (constants.%.994aca.2)]
 // CHECK:STDOUT:   %.loc6_39.1: Core.IntLiteral = pack_index [symbolic = %.loc6_39.1 (constants.%.4ee)]
 // CHECK:STDOUT:   %.loc6_39.2: type = pack_element %T.loc6_19.1, %.loc6_39.1 [symbolic = %.loc6_39.2 (constants.%.3fbb19.2)]
@@ -883,7 +911,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:     %Take.ref: %Take.type = name_ref Take, file.%Take.decl [concrete = constants.%Take]
 // CHECK:STDOUT:     %x.ref: @Pass.%pack_type.loc6_37 (%pack_type.fb256c.2) = name_ref x, %x
 // CHECK:STDOUT:     %.loc7_19.1: @Pass.%tuple.type (%tuple.type.3286c7.2) = tuple_literal (%x.ref)
-// CHECK:STDOUT:     %Take.specific_fn.loc7_3.1: <specific function> = specific_function %Take.ref, @Take(constants.%arity, constants.%T) [symbolic = %Take.specific_fn.loc7_3.2 (constants.%Take.specific_fn)]
+// CHECK:STDOUT:     %Take.specific_fn.loc7_3.1: <specific function> = specific_function %Take.ref, @Take(constants.%arity, constants.%T.730) [symbolic = %Take.specific_fn.loc7_3.2 (constants.%Take.specific_fn)]
 // CHECK:STDOUT:     %tuple: @Pass.%tuple.type (%tuple.type.3286c7.2) = tuple_value (%x.ref)
 // CHECK:STDOUT:     %.loc7_19.2: @Pass.%tuple.type (%tuple.type.3286c7.2) = converted %.loc7_19.1, %tuple
 // CHECK:STDOUT:     %Take.call: init %empty_tuple.type = call %Take.specific_fn.loc7_3.1(%.loc7_19.2)
@@ -891,13 +919,15 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Pass(constants.%arity, constants.%T) {
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @Pass(constants.%arity, constants.%T.730) {
 // CHECK:STDOUT:   %arity.patt.loc6_9.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc6_9.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type.loc6_19 => constants.%pack_type.601
 // CHECK:STDOUT:   %pattern_type.loc6_19 => constants.%pattern_type.8bd
-// CHECK:STDOUT:   %T.patt.loc6_19.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc6_19.1 => constants.%T
+// CHECK:STDOUT:   %T.patt.loc6_19.2 => constants.%T.patt.ad8
+// CHECK:STDOUT:   %T.loc6_19.1 => constants.%T.730
 // CHECK:STDOUT:   %.loc6_9.2 => constants.%.994aca.2
 // CHECK:STDOUT:   %.loc6_39.1 => constants.%.4ee
 // CHECK:STDOUT:   %.loc6_39.2 => constants.%.3fbb19.2
@@ -917,6 +947,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %As.type.19e: type = facet_type <@As, @As(%i64)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -935,6 +966,7 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %As.type.f78: type = facet_type <@As, @As(%i32)> [concrete]
 // CHECK:STDOUT:   %As.impl_witness.80f: <witness> = impl_witness imports.%As.impl_witness_table.8db, @Core.IntLiteral.as.As.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %As.facet.442: %As.type.f78 = facet_value Core.IntLiteral, (%As.impl_witness.80f) [concrete]
@@ -1020,6 +1052,16 @@ fn First[... each T: type](t: (i64, ... each T)) -> i64 {
 // CHECK:STDOUT:   %F.call.loc8: init %empty_tuple.type = call %F.specific_fn.loc8(%.loc8_20.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_8.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_8.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_18.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_18.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_38(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- index_before_segment.carbon = $index_before_segment
 // CHECK:STDOUT:

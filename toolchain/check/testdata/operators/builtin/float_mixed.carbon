@@ -232,6 +232,7 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT:   %int_16: Core.IntLiteral = int_value 16 [concrete]
 // CHECK:STDOUT:   %u16: type = class_type @UInt, @UInt(%int_16) [concrete]
 // CHECK:STDOUT:   %const.953: type = const_type %f64.761 [concrete]
+// CHECK:STDOUT:   %f64.794: type = float_type %int_64, f64 [concrete]
 // CHECK:STDOUT:   %literal_right.patt: %pattern_type.667 = value_binding_pattern literal_right [concrete]
 // CHECK:STDOUT:   %float.cce: Core.FloatLiteral = float_literal_value 20e-1 [concrete]
 // CHECK:STDOUT:   %MulWith.type.b3f: type = facet_type <@MulWith, @MulWith(Core.FloatLiteral)> [concrete]
@@ -357,6 +358,10 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_39.1(%self.param: ref %f64.794) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_39.2(%self.param: ref %f64.761) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- comparison.carbon = $comparison.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -368,6 +373,7 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %f32.3bc: type = class_type @Float, @Float(%int_32) [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %f64.794: type = float_type %int_64, f64 [concrete]
 // CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.ae4: type = facet_type <@OrderedWith, @OrderedWith(Core.FloatLiteral)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.65ffb9.1: type = facet_type <@ImplicitAs, @ImplicitAs(%Float.374c31.1)> [symbolic]
@@ -413,11 +419,11 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.cdc8: @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Less.type.2 (%Float.as.OrderedWith.impl.Less.type.3a1729.1) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Less.2 (constants.%Float.as.OrderedWith.impl.Less.39f369.1)]
+// CHECK:STDOUT:   %Core.import_ref.cdc8b: @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Less.type.2 (%Float.as.OrderedWith.impl.Less.type.3a1729.1) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Less.2 (constants.%Float.as.OrderedWith.impl.Less.39f369.1)]
 // CHECK:STDOUT:   %Core.import_ref.73e = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.c59: @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Greater.type.2 (%Float.as.OrderedWith.impl.Greater.type.8c3e9b.1) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Greater.2 (constants.%Float.as.OrderedWith.impl.Greater.785298.1)]
 // CHECK:STDOUT:   %Core.import_ref.fa3 = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %OrderedWith.impl_witness_table.032 = impl_witness_table (%Core.import_ref.cdc8, %Core.import_ref.73e, %Core.import_ref.c59, %Core.import_ref.fa3), @Float.as.OrderedWith.impl.c99 [concrete]
+// CHECK:STDOUT:   %OrderedWith.impl_witness_table.032 = impl_witness_table (%Core.import_ref.cdc8b, %Core.import_ref.73e, %Core.import_ref.c59, %Core.import_ref.fa3), @Float.as.OrderedWith.impl.c99 [concrete]
 // CHECK:STDOUT:   %Core.Greater.5d2: @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Greater.type.1 (%Float.as.OrderedWith.impl.Greater.type.8c3e9b.2) = import_ref Core//prelude/types/float, Greater, loaded [symbolic = @Float.as.OrderedWith.impl.c99.%Float.as.OrderedWith.impl.Greater.1 (constants.%Float.as.OrderedWith.impl.Greater.785298.2)]
 // CHECK:STDOUT:   %Core.import_ref.9bf: @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type (%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.409) = import_ref Core//prelude/types/float, loc{{\d+_\d+}}, loaded [symbolic = @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert (constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.81e)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.c90 = impl_witness_table (%Core.import_ref.9bf), @Core.FloatLiteral.as.ImplicitAs.impl [concrete]
@@ -496,4 +502,10 @@ fn F(single: f32) -> bool {
 // CHECK:STDOUT: !or.result:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_11.1(%self.param: ref %f64.794) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_11.2(%self.param: ref %f64.761) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_14(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:

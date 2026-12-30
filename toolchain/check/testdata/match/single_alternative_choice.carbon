@@ -237,6 +237,8 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Construct() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Always.ref.loc21_19: type = name_ref Always, file.%Always.decl [concrete = constants.%Always]
@@ -423,6 +425,8 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Make(%x.param: %i32) -> out %return.param: %OneShot {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %OneShot.ref.loc21: type = name_ref OneShot, file.%OneShot.decl [concrete = constants.%OneShot]
@@ -531,6 +535,8 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT:   %.loc13: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   return %.loc13
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_specific_payload.carbon = $generic_specific_payload
 // CHECK:STDOUT:
@@ -796,6 +802,8 @@ fn Make(x: i32) -> Wrap(i32) {
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_1.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6_1.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Make(%x.param: %i32) -> out %return.param: %Wrap.cab {
 // CHECK:STDOUT: !entry:

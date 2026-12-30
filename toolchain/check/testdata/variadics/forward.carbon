@@ -205,6 +205,7 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   %pattern_type.acc: type = pattern_type %pack_type [symbolic]
 // CHECK:STDOUT:   %ForEach.type: type = fn_type @ForEach [concrete]
 // CHECK:STDOUT:   %ForEach: %ForEach.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %require_complete.5a3: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %m.param_patt: %pattern_type.acc = value_param_pattern [symbolic]
@@ -261,6 +262,10 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_28.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_28.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @ForwardDoubled(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc11_19.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc11_19.1 => constants.%arity
@@ -285,6 +290,7 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   %pattern_type.acc: type = pattern_type %pack_type [symbolic]
 // CHECK:STDOUT:   %Middle.type: type = fn_type @Middle [concrete]
 // CHECK:STDOUT:   %Middle: %Middle.type = struct_value () [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %require_complete.5a3: <witness> = require_complete_type %pack_type [symbolic]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.acc = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt: %pattern_type.acc = wrapper_binding_pattern x, %x.param_patt [symbolic]
@@ -377,6 +383,12 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_10.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_10.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_26(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Outer(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc6_10.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc6_10.1 => constants.%arity
@@ -393,13 +405,13 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %arity.patt: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 1 [symbolic]
 // CHECK:STDOUT:   %arity: Core.IntLiteral = symbolic_binding <pack arity>, 1 [symbolic]
-// CHECK:STDOUT:   %pack_type: type = pack_type %T, %arity [symbolic]
+// CHECK:STDOUT:   %pack_type: type = pack_type %T.d9f, %arity [symbolic]
 // CHECK:STDOUT:   %pattern_type.a24: type = pattern_type %pack_type [symbolic]
 // CHECK:STDOUT:   %x.param_patt.b97: %pattern_type.a24 = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %x.patt.3f7: %pattern_type.a24 = wrapper_binding_pattern x, %x.param_patt.b97 [symbolic]
@@ -410,12 +422,12 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   %.4ee: Core.IntLiteral = pack_index [symbolic]
 // CHECK:STDOUT:   %Forward.type: type = fn_type @Forward [concrete]
 // CHECK:STDOUT:   %Forward: %Forward.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ForEach.specific_fn: <specific function> = specific_function %ForEach, @ForEach(%T, %arity) [symbolic]
+// CHECK:STDOUT:   %ForEach.specific_fn: <specific function> = specific_function %ForEach, @ForEach(%T.d9f, %arity) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Forward.decl: %Forward.type = fn_decl @Forward [concrete = constants.%Forward] {
-// CHECK:STDOUT:     %T.patt.loc10_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_13.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc10_13.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_13.2 (constants.%T.patt.f66)]
 // CHECK:STDOUT:     %arity.patt.loc10_21.1: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 1 [symbolic = %arity.patt.loc10_21.2 (constants.%arity.patt)]
 // CHECK:STDOUT:     %x.param_patt.loc10_31.1: @Forward.%pattern_type (%pattern_type.a24) = value_param_pattern [symbolic = %x.param_patt.loc10_31.2 (constants.%x.param_patt.b97)]
 // CHECK:STDOUT:     %x.patt.loc10_31.1: @Forward.%pattern_type (%pattern_type.a24) = wrapper_binding_pattern x, %x.param_patt.loc10_31.1 [symbolic = %x.patt.loc10_31.2 (constants.%x.patt.3f7)]
@@ -425,17 +437,17 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %.loc10_15.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %T.loc10_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc10_13.1 (constants.%T)]
+// CHECK:STDOUT:     %T.loc10_13.2: type = symbolic_binding T, 0 [symbolic = %T.loc10_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %arity.loc10_21.2: Core.IntLiteral = symbolic_binding <pack arity>, 1 [symbolic = %arity.loc10_21.1 (constants.%arity)]
 // CHECK:STDOUT:     %x.param: @Forward.%pack_type (%pack_type) = value_param call_param0
-// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc10_13.2 [symbolic = %T.loc10_13.1 (constants.%T)]
+// CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc10_13.2 [symbolic = %T.loc10_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:     %x: @Forward.%pack_type (%pack_type) = wrapper_binding x, %x.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Forward(%T.loc10_13.2: type, %arity.loc10_21.2: Core.IntLiteral) {
-// CHECK:STDOUT:   %T.patt.loc10_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_13.2 (constants.%T.patt)]
-// CHECK:STDOUT:   %T.loc10_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc10_13.1 (constants.%T)]
+// CHECK:STDOUT:   %T.patt.loc10_13.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc10_13.2 (constants.%T.patt.f66)]
+// CHECK:STDOUT:   %T.loc10_13.1: type = symbolic_binding T, 0 [symbolic = %T.loc10_13.1 (constants.%T.d9f)]
 // CHECK:STDOUT:   %arity.patt.loc10_21.2: %pattern_type.dc0 = symbolic_binding_pattern <pack arity>, 1 [symbolic = %arity.patt.loc10_21.2 (constants.%arity.patt)]
 // CHECK:STDOUT:   %arity.loc10_21.1: Core.IntLiteral = symbolic_binding <pack arity>, 1 [symbolic = %arity.loc10_21.1 (constants.%arity)]
 // CHECK:STDOUT:   %pack_type: type = pack_type %T.loc10_13.1, %arity.loc10_21.1 [symbolic = %pack_type (constants.%pack_type)]
@@ -455,17 +467,17 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:     %.loc11_11: @Forward.%pack_type (%pack_type) = pack_expansion_expr %.loc11_15.2 {
 // CHECK:STDOUT:       %x.ref: @Forward.%pack_type (%pack_type) = name_ref x, %x
 // CHECK:STDOUT:       %.loc11_15.1: Core.IntLiteral = pack_index [symbolic = %.loc11_15.3 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc11_15.2: @Forward.%T.loc10_13.1 (%T) = pack_element %x.ref, %.loc11_15.1
+// CHECK:STDOUT:       %.loc11_15.2: @Forward.%T.loc10_13.1 (%T.d9f) = pack_element %x.ref, %.loc11_15.1
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %ForEach.specific_fn.loc11_3.1: <specific function> = specific_function %ForEach.ref, @ForEach(constants.%T, constants.%arity) [symbolic = %ForEach.specific_fn.loc11_3.2 (constants.%ForEach.specific_fn)]
+// CHECK:STDOUT:     %ForEach.specific_fn.loc11_3.1: <specific function> = specific_function %ForEach.ref, @ForEach(constants.%T.d9f, constants.%arity) [symbolic = %ForEach.specific_fn.loc11_3.2 (constants.%ForEach.specific_fn)]
 // CHECK:STDOUT:     %ForEach.call: init %empty_tuple.type = call %ForEach.specific_fn.loc11_3.1(%.loc11_11)
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Forward(constants.%T, constants.%arity) {
-// CHECK:STDOUT:   %T.patt.loc10_13.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc10_13.1 => constants.%T
+// CHECK:STDOUT: specific @Forward(constants.%T.d9f, constants.%arity) {
+// CHECK:STDOUT:   %T.patt.loc10_13.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc10_13.1 => constants.%T.d9f
 // CHECK:STDOUT:   %arity.patt.loc10_21.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc10_21.1 => constants.%arity
 // CHECK:STDOUT:   %pack_type => constants.%pack_type
@@ -484,6 +496,7 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %pattern_type.dc0: type = pattern_type Core.IntLiteral [concrete]
 // CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
+// CHECK:STDOUT:   %i64.builtin: type = int_type signed, %int_64 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.5a6: type = facet_type <@ImplicitAs, @ImplicitAs(%i64)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.d67: <witness> = impl_witness @Wrap.as.ImplicitAs.impl.%ImplicitAs.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Wrap.as.ImplicitAs.impl.Convert.type: type = fn_type @Wrap.as.ImplicitAs.impl.Convert [concrete]
@@ -562,6 +575,12 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_11.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_11.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_21(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Unwrap(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc14_11.2 => constants.%arity.patt

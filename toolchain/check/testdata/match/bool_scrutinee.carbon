@@ -301,6 +301,10 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   br !match.case.then.loc14
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- with_default.carbon = $with_default
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -407,6 +411,10 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   %.loc9: init %i32 = converted %int_0, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc9 [concrete = constants.%int_0.753]
 // CHECK:STDOUT:   return %.loc9
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- constant_expr_case.carbon = $constant_expr_case
 // CHECK:STDOUT:
@@ -559,6 +567,10 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   br !match.case.then.loc13
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- constant_scrutinee.carbon = $constant_scrutinee
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -677,6 +689,10 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !match.case.else.loc10:
 // CHECK:STDOUT:   br !match.case.then.loc10
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- compose.carbon = $compose
 // CHECK:STDOUT:
@@ -827,6 +843,10 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- var_ref_binding.carbon = $var_ref_binding
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -974,7 +994,11 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_29(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_10(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @RefBinding() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
@@ -1161,4 +1185,8 @@ fn TrueFirst(b: bool) -> i32 {
 // CHECK:STDOUT: !match.case.else.loc9:
 // CHECK:STDOUT:   br !match.case.then.loc9
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:

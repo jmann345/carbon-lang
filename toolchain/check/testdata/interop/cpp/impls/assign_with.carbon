@@ -503,6 +503,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- copy_and_move.carbon = $copy_and_move
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -543,6 +545,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- carbon_impl_kept.carbon = $carbon_impl_kept
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -574,6 +578,8 @@ fn F() {
 // CHECK:STDOUT:   %AssignFrom.call: init %empty_tuple.type = call %AssignFrom.specific_fn(%a.ref, %true)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- pointer_to_cpp_class.carbon = $pointer_to_cpp_class
 // CHECK:STDOUT:
@@ -632,6 +638,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- member_template.carbon = $member_template
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -671,4 +679,6 @@ fn F() {
 // CHECK:STDOUT:   %AssignSame.call: init %empty_tuple.type = call %AssignSame.specific_fn(%a.ref, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:

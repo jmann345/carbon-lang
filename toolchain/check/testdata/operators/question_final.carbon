@@ -280,6 +280,7 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %.eeacc5.2: type = custom_layout_type {size=0, align=0, .Continue@0: %tuple.type.54b232.1, .Break@0: %tuple.type.86e43b.1} [symbolic]
 // CHECK:STDOUT:   %require_complete.6d17f9.2: <witness> = require_complete_type %ControlFlow.19597f.2 [symbolic]
 // CHECK:STDOUT:   %v.patt.261: %pattern_type.e6836e.1 = value_binding_pattern v [symbolic]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %EqWith.type.ddb: type = facet_type <@EqWith, @EqWith(%u1)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.type.002: type = fn_type @UInt.as.EqWith.impl.Equal.1, @UInt.as.EqWith.impl.b90(%N, %M) [symbolic]
@@ -303,10 +304,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %MyResult.as.Try.impl.Branch.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.Branch, @MyResult.as.Try.impl.Branch(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %.56f: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.39e, %Try.facet.79a [symbolic]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl.FromBreak(%T.d9f, %E) [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.b4f: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %ControlFlow.19597f.2, (%DestroyImpl.lookup_impl_witness.124, %SubobjectDestroy.lookup_impl_witness.b4f) [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.5db: %Destroy.type = facet_value %ControlFlow.19597f.2, (%SubobjectDestroy.lookup_impl_witness.b4f, %DestroyImpl.lookup_impl_witness.124) [symbolic]
 // CHECK:STDOUT:   %Consume.specific_fn: <specific function> = specific_function %Consume, @Consume(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.specific_fn: <specific function> = specific_function %MyResult.Success, @MyResult.Success(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT: }
@@ -400,9 +400,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.type: type = fn_type @MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl(%T.loc54_12.1, %E.loc54_21.1) [symbolic = %MyResult.as.Try.impl.FromBreak.type (constants.%MyResult.as.Try.impl.FromBreak.type)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak: @Thread.%MyResult.as.Try.impl.FromBreak.type (%MyResult.as.Try.impl.FromBreak.type) = struct_value () [symbolic = %MyResult.as.Try.impl.FromBreak (constants.%MyResult.as.Try.impl.FromBreak)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl.FromBreak(%T.loc54_12.1, %E.loc54_21.1) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.124)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.b4f)]
-// CHECK:STDOUT:   %Destroy.facet.loc55_16.5: %Destroy.type = facet_value %ControlFlow, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.124)]
+// CHECK:STDOUT:   %Destroy.facet.loc55_16.5: %Destroy.type = facet_value %ControlFlow, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %Consume.specific_fn.loc56_3.2: <specific function> = specific_function constants.%Consume, @Consume(%T.loc54_12.1) [symbolic = %Consume.specific_fn.loc56_3.2 (constants.%Consume.specific_fn)]
 // CHECK:STDOUT:   %MyResult.Success.type: type = fn_type @MyResult.Success, @MyResult(%T.loc54_12.1, %E.loc54_21.1) [symbolic = %MyResult.Success.type (constants.%MyResult.Success.type)]
@@ -449,10 +449,10 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %specific_fn.loc55_16.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%T.d9f, constants.%E) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
 // CHECK:STDOUT:     %.loc54_65.1: ref @Thread.%MyResult.loc54_46.1 (%MyResult) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.as.Try.impl.FromBreak.call: init @Thread.%MyResult.loc54_46.1 (%MyResult) to %.loc54_65.1 = call %specific_fn.loc55_16.4(%.loc55_16.11)
-// CHECK:STDOUT:     %Destroy.facet.loc55_16.1: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc55_16.13: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.1 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc55_16.2: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc55_16.14: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.2 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc55_16.1: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc55_16.13: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.1 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %Destroy.facet.loc55_16.2: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc55_16.14: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.2 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc55_16.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc55_16.2)
 // CHECK:STDOUT:     return %MyResult.as.Try.impl.FromBreak.call to %return.param
@@ -482,15 +482,17 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %MyResult.Success.specific_fn.loc57_24.1: <specific function> = specific_function %Success.ref, @MyResult.Success(constants.%T.d9f, constants.%E) [symbolic = %MyResult.Success.specific_fn.loc57_24.2 (constants.%MyResult.Success.specific_fn)]
 // CHECK:STDOUT:     %.loc54_65.2: ref @Thread.%MyResult.loc54_46.1 (%MyResult) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.Success.call: init @Thread.%MyResult.loc54_46.1 (%MyResult) to %.loc54_65.2 = call %MyResult.Success.specific_fn.loc57_24.1(%v.ref.loc57)
-// CHECK:STDOUT:     %Destroy.facet.loc55_16.3: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc55_16.18: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.3 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc55_16.4: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc55_16.19: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.4 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc55_16.3: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc55_16.18: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.3 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %Destroy.facet.loc55_16.4: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc55_16.19: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc55_16.4 [symbolic = %Destroy.facet.loc55_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc55_16.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc55_16.2)
 // CHECK:STDOUT:     return %MyResult.Success.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc56(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Thread(constants.%T.d9f, constants.%E) {
 // CHECK:STDOUT:   %T.patt.loc54_12.2 => constants.%T.patt.f66
@@ -542,6 +544,7 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
 // CHECK:STDOUT:   %Try.type: type = facet_type <@Try> [concrete]
 // CHECK:STDOUT:   %v.patt.261: %pattern_type.e6836e.1 = value_binding_pattern v [symbolic]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %EqWith.type.ddb: type = facet_type <@EqWith, @EqWith(%u1)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.type.002: type = fn_type @UInt.as.EqWith.impl.Equal.1, @UInt.as.EqWith.impl.b90(%N, %M) [symbolic]
@@ -584,10 +587,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %.e58: type = custom_layout_type {size=0, align=0, .Continue@0: %tuple.type.54b232.1, .Break@0: %tuple.type.294} [symbolic]
 // CHECK:STDOUT:   %.855: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.9b2, %Try.facet.510 [symbolic]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak.c24, @MyResult.as.Try.impl.FromBreak(%T.d9f, %i32) [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.27a: <witness> = lookup_impl_witness %ControlFlow.7fe, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.dee: <witness> = lookup_impl_witness %ControlFlow.7fe, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %ControlFlow.7fe, (%DestroyImpl.lookup_impl_witness.27a, %SubobjectDestroy.lookup_impl_witness.dee) [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.27a: <witness> = lookup_impl_witness %ControlFlow.7fe, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.95c: %Destroy.type = facet_value %ControlFlow.7fe, (%SubobjectDestroy.lookup_impl_witness.dee, %DestroyImpl.lookup_impl_witness.27a) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.specific_fn: <specific function> = specific_function %MyResult.Success.404, @MyResult.Success(%T.d9f, %i32) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -669,9 +671,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.type: type = fn_type @MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl(%T.loc37_17.1, constants.%i32) [symbolic = %MyResult.as.Try.impl.FromBreak.type (constants.%MyResult.as.Try.impl.FromBreak.type.833)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak: @ThreadMixed.%MyResult.as.Try.impl.FromBreak.type (%MyResult.as.Try.impl.FromBreak.type.833) = struct_value () [symbolic = %MyResult.as.Try.impl.FromBreak (constants.%MyResult.as.Try.impl.FromBreak.c24)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl.FromBreak(%T.loc37_17.1, constants.%i32) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.27a)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.dee)]
-// CHECK:STDOUT:   %Destroy.facet.loc38_16.5: %Destroy.type = facet_value %ControlFlow, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.27a)]
+// CHECK:STDOUT:   %Destroy.facet.loc38_16.5: %Destroy.type = facet_value %ControlFlow, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %MyResult.Success.type: type = fn_type @MyResult.Success, @MyResult(%T.loc37_17.1, constants.%i32) [symbolic = %MyResult.Success.type (constants.%MyResult.Success.type.4f9)]
 // CHECK:STDOUT:   %MyResult.Success: @ThreadMixed.%MyResult.Success.type (%MyResult.Success.type.4f9) = struct_value () [symbolic = %MyResult.Success (constants.%MyResult.Success.404)]
@@ -717,10 +719,10 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %specific_fn.loc38_16.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%T.d9f, constants.%i32) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
 // CHECK:STDOUT:     %.loc37_65.1: ref @ThreadMixed.%MyResult.loc37_44.1 (%MyResult.c78) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.as.Try.impl.FromBreak.call: init @ThreadMixed.%MyResult.loc37_44.1 (%MyResult.c78) to %.loc37_65.1 = call %specific_fn.loc38_16.4(%.loc38_16.11)
-// CHECK:STDOUT:     %Destroy.facet.loc38_16.1: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%DestroyImpl.lookup_impl_witness.27a, constants.%SubobjectDestroy.lookup_impl_witness.dee) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc38_16.13: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.1 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc38_16.2: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%DestroyImpl.lookup_impl_witness.27a, constants.%SubobjectDestroy.lookup_impl_witness.dee) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc38_16.14: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.2 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc38_16.1: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%SubobjectDestroy.lookup_impl_witness.dee, constants.%DestroyImpl.lookup_impl_witness.27a) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %.loc38_16.13: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.1 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %Destroy.facet.loc38_16.2: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%SubobjectDestroy.lookup_impl_witness.dee, constants.%DestroyImpl.lookup_impl_witness.27a) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %.loc38_16.14: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.2 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc38_16.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc38_16.2)
 // CHECK:STDOUT:     return %MyResult.as.Try.impl.FromBreak.call to %return.param
@@ -745,10 +747,10 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %MyResult.Success.specific_fn.loc39_26.1: <specific function> = specific_function %Success.ref, @MyResult.Success(constants.%T.d9f, constants.%i32) [symbolic = %MyResult.Success.specific_fn.loc39_26.2 (constants.%MyResult.Success.specific_fn)]
 // CHECK:STDOUT:     %.loc37_65.2: ref @ThreadMixed.%MyResult.loc37_44.1 (%MyResult.c78) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.Success.call: init @ThreadMixed.%MyResult.loc37_44.1 (%MyResult.c78) to %.loc37_65.2 = call %MyResult.Success.specific_fn.loc39_26.1(%v.ref)
-// CHECK:STDOUT:     %Destroy.facet.loc38_16.3: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%DestroyImpl.lookup_impl_witness.27a, constants.%SubobjectDestroy.lookup_impl_witness.dee) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc38_16.18: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.3 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc38_16.4: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%DestroyImpl.lookup_impl_witness.27a, constants.%SubobjectDestroy.lookup_impl_witness.dee) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc38_16.19: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.4 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc38_16.3: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%SubobjectDestroy.lookup_impl_witness.dee, constants.%DestroyImpl.lookup_impl_witness.27a) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %.loc38_16.18: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.3 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %Destroy.facet.loc38_16.4: %Destroy.type = facet_value constants.%ControlFlow.7fe, (constants.%SubobjectDestroy.lookup_impl_witness.dee, constants.%DestroyImpl.lookup_impl_witness.27a) [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
+// CHECK:STDOUT:     %.loc38_16.19: %Destroy.type = converted constants.%ControlFlow.7fe, %Destroy.facet.loc38_16.4 [symbolic = %Destroy.facet.loc38_16.5 (constants.%Destroy.facet.95c)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc38_16.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc38_16.2)
 // CHECK:STDOUT:     return %MyResult.Success.call to %return.param
@@ -785,6 +787,7 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %u1: type = class_type @UInt, @UInt(%int_1.5b8) [concrete]
+// CHECK:STDOUT:   %u1.builtin: type = int_type unsigned, %int_1.5b8 [concrete]
 // CHECK:STDOUT:   %MyResult: type = class_type @MyResult, @MyResult(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT:   %pattern_type.eb6: type = pattern_type %MyResult [symbolic]
 // CHECK:STDOUT:   %return.param_patt.1dd: %pattern_type.eb6 = out_param_pattern [symbolic]
@@ -828,6 +831,7 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.3c5, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.86b: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.5c2: %u1 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %EqWith.type.ddb: type = facet_type <@EqWith, @EqWith(%u1)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.type.002: type = fn_type @UInt.as.EqWith.impl.Equal.1, @UInt.as.EqWith.impl.b90(%N, %M) [symbolic]
@@ -843,10 +847,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %bound_method.6e8: <bound method> = bound_method %int_1.5c2, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
 // CHECK:STDOUT:   %.56f: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.39e, %Try.facet [symbolic]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl.FromBreak(%T.d9f, %E) [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.b4f: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %ControlFlow.19597f.2, (%DestroyImpl.lookup_impl_witness.124, %SubobjectDestroy.lookup_impl_witness.b4f) [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.5db: %Destroy.type = facet_value %ControlFlow.19597f.2, (%SubobjectDestroy.lookup_impl_witness.b4f, %DestroyImpl.lookup_impl_witness.124) [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.specific_fn: <specific function> = specific_function %MyResult.Success, @MyResult.Success(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -937,9 +940,9 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.type: type = fn_type @MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl(%T.loc10_20.1, %E.loc10_29.1) [symbolic = %MyResult.as.Try.impl.FromBreak.type (constants.%MyResult.as.Try.impl.FromBreak.type)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak: @ThreadImported.%MyResult.as.Try.impl.FromBreak.type (%MyResult.as.Try.impl.FromBreak.type) = struct_value () [symbolic = %MyResult.as.Try.impl.FromBreak (constants.%MyResult.as.Try.impl.FromBreak)]
 // CHECK:STDOUT:   %MyResult.as.Try.impl.FromBreak.specific_fn: <specific function> = specific_function %MyResult.as.Try.impl.FromBreak, @MyResult.as.Try.impl.FromBreak(%T.loc10_20.1, %E.loc10_29.1) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.124)]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.b4f)]
-// CHECK:STDOUT:   %Destroy.facet.loc11_16.5: %Destroy.type = facet_value %ControlFlow, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness: <witness> = lookup_impl_witness %ControlFlow, @DestroyImpl [symbolic = %DestroyImpl.lookup_impl_witness (constants.%DestroyImpl.lookup_impl_witness.124)]
+// CHECK:STDOUT:   %Destroy.facet.loc11_16.5: %Destroy.type = facet_value %ControlFlow, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %MyResult.Success.type: type = fn_type @MyResult.Success, @MyResult(%T.loc10_20.1, %E.loc10_29.1) [symbolic = %MyResult.Success.type (constants.%MyResult.Success.type)]
 // CHECK:STDOUT:   %MyResult.Success: @ThreadImported.%MyResult.Success.type (%MyResult.Success.type) = struct_value () [symbolic = %MyResult.Success (constants.%MyResult.Success)]
@@ -985,10 +988,10 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %specific_fn.loc11_16.4: <specific function> = specific_function %impl.elem3, @MyResult.as.Try.impl.FromBreak(constants.%T.d9f, constants.%E) [symbolic = %MyResult.as.Try.impl.FromBreak.specific_fn (constants.%MyResult.as.Try.impl.FromBreak.specific_fn)]
 // CHECK:STDOUT:     %.loc10_73.1: ref @ThreadImported.%MyResult.loc10_54.1 (%MyResult) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.as.Try.impl.FromBreak.call: init @ThreadImported.%MyResult.loc10_54.1 (%MyResult) to %.loc10_73.1 = call %specific_fn.loc11_16.4(%.loc11_16.11)
-// CHECK:STDOUT:     %Destroy.facet.loc11_16.1: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc11_16.13: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.1 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc11_16.2: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc11_16.14: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.2 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc11_16.1: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc11_16.13: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.1 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %Destroy.facet.loc11_16.2: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc11_16.14: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.2 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc11_16.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc11_16.2)
 // CHECK:STDOUT:     return %MyResult.as.Try.impl.FromBreak.call to %return.param
@@ -1013,15 +1016,21 @@ final impl forall [T: type, E: type] MyResult(T, E) as Core.Try
 // CHECK:STDOUT:     %MyResult.Success.specific_fn.loc12_24.1: <specific function> = specific_function %Success.ref, @MyResult.Success(constants.%T.d9f, constants.%E) [symbolic = %MyResult.Success.specific_fn.loc12_24.2 (constants.%MyResult.Success.specific_fn)]
 // CHECK:STDOUT:     %.loc10_73.2: ref @ThreadImported.%MyResult.loc10_54.1 (%MyResult) = splice_block %return.param {}
 // CHECK:STDOUT:     %MyResult.Success.call: init @ThreadImported.%MyResult.loc10_54.1 (%MyResult) to %.loc10_73.2 = call %MyResult.Success.specific_fn.loc12_24.1(%v.ref)
-// CHECK:STDOUT:     %Destroy.facet.loc11_16.3: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc11_16.18: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.3 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %Destroy.facet.loc11_16.4: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%DestroyImpl.lookup_impl_witness.124, constants.%SubobjectDestroy.lookup_impl_witness.b4f) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
-// CHECK:STDOUT:     %.loc11_16.19: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.4 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet)]
+// CHECK:STDOUT:     %Destroy.facet.loc11_16.3: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc11_16.18: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.3 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %Destroy.facet.loc11_16.4: %Destroy.type = facet_value constants.%ControlFlow.19597f.2, (constants.%SubobjectDestroy.lookup_impl_witness.b4f, constants.%DestroyImpl.lookup_impl_witness.124) [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
+// CHECK:STDOUT:     %.loc11_16.19: %Destroy.type = converted constants.%ControlFlow.19597f.2, %Destroy.facet.loc11_16.4 [symbolic = %Destroy.facet.loc11_16.5 (constants.%Destroy.facet.5db)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call.loc11_16.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc11_16.2)
 // CHECK:STDOUT:     return %MyResult.Success.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_16.1(%self.param: ref %u1.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_16.2(%self.param: ref %u1) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11_16.3(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ThreadImported(constants.%T.d9f, constants.%E) {
 // CHECK:STDOUT:   %T.patt.loc10_20.2 => constants.%T.patt.f66

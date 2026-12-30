@@ -43,7 +43,7 @@ fn F() {
 // CHECK:STDOUT:   %Self.7da: %Edible.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Grass: type = class_type @Grass [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.54a: <witness> = impl_self_witness %Grass, @Edible [symbolic_self]
 // CHECK:STDOUT:   %Edible.impl_witness: <witness> = impl_witness @Grass.as.Edible.impl.%Edible.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Edible.facet: %Edible.type = facet_value %Grass, (%Edible.impl_witness) [concrete]
@@ -121,6 +121,9 @@ fn F() {
 // CHECK:STDOUT:   %e.patt.6ea: %pattern_type.34f = wrapper_binding_pattern e, %e.param_patt.c62 [symbolic]
 // CHECK:STDOUT:   %food.patt.4e3f96.2: %pattern_type.8c8 = wrapper_binding_pattern food, %food.param_patt.d1c [symbolic]
 // CHECK:STDOUT:   %Feed.specific_fn.08d: <specific function> = specific_function %Feed, @Feed(%Food.180, %Eats.facet.645) [symbolic]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
@@ -135,9 +138,6 @@ fn F() {
 // CHECK:STDOUT:   %HandleAnimal.specific_fn: <specific function> = specific_function %HandleAnimal, @HandleAnimal(%Animal.facet, %Edible.facet) [concrete]
 // CHECK:STDOUT:   %.4ea: ref %Goat = temporary invalid, %Goat.val [concrete]
 // CHECK:STDOUT:   %.202: ref %Grass = temporary invalid, %Grass.val [concrete]
-// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %Eats.type.0da: type = facet_type <@Eats, @Eats(%Grass)> [concrete]
 // CHECK:STDOUT:   %.a7f: <witness> = impl_self_witness %Goat, @Eats, @Eats(%Grass) [symbolic_self]
 // CHECK:STDOUT:   %Eats.impl_witness.5c0: <witness> = impl_witness @T.as_type.as.Eats.impl.%Eats.impl_witness_table, @T.as_type.as.Eats.impl(%Animal.facet, %Edible.facet) [concrete]
@@ -382,7 +382,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Grass {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -390,7 +390,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Goat {
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type.357]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -459,6 +459,8 @@ fn F() {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
@@ -636,8 +638,8 @@ fn F() {
 // CHECK:STDOUT:   %food.patt.loc32_52.2 => constants.%food.patt.f2928e.1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc32_43 => constants.%complete_type
-// CHECK:STDOUT:   %require_complete.loc32_52 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc32_43 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc32_52 => constants.%complete_type.357
 // CHECK:STDOUT:   %Eats.type => constants.%Eats.type.0da
 // CHECK:STDOUT:   %Eats.lookup_impl_witness => constants.%Eats.impl_witness.5c0
 // CHECK:STDOUT:   %Eats.facet.loc32_74.2 => constants.%Eats.facet.360
@@ -686,7 +688,7 @@ fn F() {
 // CHECK:STDOUT:   %food.patt.loc31_62.2 => constants.%food.patt.f2928e.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc31_46 => constants.%complete_type
-// CHECK:STDOUT:   %require_complete.loc31_62 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc31_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc31_62 => constants.%complete_type.357
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

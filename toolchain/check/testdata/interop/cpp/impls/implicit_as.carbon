@@ -902,7 +902,7 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   %TakeDerived.type: type = fn_type @TakeDerived [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %TakeDerived: %TakeDerived.type = struct_value () [concrete]
-// CHECK:STDOUT:   %const: type = const_type %Derived [concrete]
+// CHECK:STDOUT:   %const.dec: type = const_type %Derived [concrete]
 // CHECK:STDOUT:   %TakeConst.type: type = fn_type @TakeConst [concrete]
 // CHECK:STDOUT:   %TakeConst: %TakeConst.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
@@ -933,8 +933,8 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   %r.ref.loc14: ref %ToRef = name_ref r, %r
 // CHECK:STDOUT:   %.loc14_13.1: %ToRef = ref_tag %r.ref.loc14
 // CHECK:STDOUT:   %__carbon_thunk.call.loc14: ref %Derived = call imports.%__carbon_thunk.decl(%r.ref.loc14)
-// CHECK:STDOUT:   %.loc14_13.2: ref %const = as_compatible %__carbon_thunk.call.loc14
-// CHECK:STDOUT:   %.loc14_13.3: ref %const = converted %.loc14_13.1, %.loc14_13.2
+// CHECK:STDOUT:   %.loc14_13.2: ref %const.dec = as_compatible %__carbon_thunk.call.loc14
+// CHECK:STDOUT:   %.loc14_13.3: ref %const.dec = converted %.loc14_13.1, %.loc14_13.2
 // CHECK:STDOUT:   %TakeConst.call: init %empty_tuple.type = call %TakeConst.ref(%.loc14_13.3)
 // CHECK:STDOUT:   %TakeBase.ref: %TakeBase.type = name_ref TakeBase, file.%TakeBase.decl [concrete = constants.%TakeBase]
 // CHECK:STDOUT:   %r.ref.loc15: ref %ToRef = name_ref r, %r
@@ -945,6 +945,8 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   %TakeBase.call: init %empty_tuple.type = call %TakeBase.ref(%.loc15_12.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- i32_to_int.carbon = $i32_to_int
 // CHECK:STDOUT:
@@ -1108,6 +1110,7 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   %tuple.ad8: %tuple.type.f94 = tuple_value (%int_1.5b8, %int_2.ecc) [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %ptr.2ff: type = ptr_type %Two [concrete]
 // CHECK:STDOUT:   %Two__carbon_thunk.type: type = fn_type @Two__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Two__carbon_thunk: %Two__carbon_thunk.type = struct_value () [concrete]
@@ -1280,6 +1283,10 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_21.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_21.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_todo_aggregate_from_tuple.carbon = $fail_todo_aggregate_from_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1423,6 +1430,7 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   %tuple.378: %tuple.type.985 = tuple_value (%int_1.5b8) [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %NonAggregate__carbon_thunk.type.841a40.2: type = fn_type @NonAggregate__carbon_thunk.2 [concrete]
 // CHECK:STDOUT:   %NonAggregate__carbon_thunk.24a208.2: %NonAggregate__carbon_thunk.type.841a40.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
@@ -1550,6 +1558,10 @@ fn InitFromStruct() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_30.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_30.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_non_aggregate_from_struct.carbon = $fail_non_aggregate_from_struct
 // CHECK:STDOUT:

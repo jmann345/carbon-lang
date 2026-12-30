@@ -178,11 +178,11 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_21.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_27.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_21.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_27.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_21.3(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- not_called.carbon = $not_called
 // CHECK:STDOUT:
@@ -223,6 +223,7 @@ fn F() {
 // CHECK:STDOUT:   %NC: type = class_type @NC [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %NC.Get.type: type = fn_type @NC.Get [concrete]
 // CHECK:STDOUT:   %NC.Get: %NC.Get.type = struct_value () [concrete]
@@ -266,6 +267,10 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_29.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_29.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- template_not_called.carbon = $template_not_called
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -308,11 +313,11 @@ fn F() {
 // CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.4e9: %SubobjectDestroy.type = facet_value %C, (%custom_witness.d60edf.3) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.d14: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.4e9) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.d14, %custom_witness.d60edf.3) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.9fb: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.d14, %custom_witness.d60edf.3) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.7812a3.1: init %C = splice_block %Make.call.3deea0.2 {
-// CHECK:STDOUT:       %as_type.4e1921.2: type = facet_access_type %Destroy.facet [concrete = %C]
-// CHECK:STDOUT:       %.93d62d.2: type = converted %Destroy.facet, %as_type.4e1921.2 [concrete = %C]
+// CHECK:STDOUT:       %as_type.4e1921.2: type = facet_access_type %Destroy.facet.9fb [concrete = %C]
+// CHECK:STDOUT:       %.93d62d.2: type = converted %Destroy.facet.9fb, %as_type.4e1921.2 [concrete = %C]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %.29d69a.2: ref %C = temporary_storage
 // CHECK:STDOUT:       %Make.call.3deea0.2: init %C to %.29d69a.2 = call %Make.specific_fn.17eeaf.3()
@@ -337,8 +342,8 @@ fn F() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.7812a3.2: init %C = splice_block %Make.call.3deea0.1 {
-// CHECK:STDOUT:       %as_type.4e1921.1: type = facet_access_type %Destroy.facet [concrete = %C]
-// CHECK:STDOUT:       %.93d62d.1: type = converted %Destroy.facet, %as_type.4e1921.1 [concrete = %C]
+// CHECK:STDOUT:       %as_type.4e1921.1: type = facet_access_type %Destroy.facet.9fb [concrete = %C]
+// CHECK:STDOUT:       %.93d62d.1: type = converted %Destroy.facet.9fb, %as_type.4e1921.1 [concrete = %C]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:       %.29d69a.1: ref %C = temporary_storage
 // CHECK:STDOUT:       %Make.call.3deea0.1: init %C to %.29d69a.1 = call %Make.specific_fn.17eeaf.2()
@@ -430,9 +435,9 @@ fn F() {
 // CHECK:STDOUT:   %T.loc12_16.1 => constants.%T.6c2008.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(constants.%Destroy.facet) {
+// CHECK:STDOUT: specific @F(constants.%Destroy.facet.9fb) {
 // CHECK:STDOUT:   %T.patt.loc12_16.2 => constants.%T.patt.4e84d1.1
-// CHECK:STDOUT:   %T.loc12_16.1 => constants.%Destroy.facet
+// CHECK:STDOUT:   %T.loc12_16.1 => constants.%Destroy.facet.9fb
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %.loc14_9.3 => constants.%inst.splice_block.426619.1

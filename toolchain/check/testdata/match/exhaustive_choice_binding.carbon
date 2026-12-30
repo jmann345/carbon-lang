@@ -95,6 +95,7 @@ fn Consume(f: Flag) -> i32 {
 // CHECK:STDOUT:   %return.patt.a55: %pattern_type.1de = return_slot_pattern %return.param_patt.463, %Signal [concrete]
 // CHECK:STDOUT:   %Signal.Go.type: type = fn_type @Signal.Go [concrete]
 // CHECK:STDOUT:   %Signal.Go: %Signal.Go.type = struct_value () [concrete]
+// CHECK:STDOUT:   %u2.builtin: type = int_type unsigned, %int_2.ecc [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.173: type = facet_type <@ImplicitAs, @ImplicitAs(%u2)> [concrete]
 // CHECK:STDOUT:   %To.586: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -386,6 +387,14 @@ fn Consume(f: Flag) -> i32 {
 // CHECK:STDOUT:   br !match.case.then.loc21
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.1(%self.param: ref %u2.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.2(%self.param: ref %u2) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_16.3(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23(%self.param: ref Core.IntLiteral) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- only_binding_arm.carbon = $only_binding_arm
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -568,4 +577,6 @@ fn Consume(f: Flag) -> i32 {
 // CHECK:STDOUT: !match.case.else:
 // CHECK:STDOUT:   br !match.case.then
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref Core.IntLiteral) = "no_op";
 // CHECK:STDOUT:

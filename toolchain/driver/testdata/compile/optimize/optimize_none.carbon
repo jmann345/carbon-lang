@@ -37,6 +37,8 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
+// CHECK:STDOUT: @int_1.68a = internal constant i32 1
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CRand.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
@@ -87,35 +89,57 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
 // CHECK:STDOUT: define linkonce_odr void @"_COp.Int.e1be0ef58f3b95bf.Core:Inc.Core.be1e879c1ad406d8"(ptr %self) #0 !dbg !38 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !42
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !42
+// CHECK:STDOUT:   store i32 1, ptr %temp, align 4, !dbg !42
 // CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a"(ptr %self, i32 1), !dbg !41
-// CHECK:STDOUT:   ret void, !dbg !44
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ff96e1fc24ffe9c2(ptr %temp), !dbg !42
+// CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
-// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a"(ptr %self, i32 %other) #0 !dbg !46 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701"(i32 %other), !dbg !50
-// CHECK:STDOUT:   %2 = load i32, ptr %self, align 4, !dbg !50
-// CHECK:STDOUT:   %3 = add i32 %2, %1, !dbg !50
-// CHECK:STDOUT:   store i32 %3, ptr %self, align 4, !dbg !50
-// CHECK:STDOUT:   ret void, !dbg !50
+// CHECK:STDOUT: define linkonce_odr void @"_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a"(ptr %self, i32 %other) #0 !dbg !47 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !51
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701"(i32 %other), !dbg !51
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !51
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !51
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !51
+// CHECK:STDOUT:   %3 = load i32, ptr %self, align 4, !dbg !51
+// CHECK:STDOUT:   %4 = add i32 %3, %2, !dbg !51
+// CHECK:STDOUT:   store i32 %4, ptr %self, align 4, !dbg !51
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ff96e1fc24ffe9c2(ptr %temp), !dbg !51
+// CHECK:STDOUT:   ret void, !dbg !51
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701"(i32 %self) #0 !dbg !54 {
-// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !59
-// CHECK:STDOUT:   ret i32 %1, !dbg !61
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ff96e1fc24ffe9c2(ptr %t) #0 !dbg !56 {
+// CHECK:STDOUT:   ret void, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
-// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !63 {
-// CHECK:STDOUT:   ret i32 %self, !dbg !69
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701"(i32 %self) #0 !dbg !63 {
+// CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !68
+// CHECK:STDOUT:   %1 = call i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self), !dbg !68
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !68
+// CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !68
+// CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !68
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ff96e1fc24ffe9c2(ptr %temp), !dbg !68
+// CHECK:STDOUT:   ret i32 %2, !dbg !70
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: noinline nounwind optnone
+// CHECK:STDOUT: define linkonce_odr i32 @"_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8"(i32 %self) #0 !dbg !72 {
+// CHECK:STDOUT:   ret i32 %self, !dbg !78
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ff96e1fc24ffe9c2, { 0, 2, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { noinline nounwind optnone }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!1}
-// CHECK:STDOUT: !llvm.module.flags = !{!71, !72}
+// CHECK:STDOUT: !llvm.module.flags = !{!80, !81}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !DIFile(filename: "foo.carbon", directory: "")
 // CHECK:STDOUT: !1 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !0, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
@@ -146,29 +170,35 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT: !35 = !DILocation(line: 12, column: 1, scope: !19)
 // CHECK:STDOUT: !36 = !{!20}
 // CHECK:STDOUT: !37 = !DIFile(filename: "{{.*}}/prelude/types/int.carbon", directory: "")
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Int.e1be0ef58f3b95bf.Core:Inc.Core.be1e879c1ad406d8", scope: null, file: !37, line: 396, type: !33, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !45)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Int.e1be0ef58f3b95bf.Core:Inc.Core.be1e879c1ad406d8", scope: null, file: !37, line: 396, type: !33, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !46)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !2)
 // CHECK:STDOUT: !41 = !DILocation(line: 398, column: 5, scope: !38)
-// CHECK:STDOUT: !42 = !{null, !2, !2}
-// CHECK:STDOUT: !43 = !DISubroutineType(types: !42)
-// CHECK:STDOUT: !44 = !DILocation(line: 396, column: 3, scope: !38)
-// CHECK:STDOUT: !45 = !{!39}
-// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a", scope: null, file: !37, line: 331, type: !43, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !53)
-// CHECK:STDOUT: !47 = !DILocalVariable(arg: 1, scope: !46, type: !2)
-// CHECK:STDOUT: !48 = !DILocalVariable(arg: 2, scope: !46, type: !2)
-// CHECK:STDOUT: !50 = !DILocation(line: 331, column: 3, scope: !46)
-// CHECK:STDOUT: !51 = !{!2, !2}
-// CHECK:STDOUT: !52 = !DISubroutineType(types: !51)
-// CHECK:STDOUT: !53 = !{!47, !48}
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701", scope: null, file: !37, line: 64, type: !52, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !62)
-// CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !2)
-// CHECK:STDOUT: !59 = !DILocation(line: 66, column: 17, scope: !54)
-// CHECK:STDOUT: !61 = !DILocation(line: 66, column: 5, scope: !54)
-// CHECK:STDOUT: !62 = !{!55}
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !37, line: 59, type: !52, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !70)
+// CHECK:STDOUT: !42 = !DILocation(line: 398, column: 13, scope: !38)
+// CHECK:STDOUT: !43 = !{null, !2, !2}
+// CHECK:STDOUT: !44 = !DISubroutineType(types: !43)
+// CHECK:STDOUT: !45 = !DILocation(line: 396, column: 3, scope: !38)
+// CHECK:STDOUT: !46 = !{!39}
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.be8923d8bf94dd2c.Core:Int.e1be0ef58f3b95bf.Core:AddAssignWith.c0162510fe42c563.Core.0c3b49f69866960a", scope: null, file: !37, line: 331, type: !44, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !54)
+// CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !2)
+// CHECK:STDOUT: !49 = !DILocalVariable(arg: 2, scope: !47, type: !2)
+// CHECK:STDOUT: !51 = !DILocation(line: 331, column: 3, scope: !47)
+// CHECK:STDOUT: !52 = !{!2, !2}
+// CHECK:STDOUT: !53 = !DISubroutineType(types: !52)
+// CHECK:STDOUT: !54 = !{!48, !49}
+// CHECK:STDOUT: !55 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ff96e1fc24ffe9c2", scope: null, file: !55, line: 32, type: !33, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !62)
+// CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !2)
+// CHECK:STDOUT: !61 = !DILocation(line: 32, column: 1, scope: !56)
+// CHECK:STDOUT: !62 = !{!57}
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.8e44fc9f3000c991:ImplicitAs.1b100a5e6cd3effd.Core.63bd6fc28158f701", scope: null, file: !37, line: 64, type: !53, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !71)
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !2)
-// CHECK:STDOUT: !69 = !DILocation(line: 59, column: 28, scope: !63)
-// CHECK:STDOUT: !70 = !{!64}
-// CHECK:STDOUT: !71 = !{i32 7, !"Dwarf Version", i32 5}
-// CHECK:STDOUT: !72 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !68 = !DILocation(line: 66, column: 17, scope: !63)
+// CHECK:STDOUT: !70 = !DILocation(line: 66, column: 5, scope: !63)
+// CHECK:STDOUT: !71 = !{!64}
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "AsInt", linkageName: "_CAsInt.Int.e1be0ef58f3b95bf.Core:AnyInt.8c09f0186366c60b.Core.be1e879c1ad406d8", scope: null, file: !37, line: 59, type: !53, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !79)
+// CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !2)
+// CHECK:STDOUT: !78 = !DILocation(line: 59, column: 28, scope: !72)
+// CHECK:STDOUT: !79 = !{!73}
+// CHECK:STDOUT: !80 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !81 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT:

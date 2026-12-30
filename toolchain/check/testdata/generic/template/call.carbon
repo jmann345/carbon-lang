@@ -104,16 +104,16 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.f66: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %V.7af: type = class_type @V, @V(%T) [symbolic]
+// CHECK:STDOUT:   %V.7af: type = class_type @V, @V(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1, template [template]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1, template [template]
 // CHECK:STDOUT:   %pattern_type.af9: type = pattern_type %V.7af [symbolic]
 // CHECK:STDOUT:   %pattern_type.984: type = pattern_type %U [template]
 // CHECK:STDOUT:   %x.param_patt.4a3: %pattern_type.984 = value_param_pattern [template]
-// CHECK:STDOUT:   %V.Take.type.0e8: type = fn_type @V.Take, @V(%T) [symbolic]
+// CHECK:STDOUT:   %V.Take.type.0e8: type = fn_type @V.Take, @V(%T.d9f) [symbolic]
 // CHECK:STDOUT:   %V.Take.2a7: %V.Take.type.0e8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
@@ -135,6 +135,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %x.patt.8c7e28.1: %pattern_type.6cb = wrapper_binding_pattern x, %x.param_patt.5e8 [concrete]
 // CHECK:STDOUT:   %V.Take.type.730: type = fn_type @V.Take, @V(%X) [concrete]
 // CHECK:STDOUT:   %V.Take.c09: %V.Take.type.730 = struct_value () [concrete]
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %V.Take.specific_fn.9fe: <specific function> = specific_function %V.Take.c09, @V.Take(%X, %X) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.983: init %empty_tuple.type = splice_block %V.Take.call {
@@ -147,7 +148,6 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:       %V.Take.call: init %empty_tuple.type = call %bound_method(%.023, %.ab4)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.439: init %empty_tuple.type = splice_block %.983 {}
 // CHECK:STDOUT:   }
@@ -176,7 +176,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   fn(%v.param: ref @CallTake.%V.loc9_50.1 (%V.7af), %x.param: @CallTake.%U.loc9_32.1 (%U)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %v.ref: ref @CallTake.%V.loc9_50.1 (%V.7af) = name_ref v, %v
-// CHECK:STDOUT:     %.loc11_4: @CallTake.%V.Take.type (%V.Take.type.0e8) = specific_constant @V.%V.Take.decl, @V(constants.%T) [symbolic = %V.Take (constants.%V.Take.2a7)]
+// CHECK:STDOUT:     %.loc11_4: @CallTake.%V.Take.type (%V.Take.type.0e8) = specific_constant @V.%V.Take.decl, @V(constants.%T.d9f) [symbolic = %V.Take (constants.%V.Take.2a7)]
 // CHECK:STDOUT:     %Take.ref: @CallTake.%V.Take.type (%V.Take.type.0e8) = name_ref Take, %.loc11_4 [symbolic = %V.Take (constants.%V.Take.2a7)]
 // CHECK:STDOUT:     %V.Take.bound: <bound method> = bound_method %v.ref, %Take.ref
 // CHECK:STDOUT:     %x.ref: @CallTake.%U.loc9_32.1 (%U) = name_ref x, %x
@@ -188,9 +188,9 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @CallTake(constants.%T, constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc9_14.2 => constants.%T.patt
-// CHECK:STDOUT:   %T.loc9_14.1 => constants.%T
+// CHECK:STDOUT: specific @CallTake(constants.%T.d9f, constants.%U) {
+// CHECK:STDOUT:   %T.patt.loc9_14.2 => constants.%T.patt.f66
+// CHECK:STDOUT:   %T.loc9_14.1 => constants.%T.d9f
 // CHECK:STDOUT:   %U.patt.loc9_32.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc9_32.1 => constants.%U
 // CHECK:STDOUT:   %V.loc9_50.1 => constants.%V.7af
@@ -203,7 +203,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @CallTake(constants.%X, constants.%X) {
-// CHECK:STDOUT:   %T.patt.loc9_14.2 => constants.%T.patt
+// CHECK:STDOUT:   %T.patt.loc9_14.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc9_14.1 => constants.%X
 // CHECK:STDOUT:   %U.patt.loc9_32.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc9_32.1 => constants.%X

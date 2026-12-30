@@ -66,9 +66,10 @@ before writing either one.
 
 `Core.Movable` is the compiler-provided constraint for this operation. The
 name comes from [the generics design](generics/overview.md). It entails
-`Core.Destroy`. There is no method a program can call or implement. The
-source is one whole, exclusively owned temporary. The destination can be
-any live object that a `ref T` or `T*` can designate. This does not permit
+`Core.Destroy`. It gives a program no method to call, and a program cannot
+implement it. The source is one whole, exclusively owned temporary. The
+destination can be any live object that a `ref T` or `T*` can designate. This
+does not permit
 extracting a single field from a live owner. `const T` by itself has no proof,
 because nothing replaces a `const` object. As a part of another object it moves
 as `T` does.
@@ -210,20 +211,28 @@ Transfer gets the same shape. Two interfaces in `Core` stand for the two
     several such pointers has no transfer until that is designed.
 -   **The base transfer** replaces the value of any object that a `T*` can
     designate, whose old value was just destroyed. It never writes a virtual
-    table pointer.
+    table pointer, because the object can be the base of another one.
+
+If every object that a `T*` can designate is complete, the base transfer is the
+complete transfer. This holds for a final class that is not an adapter, a tuple,
+a struct, an array and a `choice`. The bases of such a class are then parts of a
+complete object too.
 
 The parts of an object use the complete transfer, except a base, which uses the
 base transfer when the enclosing operation does. An abstract class has no
-complete objects, but the complete transfer of a derived object moves its
-abstract base field by field, as a part.
+complete objects, but the complete transfer of a derived object moves an
+abstract Carbon base field by field, as a part. An abstract C++ base that a
+constructor has to move has no transfer until that is designed.
 
 `Core.Movable` requires both. A `T*` can designate either kind of object, and a
 class with a field of type `T` needs the complete transfer of that field.
 
-A program can neither implement these interfaces nor call their functions
-through the constraint. The compiler rejects an `impl` outside `Core`, and the
-constraint requires the interfaces without extending them. They can't be
-`private`, because the `impl` for arrays is in another library of `Core`.
+The compiler rejects an `impl` of these interfaces outside `Core`. The
+constraint requires them without extending them, so `a.MoveTo` and `a.EndSource`
+don't name their functions. They can't be `private`, because the `impl` for
+arrays is in another library of `Core`. So a program can still write a qualified
+call, as it can for `Core.SubobjectDestroy.Op`. Such a call is unsupported:
+`EndSource` on a live object ends it, and its owner destroys it again.
 
 Each interface has two functions:
 
@@ -238,9 +247,11 @@ replacement is built. One function that did both for each part would print
 `move3 move4 end0 end0`. Moving doesn't change the discriminant of a `choice`,
 so `EndSource` finds the same alternative as `MoveTo`.
 
-A type whose bytes move its value has a trivial witness: `MoveTo` copies the
-data extent, `EndSource` does nothing, and no function is generated. A type
-without a witness for a role can't be transferred in that role.
+A type whose bytes move its value in a role has a trivial witness for that role:
+`MoveTo` copies the data extent, `EndSource` does nothing, and no function is
+generated. The bytes of a class with a virtual table pointer can move a complete
+object, but not the base of another one. A type without a witness for a role
+can't be transferred in that role.
 
 ## Storage that may be empty
 

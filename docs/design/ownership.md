@@ -76,10 +76,15 @@ allow that its destructor runs or does not run, and that it is assigned to.
         to move cleanup to the end of the full expression
         (`BeginConditionalExprOperand` in `control_flow.h`).
         [Upstream's TODO](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/toolchain/check/handle_if_expr.cpp#L26-L30)
-        says to run a cleanup only if its arm ran. An arm that is an
-        initializing expression initializes the result outside its scope, or
-        the program is an error. The value of an arm can also refer to an
-        object that outlives it, such as a variable.
+        says to run a cleanup only if its arm ran.
+
+        The checker converts each arm to a value. When the value is passed
+        indirectly and could refer to an arm's temporary, the checker can
+        reject the expression. When the value is passed by copy, the
+        checker can lose the original object and omit its destructor. This
+        is a bug. For example, initializing a variable from the selected
+        value can call `Copy` and destroy the copy alone. A value can also
+        refer to an object that outlives the arm, such as a named variable.
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.
@@ -88,8 +93,9 @@ allow that its destructor runs or does not run, and that it is assigned to.
     temporary belongs to the evaluation that made it. For example, in
     `Read(if b then Make() else x)`, if the first arm makes a temporary,
     it must still be alive during `Read`. Taking the other arm adds no
-    destructor for the existing variable `x`. If an arm initializes the
-    destination directly, only the destination owns that result.
+    destructor for the existing variable `x`. If a future implementation
+    lets an arm initialize the destination directly, only the destination
+    will own that result.
 
     The checker will keep the cleanups of an arm separate until the paths
     meet. For each object that must outlive the arm it saves the address of

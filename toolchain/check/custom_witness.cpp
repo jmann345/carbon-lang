@@ -1095,6 +1095,17 @@ auto HasTrivialClassShapeForExport(const SemIR::Class& class_info) -> bool {
 
 auto HasNoDestroyImplWithWork(Context& context, SemIR::LocId loc_id,
                               SemIR::TypeId type_id) -> bool {
+  // While Core is defining destruction itself the interface need not
+  // exist yet. Probing it with ordinary name lookup would prevent its
+  // later declaration in this file.
+  if (context.sem_ir().package_id() == PackageNameId::Core) {
+    auto& scope = context.name_scopes().Get(SemIR::NameScopeId::Package);
+    auto name_id = context.core_identifiers().AddNameId(
+        CoreIdentifier::TrivialDestroyImpl);
+    if (!scope.Lookup(name_id)) {
+      return true;
+    }
+  }
   if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::TrivialDestroyImpl)
            .has_value()) {
     // Without the interfaces of the prelude, there is no such `impl`.

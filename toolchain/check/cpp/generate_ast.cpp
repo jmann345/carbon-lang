@@ -1087,8 +1087,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // right, because both sides of a call ask the same question here.
   //
   // This is not the whole rule of the C++ ABI, which also asks what the copy
-  // and move constructors do. They are not declared yet, and declaring them can
-  // need any member of any class. So a class whose C++ field is trivial to copy
+  // and move constructors do. They are not declared yet, apart from a mark that
+  // the class has a copy constructor in Carbon, and declaring them can need any
+  // member of any class. So a class whose C++ field is trivial to copy
   // goes by address too, and a class with a copy constructor in Carbon, a
   // function `fn C(ref other: Self)`, can go in registers.
   //

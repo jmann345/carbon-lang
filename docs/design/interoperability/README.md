@@ -389,7 +389,9 @@ A Carbon class has a constructor for C++ if it has a function with the name of
 the class that returns `Self`, such as `fn Pair(a: i32) -> Self`. For C++, this
 is a user-declared `explicit` constructor: `Carbon::Pair(1)` and
 `Carbon::Pair{1}` call it, the class is no aggregate, and it has no implicit
-default constructor (fork decision [F-083](/fork/decision-log.md)).
+default constructor. If it takes `ref Self`, and nothing else that needs an
+argument, it is the copy constructor of the class, and there is no implicit one
+(fork decision [F-083](/fork/decision-log.md)).
 
 ### Struct literals
 

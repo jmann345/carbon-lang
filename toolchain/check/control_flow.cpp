@@ -13,6 +13,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
@@ -21,6 +22,7 @@
 #include "toolchain/check/return.h"
 #include "toolchain/check/scope_stack.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/type_info.h"
@@ -510,6 +512,9 @@ auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id) -> void
 }
 
 auto FinishConditionalExpr(Context& context) -> void {
+  if (!context.scope_stack().IsInFunctionScope()) {
+    return;
+  }
   auto frame = context.conditional_exprs().pop_back_val();
   if (!frame.setup.empty()) {
     // Each evaluation starts with all flags clear, including the flags for
@@ -569,6 +574,11 @@ static auto SaveConditionalCleanup(Context& context, Parse::NodeId node_id,
 
   auto bool_id = GetSingletonType(context, SemIR::BoolType::TypeInstId);
   auto ptr_id = GetPointerType(context, context.types().GetTypeInstId(type_id));
+  // GetPointerType completes the pointer here. Its storage also needs a
+  // complete type in each specific of a generic function.
+  RequireCompleteType(context, ptr_id, loc, []() -> DiagnosticBuilder {
+    CARBON_FATAL("A pointer type is always complete");
+  });
   // These slots are internal to the checker. Do not look up assignment or
   // destruction on the pointer type.
   auto queue = [&](auto inst) {

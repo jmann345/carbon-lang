@@ -1375,6 +1375,9 @@ auto Formatter::FormatInstRhs(Inst inst) -> void {
         FormatInstAsType(field.type_inst_id);
       }
       out() << "}";
+      if (struct_type.base_index.has_value()) {
+        out() << ", base=" << struct_type.base_index;
+      }
       return;
     }
 

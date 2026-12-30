@@ -349,6 +349,18 @@ programs = [
     "types/choice_slice_representation.carbon",
 ]
 
+[import-address]
+what = "Importing an alias for the address of an object or one of its fields stops the checker"
+where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf"
+needs = []
+programs = [
+    "code_org/import_address_through_relay/main.carbon",
+    "code_org/import_generic_pointer_argument/main.carbon",
+    "code_org/import_object_field_address/main.carbon",
+    "code_org/import_pointer_alias/main.carbon",
+    "code_org/import_temporary_field_address/main.carbon",
+]
+
 [names-across-files]
 what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
 where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl); sem_ir/mangler.cpp MangleImpl"

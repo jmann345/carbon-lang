@@ -51,7 +51,7 @@ fn Project(p: Separate*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Tag.val.loc29_32 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @Shared.val.loc32_57 = internal constant { [0 x <{ [1 x i8] }>], i32 } { [0 x <{ [1 x i8] }>] zeroinitializer, i32 37 }
-// CHECK:STDOUT: @Separate.val.loc37_42 = internal constant <{ <{ [0 x <{ [1 x i8] }>], [1 x i8] }>, <{ <{ [1 x i8] }>, [2 x i8] }>, i32 }> <{ <{ [0 x <{ [1 x i8] }>], [1 x i8] }> zeroinitializer, <{ <{ [1 x i8] }>, [2 x i8] }> zeroinitializer, i32 53 }>
+// CHECK:STDOUT: @Separate.val.loc37_42 = internal constant <{ <{ [0 x <{ [1 x i8] }>], [1 x i8] }>, <{ <{ [1 x i8] }>, [2 x i8] }>, i32 }> <{ <{ [0 x <{ [1 x i8] }>], [1 x i8] }> zeroinitializer, <{ <{ [1 x i8] }>, [2 x i8] }> zeroinitializer, i32 53 }>, align 4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeTag.Main(ptr sret(<{ [1 x i8] }>) %return) #0 {

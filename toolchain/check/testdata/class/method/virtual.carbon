@@ -809,8 +809,8 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Derived.H.type.8727a6.2: type = fn_type @Derived.H.loc9_22.2 [concrete]
 // CHECK:STDOUT:   %Derived.H.49cc67.2: %Derived.H.type.8727a6.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.vtable_decl: ref %ptr.454 = vtable_decl @Derived.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.507: type = struct_type {.base: %Base} [concrete]
-// CHECK:STDOUT:   %complete_type.d6b: <witness> = complete_type_witness %struct_type.base.507 [concrete]
+// CHECK:STDOUT:   %struct_type.base.ab5: type = struct_type {.base: %Base} [concrete]
+// CHECK:STDOUT:   %complete_type.1ce: <witness> = complete_type_witness %struct_type.base.ab5 [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.746 = ref_binding_pattern d [concrete]
 // CHECK:STDOUT:   %d.var_patt: %pattern_type.746 = var_pattern %d.patt [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
@@ -857,7 +857,7 @@ class T2(G2: type) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @Derived.vtable [concrete = constants.%Derived.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.507 [concrete = constants.%complete_type.d6b]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.ab5 [concrete = constants.%complete_type.1ce]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:
@@ -1649,8 +1649,8 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Derived.F.type.aba64c.2: type = fn_type @Derived.F.loc10_44.2, @Derived(%T) [symbolic]
 // CHECK:STDOUT:   %Derived.F.36f414.2: %Derived.F.type.aba64c.2 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Derived.F.specific_fn.398f79.1: <specific function> = specific_function %Derived.F.36f414.2, @Derived.F.loc10_44.2(%T) [symbolic]
-// CHECK:STDOUT:   %struct_type.base.5c0: type = struct_type {.base: %Base.c5f} [symbolic]
-// CHECK:STDOUT:   %complete_type.6f0: <witness> = complete_type_witness %struct_type.base.5c0 [symbolic]
+// CHECK:STDOUT:   %struct_type.base.583: type = struct_type {.base: %Base.c5f} [symbolic]
+// CHECK:STDOUT:   %complete_type.dc1: <witness> = complete_type_witness %struct_type.base.583 [symbolic]
 // CHECK:STDOUT:   %require_complete.15a: <witness> = require_complete_type %Derived [symbolic]
 // CHECK:STDOUT:   %require_complete.482: <witness> = require_complete_type %ptr.4f0 [symbolic]
 // CHECK:STDOUT:   %Derived.F.specific_fn.398f79.2: <specific function> = specific_function %Derived.F.36f414.1, @Derived.F.loc10_44.1(%T) [symbolic]
@@ -1782,8 +1782,8 @@ class T2(G2: type) {
 // CHECK:STDOUT:   %Derived.F.type.loc10_44.2 => constants.%Derived.F.type.aba64c.2
 // CHECK:STDOUT:   %Derived.F.loc10_44.2 => constants.%Derived.F.36f414.2
 // CHECK:STDOUT:   %Derived.F.specific_fn.loc12_1.2 => constants.%Derived.F.specific_fn.398f79.1
-// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.5c0
-// CHECK:STDOUT:   %complete_type.loc12_1.2 => constants.%complete_type.6f0
+// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.583
+// CHECK:STDOUT:   %complete_type.loc12_1.2 => constants.%complete_type.dc1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Derived.F.loc10_44.1(constants.%T) {

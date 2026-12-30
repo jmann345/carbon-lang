@@ -657,8 +657,8 @@ fn P(o: O) {
 // CHECK:STDOUT:   %HasI.facet: %HasI.type = facet_value %E, (%HasI.impl_witness) [concrete]
 // CHECK:STDOUT:   %HasI.WithSelf.I.type.5dc: type = fn_type @HasI.WithSelf.I, @HasI.WithSelf(%HasI.facet) [concrete]
 // CHECK:STDOUT:   %HasI.WithSelf.I.c0a: %HasI.WithSelf.I.type.5dc = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.base.e05: type = struct_type {.base: %B} [concrete]
-// CHECK:STDOUT:   %complete_type.c77: <witness> = complete_type_witness %struct_type.base.e05 [concrete]
+// CHECK:STDOUT:   %struct_type.base.86e: type = struct_type {.base: %B} [concrete]
+// CHECK:STDOUT:   %complete_type.ba1: <witness> = complete_type_witness %struct_type.base.86e [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %E [concrete]
 // CHECK:STDOUT:   %e.param_patt: %pattern_type = value_param_pattern [concrete]
 // CHECK:STDOUT:   %e.patt: %pattern_type = wrapper_binding_pattern e, %e.param_patt [concrete]
@@ -737,7 +737,7 @@ fn P(o: O) {
 // CHECK:STDOUT:     %HasI.ref: type = name_ref HasI, file.%HasI.decl [concrete = constants.%HasI.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc14: <witness> = impl_self_witness @E.as.HasI.impl.%Self.ref, @HasI [symbolic_self = constants.%.aa2]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.e05 [concrete = constants.%complete_type.c77]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.86e [concrete = constants.%complete_type.ba1]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -833,8 +833,8 @@ fn P(o: O) {
 // CHECK:STDOUT:   %HasK.facet: %HasK.type = facet_value %L, (%HasK.impl_witness) [concrete]
 // CHECK:STDOUT:   %HasK.WithSelf.K.type.8e6: type = fn_type @HasK.WithSelf.K, @HasK.WithSelf(%HasK.facet) [concrete]
 // CHECK:STDOUT:   %HasK.WithSelf.K.df1: %HasK.WithSelf.K.type.8e6 = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.base.cae: type = struct_type {.base: %Base} [concrete]
-// CHECK:STDOUT:   %complete_type.c02: <witness> = complete_type_witness %struct_type.base.cae [concrete]
+// CHECK:STDOUT:   %struct_type.base.3d0: type = struct_type {.base: %Base} [concrete]
+// CHECK:STDOUT:   %complete_type.e9a: <witness> = complete_type_witness %struct_type.base.3d0 [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %L [concrete]
 // CHECK:STDOUT:   %l.param_patt: %pattern_type = value_param_pattern [concrete]
 // CHECK:STDOUT:   %l.patt: %pattern_type = wrapper_binding_pattern l, %l.param_patt [concrete]
@@ -910,7 +910,7 @@ fn P(o: O) {
 // CHECK:STDOUT:     %HasK.ref: type = name_ref HasK, file.%HasK.decl [concrete = constants.%HasK.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc14: <witness> = impl_self_witness @L.as.HasK.impl.%Self.ref, @HasK [symbolic_self = constants.%.099]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.cae [concrete = constants.%complete_type.c02]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.3d0 [concrete = constants.%complete_type.e9a]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1011,8 +1011,8 @@ fn P(o: O) {
 // CHECK:STDOUT:   %HasN2.WithSelf.N.71b: %HasN2.WithSelf.N.type.51c = struct_value () [concrete]
 // CHECK:STDOUT:   %O.N.type: type = fn_type @O.N [concrete]
 // CHECK:STDOUT:   %O.N: %O.N.type = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.base.40f: type = struct_type {.base: %NBase} [concrete]
-// CHECK:STDOUT:   %complete_type.3b3: <witness> = complete_type_witness %struct_type.base.40f [concrete]
+// CHECK:STDOUT:   %struct_type.base.f60: type = struct_type {.base: %NBase} [concrete]
+// CHECK:STDOUT:   %complete_type.5d8: <witness> = complete_type_witness %struct_type.base.f60 [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %O [concrete]
 // CHECK:STDOUT:   %o.param_patt: %pattern_type = value_param_pattern [concrete]
 // CHECK:STDOUT:   %o.patt: %pattern_type = wrapper_binding_pattern o, %o.param_patt [concrete]
@@ -1123,7 +1123,7 @@ fn P(o: O) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21: <witness> = impl_self_witness @O.as.HasN2.impl.%Self.ref, @HasN2 [symbolic_self = constants.%.81b]
 // CHECK:STDOUT:   %O.N.decl: %O.N.type = fn_decl @O.N [concrete = constants.%O.N] {} {}
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.40f [concrete = constants.%complete_type.3b3]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.f60 [concrete = constants.%complete_type.5d8]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

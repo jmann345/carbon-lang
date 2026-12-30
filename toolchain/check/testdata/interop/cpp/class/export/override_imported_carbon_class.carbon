@@ -69,8 +69,8 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %Z.f.type.700f6b.2: type = fn_type @Z.f.loc6_30.2 [concrete]
 // CHECK:STDOUT:   %Z.f.0158ae.2: %Z.f.type.700f6b.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Z.vtable_decl: ref %ptr.454 = vtable_decl @Z.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.de7: type = struct_type {.base: %X} [concrete]
-// CHECK:STDOUT:   %complete_type.f5d: <witness> = complete_type_witness %struct_type.base.de7 [concrete]
+// CHECK:STDOUT:   %struct_type.base.d36: type = struct_type {.base: %X} [concrete]
+// CHECK:STDOUT:   %complete_type.c85: <witness> = complete_type_witness %struct_type.base.d36 [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
@@ -147,7 +147,7 @@ fn Call(d: D*) {
 // CHECK:STDOUT:     %self: ref %X = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @Z.vtable [concrete = constants.%Z.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.de7 [concrete = constants.%complete_type.f5d]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d36 [concrete = constants.%complete_type.c85]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:
@@ -230,8 +230,8 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %Z: type = class_type @Z [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %Z.elem: type = unbound_element_type %Z, %X [concrete]
-// CHECK:STDOUT:   %struct_type.base.de7: type = struct_type {.base: %X} [concrete]
-// CHECK:STDOUT:   %complete_type.f5d: <witness> = complete_type_witness %struct_type.base.de7 [concrete]
+// CHECK:STDOUT:   %struct_type.base.d36: type = struct_type {.base: %X} [concrete]
+// CHECK:STDOUT:   %complete_type.c85: <witness> = complete_type_witness %struct_type.base.d36 [concrete]
 // CHECK:STDOUT:   %ptr.454: type = ptr_type <vtable> [concrete]
 // CHECK:STDOUT:   %.ab5: type = custom_layout_type {size=8, align=8, .<vptr>@0: %ptr.454} [concrete]
 // CHECK:STDOUT:   %complete_type.6c2: <witness> = complete_type_witness %.ab5 [concrete]
@@ -256,8 +256,8 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %D.f.type.54572c.2: type = fn_type @D.f.loc8_30.2 [concrete]
 // CHECK:STDOUT:   %D.f.f013f9.2: %D.f.type.54572c.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %D.vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.c92: type = struct_type {.base: %Z} [concrete]
-// CHECK:STDOUT:   %complete_type.a50: <witness> = complete_type_witness %struct_type.base.c92 [concrete]
+// CHECK:STDOUT:   %struct_type.base.642: type = struct_type {.base: %Z} [concrete]
+// CHECK:STDOUT:   %complete_type.92f: <witness> = complete_type_witness %struct_type.base.642 [concrete]
 // CHECK:STDOUT:   %Z.f.type.700f6b.2: type = fn_type @Z.f.2 [concrete]
 // CHECK:STDOUT:   %Z.f.0158ae.2: %Z.f.type.700f6b.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.d57: type = ptr_type %D [concrete]
@@ -320,7 +320,7 @@ fn Call(d: D*) {
 // CHECK:STDOUT:   %Main.import_ref.39f: ref %ptr.454 = import_ref Main//base, loc7_1, loaded [concrete = constants.%Z.vtable_decl]
 // CHECK:STDOUT:   %Main.import_ref.f20c3c.1: type = import_ref Main//base, loc5_19, loaded [concrete = constants.%X]
 // CHECK:STDOUT:   %.ba2: %Z.elem = base_decl %Main.import_ref.f20c3c.1, element0 [concrete]
-// CHECK:STDOUT:   %Main.import_ref.2a3: <witness> = import_ref Main//base, loc7_1, loaded [concrete = constants.%complete_type.f5d]
+// CHECK:STDOUT:   %Main.import_ref.98f: <witness> = import_ref Main//base, loc7_1, loaded [concrete = constants.%complete_type.c85]
 // CHECK:STDOUT:   %Main.import_ref.e02 = import_ref Main//base, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.d51: %Z.elem = import_ref Main//base, loc5_21, loaded [concrete = %.ba2]
 // CHECK:STDOUT:   %Main.import_ref.994014.1: %Z.f.type.700f6b.2 = import_ref Main//base, loc6_30, loaded [concrete = constants.%Z.f.0158ae.2]
@@ -403,7 +403,7 @@ fn Call(d: D*) {
 // CHECK:STDOUT:     %self: ref %X = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete = constants.%D.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.c92 [concrete = constants.%complete_type.a50]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.642 [concrete = constants.%complete_type.92f]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:
@@ -417,7 +417,7 @@ fn Call(d: D*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Z [from "base.carbon"] {
-// CHECK:STDOUT:   complete_type_witness = imports.%Main.import_ref.2a3
+// CHECK:STDOUT:   complete_type_witness = imports.%Main.import_ref.98f
 // CHECK:STDOUT:   vtable_decl = imports.%Main.import_ref.39f
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

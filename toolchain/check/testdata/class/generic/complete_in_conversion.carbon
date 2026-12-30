@@ -93,7 +93,7 @@ fn F(a: A(0)*) {
 // CHECK:STDOUT:   %require_complete.246: <witness> = require_complete_type %iN.builtin.1cc [symbolic]
 // CHECK:STDOUT:   %A.elem.7ac: type = unbound_element_type %A.18a, %iN.builtin.1cc [symbolic]
 // CHECK:STDOUT:   %struct_type.base.n: type = struct_type {.base: %B, .n: %iN.builtin.1cc} [symbolic]
-// CHECK:STDOUT:   %complete_type.d17: <witness> = complete_type_witness %struct_type.base.n [symbolic]
+// CHECK:STDOUT:   %complete_type.352: <witness> = complete_type_witness %struct_type.base.n [symbolic]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.196: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.6f9, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
@@ -219,7 +219,7 @@ fn F(a: A(0)*) {
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %iN.builtin [symbolic = %require_complete (constants.%require_complete.246)]
 // CHECK:STDOUT:   %A.elem.loc22: type = unbound_element_type %A, %iN.builtin [symbolic = %A.elem.loc22 (constants.%A.elem.7ac)]
 // CHECK:STDOUT:   %struct_type.base.n: type = struct_type {.base: %B, .n: @A.%iN.builtin (%iN.builtin.1cc)} [symbolic = %struct_type.base.n (constants.%struct_type.base.n)]
-// CHECK:STDOUT:   %complete_type.loc23_1.2: <witness> = complete_type_witness %struct_type.base.n [symbolic = %complete_type.loc23_1.2 (constants.%complete_type.d17)]
+// CHECK:STDOUT:   %complete_type.loc23_1.2: <witness> = complete_type_witness %struct_type.base.n [symbolic = %complete_type.loc23_1.2 (constants.%complete_type.352)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %B.ref: type = name_ref B, file.%B.decl [concrete = constants.%B]
@@ -238,7 +238,7 @@ fn F(a: A(0)*) {
 // CHECK:STDOUT:       %.loc22_15.1: type = value_of_initializer %Int.call [symbolic = %iN.builtin (constants.%iN.builtin.1cc)]
 // CHECK:STDOUT:       %.loc22_15.2: type = converted %Int.call, %.loc22_15.1 [symbolic = %iN.builtin (constants.%iN.builtin.1cc)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %complete_type.loc23_1.1: <witness> = complete_type_witness constants.%struct_type.base.n [symbolic = %complete_type.loc23_1.2 (constants.%complete_type.d17)]
+// CHECK:STDOUT:     %complete_type.loc23_1.1: <witness> = complete_type_witness constants.%struct_type.base.n [symbolic = %complete_type.loc23_1.2 (constants.%complete_type.352)]
 // CHECK:STDOUT:     complete_type_witness = %complete_type.loc23_1.1
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:

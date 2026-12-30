@@ -770,8 +770,8 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %Derived.elem.ce6: type = unbound_element_type %Derived, %Abstract [concrete]
 // CHECK:STDOUT:   %empty_struct.a40: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.elem.1ef: type = unbound_element_type %Derived, %empty_struct_type [concrete]
-// CHECK:STDOUT:   %struct_type.base.d.008: type = struct_type {.base: %Abstract, .d: %empty_struct_type} [concrete]
-// CHECK:STDOUT:   %complete_type.3c7: <witness> = complete_type_witness %struct_type.base.d.008 [concrete]
+// CHECK:STDOUT:   %struct_type.base.d.9a9: type = struct_type {.base: %Abstract, .d: %empty_struct_type} [concrete]
+// CHECK:STDOUT:   %complete_type.ed0: <witness> = complete_type_witness %struct_type.base.d.9a9 [concrete]
 // CHECK:STDOUT:   %.3c6: Core.Form = init_form %Derived [concrete]
 // CHECK:STDOUT:   %pattern_type.746: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type.746 = out_param_pattern [concrete]
@@ -829,7 +829,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:     %.loc9_11.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct.a40]
 // CHECK:STDOUT:     %.loc9_11.2: type = converted %.loc9_11.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.008 [concrete = constants.%complete_type.3c7]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.9a9 [concrete = constants.%complete_type.ed0]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -870,7 +870,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.elem.1ef: type = unbound_element_type %Derived, %empty_struct_type [concrete]
 // CHECK:STDOUT:   %struct_type.base.d: type = struct_type {.base: %Abstract, .d: %empty_struct_type} [concrete]
-// CHECK:STDOUT:   %complete_type.3c7: <witness> = complete_type_witness %struct_type.base.d [concrete]
+// CHECK:STDOUT:   %complete_type.ed0: <witness> = complete_type_witness %struct_type.base.d [concrete]
 // CHECK:STDOUT:   %pattern_type.169: type = pattern_type %Abstract [concrete]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.169 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.169 = wrapper_binding_pattern a, %a.param_patt [concrete]
@@ -929,7 +929,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:     %.loc9_11.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %.loc9_11.2: type = converted %.loc9_11.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d [concrete = constants.%complete_type.3c7]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d [concrete = constants.%complete_type.ed0]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -960,8 +960,8 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %Derived.elem.ce6: type = unbound_element_type %Derived, %Abstract [concrete]
 // CHECK:STDOUT:   %Derived.elem.1ef: type = unbound_element_type %Derived, %empty_struct_type [concrete]
-// CHECK:STDOUT:   %struct_type.base.d.008: type = struct_type {.base: %Abstract, .d: %empty_struct_type} [concrete]
-// CHECK:STDOUT:   %complete_type.3c7: <witness> = complete_type_witness %struct_type.base.d.008 [concrete]
+// CHECK:STDOUT:   %struct_type.base.d.9a9: type = struct_type {.base: %Abstract, .d: %empty_struct_type} [concrete]
+// CHECK:STDOUT:   %complete_type.ed0: <witness> = complete_type_witness %struct_type.base.d.9a9 [concrete]
 // CHECK:STDOUT:   %pattern_type.746: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %d.param_patt: %pattern_type.746 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.746 = wrapper_binding_pattern d, %d.param_patt [concrete]
@@ -1044,7 +1044,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:     %.loc10_11.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %.loc10_11.2: type = converted %.loc10_11.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.008 [concrete = constants.%complete_type.3c7]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.9a9 [concrete = constants.%complete_type.ed0]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1163,8 +1163,8 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Abstract [concrete]
-// CHECK:STDOUT:   %struct_type.base.285: type = struct_type {.base: %Abstract} [concrete]
-// CHECK:STDOUT:   %complete_type.7ce: <witness> = complete_type_witness %struct_type.base.285 [concrete]
+// CHECK:STDOUT:   %struct_type.base.f4d: type = struct_type {.base: %Abstract} [concrete]
+// CHECK:STDOUT:   %complete_type.f54: <witness> = complete_type_witness %struct_type.base.f4d [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.169: type = pattern_type %Abstract [concrete]
@@ -1220,7 +1220,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: class @Derived {
 // CHECK:STDOUT:   %Abstract.ref: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
 // CHECK:STDOUT:   %.loc7: %Derived.elem = base_decl %Abstract.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.285 [concrete = constants.%complete_type.7ce]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.f4d [concrete = constants.%complete_type.f54]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1270,8 +1270,8 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %complete_type.8c6: <witness> = complete_type_witness %struct_type.a.225 [concrete]
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Abstract [concrete]
-// CHECK:STDOUT:   %struct_type.base.285: type = struct_type {.base: %Abstract} [concrete]
-// CHECK:STDOUT:   %complete_type.7ce: <witness> = complete_type_witness %struct_type.base.285 [concrete]
+// CHECK:STDOUT:   %struct_type.base.f4d: type = struct_type {.base: %Abstract} [concrete]
+// CHECK:STDOUT:   %complete_type.f54: <witness> = complete_type_witness %struct_type.base.f4d [concrete]
 // CHECK:STDOUT:   %Types.type: type = fn_type @Types [concrete]
 // CHECK:STDOUT:   %Types: %Types.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -1357,7 +1357,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: class @Derived {
 // CHECK:STDOUT:   %Abstract.ref: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
 // CHECK:STDOUT:   %.loc12: %Derived.elem = base_decl %Abstract.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.285 [concrete = constants.%complete_type.7ce]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.f4d [concrete = constants.%complete_type.f54]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1440,8 +1440,8 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %complete_type.9de: <witness> = complete_type_witness %struct_type.v.d7e [concrete]
 // CHECK:STDOUT:   %Square: type = class_type @Square [concrete]
 // CHECK:STDOUT:   %Square.elem: type = unbound_element_type %Square, %Shape [concrete]
-// CHECK:STDOUT:   %struct_type.base.175: type = struct_type {.base: %Shape} [concrete]
-// CHECK:STDOUT:   %complete_type.1e3: <witness> = complete_type_witness %struct_type.base.175 [concrete]
+// CHECK:STDOUT:   %struct_type.base.522: type = struct_type {.base: %Shape} [concrete]
+// CHECK:STDOUT:   %complete_type.9d3: <witness> = complete_type_witness %struct_type.base.522 [concrete]
 // CHECK:STDOUT:   %.ccf: Core.Form = init_form %Square [concrete]
 // CHECK:STDOUT:   %pattern_type.1f6: type = pattern_type %Square [concrete]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type.1f6 = out_param_pattern [concrete]
@@ -1539,7 +1539,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: class @Square {
 // CHECK:STDOUT:   %Shape.ref: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
 // CHECK:STDOUT:   %.loc12: %Square.elem = base_decl %Shape.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.175 [concrete = constants.%complete_type.1e3]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.522 [concrete = constants.%complete_type.9d3]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1600,12 +1600,12 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.921: %.as.DestroyImpl.impl.Op.type.97e = struct_value () [concrete]
 // CHECK:STDOUT:   %Middle: type = class_type @Middle [concrete]
 // CHECK:STDOUT:   %Middle.elem: type = unbound_element_type %Middle, %Base [concrete]
-// CHECK:STDOUT:   %struct_type.base.cae: type = struct_type {.base: %Base} [concrete]
-// CHECK:STDOUT:   %complete_type.c02: <witness> = complete_type_witness %struct_type.base.cae [concrete]
+// CHECK:STDOUT:   %struct_type.base.3d0: type = struct_type {.base: %Base} [concrete]
+// CHECK:STDOUT:   %complete_type.e9a: <witness> = complete_type_witness %struct_type.base.3d0 [concrete]
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Middle [concrete]
-// CHECK:STDOUT:   %struct_type.base.669: type = struct_type {.base: %Middle} [concrete]
-// CHECK:STDOUT:   %complete_type.f8b: <witness> = complete_type_witness %struct_type.base.669 [concrete]
+// CHECK:STDOUT:   %struct_type.base.b1f: type = struct_type {.base: %Middle} [concrete]
+// CHECK:STDOUT:   %complete_type.9cf: <witness> = complete_type_witness %struct_type.base.b1f [concrete]
 // CHECK:STDOUT:   %.3c6: Core.Form = init_form %Derived [concrete]
 // CHECK:STDOUT:   %pattern_type.746: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type.746 = out_param_pattern [concrete]
@@ -1751,7 +1751,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: class @Middle {
 // CHECK:STDOUT:   %Base.ref: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
 // CHECK:STDOUT:   %.loc20: %Middle.elem = base_decl %Base.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.cae [concrete = constants.%complete_type.c02]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.3d0 [concrete = constants.%complete_type.e9a]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -1764,7 +1764,7 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: class @Derived {
 // CHECK:STDOUT:   %Middle.ref: type = name_ref Middle, file.%Middle.decl [concrete = constants.%Middle]
 // CHECK:STDOUT:   %.loc24: %Derived.elem = base_decl %Middle.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.669 [concrete = constants.%complete_type.f8b]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.b1f [concrete = constants.%complete_type.9cf]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

@@ -104,8 +104,8 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:   %Derived.Take.type.6eb3d2.2: type = fn_type @Derived.Take.loc10_56.2 [concrete]
 // CHECK:STDOUT:   %Derived.Take.2a8607.2: %Derived.Take.type.6eb3d2.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Derived.vtable_decl: ref %ptr.454 = vtable_decl @Derived.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.9ad: type = struct_type {.base: %Base.13b} [concrete]
-// CHECK:STDOUT:   %complete_type.9cb: <witness> = complete_type_witness %struct_type.base.9ad [concrete]
+// CHECK:STDOUT:   %struct_type.base.492: type = struct_type {.base: %Base.13b} [concrete]
+// CHECK:STDOUT:   %complete_type.35f: <witness> = complete_type_witness %struct_type.base.492 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -143,7 +143,7 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @Derived.vtable [concrete = constants.%Derived.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.9ad [concrete = constants.%complete_type.9cb]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.492 [concrete = constants.%complete_type.35f]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:

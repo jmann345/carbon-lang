@@ -586,8 +586,8 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %ToInheritBar: type = class_type @ToInheritBar [concrete]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %ToInheritBar [concrete]
-// CHECK:STDOUT:   %struct_type.base.188: type = struct_type {.base: %ToInheritBar} [concrete]
-// CHECK:STDOUT:   %complete_type.439: <witness> = complete_type_witness %struct_type.base.188 [concrete]
+// CHECK:STDOUT:   %struct_type.base.13d: type = struct_type {.base: %ToInheritBar} [concrete]
+// CHECK:STDOUT:   %complete_type.db8: <witness> = complete_type_witness %struct_type.base.13d [concrete]
 // CHECK:STDOUT:   %MyF.type: type = fn_type @MyF [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %MyF: %MyF.type = struct_value () [concrete]
@@ -616,7 +616,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %ToInheritBar.ref: type = name_ref ToInheritBar, imports.%ToInheritBar.decl [concrete = constants.%ToInheritBar]
 // CHECK:STDOUT:   %.loc8: %Derived.elem = base_decl %ToInheritBar.ref, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.188 [concrete = constants.%complete_type.439]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.13d [concrete = constants.%complete_type.db8]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

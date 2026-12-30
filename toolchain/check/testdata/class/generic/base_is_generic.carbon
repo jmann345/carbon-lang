@@ -124,8 +124,8 @@ fn H() {
 // CHECK:STDOUT:   %struct_type.x.301: type = struct_type {.x: %Param} [concrete]
 // CHECK:STDOUT:   %complete_type.38f: <witness> = complete_type_witness %struct_type.x.301 [concrete]
 // CHECK:STDOUT:   %Derived.elem: type = unbound_element_type %Derived, %Base.3c2 [concrete]
-// CHECK:STDOUT:   %struct_type.base.caa: type = struct_type {.base: %Base.3c2} [concrete]
-// CHECK:STDOUT:   %complete_type.30c: <witness> = complete_type_witness %struct_type.base.caa [concrete]
+// CHECK:STDOUT:   %struct_type.base.785: type = struct_type {.base: %Base.3c2} [concrete]
+// CHECK:STDOUT:   %complete_type.460: <witness> = complete_type_witness %struct_type.base.785 [concrete]
 // CHECK:STDOUT:   %pattern_type.746: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %d.param_patt: %pattern_type.746 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.746 = wrapper_binding_pattern d, %d.param_patt [concrete]
@@ -237,7 +237,7 @@ fn H() {
 // CHECK:STDOUT:   %Param.ref: type = name_ref Param, file.%Param.decl [concrete = constants.%Param]
 // CHECK:STDOUT:   %Base: type = class_type @Base, @Base(constants.%Param) [concrete = constants.%Base.3c2]
 // CHECK:STDOUT:   %.loc13: %Derived.elem = base_decl %Base, element0 [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.caa [concrete = constants.%complete_type.30c]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.785 [concrete = constants.%complete_type.460]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -309,8 +309,8 @@ fn H() {
 // CHECK:STDOUT:   %struct_type.x.301: type = struct_type {.x: %Param} [concrete]
 // CHECK:STDOUT:   %complete_type.38f: <witness> = complete_type_witness %struct_type.x.301 [concrete]
 // CHECK:STDOUT:   %Base.elem.e29: type = unbound_element_type %Base.3c2, %Param [concrete]
-// CHECK:STDOUT:   %struct_type.base.caa: type = struct_type {.base: %Base.3c2} [concrete]
-// CHECK:STDOUT:   %complete_type.30c: <witness> = complete_type_witness %struct_type.base.caa [concrete]
+// CHECK:STDOUT:   %struct_type.base.785: type = struct_type {.base: %Base.3c2} [concrete]
+// CHECK:STDOUT:   %complete_type.460: <witness> = complete_type_witness %struct_type.base.785 [concrete]
 // CHECK:STDOUT:   %pattern_type.746: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %d.param_patt: %pattern_type.746 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.746 = wrapper_binding_pattern d, %d.param_patt [concrete]
@@ -351,7 +351,7 @@ fn H() {
 // CHECK:STDOUT:   %Main.import_ref.21f = import_ref Main//extend_generic_base, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.f92: @Base.%Base.elem (%Base.elem.8ec) = import_ref Main//extend_generic_base, loc5_8, loaded [concrete = %field_decl.ec5]
 // CHECK:STDOUT:   %Main.import_ref.efc: type = import_ref Main//extend_generic_base, loc4_18, loaded [symbolic = @Base.%T (constants.%T.d9f)]
-// CHECK:STDOUT:   %Main.import_ref.b8e: <witness> = import_ref Main//extend_generic_base, loc14_1, loaded [concrete = constants.%complete_type.30c]
+// CHECK:STDOUT:   %Main.import_ref.ecd: <witness> = import_ref Main//extend_generic_base, loc14_1, loaded [concrete = constants.%complete_type.460]
 // CHECK:STDOUT:   %Main.import_ref.87c = import_ref Main//extend_generic_base, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.776 = import_ref Main//extend_generic_base, loc13_27, unloaded
 // CHECK:STDOUT:   %Main.import_ref.cf3d14.2: type = import_ref Main//extend_generic_base, loc13_26, loaded [concrete = constants.%Base.3c2]
@@ -393,7 +393,7 @@ fn H() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Derived [from "extend_generic_base.carbon"] {
-// CHECK:STDOUT:   complete_type_witness = imports.%Main.import_ref.b8e
+// CHECK:STDOUT:   complete_type_witness = imports.%Main.import_ref.ecd
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = imports.%Main.import_ref.87c
@@ -605,8 +605,8 @@ fn H() {
 // CHECK:STDOUT:   %X.G.314c88.2: %X.G.type.deda25.2 = struct_value () [symbolic]
 // CHECK:STDOUT:   %require_complete.800: <witness> = require_complete_type %X.9b4917.2 [symbolic]
 // CHECK:STDOUT:   %C.elem.fdc: type = unbound_element_type %C.539, %X.9b4917.2 [symbolic]
-// CHECK:STDOUT:   %struct_type.base.d30: type = struct_type {.base: %X.9b4917.2} [symbolic]
-// CHECK:STDOUT:   %complete_type.5ba: <witness> = complete_type_witness %struct_type.base.d30 [symbolic]
+// CHECK:STDOUT:   %struct_type.base.b34: type = struct_type {.base: %X.9b4917.2} [symbolic]
+// CHECK:STDOUT:   %complete_type.27d: <witness> = complete_type_witness %struct_type.base.b34 [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
@@ -622,8 +622,8 @@ fn H() {
 // CHECK:STDOUT:   %X.G.type.6d2: type = fn_type @X.G, @X(%i32) [concrete]
 // CHECK:STDOUT:   %X.G.bc3: %X.G.type.6d2 = struct_value () [concrete]
 // CHECK:STDOUT:   %C.elem.7a9: type = unbound_element_type %C.4da, %X.4c7 [concrete]
-// CHECK:STDOUT:   %struct_type.base.4be: type = struct_type {.base: %X.4c7} [concrete]
-// CHECK:STDOUT:   %complete_type.5ea: <witness> = complete_type_witness %struct_type.base.4be [concrete]
+// CHECK:STDOUT:   %struct_type.base.e6c: type = struct_type {.base: %X.4c7} [concrete]
+// CHECK:STDOUT:   %complete_type.7cd: <witness> = complete_type_witness %struct_type.base.e6c [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
@@ -706,15 +706,15 @@ fn H() {
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %X.loc9_19.2 [symbolic = %require_complete (constants.%require_complete.800)]
 // CHECK:STDOUT:   %C: type = class_type @C, @C(%T.loc8_10.1) [symbolic = %C (constants.%C.539)]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %X.loc9_19.2 [symbolic = %C.elem (constants.%C.elem.fdc)]
-// CHECK:STDOUT:   %struct_type.base: type = struct_type {.base: @C.%X.loc9_19.2 (%X.9b4917.2)} [symbolic = %struct_type.base (constants.%struct_type.base.d30)]
-// CHECK:STDOUT:   %complete_type.loc10_1.2: <witness> = complete_type_witness %struct_type.base [symbolic = %complete_type.loc10_1.2 (constants.%complete_type.5ba)]
+// CHECK:STDOUT:   %struct_type.base: type = struct_type {.base: @C.%X.loc9_19.2 (%X.9b4917.2)} [symbolic = %struct_type.base (constants.%struct_type.base.b34)]
+// CHECK:STDOUT:   %complete_type.loc10_1.2: <witness> = complete_type_witness %struct_type.base [symbolic = %complete_type.loc10_1.2 (constants.%complete_type.27d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %X.ref: %X.type = name_ref X, file.%X.decl [concrete = constants.%X.generic]
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc8_10.2 [symbolic = %T.loc8_10.1 (constants.%T)]
 // CHECK:STDOUT:     %X.loc9_19.1: type = class_type @X, @X(constants.%T) [symbolic = %X.loc9_19.2 (constants.%X.9b4917.2)]
 // CHECK:STDOUT:     %.loc9: @C.%C.elem (%C.elem.fdc) = base_decl %X.loc9_19.1, element0 [concrete]
-// CHECK:STDOUT:     %complete_type.loc10_1.1: <witness> = complete_type_witness constants.%struct_type.base.d30 [symbolic = %complete_type.loc10_1.2 (constants.%complete_type.5ba)]
+// CHECK:STDOUT:     %complete_type.loc10_1.1: <witness> = complete_type_witness constants.%struct_type.base.b34 [symbolic = %complete_type.loc10_1.2 (constants.%complete_type.27d)]
 // CHECK:STDOUT:     complete_type_witness = %complete_type.loc10_1.1
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -816,8 +816,8 @@ fn H() {
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.357
 // CHECK:STDOUT:   %C => constants.%C.4da
 // CHECK:STDOUT:   %C.elem => constants.%C.elem.7a9
-// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.4be
-// CHECK:STDOUT:   %complete_type.loc10_1.2 => constants.%complete_type.5ea
+// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.e6c
+// CHECK:STDOUT:   %complete_type.loc10_1.2 => constants.%complete_type.7cd
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @X(constants.%i32) {
@@ -879,16 +879,16 @@ fn H() {
 // CHECK:STDOUT:   %C.539: type = class_type @C, @C(%T) [symbolic]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %C.elem.fdc: type = unbound_element_type %C.539, %X.9b4917.2 [symbolic]
-// CHECK:STDOUT:   %struct_type.base.d30: type = struct_type {.base: %X.9b4917.2} [symbolic]
-// CHECK:STDOUT:   %complete_type.5ba: <witness> = complete_type_witness %struct_type.base.d30 [symbolic]
+// CHECK:STDOUT:   %struct_type.base.b34: type = struct_type {.base: %X.9b4917.2} [symbolic]
+// CHECK:STDOUT:   %complete_type.27d: <witness> = complete_type_witness %struct_type.base.b34 [symbolic]
 // CHECK:STDOUT:   %require_complete.800: <witness> = require_complete_type %X.9b4917.2 [symbolic]
 // CHECK:STDOUT:   %C.4da: type = class_type @C, @C(%i32) [concrete]
 // CHECK:STDOUT:   %X.4c7: type = class_type @X, @X(%i32) [concrete]
 // CHECK:STDOUT:   %X.G.type.6d2: type = fn_type @X.G, @X(%i32) [concrete]
 // CHECK:STDOUT:   %X.G.bc3: %X.G.type.6d2 = struct_value () [concrete]
 // CHECK:STDOUT:   %C.elem.7a9: type = unbound_element_type %C.4da, %X.4c7 [concrete]
-// CHECK:STDOUT:   %struct_type.base.4be: type = struct_type {.base: %X.4c7} [concrete]
-// CHECK:STDOUT:   %complete_type.5ea: <witness> = complete_type_witness %struct_type.base.4be [concrete]
+// CHECK:STDOUT:   %struct_type.base.e6c: type = struct_type {.base: %X.4c7} [concrete]
+// CHECK:STDOUT:   %complete_type.7cd: <witness> = complete_type_witness %struct_type.base.e6c [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.2d3: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, invalid [concrete]
@@ -910,7 +910,7 @@ fn H() {
 // CHECK:STDOUT:   %Main.import_ref.e64 = import_ref Main//extend_generic_symbolic_base, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.084: @X.%X.G.type (%X.G.type.deda25.1) = import_ref Main//extend_generic_symbolic_base, loc5_15, loaded [symbolic = @X.%X.G (constants.%X.G.314c88.1)]
 // CHECK:STDOUT:   %Main.import_ref.efcd44.2: type = import_ref Main//extend_generic_symbolic_base, loc4_15, loaded [symbolic = @X.%U (constants.%U)]
-// CHECK:STDOUT:   %Main.import_ref.859: <witness> = import_ref Main//extend_generic_symbolic_base, loc10_1, loaded [symbolic = @C.%complete_type (constants.%complete_type.5ba)]
+// CHECK:STDOUT:   %Main.import_ref.c39: <witness> = import_ref Main//extend_generic_symbolic_base, loc10_1, loaded [symbolic = @C.%complete_type (constants.%complete_type.27d)]
 // CHECK:STDOUT:   %Main.import_ref.f4a = import_ref Main//extend_generic_symbolic_base, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.244 = import_ref Main//extend_generic_symbolic_base, loc9_20, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b5e7f2.2: type = import_ref Main//extend_generic_symbolic_base, loc9_19, loaded [symbolic = @C.%X (constants.%X.9b4917.2)]
@@ -939,11 +939,11 @@ fn H() {
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %X [symbolic = %require_complete (constants.%require_complete.800)]
 // CHECK:STDOUT:   %C: type = class_type @C, @C(%T) [symbolic = %C (constants.%C.539)]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %X [symbolic = %C.elem (constants.%C.elem.fdc)]
-// CHECK:STDOUT:   %struct_type.base: type = struct_type {.base: @C.%X (%X.9b4917.2)} [symbolic = %struct_type.base (constants.%struct_type.base.d30)]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %struct_type.base [symbolic = %complete_type (constants.%complete_type.5ba)]
+// CHECK:STDOUT:   %struct_type.base: type = struct_type {.base: @C.%X (%X.9b4917.2)} [symbolic = %struct_type.base (constants.%struct_type.base.b34)]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %struct_type.base [symbolic = %complete_type (constants.%complete_type.27d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     complete_type_witness = imports.%Main.import_ref.859
+// CHECK:STDOUT:     complete_type_witness = imports.%Main.import_ref.c39
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = imports.%Main.import_ref.f4a
@@ -1051,8 +1051,8 @@ fn H() {
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.357
 // CHECK:STDOUT:   %C => constants.%C.4da
 // CHECK:STDOUT:   %C.elem => constants.%C.elem.7a9
-// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.4be
-// CHECK:STDOUT:   %complete_type => constants.%complete_type.5ea
+// CHECK:STDOUT:   %struct_type.base => constants.%struct_type.base.e6c
+// CHECK:STDOUT:   %complete_type => constants.%complete_type.7cd
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @X(constants.%i32) {

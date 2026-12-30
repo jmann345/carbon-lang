@@ -99,8 +99,8 @@ class E {
 // CHECK:STDOUT:   %D.f.type.54572c.2: type = fn_type @D.f.loc7_41.2 [concrete]
 // CHECK:STDOUT:   %D.f.f013f9.2: %D.f.type.54572c.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %D.vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.8d9: type = struct_type {.base: %C} [concrete]
-// CHECK:STDOUT:   %complete_type.a71: <witness> = complete_type_witness %struct_type.base.8d9 [concrete]
+// CHECK:STDOUT:   %struct_type.base.c90: type = struct_type {.base: %C} [concrete]
+// CHECK:STDOUT:   %complete_type.e1c: <witness> = complete_type_witness %struct_type.base.c90 [concrete]
 // CHECK:STDOUT:   %int_3.1ba: Core.IntLiteral = int_value 3 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
@@ -234,7 +234,7 @@ class E {
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @D.vtable [concrete = constants.%D.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.8d9 [concrete = constants.%complete_type.a71]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.c90 [concrete = constants.%complete_type.e1c]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:
@@ -399,8 +399,8 @@ class E {
 // CHECK:STDOUT:   %E.g.type: type = fn_type @E.g [concrete]
 // CHECK:STDOUT:   %E.g: %E.g.type = struct_value () [concrete]
 // CHECK:STDOUT:   %E.vtable_decl: ref %ptr.454 = vtable_decl @E.vtable [concrete]
-// CHECK:STDOUT:   %struct_type.base.8d9: type = struct_type {.base: %C} [concrete]
-// CHECK:STDOUT:   %complete_type.a71: <witness> = complete_type_witness %struct_type.base.8d9 [concrete]
+// CHECK:STDOUT:   %struct_type.base.c90: type = struct_type {.base: %C} [concrete]
+// CHECK:STDOUT:   %complete_type.e1c: <witness> = complete_type_witness %struct_type.base.c90 [concrete]
 // CHECK:STDOUT:   %int_4.0c1: Core.IntLiteral = int_value 4 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
@@ -522,7 +522,7 @@ class E {
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %vtable_decl: ref %ptr.454 = vtable_decl @E.vtable [concrete = constants.%E.vtable_decl]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.8d9 [concrete = constants.%complete_type.a71]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.c90 [concrete = constants.%complete_type.e1c]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:   vtable_decl = %vtable_decl
 // CHECK:STDOUT:

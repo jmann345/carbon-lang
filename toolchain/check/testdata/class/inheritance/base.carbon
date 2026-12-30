@@ -68,8 +68,8 @@ class Derived {
 // CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
 // CHECK:STDOUT:   %Derived.elem.e51: type = unbound_element_type %Derived, %Base [concrete]
 // CHECK:STDOUT:   %Derived.elem.b75: type = unbound_element_type %Derived, %i32 [concrete]
-// CHECK:STDOUT:   %struct_type.base.d.3e5: type = struct_type {.base: %Base, .d: %i32} [concrete]
-// CHECK:STDOUT:   %complete_type.dbf: <witness> = complete_type_witness %struct_type.base.d.3e5 [concrete]
+// CHECK:STDOUT:   %struct_type.base.d.2ca: type = struct_type {.base: %Base, .d: %i32} [concrete]
+// CHECK:STDOUT:   %complete_type.b4e: <witness> = complete_type_witness %struct_type.base.d.2ca [concrete]
 // CHECK:STDOUT:   %.2c5: Core.Form = init_form %Derived [concrete]
 // CHECK:STDOUT:   %pattern_type.4fd: type = pattern_type %Derived [concrete]
 // CHECK:STDOUT:   %return.param_patt.0bc: %pattern_type.4fd = out_param_pattern [concrete]
@@ -202,7 +202,7 @@ class Derived {
 // CHECK:STDOUT:   %field_decl: %Derived.elem.b75 = field_decl d, element1, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.3e5 [concrete = constants.%complete_type.dbf]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.base.d.2ca [concrete = constants.%complete_type.b4e]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:

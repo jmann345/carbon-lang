@@ -334,9 +334,6 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
       context, loc_id, array_type.element_type_inst_id);
 }
 
-static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                  SemIR::TypeId base_type_id) -> bool;
-
 // Determines the destroy format for a struct or the fields of a class.
 //
 // Returns:
@@ -356,14 +353,11 @@ static auto GetStructDestroyFormat(
   auto result = DestroyFormat::Trivial;
   for (const auto& subobject : fields) {
     auto type_inst_id = subobject.type_inst_id;
-    // Mirror DestroyBaseAsPartial for an abstract Carbon base.
+    // An abstract base is destroyed as `partial`; see `DestroyStructFields`.
     if (abstract_base_type_id.has_value() &&
         subobject.name_id == SemIR::NameId::Base) {
       type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
           context, abstract_base_type_id, SemIR::TypeQualifiers::Partial));
-      if (BaseHasOwnDestroyImpl(context, loc_id, abstract_base_type_id)) {
-        result = std::max(result, DestroyFormat::NonTrivial);
-      }
     }
     auto destroy_format = witness_context.GetDestroyFormatForOneType(
         context, loc_id, type_inst_id);
@@ -1474,75 +1468,11 @@ auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
   return SemIR::TypeId::None;
 }
 
-// Destroys `base_id`, a base subobject, as `partial Base`
-// (docs/design/values.md, "Core.SubobjectDestroy"): runs the base class's own
-// `Core.DestroyImpl`, if it has one, then `SelfDestruct` on the subobject as
-// `partial Base`. The prelude can't yet pass `DestroyImpl` from `partial T` to
-// `T`, which docs/design/values.md, "Core.Destroy", describes, so the base's
-// own impl is called here. `partial Base` implements `Core.SubobjectDestroy`
-// even where an abstract `Base` does not.
-//
-// `base_id` has the type `Base`, or `partial Base` when the object being
-// destroyed is itself `partial`, so it is viewed as each of `Base` and
-// `partial Base` in turn.
-static auto DestroyBaseAsPartial(Context& context, SemIR::LocId loc_id,
-                                 SemIR::InstId base_id,
-                                 SemIR::TypeId base_type_id) -> void {
-  auto view_as = [&](SemIR::TypeId type_id) {
-    if (context.insts().Get(base_id).type_id() == type_id) {
-      return base_id;
-    }
-    return AddInst<SemIR::AsCompatible>(
-        context, loc_id, {.type_id = type_id, .source_id = base_id});
-  };
-  if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
-    DiscardExpr(context, BuildUnaryOperator(
-                             context, loc_id,
-                             {.interface_name = CoreIdentifier::DestroyImpl},
-                             view_as(base_type_id)));
-  }
-  auto partial_id = view_as(
-      GetQualifiedType(context, base_type_id, SemIR::TypeQualifiers::Partial));
-  auto self_destruct_call = BuildSelfDestructCall(context, partial_id);
-  if (self_destruct_call.has_value()) {
-    DiscardExpr(context, self_destruct_call);
-  }
-}
-
-// Returns the Carbon class type of the base subobject `base_id` if it is to be
-// destroyed by `DestroyBaseAsPartial`: when its class is abstract
-// (`abstract_base_type_id`), or when it has the type `partial Base`. A C++ base
-// is destroyed by C++. Otherwise returns `None`, and the base is destroyed by
-// `SelfDestruct[Base]`, which runs the same impls.
-static auto TryGetBaseDestroyedAsPartial(Context& context,
-                                         SemIR::InstId base_id,
-                                         SemIR::TypeId abstract_base_type_id)
-    -> SemIR::TypeId {
-  if (abstract_base_type_id.has_value()) {
-    return abstract_base_type_id;
-  }
-  auto partial_type = context.types().TryGetAs<SemIR::PartialType>(
-      context.insts().Get(base_id).type_id());
-  if (!partial_type) {
-    return SemIR::TypeId::None;
-  }
-  auto base_type_id =
-      context.types().GetTypeIdForTypeInstId(partial_type->inner_id);
-  auto base_class_type =
-      context.types().TryGetAs<SemIR::ClassType>(base_type_id);
-  if (!base_class_type ||
-      context.name_scopes()
-          .Get(context.classes().Get(base_class_type->class_id).scope_id)
-          .is_cpp_scope()) {
-    return SemIR::TypeId::None;
-  }
-  return base_type_id;
-}
-
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. The
-// `.base` field is destroyed by `DestroyBaseAsPartial` where
-// `TryGetBaseDestroyedAsPartial` says so. `abstract_base_type_id` is the type
-// of an abstract base.
+// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
+// `abstract_base_type_id` is the type of the `.base` field if that is an
+// abstract class. It is destroyed as `partial Base`
+// (docs/design/values.md, "Core.SubobjectDestroy"), because an abstract class
+// doesn't implement `Core.SubobjectDestroy`.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
@@ -1551,13 +1481,13 @@ static auto DestroyStructFields(
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
-    if (struct_fields[i].name_id == SemIR::NameId::Base) {
-      if (auto base_type_id = TryGetBaseDestroyedAsPartial(
-              context, member_id, abstract_base_type_id);
-          base_type_id.has_value()) {
-        DestroyBaseAsPartial(context, loc_id, member_id, base_type_id);
-        continue;
-      }
+    if (abstract_base_type_id.has_value() &&
+        struct_fields[i].name_id == SemIR::NameId::Base) {
+      member_id = AddInst<SemIR::AsCompatible>(
+          context, loc_id,
+          {.type_id = GetQualifiedType(context, abstract_base_type_id,
+                                       SemIR::TypeQualifiers::Partial),
+           .source_id = member_id});
     }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {
@@ -1655,106 +1585,118 @@ static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
                                        SemIR::TypeId self_type_id) -> void {
-  while (self_type_id.has_value()) {
-    auto inst = context.types().GetAsInst(self_type_id);
-    CARBON_KIND_SWITCH(inst) {
-      case SemIR::ArrayType::Kind: {
+  // A qualifier doesn't change what the subobjects are. Without it, the base of
+  // a `partial` object has the type that the class names, which can be a C++
+  // class.
+  while (auto qualified_type =
+             context.types().TryGetAs<SemIR::AnyQualifiedType>(self_type_id)) {
+    if (qualified_type->kind == SemIR::MaybeUnformedType::Kind) {
+      break;
+    }
+    self_type_id =
+        context.types().GetTypeIdForTypeInstId(qualified_type->inner_id);
+  }
+  auto self_id = callee_self_param_id;
+  if (context.insts().Get(self_id).type_id() != self_type_id) {
+    self_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = self_type_id, .source_id = self_id});
+  }
+
+  auto inst = context.types().GetAsInst(self_type_id);
+  CARBON_KIND_SWITCH(inst) {
+    case SemIR::ArrayType::Kind: {
+      return;
+    }
+    case CARBON_KIND(SemIR::ClassType class_type): {
+      const auto& class_info = context.classes().Get(class_type.class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        // A qualified C++ object is destroyed by the destructor of its class,
+        // which the witness for the unqualified class calls.
+        DiscardExpr(
+            context,
+            BuildUnaryOperator(
+                context, loc_id,
+                {.interface_name = CoreIdentifier::SubobjectDestroy}, self_id));
         return;
       }
-      case CARBON_KIND(SemIR::ClassType class_type): {
-        const auto& class_info = context.classes().Get(class_type.class_id);
-        if (class_info.is_choice) {
-          DestroyChoicePayload(context, loc_id, callee_self_param_id,
-                               class_type);
+      if (class_info.is_choice) {
+        DestroyChoicePayload(context, loc_id, self_id, class_type);
+        return;
+      }
+      // An adapter is destroyed as its adapted type, by that type's
+      // `SelfDestruct` on `self` converted to it.
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type.specific_id);
+          adapted_type_id.has_value()) {
+        // `Core.Array` and `Core.MaybeUnformed` adapt a builtin type that has
+        // nothing to destroy here: the `Core.Destroy` impl of an array
+        // destroys its elements.
+        if (context.types().IsOneOf<SemIR::ArrayType, SemIR::MaybeUnformedType>(
+                adapted_type_id)) {
           return;
         }
-        // An adapter is destroyed as its adapted type, by that type's
-        // `SelfDestruct` on `self` converted to it.
-        if (auto adapted_type_id = class_info.GetAdaptedType(
-                context.sem_ir(), class_type.specific_id);
-            adapted_type_id.has_value()) {
-          // `Core.Array` and `Core.MaybeUnformed` adapt a builtin type that has
-          // nothing to destroy here: the `Core.Destroy` impl of an array
-          // destroys its elements.
-          if (context.types()
-                  .IsOneOf<SemIR::ArrayType, SemIR::MaybeUnformedType>(
-                      adapted_type_id)) {
-            return;
-          }
-          auto adapted_id = AddInst<SemIR::AsCompatible>(
-              context, loc_id,
-              {.type_id = adapted_type_id, .source_id = callee_self_param_id});
-          auto self_destruct_call = BuildSelfDestructCall(context, adapted_id);
-          if (self_destruct_call.has_value()) {
-            DiscardExpr(context, self_destruct_call);
-          }
-          return;
-        }
-        auto access_context =
-            llvm::SaveAndRestore(context.access_context(),
-                                 SemIR::NameScopeId::AllowHighestAccessLevel);
-
-        DestroyStructFields(
-            context, loc_id, callee_self_param_id,
-            ClassFieldsForDestruction(class_info.GetStructTypeFields(
-                context.sem_ir(), class_type.specific_id)),
-            GetAbstractBaseType(context, class_info, class_type.specific_id));
-        return;
-      }
-      case CARBON_KIND(SemIR::ConstType const_type): {
-        self_type_id =
-            context.types().GetTypeIdForTypeInstId(const_type.inner_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-        // A native custom-layout type is a choice payload region or a union
-        // representation. A union's fields are trivially destructible
-        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload
-        // is destroyed by `DestroyChoicePayload`, which knows the alternative.
-        (void)custom_layout_type;
-        return;
-      }
-      case SemIR::MaybeUnformedType::Kind: {
-        // Only the owner of a `Core.MaybeUnformed(T)` knows whether it holds a
-        // value, as `Core.Optional(T)` does, so its owner destroys that value.
-        return;
-      }
-      case CARBON_KIND(SemIR::PartialType partial_type): {
-        self_type_id =
-            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::StructType struct_type): {
-        DestroyStructFields(
-            context, loc_id, callee_self_param_id,
-            context.struct_type_fields().Get(struct_type.fields_id));
-        return;
-      }
-      case CARBON_KIND(SemIR::TupleType tuple_type): {
-        auto tuple_elements =
-            context.inst_blocks().Get(tuple_type.type_elements_id);
-        CARBON_CHECK(!tuple_elements.empty(),
-                     "empty tuples should be trivially destructible");
-
-        for (auto i = static_cast<std::int64_t>(tuple_elements.size()) - 1;
-             i >= 0; --i) {
-          auto int_id = context.ints().Add(i);
-          BuildSelfDestructCall(
-              context,
-              PerformTupleAccess(
-                  context, loc_id, callee_self_param_id,
-                  AddInst(context, loc_id,
-                          SemIR::IntValue{
-                              .type_id = GetSingletonType(
-                                  context, SemIR::IntLiteralType::TypeInstId),
-                              .int_id = int_id})));
+        auto adapted_id = AddInst<SemIR::AsCompatible>(
+            context, loc_id,
+            {.type_id = adapted_type_id, .source_id = self_id});
+        auto self_destruct_call = BuildSelfDestructCall(context, adapted_id);
+        if (self_destruct_call.has_value()) {
+          DiscardExpr(context, self_destruct_call);
         }
         return;
       }
-      default: {
-        CARBON_FATAL("Unexpected type for MakeSubobjectDestroyOpBody: {0}",
-                     inst);
+      auto access_context =
+          llvm::SaveAndRestore(context.access_context(),
+                               SemIR::NameScopeId::AllowHighestAccessLevel);
+
+      DestroyStructFields(
+          context, loc_id, self_id,
+          ClassFieldsForDestruction(class_info.GetStructTypeFields(
+              context.sem_ir(), class_type.specific_id)),
+          GetAbstractBaseType(context, class_info, class_type.specific_id));
+      return;
+    }
+    case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
+      // A native custom-layout type is a choice payload region or a union
+      // representation. A union's fields are trivially destructible
+      // (docs/design/unions.md, "Field rules in 0.1"); a choice payload
+      // is destroyed by `DestroyChoicePayload`, which knows the alternative.
+      (void)custom_layout_type;
+      return;
+    }
+    case SemIR::MaybeUnformedType::Kind: {
+      // Only the owner of a `Core.MaybeUnformed(T)` knows whether it holds a
+      // value, as `Core.Optional(T)` does, so its owner destroys that value.
+      return;
+    }
+    case CARBON_KIND(SemIR::StructType struct_type): {
+      DestroyStructFields(
+          context, loc_id, self_id,
+          context.struct_type_fields().Get(struct_type.fields_id));
+      return;
+    }
+    case CARBON_KIND(SemIR::TupleType tuple_type): {
+      auto tuple_elements =
+          context.inst_blocks().Get(tuple_type.type_elements_id);
+      CARBON_CHECK(!tuple_elements.empty(),
+                   "empty tuples should be trivially destructible");
+
+      for (auto i = static_cast<std::int64_t>(tuple_elements.size()) - 1;
+           i >= 0; --i) {
+        auto int_id = context.ints().Add(i);
+        BuildSelfDestructCall(
+            context,
+            PerformTupleAccess(
+                context, loc_id, self_id,
+                AddInst(context, loc_id,
+                        SemIR::IntValue{
+                            .type_id = GetSingletonType(
+                                context, SemIR::IntLiteralType::TypeInstId),
+                            .int_id = int_id})));
       }
+      return;
+    }
+    default: {
+      CARBON_FATAL("Unexpected type for MakeSubobjectDestroyOpBody: {0}", inst);
     }
   }
 }

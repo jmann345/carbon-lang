@@ -73,9 +73,9 @@ Each item is one or more small pull requests that start with a conformance
 program. A closed pull request named here is a reference and not a base.
 
 -   **C++ calls into Carbon:** interface members (PR 188), postfix `++` and
-    `--`, an `operator[]` that returns a reference, non-member operators, and
-    default members such as `!=`; fields of generic classes and adapters are not
-    destroyed.
+    `--`, an `operator[]` that returns a reference, operators of a C++ class or
+    a number such as `1 + x`, and default members such as `!=`; fields of
+    generic classes and adapters are not destroyed.
 -   **C++ classes in Carbon:** a virtual path through a Carbon class that is
     exported to C++; without `--share-cpp-ast`, a library that builds or extends
     a class of another library that has a C++ base; a Carbon override that is

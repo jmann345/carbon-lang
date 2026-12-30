@@ -510,8 +510,8 @@ deliberations are archived in git history at commit `cb7821735`.
     each lookup, so C++ sees every impl above the code, as with functions. A
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
--   Only impls of the current IR and the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
+-   Members are only the impls of the current IR and the class's IR. An impl
+    elsewhere (such as the API file of an `.impl.carbon`),
     generic, or with an operand with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
@@ -569,6 +569,34 @@ deliberations are archived in git history at commit `cb7821735`.
     `<string_view>`. In another file, C++ doesn't know this impl for operands
     that convert, and can use another operator for them
     (`interop/cpp_operator_with_result_of_unincluded_header`).
+-   Another file can have an impl for the class `X`, because the class `Own` of
+    the other operand is there. That file has a member for it, as above. Each
+    other file gets the template for operands of exactly these types, and it
+    calls the impl. So it loses to each other operator that is as good, and a
+    use only changes if C++ had none for these types. Where a template with a
+    pack or a `volatile` parameter loses against it, as above, it also loses in
+    the file of the impl, and both files call the impl. Such an impl is only
+    looked for if C++ knows all classes that it names. A call of the function by
+    its name, such as `operator+(x, own)`, only finds it after an operator `+`
+    with an `X`.
+-   Limits of that: only the file of the impl finds the operator for an object
+    of a class derived from `X` or `Own`
+    (`interop/cpp_operator_in_third_file_derived`), and only that file finds
+    `[]` (`interop/cpp_subscript_in_third_file`). For an operator with
+    `ref self`, a use is ambiguous if C++ can also convert the other operand for
+    another operator (`interop/cpp_operator_in_third_file_ambiguous`).
+-   If an impl is in the file of neither class, only this file finds the
+    operator, as a member (F-052). C++ keeps one definition of a template from a
+    header. If two such files use it with the same types, both get the operator
+    of one of them (`interop/cpp_operator_of_one_file`).
+-   The approved design (pull request 513) had a friend of `Own` there, which
+    also takes such an object, and a member template for `[]`. A friend is as
+    good as an operator that C++ code has for `X` and `Own`, or for a class
+    derived from one of them. A program that uses such an operator would become
+    ambiguous when the file of `Own` gets the impl. A member template hides the
+    `[]` of a base class. In the design, the operator of the point above is a
+    function that templates from headers don't find. This would be an error in
+    programs that `trunk` gets right, with only one such file.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -628,18 +656,21 @@ deliberations are archived in git history at commit `cb7821735`.
     ordered operator that an impl does not write is not exported either.
 -   An impl that writes `NotEqual` exports `operator!=` beside `operator==`, so
     C++20 uses that `operator==` neither reversed nor rewritten, for C++ callers
-    and for Carbon's own C++ operator lookups alike. With only `Equal` written,
-    C++ uses the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`)
-    and rewritten (`x != m`). Carbon's `x == m` and `x != m` then drop the
-    reversed winner, which needs no conversion, and Carbon's own lookup on
-    `Cpp.X` finds no impl; for `d == m` with `d` of a class derived from `X`,
-    the reversed winner needs a conversion and Carbon reports the TODO
-    `Rewriting operator== using operator== is not supported`. A reversed export
-    can also beat a C++ `operator==(const X&, const Meters&)` that Carbon called
-    before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as with F-035's
-    identity winners, Carbon then uses its own lookup, which is on the other
-    operand and can never find the export's impl. With equal conversions, the
-    C++ operator wins over the reversed export. Pinned in
+    and for Carbon's own C++ operator lookups alike. That is also so for the
+    functions that other files get (F-035). With only `Equal` written, C++ uses
+    the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`) and
+    rewritten (`x != m`). In a file that has neither class, this can win over
+    the function for `x == m`, because it is a member
+    (`interop/cpp_operator_in_third_file_equal_for_both`). Carbon's `x == m` and
+    `x != m` then drop the reversed winner, which needs no conversion, and
+    Carbon's own lookup on `Cpp.X` finds no impl; for `d == m` with `d` of a
+    class derived from `X`, the reversed winner needs a conversion and Carbon
+    reports the TODO `Rewriting operator== using operator== is not supported`. A
+    reversed export can also beat a C++ `operator==(const X&, const Meters&)`
+    that Carbon called before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as
+    with F-035's identity winners, Carbon then uses its own lookup, which is on
+    the other operand and can never find the export's impl. With equal
+    conversions, the C++ operator wins over the reversed export. Pinned in
     `export_comparison.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
 

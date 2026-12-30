@@ -77,6 +77,49 @@ abstract class Abstract {
 fn F(var _: Abstract) {
 }
 
+// --- fail_abstract_var_form_param.carbon
+library "[[@TEST_NAME]]";
+
+abstract class Abstract {
+  // `self:? form(var Self)` is `var self`.
+  // CHECK:STDERR:        ╭─┤ fail_abstract_var_form_param.carbon:[[@LINE+11]]:8
+  // CHECK:STDERR:        │ abstract class Abstract {
+  // CHECK:STDERR:        · ────────────┬────────────
+  // CHECK:STDERR:        ·             ╰──┤ class was declared abstract here [ClassAbstractHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn G(self:? form(var Self));
+  // CHECK:STDERR:        ·        ━━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: binding pattern has abstract type `Abstract` in `var` form
+  // CHECK:STDERR:        ·              ┃        [AbstractTypeInVarForm]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn G(self:? form(var Self));
+}
+
+// `x:? form(var Abstract)` is `var x: Abstract`.
+// CHECK:STDERR:        ╭─┤ fail_abstract_var_form_param.carbon:[[@LINE+11]]:6
+// CHECK:STDERR:        │ abstract class Abstract {
+// CHECK:STDERR:        · ────────────┬────────────
+// CHECK:STDERR:        ·             ╰──┤ class was declared abstract here [ClassAbstractHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(_:? form(var Abstract)) {
+// CHECK:STDERR:        ·      ━━━━━┳━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: binding pattern has abstract type `Abstract` in `var` form
+// CHECK:STDERR:        ·              ┃        [AbstractTypeInVarForm]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(_:? form(var Abstract)) {
+}
+
+// --- abstract_ref_and_val_form_param.carbon
+library "[[@TEST_NAME]]";
+
+abstract class Abstract {
+  fn G(self:? form(ref Self));
+}
+
+fn F(unused x:? form(val Abstract), unused y:? form(ref Abstract)) {}
+
 // --- abstract_let.carbon
 library "[[@TEST_NAME]]";
 
@@ -578,6 +621,142 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%_.param: ref <error>) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_abstract_var_form_param.carbon = $fail_abstract_var_form_param
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Abstract: type = class_type @Abstract [concrete]
+// CHECK:STDOUT:   %Abstract.G.type: type = fn_type @Abstract.G [concrete]
+// CHECK:STDOUT:   %Abstract.G: %Abstract.G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
+// CHECK:STDOUT:     .Core = imports.%Core
+// CHECK:STDOUT:     .Abstract = %Abstract.decl
+// CHECK:STDOUT:     .F = %F.decl
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import = import Core
+// CHECK:STDOUT:   %Abstract.decl: type = class_decl @Abstract [concrete = constants.%Abstract] {} {}
+// CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {} {}
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @Abstract {
+// CHECK:STDOUT:   %Abstract.G.decl: %Abstract.G.type = fn_decl @Abstract.G [concrete = constants.%Abstract.G] {} {}
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%Abstract
+// CHECK:STDOUT:   .G = %Abstract.G.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Abstract.G();
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- abstract_ref_and_val_form_param.carbon = $abstract_ref_and_val_form_param
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Abstract: type = class_type @Abstract [concrete]
+// CHECK:STDOUT:   %.d00: Core.Form = ref_form %Abstract [concrete]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Abstract [concrete]
+// CHECK:STDOUT:   %self.param_patt: %pattern_type = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt [concrete]
+// CHECK:STDOUT:   %Abstract.G.type: type = fn_type @Abstract.G [concrete]
+// CHECK:STDOUT:   %Abstract.G: %Abstract.G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.283: Core.Form = value_form %Abstract [concrete]
+// CHECK:STDOUT:   %x.param_patt: %pattern_type = value_param_pattern [concrete]
+// CHECK:STDOUT:   %x.patt: %pattern_type = wrapper_binding_pattern x, %x.param_patt [concrete]
+// CHECK:STDOUT:   %y.param_patt: %pattern_type = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %y.patt: %pattern_type = wrapper_binding_pattern y, %y.param_patt [concrete]
+// CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
+// CHECK:STDOUT:     .Core = imports.%Core
+// CHECK:STDOUT:     .Abstract = %Abstract.decl
+// CHECK:STDOUT:     .F = %F.decl
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import = import Core
+// CHECK:STDOUT:   %Abstract.decl: type = class_decl @Abstract [concrete = constants.%Abstract] {} {}
+// CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
+// CHECK:STDOUT:     %x.param_patt: %pattern_type = value_param_pattern [concrete = constants.%x.param_patt]
+// CHECK:STDOUT:     %x.patt: %pattern_type = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt]
+// CHECK:STDOUT:     %y.param_patt: %pattern_type = ref_param_pattern [concrete = constants.%y.param_patt]
+// CHECK:STDOUT:     %y.patt: %pattern_type = wrapper_binding_pattern y, %y.param_patt [concrete = constants.%y.patt]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %x.param: %Abstract = value_param call_param0
+// CHECK:STDOUT:     %.loc7_22.1: Core.Form = splice_block %.loc7_22.2 [concrete = constants.%.283] {
+// CHECK:STDOUT:       %Abstract.ref.loc7_26: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
+// CHECK:STDOUT:       %.loc7_22.2: Core.Form = value_form %Abstract.ref.loc7_26 [concrete = constants.%.283]
+// CHECK:STDOUT:       %.loc7_22.3: type = type_component_of %.loc7_22.2 [concrete = constants.%Abstract]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %x: %Abstract = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %y.param: ref %Abstract = ref_param call_param1
+// CHECK:STDOUT:     %.loc7_53.1: Core.Form = splice_block %.loc7_53.2 [concrete = constants.%.d00] {
+// CHECK:STDOUT:       %Abstract.ref.loc7_57: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
+// CHECK:STDOUT:       %.loc7_53.2: Core.Form = ref_form %Abstract.ref.loc7_57 [concrete = constants.%.d00]
+// CHECK:STDOUT:       %.loc7_53.3: type = type_component_of %.loc7_53.2 [concrete = constants.%Abstract]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %y: ref %Abstract = wrapper_binding y, %y.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @Abstract {
+// CHECK:STDOUT:   %Abstract.G.decl: %Abstract.G.type = fn_decl @Abstract.G [concrete = constants.%Abstract.G] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type = ref_param_pattern [concrete = constants.%self.param_patt]
+// CHECK:STDOUT:     %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %Abstract = ref_param call_param0
+// CHECK:STDOUT:     %.loc4_20.1: Core.Form = splice_block %.loc4_20.2 [concrete = constants.%.d00] {
+// CHECK:STDOUT:       %Self.ref: type = name_ref Self, constants.%Abstract [concrete = constants.%Abstract]
+// CHECK:STDOUT:       %.loc4_20.2: Core.Form = ref_form %Self.ref [concrete = constants.%.d00]
+// CHECK:STDOUT:       %.loc4_20.3: type = type_component_of %.loc4_20.2 [concrete = constants.%Abstract]
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %self: ref %Abstract = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%Abstract
+// CHECK:STDOUT:   .G = %Abstract.G.decl
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Abstract.G(%self.param: ref %Abstract);
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%x.param: %Abstract, %y.param: ref %Abstract) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }

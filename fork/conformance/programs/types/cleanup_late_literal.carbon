@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH the outer call registers the earlier literal after Read's argument
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   100

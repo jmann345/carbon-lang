@@ -5,6 +5,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/check/type.h"
 
 namespace Carbon::Check {
@@ -19,6 +20,11 @@ auto HandleParseNode(Context& context, Parse::TupleLiteralStartId node_id)
 auto HandleParseNode(Context& context, Parse::TupleLiteralCommaId /*node_id*/)
     -> bool {
   context.param_and_arg_refs_stack().ApplyComma();
+  if (context.node_stack().PeekIs(Parse::NodeKind::CallExprStart)) {
+    RecordOperandEnd(
+        context,
+        context.param_and_arg_refs_stack().PeekCurrentBlockContents().back());
+  }
   return true;
 }
 

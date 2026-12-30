@@ -6,6 +6,7 @@
 # `needs` names the causes that have to be fixed first (fork/process.md, step 2).
 # A cause is open while one of its programs has a `// KNOWN-FAIL:` line. A fix
 # does not have to edit this file: programs that pass can stay in the list.
+# `runner.py --self-test` checks that each program exists and is listed once.
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
@@ -23,6 +24,10 @@ programs = [
     "interop/cpp_adapter_with_own_copy.carbon",
     "interop/cpp_array_field_destructor.carbon",
     "interop/cpp_assigns_carbon_class.carbon",
+    "interop/cpp_choice_copy_two_specifics.carbon",
+    "interop/cpp_choice_drop_generic_row_return.carbon",
+    "interop/cpp_choice_drop_two_return.carbon",
+    "interop/cpp_choice_empty_row_copy.carbon",
     "interop/cpp_copies_choice_from_factory.carbon",
     "interop/cpp_copies_class_with_own_copy.carbon",
     "interop/cpp_copies_generic_choice_field.carbon",
@@ -101,6 +106,17 @@ programs = [
     "error_handling/cpp_parameter_initialization_unwinds.carbon",
 ]
 
+[empty-cpp-record-layout]
+what = "An empty imported C++ record loses the size and alignment that Clang assigned to it"
+where = "check/cpp/import.cpp ImportClassObjectRepr"
+needs = []
+programs = [
+    "interop/cpp_empty_class_as_last_field.carbon",
+    "interop/cpp_empty_import_braces.carbon",
+    "interop/cpp_empty_import_field.carbon",
+    "interop/cpp_empty_import_union.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
@@ -116,9 +132,11 @@ what = "Each Carbon file has a C++ syntax tree of its own, and matches declarati
 where = "check/cpp/import.cpp FindCorrespondingClangDeclKey; lower/file_context.cpp HandleReferencedCppFunction"
 needs = ["one-cpp-ast"]
 programs = [
+    "interop/carbon_operator_with_missing_cpp_type/main.carbon",
     "interop/cpp_alias_function_from_library/main.carbon",
     "interop/cpp_call_in_generic_without_cpp/main.carbon",
     "interop/cpp_call_in_imported_generic/main.carbon",
+    "interop/cpp_conversion_to_missing_type/main.carbon",
     "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
     "interop/cpp_ctor_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
@@ -132,7 +150,15 @@ programs = [
     "interop/cpp_imported_generic_fresh_parameter/main.carbon",
     "interop/cpp_inline_global_in_imported_generic/main.carbon",
     "interop/cpp_missing_type_in_generic_signature/main.carbon",
+    "interop/cpp_operator_with_missing_operand/main.carbon",
+    "interop/cpp_operator_with_missing_operand_and_conversion/main.carbon",
+    "interop/cpp_operator_with_missing_operand_and_list/main.carbon",
+    "interop/cpp_operator_with_missing_operand_and_template/main.carbon",
     "interop/cpp_operator_with_missing_type/main.carbon",
+    "interop/cpp_operator_with_missing_type_in_constraint/main.carbon",
+    "interop/cpp_operator_with_missing_type_in_method/main.carbon",
+    "interop/cpp_operator_with_missing_type_in_virtual_function/main.carbon",
+    "interop/cpp_operator_with_missing_uncallable_result/main.carbon",
     "interop/cpp_optional_class_across_libraries/main.carbon",
     "interop/cpp_override_across_libraries/main.carbon",
     "interop/cpp_static_global_in_imported_generic/main.carbon",
@@ -157,26 +183,50 @@ programs = [
 
 [operand-conversions]
 what = "An operand keeps a reference until the whole list is checked, so a later operand can change the value that an earlier one copies"
-where = "check/param_and_arg_refs_stack.h ApplyComma, check/handle_operator.cpp HandleBinaryOperator, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep"
+where = "check/param_and_arg_refs_stack.h ApplyComma, check/handle_operator.cpp HandleBinaryOperator, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep, check/cpp/thunk.cpp PerformCppThunkCall"
 needs = []
 programs = [
     "error_handling/question_implicit_argument_order.carbon",
     "generics/var_argument_order_checked/main.carbon",
     "generics/var_argument_order_template/main.carbon",
+    "interop/cpp_class_argument_before_write.carbon",
+    "interop/cpp_dependent_conversion_cleanup_order.carbon",
     "interop/cpp_int_argument_before_write.carbon",
     "interop/cpp_method_int_argument_before_write.carbon",
     "interop/cpp_named_int_before_write.carbon",
     "interop/cpp_operator_int_before_write.carbon",
     "interop/cpp_optional_argument_before_write.carbon",
+    "types/argument_before_write_at_file_scope.carbon",
     "types/array_element_before_write.carbon",
     "types/cleanup_from_another_action.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
     "types/conversion_order_in_reordered_literal.carbon",
     "types/nested_tuple_elements_before_write.carbon",
     "types/nested_var_arguments_before_write.carbon",
+    "types/pack_argument_before_write.carbon",
     "types/struct_field_before_write.carbon",
     "types/tuple_element_before_write.carbon",
     "types/var_argument_before_write.carbon",
+]
+
+[match-binding-order]
+what = "A match arm tests later subpatterns before making earlier bindings"
+where = "check/pattern_match.cpp MatchCasePatternMatch; check/handle_match.cpp"
+needs = []
+programs = [
+    "control_flow/match_failed_payload_copy.carbon",
+    "control_flow/match_payload_copy_order.carbon",
+    "control_flow/match_var_before_failed_element.carbon",
+    "control_flow/match_var_before_failed_field.carbon",
+]
+
+[pattern-import]
+what = "Import cannot load all the pattern instructions of a function defined in another file"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = ["match-binding-order"]
+programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "control_flow/expr_import_literal/main.carbon",
 ]
 
 [temporary-cleanup]
@@ -306,7 +356,7 @@ programs = [
 
 [names-across-files]
 what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
-where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl)"
+where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl); sem_ir/mangler.cpp MangleImpl"
 needs = []
 programs = [
     "code_org/impl_arg_default_function_type/main.carbon",
@@ -314,6 +364,7 @@ programs = [
     "generics/impl_for_class_with_constraint_across_libraries/main.carbon",
     "generics/impl_for_facet_of_library/main.carbon",
     "interop/cpp_private_variable_two_libraries/main.carbon",
+    "stdlib/optional_imported_nested_alias/main.carbon",
 ]
 
 [cpp-classes-without-linkage]
@@ -398,6 +449,7 @@ where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClas
 needs = []
 programs = [
     "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/cpp_default_value_of_class_with_virtual_function.carbon",
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
@@ -419,20 +471,52 @@ programs = [
     "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
 ]
 
+[import-address-of]
+what = "The importer has no case for the address of a variable (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = []
+programs = [
+    "code_org/default_value_is_address_in_library/main.carbon",
+    "code_org/import_pointer_alias/main.carbon",
+]
+
+[cpp-late-constructors]
+what = "C++ learns of a constructor from Carbon only when it looks for one, if its declaration doesn't tell: a deduced result, or a type that depends on a template parameter"
+where = "check/cpp/export.cpp GetCppConstructorKinds, ReturnsObjectOfClass, IsClassInSpecific"
+needs = []
+programs = [
+    "interop/cpp_asks_before_constructor_of_template.carbon",
+    "interop/cpp_asks_before_constructor_with_template_parameter.carbon",
+    "interop/cpp_asks_before_deduced_constructor.carbon",
+    "interop/cpp_asks_before_deduced_constructor_of_generic.carbon",
+]
+
+[vptr-in-checked-generic]
+what = "A checked generic stores no vtable pointer when it completes a `partial` object of an adapter whose class only a specific tells"
+where = "check/convert.cpp GetAdaptedClassWithVptr"
+needs = []
+programs = [
+    "types/partial_adapter_made_by_interface.carbon",
+    "types/partial_completed_in_checked_generic.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
 programs = [
     "code_org/impl_of_class_behind_library/main.carbon",
-    "code_org/struct_pattern_parameter_in_library/main.carbon",
     "functions/struct_pattern_initializes_var.carbon",
+    "generics/impl_for_partial_of_const_argument.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_class_with_tuple_pattern_method.carbon",
+    "interop/cpp_constructor_takes_object_by_value.carbon",
+    "interop/cpp_default_value_depends_on_parameter.carbon",
+    "interop/cpp_default_value_of_move_only_class.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",
@@ -441,8 +525,9 @@ programs = [
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
+    "types/adapter_of_partial_class_completed_in_two_steps.carbon",
     "types/override_with_default_value.carbon",
-    "types/partial_completed_in_checked_generic.carbon",
+    "types/override_with_struct_pattern.carbon",
     "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",
 ]

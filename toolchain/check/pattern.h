@@ -120,6 +120,11 @@ auto LookThroughDefaultValue(Context& context, SemIR::InstId pattern_id)
 auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
     -> SemIR::InstBlockId;
 
+// Returns the number of parameters that a call at run time has for a parameter
+// pattern: one for each leaf of a tuple or struct pattern, and none for a
+// compile-time binding.
+auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int;
+
 // Adds a parameter pattern with the specified name and type information. The
 // pattern emulates `x: T`, `ref x: T`, or `var x: T` depending on the value of
 // `kind`. This only sets up the parameter pattern, binding pattern and type;

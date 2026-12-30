@@ -6,48 +6,49 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   100
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   101
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   102
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   103
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   104
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   105
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   106
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   107
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //
-// In each call, Read receives object 2 before argument conversion makes
-// object 1. The last object initialized must be the first one destroyed.
+// In each call, the conversion of the first argument makes object 1 before
+// Read receives object 2. The last object initialized must be the first one
+// destroyed.
 
 import Core library "io";
 class Object {

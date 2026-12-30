@@ -160,6 +160,16 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     SemIR::FunctionId callee_function_id)
     -> clang::CXXMethodDecl*;
 
+// Tells Clang that the C++ class has a user-declared constructor if the Carbon
+// class has a constructor, and whether it has a copy constructor. The
+// constructors are only exported when C++ looks for one, but Clang asks the
+// class itself whether it is an aggregate, and whether it has an implicit
+// default constructor or an implicit copy constructor.
+auto DeclareUserDeclaredConstructorsInCpp(Context& context,
+                                          clang::CXXRecordDecl* record_decl,
+                                          const SemIR::ClassType& class_type)
+    -> void;
+
 // Defines an virtual function that was previously exported to C++ with
 // ExportVirtualFunctionDeclToCpp.
 auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
@@ -249,6 +259,13 @@ struct ExportedOperatorOperands {
   // Whether the Carbon type of an operand is `const`.
   bool has_const;
 };
+
+// Returns the type of the C++ parameter for an operand that an exported
+// operator takes as a value, or a null type if there is none. An object of a
+// class is passed as `const T&`, so that it need not be copyable and is not
+// copied.
+auto MapToCppOperandType(Context& context, SemIR::TypeId type_id, bool diagnose)
+    -> clang::QualType;
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one
 // or that of the result has no C++ type. That is no error.

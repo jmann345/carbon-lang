@@ -310,6 +310,22 @@ auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
   return SemIR::InstBlockId::None;
 }
 
+auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int {
+  int count = 0;
+  llvm::SmallVector<SemIR::InstId> worklist = {pattern_id};
+  while (!worklist.empty()) {
+    auto inner_id = LookThroughDefaultValue(context, worklist.pop_back_val());
+    auto elements_id = GetAggregatePatternElements(context, inner_id);
+    if (elements_id.has_value()) {
+      llvm::append_range(worklist, context.inst_blocks().Get(elements_id));
+    } else if (!TryGetPatternAs<SemIR::SymbolicBindingPattern>(context,
+                                                               inner_id)) {
+      ++count;
+    }
+  }
+  return count;
+}
+
 auto AddParamPattern(Context& context, SemIR::LocId loc_id,
                      SemIR::NameId name_id,
                      SemIR::ExprRegionId type_expr_region_id,

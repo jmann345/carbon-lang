@@ -283,10 +283,10 @@ fn G() {
 // CHECK:STDOUT:   %.loc13_6.2: ref %HoldsType.ed8 = temporary_storage
 // CHECK:STDOUT:   %.loc13_6.3: init %HoldsType.ed8 to %.loc13_6.2 = class_init () [concrete = constants.%HoldsType.val]
 // CHECK:STDOUT:   %.loc13_8.1: init %HoldsType.ed8 = converted %.loc13_6.1, %.loc13_6.3 [concrete = constants.%HoldsType.val]
-// CHECK:STDOUT:   %.loc13_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%tuple.00b) [concrete = constants.%F.specific_fn]
 // CHECK:STDOUT:   %.loc13_8.2: ref %HoldsType.ed8 = temporary %.loc13_6.2, %.loc13_8.1 [concrete = constants.%.f78]
 // CHECK:STDOUT:   %.loc13_8.3: %HoldsType.ed8 = acquire_value %.loc13_8.2 [concrete = constants.%HoldsType.val]
+// CHECK:STDOUT:   %.loc13_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%tuple.00b) [concrete = constants.%F.specific_fn]
 // CHECK:STDOUT:   %.loc13_30.2: ref %C = temporary_storage
 // CHECK:STDOUT:   %.loc13_30.3: init %C to %.loc13_30.2 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc13_30.4: init %C = converted %.loc13_30.1, %.loc13_30.3 [concrete = constants.%C.val]
@@ -513,10 +513,10 @@ fn G() {
 // CHECK:STDOUT:   %.loc13_6.2: ref %HoldsType.82b = temporary_storage
 // CHECK:STDOUT:   %.loc13_6.3: init %HoldsType.82b to %.loc13_6.2 = class_init () [concrete = constants.%HoldsType.val]
 // CHECK:STDOUT:   %.loc13_8.1: init %HoldsType.82b = converted %.loc13_6.1, %.loc13_6.3 [concrete = constants.%HoldsType.val]
-// CHECK:STDOUT:   %.loc13_33.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%struct) [concrete = constants.%F.specific_fn]
 // CHECK:STDOUT:   %.loc13_8.2: ref %HoldsType.82b = temporary %.loc13_6.2, %.loc13_8.1 [concrete = constants.%.536]
 // CHECK:STDOUT:   %.loc13_8.3: %HoldsType.82b = acquire_value %.loc13_8.2 [concrete = constants.%HoldsType.val]
+// CHECK:STDOUT:   %.loc13_33.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%struct) [concrete = constants.%F.specific_fn]
 // CHECK:STDOUT:   %.loc13_33.2: ref %C = temporary_storage
 // CHECK:STDOUT:   %.loc13_33.3: init %C to %.loc13_33.2 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc13_33.4: init %C = converted %.loc13_33.1, %.loc13_33.3 [concrete = constants.%C.val]

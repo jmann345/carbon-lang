@@ -2919,8 +2919,16 @@ static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::CppFunctionPointerType inst)
-    -> ResolveResult {
+                                SemIR::CppFunctionPointerType inst,
+                                SemIR::InstId inst_id) -> ResolveResult {
+  // The import of the type can be an error. Only import the constant itself, so
+  // that there is one error for all instructions that have this value.
+  auto type_inst_id =
+      resolver.import_constant_values().GetConstantInstId(inst_id);
+  if (type_inst_id != inst_id) {
+    return ResolveResult::RetryOrDone(
+        resolver, GetLocalConstantId(resolver, type_inst_id));
+  }
   return ResolveResult::Done(ImportCppFunctionPointerTypeFromFile(
       resolver.local_context(), SemIR::LocId::None, resolver.import_ir(),
       inst.clang_type_id));
@@ -5904,7 +5912,7 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CppFunctionPointerType inst): {
-      return TryResolveTypedInst(resolver, inst);
+      return TryResolveTypedInst(resolver, inst, inst_id);
     }
     case CARBON_KIND(SemIR::CppOverloadSetType inst): {
       return TryResolveTypedInst(resolver, inst);

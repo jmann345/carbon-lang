@@ -512,7 +512,7 @@ static auto GetSignature(clang::ASTContext& ast_context,
   for (auto type : operand_types) {
     param_types.push_back(ast_context.getLValueReferenceType(type));
   }
-  return ast_context.getCanonicalType(
+  return clang::ASTContext::getCanonicalType(
       ast_context.getFunctionType(ast_context.VoidTy, param_types,
                                   clang::FunctionProtoType::ExtProtoInfo()));
 }

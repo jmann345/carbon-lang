@@ -818,8 +818,8 @@ static auto ChooseCallableOperator(
 //
 // If the result has a missing type, only the C++ syntax tree of another file
 // can tell whether C++ has a type for it. It has none for a tuple, for example.
-// If this can decide which of these C++ has, this returns one with a missing
-// type, and it is an error to use the operator.
+// If this can decide which of these C++ has, or if C++ can't call the others,
+// this returns one with a missing type, and it is an error to use the operator.
 static auto ChooseOperator(
     llvm::ArrayRef<const Candidate*> same,
     llvm::function_ref<auto(const Candidate*)->bool> is_exported)

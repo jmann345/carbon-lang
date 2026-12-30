@@ -396,8 +396,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     }
 
     case SemIR::BuiltinFunctionKind::TransferObject: {
-      context.CopyObject(context.GetTypeIdOfInst(arg_ids[0]), arg_ids[0],
-                         arg_ids[1]);
+      context.CopyObject(context.GetTypeIdOfInst(arg_ids[0]),
+                         context.GetValue(arg_ids[0]),
+                         context.GetValue(arg_ids[1]));
       context.SetLocal(inst_id,
                        llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
       return;

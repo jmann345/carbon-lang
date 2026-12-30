@@ -548,9 +548,19 @@ deliberations are archived in git history at commit `cb7821735`.
     `fork/causes.toml`). The same is so if the type is in the interface of a
     constraint, in a field of type `T.(J.A)*`, in a class around the impl, in a
     method of a generic class that the result points to, or in a virtual
-    function of an operand that is a class by value. If C++ can't call
-    the impl in any file, a use with an operand that converts is only an error
-    in the file without the type.
+    function of an operand that is a class by value.
+-   If C++ couldn't call such an impl in a file that declares the type either,
+    such as one with a tuple as its result, it isn't there for other operands in
+    both files. Only for `[]`, the file without the type has an error instead. A
+    file can't tell this for a `Core.Result` or `Core.Slice` if it doesn't
+    include the header with the C++ type, nor for a pointer to a `Core.Result`
+    that has a class. Then it is an error to use the operator, or another one
+    with the same C++ signature
+    (`interop/cpp_operator_with_missing_type_in_core_result`).
+-   Limit: a result such as `str` only has a C++ type in a file that includes
+    `<string_view>`. In another file, C++ doesn't know this impl for operands
+    that convert, and can use another operator for them
+    (`interop/cpp_operator_with_result_of_unincluded_header`).
 -   Another file can have an impl for the class `X`, because the class `Own` of
     the other operand is there. That file has a member for it, as above. Each
     other file gets the template for operands of exactly these types, and it

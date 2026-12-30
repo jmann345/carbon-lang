@@ -10,6 +10,7 @@
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -21,6 +22,7 @@ class CXXRecordDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
 class NamedDecl;
+class Type;
 }  // namespace clang
 
 namespace Carbon::Check {
@@ -41,18 +43,14 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
-  // The templates for operands of exactly the types of an impl, and their
-  // impls.
-  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
+  // The functions for operands of exactly the types of an impl, by the types of
+  // the operands: the type `void(X&, Operand&)`.
+  Map<std::pair<const clang::Type*, clang::OverloadedOperatorKind>,
       clang::FunctionTemplateDecl*>
       templates;
-  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_templates;
-  // The same for the impls in other files that have a type which this file's
-  // C++ code doesn't declare.
-  Map<std::tuple<SemIR::ImportIRId, SemIR::ImplId,
-                 clang::OverloadedOperatorKind>,
-      clang::FunctionTemplateDecl*>
-      templates_for_missing_types;
+  // The types of the operands of the impls that each of these functions is for.
+  using OperandLists = llvm::SmallVector<llvm::SmallVector<SemIR::TypeId>>;
+  Map<clang::FunctionTemplateDecl*, OperandLists> operands_of_templates;
 
   // The deleted members for the impls in the files of their classes that have a
   // type which this file's C++ code doesn't declare.
@@ -92,12 +90,12 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
 
-// Returns the `impl` whose operator is `function_decl` if this is a function
-// for operands of exactly its types. Otherwise, or if it is null, returns
-// `None`.
-auto GetImplOfOperatorTemplate(Context& context,
-                               const clang::FunctionDecl* function_decl)
-    -> SemIR::ImplId;
+// Returns the types of the operands of each `impl` that `function_decl` is the
+// function for operands of exactly its types for. If it is another function or
+// null, returns none.
+auto GetOperandsOfOperatorTemplate(Context& context,
+                                   const clang::FunctionDecl* function_decl)
+    -> llvm::ArrayRef<llvm::SmallVector<SemIR::TypeId>>;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

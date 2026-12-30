@@ -8,8 +8,9 @@
 //   7
 //   7
 //
-// The implementation requests K(i32).n before k.carbon starts. Its
-// initializer reads G(i32).n through Read.
+// The runner links the implementation file before k.carbon. Only Touch
+// in that file and Run here name K(i32).n. Its initializer reads G(i32).n
+// through Read.
 
 import Core library "io";
 import library "k";

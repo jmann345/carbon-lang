@@ -9,7 +9,7 @@
 //   7
 //
 // The runner links the API before the implementation file.
-// Both requests must see seed after its initializer has run.
+// Both reads must see seed after its initializer has run.
 
 import Core library "io";
 import library "g";

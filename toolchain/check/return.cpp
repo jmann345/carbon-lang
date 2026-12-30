@@ -160,45 +160,55 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
 // Returns whether the value `value_id` is acquired from a local variable or a
 // temporary: directly, through `let` bindings, or in an arm of an `if`
 // expression in the current function.
-static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id,
-                                  int depth = 0) -> bool {
-  // Bounds the walk through nested `if` expressions.
-  if (depth > 16) {
-    return false;
-  }
-  while (true) {
-    CARBON_KIND_SWITCH(context.insts().Get(value_id)) {
+static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
+    -> bool {
+  llvm::SmallVector<SemIR::InstId> worklist = {value_id};
+  // The result blocks of `if` expressions whose arms are still to be found.
+  llvm::SmallVector<SemIR::LabelId> pending_blocks;
+  while (!worklist.empty() || !pending_blocks.empty()) {
+    if (worklist.empty()) {
+      // Each arm branches to its result block with its value. One pass over
+      // the function's blocks finds the arms of every pending result block.
+      auto targets = std::move(pending_blocks);
+      pending_blocks.clear();
+      for (auto block_id : context.region_stack().PeekRegion()) {
+        auto block = context.inst_blocks().Get(block_id);
+        if (block.empty()) {
+          continue;
+        }
+        auto branch =
+            context.insts().TryGetAs<SemIR::BranchWithArg>(block.back());
+        if (branch && llvm::is_contained(targets, branch->target_id)) {
+          worklist.push_back(branch->arg_id);
+        }
+      }
+      continue;
+    }
+    auto inst_id = worklist.pop_back_val();
+    CARBON_KIND_SWITCH(context.insts().Get(inst_id)) {
       case CARBON_KIND(SemIR::NameRef name_ref): {
-        value_id = name_ref.value_id;
+        worklist.push_back(name_ref.value_id);
         break;
       }
       case CARBON_KIND(SemIR::WrapperBinding binding): {
-        value_id = binding.value_id;
+        worklist.push_back(binding.value_id);
         break;
       }
       case CARBON_KIND(SemIR::AcquireValue acquire): {
-        return IsLocalStorage(context, acquire.value_id);
+        if (IsLocalStorage(context, acquire.value_id)) {
+          return true;
+        }
+        break;
       }
       case CARBON_KIND(SemIR::BlockArg block_arg): {
-        // Each arm branches to the result block with its value.
-        for (auto block_id : context.region_stack().PeekRegion()) {
-          auto block = context.inst_blocks().Get(block_id);
-          if (block.empty()) {
-            continue;
-          }
-          auto branch =
-              context.insts().TryGetAs<SemIR::BranchWithArg>(block.back());
-          if (branch && branch->target_id == block_arg.block_id &&
-              IsValueOfLocalStorage(context, branch->arg_id, depth + 1)) {
-            return true;
-          }
-        }
-        return false;
+        pending_blocks.push_back(block_arg.block_id);
+        break;
       }
       default:
-        return false;
+        break;
     }
   }
+  return false;
 }
 
 // Diagnoses a `-> val` return of a type whose value representation is a

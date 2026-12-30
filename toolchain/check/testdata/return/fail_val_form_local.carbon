@@ -85,6 +85,35 @@ fn F() -> val C {
   return v;
 }
 
+fn LetOfLet() -> val C {
+  var c: C = {.a = 1};
+  let v: C = c;
+  let w: C = v;
+  // CHECK:STDERR:        ╭─┤ fail_let_alias.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return w;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return w;
+}
+
+fn LetOfIf(b: bool, d: C) -> val C {
+  var c: C = {.a = 1};
+  let v: C = if b then d else c;
+  // CHECK:STDERR:        ╭─┤ fail_let_alias.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return v;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return v;
+}
+
 // --- fail_if_local.carbon
 library "[[@TEST_NAME]]";
 
@@ -119,6 +148,37 @@ fn G(b: bool, e: bool, d: C) -> val C {
   return if b then d else if e then d else t;
 }
 
+// Deeply nested `if` expressions.
+fn H(b: bool, d: C) -> val C {
+  var c: C = {.a = 1};
+  // CHECK:STDERR:        ╭─┤ fail_if_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return if b then d
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else if b then d
+    else c;
+}
+
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -145,6 +205,10 @@ fn Param(c: C) -> val C { return c; }
 fn RefParam(ref d: D) -> val C { return d.c; }
 fn LetOfParam(c: C) -> val C { let v: C = c; return v; }
 fn IfOfParams(b: bool, c: C, d: C) -> val C { return if b then c else d; }
+fn IfOfGlobal(b: bool, d: C) -> val C { return if b then g else d; }
+fn NestedIfOfParams(b: bool, e: bool, c: C, d: C) -> val C {
+  return if b then (if e then c else d) else c;
+}
 
 // --- copied_value.carbon
 library "[[@TEST_NAME]]";

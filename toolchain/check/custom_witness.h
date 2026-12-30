@@ -86,8 +86,8 @@ auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
 // `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
 // Non-class kinds answer false; the destructible half
 // (`IsTriviallyDestructible`) already rejects the kinds this walk does not
-// know. Consumer: the union field rule (`ComputeUnionObjectRepr`,
-// check/class.cpp).
+// know. A concrete miss for an admitted field is rechecked at the end of
+// the file in case a later declaration would change this result.
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool;
 

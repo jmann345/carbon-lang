@@ -788,9 +788,9 @@ static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
 }
 
 // Checks whether the program declares a Copy impl for any specific of
-// this class. Only a class with such an impl needs the full lookup. Core's
-// impls for trivially destructible shapes copy their bytes, so they do not
-// count as user-provided copies under the union field rule.
+// this class. Callers that only need the current answer can skip lookup
+// when the program has no such impl. A union field also depends on the
+// absence of a later copy and therefore needs the specific lookup.
 //
 // Check imported impls in their declaring files without materializing them
 // in the local store.
@@ -936,27 +936,9 @@ static auto GetAdaptedTypeOrObjectRepr(Context& context,
                                         class_type.specific_id);
 }
 
-// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
-// that is declared outside of package `Core`.
-static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
-                               SemIR::ClassType class_type) -> bool {
-  // Most classes have no such impl, and need no lookup.
-  if (!HasUserCopyImplForClass(context, class_type)) {
-    return false;
-  }
-
-  // The impl can be for another specific of the class.
-  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
-  if (!copy_id.has_value()) {
-    return false;
-  }
-  auto witnesses_id = LookupImplWitness(
-      context, loc_id,
-      context.types().GetConstantId(
-          GetClassType(context, class_type.class_id, class_type.specific_id)),
-      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
-          .AsConstantId(),
-      /*diagnose=*/false);
+// Whether a lookup for a single interface selected a user-provided impl.
+static auto IsUserImplWitness(Context& context,
+                              SemIR::InstBlockIdOrError witnesses_id) -> bool {
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
     return false;
   }
@@ -972,14 +954,64 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
+// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
+// that is declared outside of package `Core`.
+static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::ClassType class_type) -> bool {
+  // Most classes have no such impl, and need no lookup.
+  if (!HasUserCopyImplForClass(context, class_type)) {
+    return false;
+  }
+
+  auto type_id =
+      GetClassType(context, class_type.class_id, class_type.specific_id);
+  auto witnesses =
+      LookupCoreImplWitness(context, loc_id, CoreIdentifier::Copy, type_id);
+  return IsUserImplWitness(context, witnesses);
+}
+
+// The absence of an impl can itself be a requirement. Recheck the first
+// such query for this concrete type and interface at the end of the file.
+static auto RecordMissingImpl(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id,
+                              SemIR::InterfaceId interface_id,
+                              bool ignore_core_impl) -> void {
+  SemIR::LookupImplWitness query = {
+      .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+      .query_self_inst_id = context.types().GetTypeInstId(type_id),
+      .query_specific_interface_id = context.specific_interfaces().Add(
+          {.interface_id = interface_id,
+           .specific_id = SemIR::SpecificId::None})};
+  auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+  if (llvm::none_of(poisoned, [&](const auto& poison) {
+        return !poison.witness_id.has_value() &&
+               poison.query.query_self_inst_id == query.query_self_inst_id &&
+               poison.query.query_specific_interface_id ==
+                   query.query_specific_interface_id;
+      })) {
+    poisoned.push_back({.loc_id = loc_id,
+                        .query = query,
+                        .witness_id = SemIR::ConstantId::None,
+                        .ignore_core_impl = ignore_core_impl});
+  }
+}
+
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool {
+  auto copy_id = SemIR::InterfaceId::None;
+  llvm::SmallVector<SemIR::TypeId> missing;
   // Iterative worklist, mirroring `IsTriviallyDestructible`'s walk through
   // arrays, adapters, object representations and aggregates; a class found
   // anywhere in the shape is checked for a user `Core.Copy` impl.
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
+    // The array class has its own operations. A known zero bound leaves
+    // no elements in its representation to check.
+    if (auto array = context.types().TryGetAs<SemIR::ArrayType>(current_id);
+        array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) {
+      continue;
+    }
     if (AddPartsOfAggregate(context, current_id, worklist)) {
       continue;
     }
@@ -988,7 +1020,29 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
       // Scalars, pointers and everything else contain no class.
       continue;
     }
-    if (IsCopiedByUserImpl(context, loc_id, *class_type)) {
+    if (!copy_id.has_value()) {
+      if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::Copy)
+               .has_value()) {
+        return false;
+      }
+      copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+      if (!copy_id.has_value()) {
+        return false;
+      }
+    }
+
+    // Even if no impl for the class has been seen yet, this field depends
+    // on the result for this specific. A later declaration can change it.
+    auto self = context.types().GetConstantId(current_id);
+    auto witnesses = LookupImplWitness(
+        context, loc_id, self,
+        GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witnesses.has_value() && self.is_concrete()) {
+      missing.push_back(current_id);
+    }
+    if (IsUserImplWitness(context, witnesses)) {
       return true;
     }
     auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
@@ -997,6 +1051,10 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
       continue;
     }
     worklist.push_back(object_repr_id);
+  }
+  // A field already rejected above does not depend on a failed lookup.
+  for (auto id : missing) {
+    RecordMissingImpl(context, loc_id, id, copy_id, /*ignore_core_impl=*/true);
   }
   return false;
 }
@@ -1058,23 +1116,8 @@ static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
       LookupBaseDestroyImpl(context, loc_id, destroy_impl_id, base_type_id);
   if (found == BaseDestroyImpl::None &&
       context.types().GetConstantId(base_type_id).is_concrete()) {
-    SemIR::LookupImplWitness query = {
-        .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-        .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
-        .query_specific_interface_id = context.specific_interfaces().Add(
-            {.interface_id = destroy_impl_id,
-             .specific_id = SemIR::SpecificId::None})};
-    auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
-    if (llvm::none_of(poisoned, [&](const auto& poison) {
-          return !poison.witness_id.has_value() &&
-                 poison.query.query_self_inst_id == query.query_self_inst_id &&
-                 poison.query.query_specific_interface_id ==
-                     query.query_specific_interface_id;
-        })) {
-      poisoned.push_back({.loc_id = loc_id,
-                          .query = query,
-                          .witness_id = SemIR::ConstantId::None});
-    }
+    RecordMissingImpl(context, loc_id, base_type_id, destroy_impl_id,
+                      /*ignore_core_impl=*/false);
   }
   return found == BaseDestroyImpl::Own;
 }
@@ -1283,19 +1326,7 @@ static auto HasImplOutsideCore(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool {
   auto witnesses_id =
       LookupCoreImplWitness(context, loc_id, interface_name, type_id);
-  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return false;
-  }
-  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
-      context.constant_values().GetConstantInstId(
-          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
-  if (!witness) {
-    return false;
-  }
-  auto impl_id = context.insts()
-                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
-                     .impl_id;
-  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+  return IsUserImplWitness(context, witnesses_id);
 }
 
 auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,

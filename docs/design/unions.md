@@ -254,17 +254,17 @@ shape of an _imported_ C++ union is governed by C++'s own rules, as specified in
 [Importing C++ unions](#importing-c-unions).
 
 > **Amendment (2026-09-27, UN-1 — fork/unions/plan.md D-UN-2):** the 0.1
-> predicate walks the field's type, including nested unions. Impl lookup
-> decides whether destruction does work and whether a class in the field's
-> type uses a `Core.Copy` impl declared outside package `Core`. An impl for
-> another specific of the same class does not count. Every offending field is
-> diagnosed `UnionFieldNotTriviallyCopyable`. Two field types the design
-> permits are conservatively rejected in 0.1, each a filed residue rather than
-> a silent narrowing: a field of `choice` type (the predicate defers choices to
-> the destroy machinery; residue "union fields of choice type") and a field of
-> imported C++ class or union type (the predicate never assumes triviality for
-> a C++-owned class, so the canonical migration shape is not yet admitted;
-> residue "union fields of imported C++ type"). `str` is `Core.String` in this
+> predicate walks the field's type, including nested unions. An array with a
+> known bound of zero has no element subobjects. The array's own operations
+> still count. Impl lookup decides whether destruction does work and whether
+> a class in the field uses a `Core.Copy` impl declared outside package `Core`.
+> An impl for another specific of the same class does not count. The checker
+> diagnoses an offending field with `UnionFieldNotTriviallyCopyable`. A later
+> declaration that would change the result of the lookup is also an error.
+> The 0.1 checker conservatively rejects two field types that the design
+> permits. It defers fields of `choice` type to the destroy machinery and
+> never assumes triviality for an imported C++ class or union. `str` is
+> `Core.String` in this
 > toolchain and is admitted like every other prelude type. On "diagnosed at the
 > point where the union type is required to be complete": for a Carbon-authored
 > union the `}` of its definition is the point at which the type becomes

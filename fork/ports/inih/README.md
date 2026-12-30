@@ -50,7 +50,7 @@ Use `--memcheck` to run each parser invocation under Valgrind. The same
 exit status, standard output and empty standard error are required.
 The manual **Fork ports** run accepts `memcheck` for all three ports.
 It checks every inih trace, the Earcut comparisons and rejections, and
-the civil time examples and invalid inputs. The full civil time cycle
+all civil time inputs, including the full cycle. The pull request job
 still runs outside Valgrind.
 
 ## Reading values by name

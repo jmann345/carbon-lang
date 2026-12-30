@@ -33,9 +33,13 @@ Build and run the original CCTZ source only in CI. The advisory
 The [driver](civil_time_test.py) checks [eight hashes](civil.sha256)
 before compiling. It compares output and exit status in the default,
 none and speed modes on examples, invalid inputs and every day from
-1800 through 2199. Select `memcheck` in a manual run to repeat the examples
-and invalid inputs under Valgrind. The full 400-year comparison runs
-outside Memcheck.
+1800 through 2199.
+
+Select `memcheck` in a manual run to repeat all inputs under Valgrind.
+The driver also checks each date, weekday, day of year and neighboring
+weekdays against Python's `datetime`. It runs the four instrumented cycles
+concurrently with a 40-minute timeout per program and compares each full
+output with the original CCTZ output from the ordinary run.
 
 Each program reads the 146,097 days of the Gregorian cycle in a single
 process. Smaller batches hid a stack overflow. When a function started

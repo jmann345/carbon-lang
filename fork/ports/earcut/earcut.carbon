@@ -72,10 +72,21 @@ fn Push(s: State*, a: Node*, b: Node*, c: Node*) {
   s->data->indices.push_back(c->i);
 }
 
+fn NewNode(data: Cpp.Mesh*, i: i32, x: f64, y: f64) -> Node* {
+  // Copy the sentinel for three nil links and a clear steiner flag.
+  // Appending to the deque preserves pointers to earlier nodes.
+  data->arena.push_back(data->nil);
+  let p: Node* = &data->arena.back();
+  p->i = i;
+  p->x = x;
+  p->y = y;
+  return p;
+}
+
 fn InsertNode(s: State*, i: i32, last: Node*) -> Node* {
   let x: f64 = s->data->points.at(i as u64).x;
   let y: f64 = s->data->points.at(i as u64).y;
-  let p: Node* = Cpp.New(s->data, i, x, y);
+  let p: Node* = NewNode(s->data, i, x, y);
   if (last == s->nil) {
     p->prev = p;
     p->next = p;
@@ -167,8 +178,8 @@ fn FilterPoints(s: State*, start: Node*, end: Node*) -> Node* {
 
 fn SplitPolygon(s: State*, a: Node*, b: Node*) -> Node* {
   // The other side of the bridge needs fresh links but the same indices.
-  let a_copy: Node* = Cpp.New(s->data, a->i, a->x, a->y);
-  let b_copy: Node* = Cpp.New(s->data, b->i, b->x, b->y);
+  let a_copy: Node* = NewNode(s->data, a->i, a->x, a->y);
+  let b_copy: Node* = NewNode(s->data, b->i, b->x, b->y);
   let after_a: Node* = a->next;
   let before_b: Node* = b->prev;
 
@@ -263,7 +274,10 @@ fn SplitEarcut(s: State*, start: Node*) -> bool {
         // Filter both cuts before either half is triangulated.
         let first: Node* = FilterPoints(s, a, a->next);
         let second: Node* = FilterPoints(s, c, c->next);
-        return EarcutLinked(s, first, 0) and EarcutLinked(s, second, 0);
+        // Keep indices from both halves even if the first one stalls.
+        let first_complete: bool = EarcutLinked(s, first, 0);
+        let second_complete: bool = EarcutLinked(s, second, 0);
+        return first_complete and second_complete;
       }
       b = b->next;
     }
@@ -571,19 +585,50 @@ fn Triangulate(data: Cpp.Mesh*) -> bool {
   return EarcutLinked(s, outer, 0);
 }
 
+// Read one polygon into a fresh mesh. Return 1 for a complete record, 0
+// at EOF and -1 on bad input. Only completed rings add an ending offset.
+fn ReadPolygon(mesh: Cpp.Mesh*) -> i32 {
+  if (Cpp.AtEndOfInput()) { return 0; }
+  var rings: i32 = 0;
+  if (not Cpp.ReadInteger(&rings) or rings < 0) { return -1; }
+  let max_index: i32 = 2147483647;
+  var total: i32 = 0;
+  mesh->offsets.push_back(total);
+  var ring: i32 = 0;
+  while (ring < rings) {
+    var count: i32 = 0;
+    if (not Cpp.ReadInteger(&count) or count < 0 or
+        count > (max_index - total)) {
+      return -1;
+    }
+    var i: i32 = 0;
+    while (i < count) {
+      var sample: Cpp.Sample;
+      if (not Cpp.ReadNumber(&sample.x) or not Cpp.ReadNumber(&sample.y) or
+          not Cpp.std.isfinite(sample.x) or not Cpp.std.isfinite(sample.y)) {
+        return -1;
+      }
+      mesh->points.push_back(sample);
+      ++i;
+    }
+    total += count;
+    mesh->offsets.push_back(total);
+    ++ring;
+  }
+  return 1;
+}
+
 fn Earcut() -> i32 {
   while (true) {
-    let data: Cpp.Mesh* = Cpp.Create();
-    let status: i32 = Cpp.Read(data);
+    // Construct the mesh in place because its sentinel points to itself.
+    var data: Cpp.Mesh;
+    let status: i32 = ReadPolygon(&data);
     if (status != 1) {
-      Cpp.Release(data);
       return if status == 0 then 0 else 2;
     }
-    if (not Triangulate(data)) {
-      Cpp.Release(data);
+    if (not Triangulate(&data)) {
       return 2;
     }
-    Cpp.Write(data);
-    Cpp.Release(data);
+    Cpp.Write(&data);
   }
 }

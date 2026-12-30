@@ -13,9 +13,12 @@ import os
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from io import BytesIO
 from itertools import zip_longest
 from pathlib import Path
+from time import monotonic
 
 ROOT = Path(__file__).resolve().parent
 
@@ -110,11 +113,16 @@ def cycle():
     return "".join(rows).encode("ascii")
 
 
-def compare(programs, case, data, status=0, expected=None, prefix=()):
+def compare(
+    programs, case, data, status=0, expected=None, prefix=(), timeout=180
+):
     for binary in programs:
         label = f"{binary.name} on {case}"
         result = subprocess.run(
-            [*prefix, binary], input=data, stdout=subprocess.PIPE, timeout=180
+            [*prefix, binary],
+            input=data,
+            stdout=subprocess.PIPE,
+            timeout=timeout,
         )
         if result.returncode != status:
             raise ValueError(
@@ -137,6 +145,54 @@ def compare(programs, case, data, status=0, expected=None, prefix=()):
                         f"expected {want!r}\nreceived {got!r}"
                     )
     return expected
+
+
+def check_calendar(data, expected):
+    # Check the first five fields independently of both implementations.
+    first = date(1800, 1, 1)
+    names = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+    if expected.count(b"\n") != 146_097:
+        raise ValueError("Expected 146097 days in the Gregorian cycle")
+    rows = zip(BytesIO(data), BytesIO(expected), strict=True)
+    for i, (record, row) in enumerate(rows):
+        day = first + timedelta(days=i)
+        wd = day.weekday()
+        target = int(record.split()[-1])
+        before = day - timedelta(days=(wd - target) % 7 or 7)
+        after = day + timedelta(days=(target - wd) % 7 or 7)
+        want = (
+            f"{day}T23:59:59 {names[wd]} {day.timetuple().tm_yday} "
+            f"{before} {after} "
+        ).encode("ascii")
+        # Five calendar fields and a triple for each of the six units.
+        if not row.startswith(want) or len(row.split()) != 23:
+            raise ValueError(
+                f"Expected 23 CCTZ fields starting with {want!r}, got {row!r}"
+            )
+
+
+def memcheck_cycle(programs, data, expected, prefix):
+    check_calendar(data, expected)
+
+    def check(binary):
+        start = monotonic()
+        compare(
+            [binary],
+            "full Gregorian cycle under Memcheck",
+            data,
+            expected=expected,
+            prefix=prefix,
+            timeout=40 * 60,
+        )
+        elapsed = monotonic() - start
+        print(
+            f"{binary.name} passed Memcheck on 146097 days in {elapsed:.1f}s",
+            flush=True,
+        )
+
+    # Run one whole cycle per process within the one-hour ports job.
+    with ThreadPoolExecutor(max_workers=len(programs)) as pool:
+        list(pool.map(check, programs))
 
 
 def examples(programs, prefix=()):
@@ -258,7 +314,7 @@ def main():
     parser.add_argument(
         "--memcheck",
         action="store_true",
-        help="Also run the boundary and invalid inputs under Valgrind",
+        help="Also run all inputs under Valgrind",
     )
     args = parser.parse_args()
     driver = shutil.which(args.carbon)
@@ -289,23 +345,24 @@ def main():
         programs = build(Path(driver).absolute(), abseil, Path(temp))
         examples(programs)
         data = cycle()
-        compare(programs, "full Gregorian cycle", data)
+        expected = compare(programs, "full Gregorian cycle", data)
         count = data.count(b"\n")
         print(f"default, none and speed matched examples and {count} days")
         if args.memcheck:
-            examples(
-                programs,
-                [
-                    "valgrind",
-                    "--tool=memcheck",
-                    "--quiet",
-                    "--leak-check=full",
-                    "--track-origins=yes",
-                    "--errors-for-leak-kinds=definite,indirect,possible",
-                    "--error-exitcode=93",
-                ],
+            prefix = [
+                "valgrind",
+                "--tool=memcheck",
+                "--quiet",
+                "--leak-check=full",
+                "--track-origins=yes",
+                "--errors-for-leak-kinds=definite,indirect,possible",
+                "--error-exitcode=93",
+            ]
+            examples(programs, prefix)
+            print(
+                "Memcheck passed on examples for all four binaries", flush=True
             )
-            print("Memcheck passed on examples for all four binaries")
+            memcheck_cycle(programs, data, expected, prefix)
 
 
 if __name__ == "__main__":

@@ -280,10 +280,15 @@ class DestroyFormatWitnessContext {
     }
 
     if (*destroy_op_fn_id == SemIR::FunctionId::None) {
+      // A cycle or termination error in the lookup was already diagnosed.
+      if (!context.impl_lookup_stack().empty() &&
+          context.impl_lookup_stack().back().diagnosed_cycle) {
+        return std::nullopt;
+      }
       CARBON_DIAGNOSTIC(MissingImplForCoreDestroyOp, Error,
-                        "`{}` declares a custom implementation for "
+                        "{0} declares a custom implementation for "
                         "`Core.Destroy`, but doesn't define `Core.Destroy.Op`",
-                        SemIR::TypeInstId);
+                        InstIdAsType);
       context.emitter().Emit(loc_id, MissingImplForCoreDestroyOp, type_inst_id);
       return std::nullopt;
     }

@@ -389,27 +389,6 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
       GetPatternType(context, GetTypeComponent(context, action.form_id));
   CARBON_KIND_SWITCH(form_inst) {
     case SemIR::InitForm::Kind: {
-      // As for a `var` binding, the object can't have an abstract type.
-      auto [unqual_type_id, quals] =
-          context.types().GetUnqualifiedTypeAndQualifiers(
-              GetTypeComponent(context, action.form_id));
-      if (auto class_type =
-              context.types().TryGetAs<SemIR::ClassType>(unqual_type_id);
-          class_type && !quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
-          context.classes().Get(class_type->class_id).inheritance_kind ==
-              SemIR::Class::InheritanceKind::Abstract) {
-        DiagnoseAbstractClass(
-            context, class_type->class_id,
-            /*direct_use=*/true, [&] {
-              CARBON_DIAGNOSTIC(AbstractTypeInVarForm, Error,
-                                "binding pattern has abstract type {0} in "
-                                "`var` form",
-                                SemIR::TypeId);
-              return context.emitter().Build(loc_id, AbstractTypeInVarForm,
-                                             unqual_type_id);
-            });
-        return SemIR::ErrorInst::InstId;
-      }
       auto ref_param_pattern_id = AddInst(
           context,
           SemIR::LocIdAndInst::RuntimeVerified(

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH a pattern without elements takes the argument of the next parameter, if that converts to `()`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   23

@@ -429,6 +429,58 @@ auto CallerConvertsThunkValueResult(Context& context,
   return form_id.has_value() && context.insts().Is<SemIR::ValueForm>(form_id);
 }
 
+// Returns the arguments with which a thunk for C++ calls `callee_id`. C++
+// passes `cpp_args`: one for each leaf of a tuple or struct pattern, and none
+// for a pattern without elements or a compile-time parameter. The specific of
+// the callee has the values of the compile-time ones, which are not deduced.
+static auto MakeArgsForExportedCallee(Context& context, SemIR::LocId loc_id,
+                                      SemIR::InstId callee_id,
+                                      llvm::ArrayRef<SemIR::InstId> cpp_args)
+    -> llvm::SmallVector<SemIR::InstId> {
+  auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
+  const auto& callee_function = context.functions().Get(callee.function_id);
+  llvm::ArrayRef<SemIR::InstId> specific_args;
+  if (auto specific_fn =
+          context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
+    // Only non-member functions are exported with a specific of their own: a
+    // method of a generic class gets its specific from the class, and generic
+    // methods keep their export TODO.
+    CARBON_CHECK(!callee_function.self_param_id.has_value(),
+                 "Specific callee with `self` is not supported");
+    specific_args = context.inst_blocks().Get(
+        context.specifics().Get(specific_fn->specific_id).args_id);
+  }
+
+  llvm::SmallVector<SemIR::InstId> args;
+  for (auto param_pattern_id :
+       context.inst_blocks().GetOrEmpty(callee_function.param_patterns_id)) {
+    auto pattern_id = LookThroughDefaultValue(context, param_pattern_id);
+    auto const_id = context.constant_values().GetConstantInstId(pattern_id);
+    if (auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
+            const_id.has_value() ? const_id : pattern_id)) {
+      auto entity_name = context.entity_names().Get(binding->entity_name_id);
+      args.push_back(specific_args[entity_name.bind_index().index]);
+      continue;
+    }
+    auto num_cpp_args =
+        static_cast<size_t>(CountCallParams(context, pattern_id));
+    if (num_cpp_args > cpp_args.size()) {
+      // The call leaves out this parameter and those after it. They have
+      // default values, and the specific has the compile-time ones among them.
+      break;
+    }
+    auto result =
+        ThunkPatternMatch(context, loc_id, callee.resolved_specific_id,
+                          {pattern_id}, cpp_args.take_front(num_cpp_args));
+    args.append(result.syntactic_args);
+    cpp_args = cpp_args.drop_front(num_cpp_args);
+  }
+  // An imported pattern with an error doesn't show its elements, so arguments
+  // can be left over. That is an error.
+  llvm::append_range(args, cpp_args);
+  return args;
+}
+
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
                       SemIR::SpecificId specific_id,
@@ -440,51 +492,9 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
 
   auto [args_vec, ignored_call_args] = ThunkPatternMatch(
       context, loc_id, specific_id, param_pattern_ids, call_arg_ids);
-  if (auto specific_fn =
-          context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
-    // The callee's generic parameters are not deduced, so pass the specific's
-    // arguments for them, between the runtime arguments.
-    const auto& callee_function = context.functions().Get(
-        SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id).function_id);
-    // Only non-member functions are exported with a specific of their own: a
-    // method of a generic class gets its specific from the class, and generic
-    // methods keep their export TODO.
-    CARBON_CHECK(!callee_function.self_param_id.has_value(),
-                 "Specific callee with `self` is not supported");
-    auto callee_param_patterns =
-        context.inst_blocks().GetOrEmpty(callee_function.param_patterns_id);
-    auto specific_args = context.inst_blocks().Get(
-        context.specifics().Get(specific_fn->specific_id).args_id);
-    llvm::SmallVector<SemIR::InstId> all_args;
-    auto runtime_args = llvm::ArrayRef(args_vec);
-    for (auto param_pattern_id : callee_param_patterns) {
-      auto pattern_id = LookThroughDefaultValue(context, param_pattern_id);
-      auto const_id = context.constant_values().GetConstantInstId(pattern_id);
-      auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
-          const_id.has_value() ? const_id : pattern_id);
-      if (binding) {
-        auto entity_name = context.entity_names().Get(binding->entity_name_id);
-        all_args.push_back(specific_args[entity_name.bind_index().index]);
-        continue;
-      }
-      // The call leaves out this parameter and those after it. They have
-      // default values, and the specific has the compile-time ones among them.
-      if (runtime_args.empty()) {
-        break;
-      }
-      // C++ has no parameter for a pattern without elements, such as `()`.
-      auto default_value_id =
-          CountCallParams(context, param_pattern_id) == 0
-              ? ExtractParameterDefault(context, param_pattern_id)
-              : SemIR::ConstantId::None;
-      all_args.push_back(
-          default_value_id.has_value()
-              ? context.constant_values().GetInstId(default_value_id)
-              : runtime_args.consume_front());
-    }
-    // Too many arguments, for the parts of a tuple pattern, are an error.
-    llvm::append_range(all_args, runtime_args);
-    args_vec = std::move(all_args);
+  if (function.special_function_kind ==
+      SemIR::Function::SpecialFunctionKind::CppThunk) {
+    args_vec = MakeArgsForExportedCallee(context, loc_id, callee_id, args_vec);
   }
   llvm::ArrayRef<SemIR::InstId> args = args_vec;
 

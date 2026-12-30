@@ -1636,3 +1636,28 @@ literals.
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
+
+### F-085: C++ passes each part of a tuple or struct pattern on its own (2026-12-30)
+
+-   `fn Area((width: i32, height: i32), {.scale = scale: i32})` has two
+    parameters in Carbon. No design page says what C++ sees. Upstream declares a
+    function with three `int` parameters for C++, one for each `Call` parameter
+    (`toolchain/docs/check/pattern_matching.md`), but the call that it builds
+    from them is an error.
+-   Decision: keep this signature, and make the call work. C++ has a parameter
+    for each part that is no tuple or struct pattern itself, in the order in
+    which they are written, with the type and the kind that a parameter of its
+    own has. A pattern without parts, such as `()`, has none, and Carbon gets
+    the empty tuple or struct.
+-   Alternatives: one parameter for the pattern, a `std::tuple` or a class that
+    C++ initializes with `{3, 4}` as proposal #5545 considers. A `std::tuple`
+    can't have a `ref` part that an lvalue binds to by itself, the fields of a
+    struct would lose their names all the same, and each call would make an
+    object that the Carbon function doesn't have. A parameter that isn't a
+    pattern, such as `size: (i32, i32)`, still has no C++ type.
+-   Limits: C++ has no default value for a part of a tuple or struct pattern, or
+    for a whole one, so it has to pass them. A `var` in front of a whole
+    pattern, `var (a: i32, b: i32)`, is one parameter with a tuple type, which
+    C++ doesn't have. A `ref` part of a struct pattern can't be called, also in
+    Carbon (`functions/struct_pattern_initializes_var.carbon`).
+-   Prune when upstream says how C++ passes a tuple form.

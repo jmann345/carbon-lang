@@ -513,9 +513,9 @@ static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
 // Resolves the unqualified call `name(arg, ..., arg)`, with `num_args` lvalues
 // of the type `query_self_const_id`, over the candidates that
 // argument-dependent lookup alone finds. Returns the imported function, or
-// `InstId::None` when no candidate is viable or the call is ambiguous. A
-// deleted best candidate is diagnosed, and then `ErrorInst::InstId` is
-// returned.
+// `InstId::None` when no candidate is viable, or the call or the conversion of
+// an argument is ambiguous. A deleted best candidate is diagnosed, and then
+// `ErrorInst::InstId` is returned.
 static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
                              SemIR::LocId loc_id,
                              const clang::DeclarationNameInfo& name_info,
@@ -561,11 +561,21 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
       return SemIR::ErrorInst::InstId;
     }
     case clang::OR_Success: {
+      // Treat a call that converts an argument ambiguously like an ambiguous
+      // one.
+      // TODO: The call is valid if the initialization of the parameter finds a
+      // better conversion. See `DiagnoseAmbiguousArgument`.
+      if (llvm::any_of(best_candidate->Conversions,
+                       [](const clang::ImplicitConversionSequence& conversion) {
+                         return conversion.isAmbiguous();
+                       })) {
+        return SemIR::InstId::None;
+      }
       using enum SemIR::ClangDeclSignature::PassingMode;
       auto decl_info = DeclInfo{
           .decl = best_candidate->Function,
           .signature_id = ComputeClangDeclSignatureFromBestViableFunction(
-              context, best_candidate, nullptr, args),
+              context, loc, best_candidate, nullptr, args),
       };
       return GetFunctionId(context, loc_id, decl_info);
     }

@@ -341,6 +341,7 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Movable.type: type = facet_type <@Movable> [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %facet_type.b89: type = facet_type <@Copy & @Movable> [concrete]
@@ -353,6 +354,7 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:   %a.patt: %pattern_type.c0e = wrapper_binding_pattern a, %a.param_patt [symbolic]
 // CHECK:STDOUT:   %b.param_patt: %pattern_type.c0e = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %b.patt: %pattern_type.c0e = wrapper_binding_pattern b, %b.param_patt [symbolic]
+// CHECK:STDOUT:   %MovableImpl.lookup_impl_witness.f12: <witness> = lookup_impl_witness %T.446, @MovableImpl [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.f32: <witness> = lookup_impl_witness %T.446, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T.as_type.987, (%Copy.lookup_impl_witness.f32) [symbolic]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.1d5: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [symbolic]
@@ -362,6 +364,7 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.f55: <witness> = lookup_impl_witness %T.446, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.86e: <witness> = lookup_impl_witness %T.446, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.987, (%DestroyImpl.lookup_impl_witness.f55, %SubobjectDestroy.lookup_impl_witness.86e) [symbolic]
+// CHECK:STDOUT:   %Movable.facet: %Movable.type = facet_value %T.as_type.987, (%DestroyImpl.lookup_impl_witness.f55, %SubobjectDestroy.lookup_impl_witness.86e, %MovableImpl.lookup_impl_witness.f12) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Assign(%T.loc4_12.2: %facet_type.b89) {
@@ -379,6 +382,9 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc4_12.1, @SubobjectDestroy [symbolic = %SubobjectDestroy.lookup_impl_witness (constants.%SubobjectDestroy.lookup_impl_witness.86e)]
 // CHECK:STDOUT:   %Destroy.facet.loc9_3.3: %Destroy.type = facet_value %T.as_type.loc4_47.1, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness) [symbolic = %Destroy.facet.loc9_3.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %MovableImpl.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc4_12.1, @MovableImpl [symbolic = %MovableImpl.lookup_impl_witness (constants.%MovableImpl.lookup_impl_witness.f12)]
+// CHECK:STDOUT:   %Movable.facet.loc9_5.5: %Movable.type = facet_value %T.as_type.loc4_47.1, (%DestroyImpl.lookup_impl_witness, %SubobjectDestroy.lookup_impl_witness, %MovableImpl.lookup_impl_witness) [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Assign.%T.as_type.loc4_47.1 (%T.as_type.987), %b.param: @Assign.%T.as_type.loc4_47.1 (%T.as_type.987)) {
 // CHECK:STDOUT:   !entry:
@@ -388,16 +394,25 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:     %bound_method.loc9_7.1: <bound method> = bound_method %b.ref, %impl.elem0.loc9_7.1
 // CHECK:STDOUT:     %specific_impl_fn.loc9_7.1: <specific function> = specific_impl_function %impl.elem0.loc9_7.1, @Copy.WithSelf.Op(constants.%Copy.facet) [symbolic = %specific_impl_fn.loc9_7.2 (constants.%specific_impl_fn.5fa)]
 // CHECK:STDOUT:     %bound_method.loc9_7.2: <bound method> = bound_method %b.ref, %specific_impl_fn.loc9_7.1
-// CHECK:STDOUT:     %.loc9_5: ref @Assign.%T.as_type.loc4_47.1 (%T.as_type.987) = assign_storage %a.ref
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Assign.%T.as_type.loc4_47.1 (%T.as_type.987) to %.loc9_5 = call %bound_method.loc9_7.2(%b.ref)
+// CHECK:STDOUT:     %.loc9_5.1: ref @Assign.%T.as_type.loc4_47.1 (%T.as_type.987) = temporary_storage
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Assign.%T.as_type.loc4_47.1 (%T.as_type.987) to %.loc9_5.1 = call %bound_method.loc9_7.2(%b.ref)
+// CHECK:STDOUT:     assign %.loc9_5.1, %Copy.WithSelf.Op.call
 // CHECK:STDOUT:     %Destroy.facet.loc9_3.1: %Destroy.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e) [symbolic = %Destroy.facet.loc9_3.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     %.loc9_3.1: %Destroy.type = converted constants.%T.as_type.987, %Destroy.facet.loc9_3.1 [symbolic = %Destroy.facet.loc9_3.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     %Destroy.facet.loc9_3.2: %Destroy.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e) [symbolic = %Destroy.facet.loc9_3.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     %.loc9_3.2: %Destroy.type = converted constants.%T.as_type.987, %Destroy.facet.loc9_3.2 [symbolic = %Destroy.facet.loc9_3.3 (constants.%Destroy.facet)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:     %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%a.ref)
-// CHECK:STDOUT:     assign %.loc9_5, %Copy.WithSelf.Op.call
-// CHECK:STDOUT:     finish_assign %a.ref, %.loc9_5
+// CHECK:STDOUT:     %Movable.facet.loc9_5.1: %Movable.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e, constants.%MovableImpl.lookup_impl_witness.f12) [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %.loc9_5.2: %Movable.type = converted constants.%T.as_type.987, %Movable.facet.loc9_5.1 [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %Movable.facet.loc9_5.2: %Movable.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e, constants.%MovableImpl.lookup_impl_witness.f12) [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %.loc9_5.3: %Movable.type = converted constants.%T.as_type.987, %Movable.facet.loc9_5.2 [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %Movable.facet.loc9_5.3: %Movable.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e, constants.%MovableImpl.lookup_impl_witness.f12) [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %.loc9_5.4: %Movable.type = converted constants.%T.as_type.987, %Movable.facet.loc9_5.3 [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %Movable.facet.loc9_5.4: %Movable.type = facet_value constants.%T.as_type.987, (constants.%DestroyImpl.lookup_impl_witness.f55, constants.%SubobjectDestroy.lookup_impl_witness.86e, constants.%MovableImpl.lookup_impl_witness.f12) [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     %.loc9_5.5: %Movable.type = converted constants.%T.as_type.987, %Movable.facet.loc9_5.4 [symbolic = %Movable.facet.loc9_5.5 (constants.%Movable.facet)]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:     %MoveIntoPlace.call: init %empty_tuple.type = call %MoveIntoPlace.specific_fn.1(%.loc9_5.1, %a.ref)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

@@ -41,9 +41,8 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_C__carbon_default_value__CF:overload0.Main_1.Main" = global i32 0, align 4
+// CHECK:STDOUT: @"_C__carbon_default_value__CF:overload0.Main_1.Main" = weak_odr global i32 2, align 4
 // CHECK:STDOUT: @.str = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `CallOne`; terminating\0A\00", align 1
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @"_CF:overload0.Main"(i32 %x, i32 %y) #0 !dbg !18 {
@@ -127,17 +126,10 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT:   unreachable
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #0 !dbg !55 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store i32 2, ptr @"_C__carbon_default_value__CF:overload0.Main_1.Main", align 4, !dbg !56
-// CHECK:STDOUT:   ret void, !dbg !57
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local noundef i32 @_Z7CallOnev() #3 comdat {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %0 = load i32, ptr @"_C__carbon_default_value__CF:overload0.Main_1.Main", align 4, !tbaa !61
+// CHECK:STDOUT:   %0 = load i32, ptr @"_C__carbon_default_value__CF:overload0.Main_1.Main", align 4, !tbaa !56
 // CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FEii(i32 noundef 1, i32 noundef %0)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
@@ -166,10 +158,10 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   %.addr1 = alloca i32, align 4
-// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !61
-// CHECK:STDOUT:   store i32 %1, ptr %.addr1, align 4, !tbaa !61
-// CHECK:STDOUT:   %2 = load i32, ptr %.addr, align 4, !tbaa !61
-// CHECK:STDOUT:   %3 = load i32, ptr %.addr1, align 4, !tbaa !61
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !56
+// CHECK:STDOUT:   store i32 %1, ptr %.addr1, align 4, !tbaa !56
+// CHECK:STDOUT:   %2 = load i32, ptr %.addr, align 4, !tbaa !56
+// CHECK:STDOUT:   %3 = load i32, ptr %.addr1, align 4, !tbaa !56
 // CHECK:STDOUT:   call void @"_CF:overload0:cpp_thunk.Main"(i32 noundef %2, i32 noundef %3, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %4 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %4
@@ -184,8 +176,8 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT: attributes #6 = { noreturn nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!62, !63, !64, !65, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!67}
+// CHECK:STDOUT: !llvm.module.flags = !{!57, !58, !59, !60, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!62}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -228,19 +220,14 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT: !50 = !DILocation(line: 13, column: 26, scope: !47)
 // CHECK:STDOUT: !51 = !DILocation(line: 13, column: 33, scope: !47)
 // CHECK:STDOUT: !52 = !DILocation(line: 13, column: 19, scope: !47)
-// CHECK:STDOUT: !53 = !{null}
-// CHECK:STDOUT: !54 = !DISubroutineType(types: !53)
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !4, type: !54, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !56 = !DILocation(line: 6, column: 1, scope: !55)
-// CHECK:STDOUT: !57 = !DILocation(line: 0, scope: !55)
-// CHECK:STDOUT: !58 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !59 = !{!"omnipotent char", !58, i64 0}
-// CHECK:STDOUT: !60 = !{!"int", !59, i64 0}
-// CHECK:STDOUT: !61 = !{!60, !60, i64 0}
-// CHECK:STDOUT: !62 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !63 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !64 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !65 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !66 = !{!"__libc_errno", !60, i64 0}
-// CHECK:STDOUT: !67 = !{!66, !60, i64 0}
+// CHECK:STDOUT: !53 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !54 = !{!"omnipotent char", !53, i64 0}
+// CHECK:STDOUT: !55 = !{!"int", !54, i64 0}
+// CHECK:STDOUT: !56 = !{!55, !55, i64 0}
+// CHECK:STDOUT: !57 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !58 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !59 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !60 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !61 = !{!"__libc_errno", !55, i64 0}
+// CHECK:STDOUT: !62 = !{!61, !55, i64 0}
 // CHECK:STDOUT:

@@ -90,6 +90,7 @@ library "[[@TEST_NAME]]";
 // `self:? form(var Self)` is the same parameter as `var self`.
 base class Base {
   virtual fn F(self:? form(var Self));
+  virtual fn ByValue(self:? form(var Self));
 }
 
 base class Derived {
@@ -107,6 +108,57 @@ base class Derived {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   override fn F(self:? form(var Self));
+  // The caller makes the copy, whatever the override takes.
+  // CHECK:STDERR:        ╭─┤ fail_form_var_self.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │   virtual fn ByValue(self:? form(var Self));
+  // CHECK:STDERR:        ·   ───┬──────────────────────────────────────
+  // CHECK:STDERR:        ·      ╰──┤ take `self` or `ref self` here; the override can still take `var self`
+  // CHECK:STDERR:        ·         │ [OverrideOfVarSelfHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   override fn ByValue(self);
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: overriding a function that takes `var self` is not supported
+  // CHECK:STDERR:        ·            ┃        [OverrideOfVarSelf]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn ByValue(self);
+}
+
+// --- fail_form_var_self_generic.carbon
+
+library "[[@TEST_NAME]]";
+
+base class Base(T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_form_var_self_generic.carbon:[[@LINE+6]]:16
+  // CHECK:STDERR: ->     │   virtual fn F(self:? form(var Self)) {}
+  // CHECK:STDERR:        ·                ━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn F(self:? form(var Self)) {}
+}
+
+class Derived(T: type) {
+  extend base: Base(T);
+  // CHECK:STDERR:        ╭─┤ fail_form_var_self_generic.carbon:[[@LINE+18]]:3
+  // CHECK:STDERR:        │   virtual fn F(self:? form(var Self)) {}
+  // CHECK:STDERR:        ·   ───┬─────────────────────────────────
+  // CHECK:STDERR:        ·      ╰──┤ take `self` or `ref self` here; the override can still take `var self`
+  // CHECK:STDERR:        ·         │ [OverrideOfVarSelfHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   override fn F(self) {}
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: overriding a function that takes `var self` is not supported
+  // CHECK:STDERR:        ·            ┃        [OverrideOfVarSelf]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_form_var_self_generic.carbon:[[@LINE+6]]:17
+  // CHECK:STDERR: ->     │   override fn F(self) {}
+  // CHECK:STDERR:        ·                 ━━┳━
+  // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(self) {}
 }
 
 // --- fail_abstract.carbon

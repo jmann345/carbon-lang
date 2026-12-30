@@ -308,15 +308,9 @@ static auto CheckSelfOfOverridden(Context& context, SemIR::InstId override_id,
     // Diagnosed at the function, such as `var self` in an abstract class.
     return false;
   }
-  if (!self_const_id.has_value()) {
-    return true;
-  }
-  // `var self`, or `self:? form(var Self)`, whose binding wraps a `var`.
-  auto wrapper =
-      context.insts().TryGetAs<SemIR::WrapperBindingPattern>(self_const_id);
-  if (!context.insts().Is<SemIR::VarParamPattern>(self_const_id) &&
-      !(wrapper &&
-        context.insts().Is<SemIR::VarPattern>(wrapper->subpattern_id))) {
+  // `var self`, or `self:? form(var Self)`.
+  if (!self_const_id.has_value() ||
+      GetFullParamPatternKind(context, self_id) != ParamPatternKind::Var) {
     return true;
   }
   CARBON_DIAGNOSTIC(OverrideOfVarSelf, Error,

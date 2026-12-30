@@ -81,6 +81,11 @@ auto MaybeAddCleanupForInst(Context& context, SemIR::InstId inst_id) -> void;
 // instruction to destroy (`AddActionCleanupIfInFunctionBody`).
 auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool;
 
+// Returns the cleanups added since `depth`, in the order in which their objects
+// were completed.
+auto GetCleanupsInOrder(Context& context, ScopeStack::CleanupScopeDepth depth)
+    -> llvm::SmallVector<SemIR::InstId>;
+
 // Orders the call results recorded within one delayed action. A result
 // supplied by another action can be a SpliceBlock, which ends a run of
 // adjacent calls. DestroyTemporariesAction runs the saved block in reverse.

@@ -30,6 +30,7 @@
 #include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/inst_block_stack.h"
 #include "toolchain/check/node_stack.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/check/param_and_arg_refs_stack.h"
 #include "toolchain/check/region_stack.h"
 #include "toolchain/check/require_impls_stack.h"
@@ -752,6 +753,15 @@ class Context {
   // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
+  // The ends of the operands of unfinished calls. See `RecordOperandEnd`.
+  auto operand_ends() -> Map<SemIR::InstId, OperandEnd>& {
+    return operand_ends_;
+  }
+
+  // The operands of the call that is being built, until they are converted. See
+  // `SetCallOperands`.
+  auto call_operands() -> CallOperands& { return call_operands_; }
+
   // Call completion indices for storage registered by a pending block.
   // The storage instruction can precede the call that initializes it.
   auto cleanup_completion_indices() -> Map<SemIR::InstId, int32_t>& {
@@ -1180,6 +1190,12 @@ class Context {
 
   // See `delayed_action_depth()`.
   int delayed_action_depth_ = 0;
+
+  // See `operand_ends()`.
+  Map<SemIR::InstId, OperandEnd> operand_ends_;
+
+  // See `call_operands()`.
+  CallOperands call_operands_;
 
   // See `cleanup_completion_indices()`.
   Map<SemIR::InstId, int32_t> cleanup_completion_indices_;

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: OUTPUT-MISMATCH the check that rejects an override of a function with `var self` doesn't recognize it as `self:? form(var Self)`, so the function of the base class runs
+// KNOWN-FAIL: COMPILE-FAIL overriding a function that takes `self:? form(var Self)`, which is `var self`, is not supported yet, because only the override could copy the whole object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   700

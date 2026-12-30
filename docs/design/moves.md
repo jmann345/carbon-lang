@@ -23,7 +23,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The proposed constraint `Core.Movable` is not available yet.
+part of it. The constraint `Core.Movable` is available. No assignment needs it
+yet, and it only accepts a type whose bytes move its value.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -62,7 +63,9 @@ name comes from [the generics design](generics/overview.md). It entails
 `Core.Destroy`. There is no method a program can call or implement. The
 source is one whole, exclusively owned temporary. The destination can be
 any live object that a `ref T` or `T*` can designate. This does not permit
-extracting a single field from a live owner.
+extracting a single field from a live owner. `const T` by itself has no proof,
+because nothing replaces a `const` object. As a part of another object it moves
+as `T` does.
 
 A checked definition must prove `Core.Movable` for the **destination type**
 where it selects direct replacement. Check the initializer separately.
@@ -143,7 +146,8 @@ a local variable.
     destination. Padding of a base or an overlapping member can contain
     another live field. A transfer of base data skips the virtual table
     pointer. Never copy dispatch state from the temporary over that of
-    the enclosing object.
+    the enclosing object. A C++ class that is trivially copyable qualifies,
+    also if its move constructor is deleted: no constructor runs.
 -   Otherwise move the owned parts of a Carbon object in declaration order,
     starting with its base. Include the adapted object of an adapter. Move
     array elements in index order. An array of known length zero needs no

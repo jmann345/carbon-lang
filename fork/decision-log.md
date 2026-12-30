@@ -1012,7 +1012,8 @@ deliberations are archived in git history at commit `cb7821735`.
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
-    no complete object, and nothing is stored.
+    no complete object, and nothing is stored. The explicit conversion from an
+    adapter of `partial C` to `C` completes the object, and stores the pointer.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
     -   a class that extends a C++ class. Clang emits its vtable, for which the
@@ -1026,8 +1027,6 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a checked generic in which only a specific tells at which class the
         chain ends (`types/partial_completed_in_checked_generic`). That needs a
         store in each specific;
-    -   a conversion from an adapter of `partial C` to `C`
-        (`types/adapter_of_partial_class_completed`);
     -   a constant, if the class inherits its pointer
         (`types/constant_object_of_derived_adapter_dispatches`). With the
         pointer, a virtual call would get the constant for the object of the

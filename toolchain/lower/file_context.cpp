@@ -1362,6 +1362,7 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
   }
 
   auto binding = sem_ir().insts().GetAs<SemIR::WrapperBinding>(binding_inst_id);
+  auto storage_type_id = SemIR::TypeId::None;
   llvm::Type* type = nullptr;
   if (SemIR::IsRefCategory(SemIR::GetExprCategory(sem_ir(), binding_inst_id))) {
     type = llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0);
@@ -1377,7 +1378,8 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
         return nullptr;
       case SemIR::ValueRepr::Copy:
       case SemIR::ValueRepr::Pointer:
-        type = GetType(value_rep.type_id);
+        storage_type_id = value_rep.type_id;
+        type = GetType(storage_type_id);
         break;
       case SemIR::ValueRepr::Custom:
         CARBON_FATAL("TODO: Support global binding with custom value repr");
@@ -1401,6 +1403,11 @@ auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
   auto* global_var = new llvm::GlobalVariable(
       llvm_module(), type, /*isConstant=*/false, linkage,
       /*Initializer=*/nullptr, mangled_name);
+  // StoreObject and LoadObject use the value representation's alignment.
+  // A reference binding stores only a pointer with its usual ABI alignment.
+  if (storage_type_id.has_value()) {
+    EnsureGlobalAlignment(global_var, storage_type_id);
+  }
   global_bindings_.Insert(binding_inst_id, global_var);
   return global_var;
 }

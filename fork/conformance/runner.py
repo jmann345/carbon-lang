@@ -2143,8 +2143,17 @@ def causes_failures(text, programs_dir):
                 in_programs = False
             elif match := re.fullmatch(r'    "([^"]+)",', line):
                 program = match[1]
-                if not (programs_dir / program).is_file():
-                    failures.append(f"{where}no file {program}")
+                path = programs_dir / program
+                # Beside a main.carbon, no other file is a program.
+                if (
+                    not path.is_file()
+                    or path.suffix != ".carbon"
+                    or (
+                        path.name != MAIN_UNIT
+                        and (path.parent / MAIN_UNIT).exists()
+                    )
+                ):
+                    failures.append(f"{where}no program {program}")
                 if program in cause_of:
                     failures.append(
                         f"{where}{program} is in [{cause_of[program]}] too"
@@ -2158,14 +2167,16 @@ def causes_failures(text, programs_dir):
                 failures.append(f"{where}a second [{name}]")
             keys_of[name] = []
         elif match := re.fullmatch(
-            r'(what|where) = "[^"]+"|(needs) = \[(.*)\]|(programs) = \[', line
+            r'(what|where) = "[^"\\]+"|(needs) = \[(("[^"]+"(, |(?=\])))*)\]'
+            r"|(programs) = \[",
+            line,
         ):
             keys_of.setdefault(name, []).append(
-                match[1] or match[2] or match[4]
+                match[1] or match[2] or match[6]
             )
-            in_programs = bool(match[4])
-            for need in (match[3] or "").split(", ") if match[3] else []:
-                needs.append((where, need.strip('"')))
+            in_programs = bool(match[6])
+            for need in re.findall(r'"([^"]+)"', match[3] or ""):
+                needs.append((where, need))
         elif line and not line.startswith("#"):
             failures.append(f"{where}not a line of a cause: {line!r}")
     if in_programs:
@@ -2177,7 +2188,7 @@ def causes_failures(text, programs_dir):
         if keys != expected:
             failures.append(f"causes.toml: [{name}] has {keys}, not {expected}")
     for where, need in needs:
-        if need not in keys_of:
+        if need not in keys_of or need == "isolated":
             failures.append(f"{where}no cause [{need}]")
     return failures
 
@@ -2187,6 +2198,10 @@ def causes_self_check(programs_dir):
     failures = []
     with tempfile.TemporaryDirectory() as td:
         (Path(td) / "a.carbon").write_text("")
+        (Path(td) / "a.diff.cpp").write_text("")
+        (Path(td) / "d").mkdir()
+        (Path(td) / "d" / "main.carbon").write_text("")
+        (Path(td) / "d" / "unit.carbon").write_text("")
         cause = '[c]\nwhat = "w"\nwhere = "w"\nneeds = []\nprograms = [\n'
         a = '    "a.carbon",\n'
         for text, message in (
@@ -2194,10 +2209,15 @@ def causes_self_check(programs_dir):
             (cause + a + "=======\n]\n", "not a program"),
             (cause + a + "]\n<<<<<<< HEAD\n", "not a line of a cause"),
             (cause + a, "have no end"),
-            (cause + '    "b.carbon",\n]\n', "no file b.carbon"),
+            (cause + '    "d/main.carbon",\n]\n', None),
+            (cause + '    "b.carbon",\n]\n', "no program b.carbon"),
+            (cause + '    "a.diff.cpp",\n]\n', "no program a.diff.cpp"),
+            (cause + '    "d/unit.carbon",\n]\n', "no program d/unit.carbon"),
             (cause + a + a + "]\n", "is in [c] too"),
             (cause + a + "]\n" + cause + "]\n", "a second [c]"),
+            (cause.replace("[]", '["c", "c"]') + a + "]\n", None),
             (cause.replace("[]", '["d"]') + a + "]\n", "no cause [d]"),
+            (cause.replace("[]", '["isolated"]') + a + "]\n", "no cause ["),
             ("[c]\nprograms = [\n]\n", "[c] has ['programs']"),
         ):
             found = causes_failures(text, Path(td))

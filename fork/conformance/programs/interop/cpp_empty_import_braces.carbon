@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH an imported empty C++ class loses its size and alignment
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: conditions
-// KNOWN-FAIL: COMPILE-FAIL an `if` expression with an arm that calls a function returning a generic `T` is a semantics TODO
 // EXPECT-EXIT: 42
 //
 // An arm of an `if` expression calls a function that returns a value of a

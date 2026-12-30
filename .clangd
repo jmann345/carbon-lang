@@ -33,7 +33,7 @@ Diagnostics:
 
 ---
 
-# The installed C++ headers and the Earcut bridge are included by user
+# The installed C++ headers and the port headers are included by user
 # programs. No build rule compiles them, so clangd borrows another
 # file's, which parsed `carbon/expected.h` as C with no C++ standard library.
 # These flags override the borrowed command's language (`c++-header`, as clangd
@@ -42,7 +42,10 @@ Diagnostics:
 # `-stdlib` and `-nostdinc` flags so that a C++ standard library is found. Its
 # include paths and `-D` flags still apply.
 If:
-  PathMatch: [toolchain/install/include/.*, fork/ports/earcut/bridge\.h]
+  PathMatch:
+    - toolchain/install/include/.*
+    - fork/ports/earcut/bridge\.h
+    - fork/ports/inih/reader_storage\.h
 CompileFlags:
   Add: [-xc++-header, -std=c++17, -fno-exceptions]
   Remove: [-std=*, -stdlib=*, -nostdinc*]

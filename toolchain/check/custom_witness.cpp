@@ -500,8 +500,9 @@ static auto AppendChoiceParts(Context& context, SemIR::ClassType class_type,
 //       `Core.SubobjectDestroy`);
 //   -   Otherwise, `DestroyFormat::NoDestroy`, in the following cases:
 //       -   The class is abstract and non-partial; or
-//       -   the class is a C++ type; or
+//       -   the class is a C++ type and non-partial; or
 //       -   any of the class's subobjects cannot be destroyed;
+//   -   Otherwise, the destroy format of the class itself, if it is a C++ type;
 //   -   Otherwise, `DestroyFormat::NonTrivial`, if the class is a `choice` and
 //       `query_is_symbolic`;
 //   -   Otherwise, `DestroyFormat::Trivial`, if the class type's
@@ -526,9 +527,16 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
 
   auto class_info = context.classes().Get(class_type.class_id);
 
-  // `LookupCppImpl` handles C++ types.
+  // `LookupCppImpl` handles C++ types, but not qualified ones. A `partial` C++
+  // object is destroyed as one of the class itself.
   if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-    return DestroyFormat::NoDestroy;
+    if (!is_partial) {
+      return DestroyFormat::NoDestroy;
+    }
+    return witness_context.GetDestroyFormatForOneType(
+        context, loc_id,
+        context.types().GetTypeInstId(GetClassType(context, class_type.class_id,
+                                                   class_type.specific_id)));
   }
 
   if (class_info.is_choice) {

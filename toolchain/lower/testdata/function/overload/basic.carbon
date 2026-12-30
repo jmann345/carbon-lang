@@ -733,10 +733,10 @@ fn Use() -> i32 { return Gen(7 as i16); }
 // CHECK:STDOUT: !258 = !DILocation(line: 16, column: 26, scope: !254)
 // CHECK:STDOUT: !259 = !DILocation(line: 16, column: 19, scope: !254)
 // CHECK:STDOUT: !260 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !260, line: 32, type: !228, spFlags: DISPFlagDefinition, unit: !226, retainedNodes: !267)
+// CHECK:STDOUT: !261 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !260, line: 29, type: !228, spFlags: DISPFlagDefinition, unit: !226, retainedNodes: !267)
 // CHECK:STDOUT: !262 = !DILocalVariable(arg: 1, scope: !261, type: !9)
-// CHECK:STDOUT: !264 = !DILocation(line: 33, column: 5, scope: !261)
-// CHECK:STDOUT: !266 = !DILocation(line: 32, column: 1, scope: !261)
+// CHECK:STDOUT: !264 = !DILocation(line: 30, column: 5, scope: !261)
+// CHECK:STDOUT: !266 = !DILocation(line: 29, column: 1, scope: !261)
 // CHECK:STDOUT: !267 = !{!262}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---

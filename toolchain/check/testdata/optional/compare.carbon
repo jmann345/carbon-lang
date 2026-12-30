@@ -115,30 +115,28 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc5_29.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.2: %SubobjectDestroy.WithSelf.Op.type.2cb159.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.2), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.6ec: %SubobjectDestroy.type = facet_value %i32, (%custom_witness.d60edf.2) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.ac2: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.6ec) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.2: type = fn_type @DestroyImpl.WithSelf.Op.loc5_29.2 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.2: %DestroyImpl.WithSelf.Op.type.dc99b6.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.07e1bc.2: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.2), @DestroyImpl [concrete]
 // CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %facet_value.d4f: %facet_type.130 = facet_value %i32, (%custom_witness.d60edf.2, %DestroyImpl.impl_witness.ac2, %Copy.impl_witness.2b9) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.impl_witness.8f0: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.d4f) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.facet.956: %OptionalStorage.type = facet_value %i32, (%OptionalStorage.impl_witness.8f0) [concrete]
-// CHECK:STDOUT:   %Optional.bc7: type = class_type @Optional, @Optional(%OptionalStorage.facet.956) [concrete]
-// CHECK:STDOUT:   %pattern_type.d63: type = pattern_type %Optional.bc7 [concrete]
-// CHECK:STDOUT:   %a.param_patt.79e: %pattern_type.d63 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %a.patt.d76: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt.79e [concrete]
-// CHECK:STDOUT:   %b.param_patt.b76: %pattern_type.d63 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %b.patt.ff0: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt.b76 [concrete]
+// CHECK:STDOUT:   %facet_value.0dd: %facet_type.130 = facet_value %i32, (%custom_witness.d60edf.2, %custom_witness.07e1bc.2, %Copy.impl_witness.2b9) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.bb2: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.0dd) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.ada: %OptionalStorage.type = facet_value %i32, (%OptionalStorage.impl_witness.bb2) [concrete]
+// CHECK:STDOUT:   %Optional.a52: type = class_type @Optional, @Optional(%OptionalStorage.facet.ada) [concrete]
+// CHECK:STDOUT:   %pattern_type.acc: type = pattern_type %Optional.a52 [concrete]
+// CHECK:STDOUT:   %a.param_patt.022: %pattern_type.acc = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.569: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt.022 [concrete]
+// CHECK:STDOUT:   %b.param_patt.d37: %pattern_type.acc = value_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.a0d: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt.d37 [concrete]
 // CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt.5a1, bool [concrete]
 // CHECK:STDOUT:   %IsEq.type: type = fn_type @IsEq [concrete]
 // CHECK:STDOUT:   %IsEq: %IsEq.type = struct_value () [concrete]
 // CHECK:STDOUT:   %EqWith.type.f77: type = generic_interface_type @EqWith [concrete]
 // CHECK:STDOUT:   %EqWith.generic: %EqWith.type.f77 = struct_value () [concrete]
-// CHECK:STDOUT:   %EqWith.type.b04: type = facet_type <@EqWith, @EqWith(%Optional.bc7)> [concrete]
+// CHECK:STDOUT:   %EqWith.type.167: type = facet_type <@EqWith, @EqWith(%Optional.a52)> [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.type.185: type = fn_type @Int.as.EqWith.impl.NotEqual.1, @Int.as.EqWith.impl.da0(%N, %M) [symbolic]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.NotEqual.66d: %Int.as.EqWith.impl.NotEqual.type.185 = struct_value () [symbolic]
@@ -151,26 +149,26 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.af5: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%T.93e) [symbolic]
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.e28: %Optional.as.EqWith.impl.Equal.type.af5 = struct_value () [symbolic]
 // CHECK:STDOUT:   %EqWith.impl_witness.027: <witness> = impl_witness imports.%EqWith.impl_witness_table.6ce, @Int.as.EqWith.impl.da0(%int_32, %int_32) [concrete]
-// CHECK:STDOUT:   %facet_value.f3b: %facet_type.fa0 = facet_value %i32, (%OptionalStorage.impl_witness.8f0, %custom_witness.d60edf.2, %DestroyImpl.impl_witness.ac2, %EqWith.impl_witness.027) [concrete]
-// CHECK:STDOUT:   %EqWith.impl_witness.3ee: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.f3b) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.c50: %EqWith.type.b04 = facet_value %Optional.bc7, (%EqWith.impl_witness.3ee) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.f3c: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.bc7, %EqWith.facet.c50) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.0a6: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Optional.bc7, %EqWith.facet.c50) [concrete]
-// CHECK:STDOUT:   %.d7c: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.f3c, %EqWith.facet.c50 [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.0d9: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.f3b) [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.464: %Optional.as.EqWith.impl.Equal.type.0d9 = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.type.f1b: type = fn_type @Optional.as.EqWith.impl.NotEqual, @Optional.as.EqWith.impl(%facet_value.f3b) [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.682: %Optional.as.EqWith.impl.NotEqual.type.f1b = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.464, @Optional.as.EqWith.impl.Equal(%facet_value.f3b) [concrete]
+// CHECK:STDOUT:   %facet_value.765: %facet_type.fa0 = facet_value %i32, (%OptionalStorage.impl_witness.bb2, %custom_witness.d60edf.2, %custom_witness.07e1bc.2, %EqWith.impl_witness.027) [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.09c: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.765) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.97e: %EqWith.type.167 = facet_value %Optional.a52, (%EqWith.impl_witness.09c) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a10: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.a52, %EqWith.facet.97e) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.type.23e: type = fn_type @EqWith.WithSelf.NotEqual, @EqWith.WithSelf(%Optional.a52, %EqWith.facet.97e) [concrete]
+// CHECK:STDOUT:   %.8bd: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a10, %EqWith.facet.97e [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.94e: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.765) [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.ac9: %Optional.as.EqWith.impl.Equal.type.94e = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.type.84f: type = fn_type @Optional.as.EqWith.impl.NotEqual, @Optional.as.EqWith.impl(%facet_value.765) [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.1a2: %Optional.as.EqWith.impl.NotEqual.type.84f = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.ac9, @Optional.as.EqWith.impl.Equal(%facet_value.765) [concrete]
 // CHECK:STDOUT:   %IsNe.type: type = fn_type @IsNe [concrete]
 // CHECK:STDOUT:   %IsNe: %IsNe.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.745: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.0a6, %EqWith.facet.c50 [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.NotEqual.682, @Optional.as.EqWith.impl.NotEqual(%facet_value.f3b) [concrete]
+// CHECK:STDOUT:   %.3f8: type = fn_type_with_self_type %EqWith.WithSelf.NotEqual.type.23e, %EqWith.facet.97e [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.NotEqual.1a2, @Optional.as.EqWith.impl.NotEqual(%facet_value.765) [concrete]
 // CHECK:STDOUT:   %IsLt.type: type = fn_type @IsLt [concrete]
 // CHECK:STDOUT:   %IsLt: %IsLt.type = struct_value () [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.ad8: type = generic_interface_type @OrderedWith [concrete]
 // CHECK:STDOUT:   %OrderedWith.generic: %OrderedWith.type.ad8 = struct_value () [concrete]
-// CHECK:STDOUT:   %OrderedWith.type.bbe: type = facet_type <@OrderedWith, @OrderedWith(%Optional.bc7)> [concrete]
+// CHECK:STDOUT:   %OrderedWith.type.bc5: type = facet_type <@OrderedWith, @OrderedWith(%Optional.a52)> [concrete]
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.GreaterOrEquivalent.type.300: type = fn_type @Int.as.OrderedWith.impl.GreaterOrEquivalent.1, @Int.as.OrderedWith.impl.99e(%N, %M) [symbolic]
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.GreaterOrEquivalent.871: %Int.as.OrderedWith.impl.GreaterOrEquivalent.type.300 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.type.95a: type = fn_type @Int.as.OrderedWith.impl.Greater.1, @Int.as.OrderedWith.impl.99e(%N, %M) [symbolic]
@@ -190,35 +188,35 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.7b9: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%T.72a) [symbolic]
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.756: %Optional.as.OrderedWith.impl.Less.type.7b9 = struct_value () [symbolic]
 // CHECK:STDOUT:   %OrderedWith.impl_witness.03d: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.f47, @Int.as.OrderedWith.impl.99e(%int_32, %int_32) [concrete]
-// CHECK:STDOUT:   %facet_value.3ed: %facet_type.2ab = facet_value %i32, (%OptionalStorage.impl_witness.8f0, %custom_witness.d60edf.2, %DestroyImpl.impl_witness.ac2, %OrderedWith.impl_witness.03d) [concrete]
-// CHECK:STDOUT:   %OrderedWith.impl_witness.8a4: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.d9d, @Optional.as.OrderedWith.impl(%facet_value.3ed) [concrete]
-// CHECK:STDOUT:   %OrderedWith.facet.8ee: %OrderedWith.type.bbe = facet_value %Optional.bc7, (%OrderedWith.impl_witness.8a4) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.358: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Optional.bc7, %OrderedWith.facet.8ee) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.33d: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Optional.bc7, %OrderedWith.facet.8ee) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.867: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Optional.bc7, %OrderedWith.facet.8ee) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.34f: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Optional.bc7, %OrderedWith.facet.8ee) [concrete]
-// CHECK:STDOUT:   %.dcf9: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.358, %OrderedWith.facet.8ee [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.18b: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%facet_value.3ed) [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.414: %Optional.as.OrderedWith.impl.Less.type.18b = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.type.15a: type = fn_type @Optional.as.OrderedWith.impl.LessOrEquivalent, @Optional.as.OrderedWith.impl(%facet_value.3ed) [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.387: %Optional.as.OrderedWith.impl.LessOrEquivalent.type.15a = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.type.c72: type = fn_type @Optional.as.OrderedWith.impl.Greater, @Optional.as.OrderedWith.impl(%facet_value.3ed) [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.fdb: %Optional.as.OrderedWith.impl.Greater.type.c72 = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.type.0e9: type = fn_type @Optional.as.OrderedWith.impl.GreaterOrEquivalent, @Optional.as.OrderedWith.impl(%facet_value.3ed) [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.df6: %Optional.as.OrderedWith.impl.GreaterOrEquivalent.type.0e9 = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Less.414, @Optional.as.OrderedWith.impl.Less(%facet_value.3ed) [concrete]
+// CHECK:STDOUT:   %facet_value.752: %facet_type.2ab = facet_value %i32, (%OptionalStorage.impl_witness.bb2, %custom_witness.d60edf.2, %custom_witness.07e1bc.2, %OrderedWith.impl_witness.03d) [concrete]
+// CHECK:STDOUT:   %OrderedWith.impl_witness.b71: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.d9d, @Optional.as.OrderedWith.impl(%facet_value.752) [concrete]
+// CHECK:STDOUT:   %OrderedWith.facet.99b: %OrderedWith.type.bc5 = facet_value %Optional.a52, (%OrderedWith.impl_witness.b71) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.950: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Optional.a52, %OrderedWith.facet.99b) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.type.75a: type = fn_type @OrderedWith.WithSelf.LessOrEquivalent, @OrderedWith.WithSelf(%Optional.a52, %OrderedWith.facet.99b) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.type.90d: type = fn_type @OrderedWith.WithSelf.Greater, @OrderedWith.WithSelf(%Optional.a52, %OrderedWith.facet.99b) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.type.71a: type = fn_type @OrderedWith.WithSelf.GreaterOrEquivalent, @OrderedWith.WithSelf(%Optional.a52, %OrderedWith.facet.99b) [concrete]
+// CHECK:STDOUT:   %.cad: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.950, %OrderedWith.facet.99b [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.4d3: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%facet_value.752) [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.ba8: %Optional.as.OrderedWith.impl.Less.type.4d3 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.type.35a: type = fn_type @Optional.as.OrderedWith.impl.LessOrEquivalent, @Optional.as.OrderedWith.impl(%facet_value.752) [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.818: %Optional.as.OrderedWith.impl.LessOrEquivalent.type.35a = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.type.43f: type = fn_type @Optional.as.OrderedWith.impl.Greater, @Optional.as.OrderedWith.impl(%facet_value.752) [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.19c: %Optional.as.OrderedWith.impl.Greater.type.43f = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.type.73c: type = fn_type @Optional.as.OrderedWith.impl.GreaterOrEquivalent, @Optional.as.OrderedWith.impl(%facet_value.752) [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.e21: %Optional.as.OrderedWith.impl.GreaterOrEquivalent.type.73c = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Less.ba8, @Optional.as.OrderedWith.impl.Less(%facet_value.752) [concrete]
 // CHECK:STDOUT:   %IsLe.type: type = fn_type @IsLe [concrete]
 // CHECK:STDOUT:   %IsLe: %IsLe.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.99f: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.33d, %OrderedWith.facet.8ee [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.LessOrEquivalent.387, @Optional.as.OrderedWith.impl.LessOrEquivalent(%facet_value.3ed) [concrete]
+// CHECK:STDOUT:   %.679: type = fn_type_with_self_type %OrderedWith.WithSelf.LessOrEquivalent.type.75a, %OrderedWith.facet.99b [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.LessOrEquivalent.818, @Optional.as.OrderedWith.impl.LessOrEquivalent(%facet_value.752) [concrete]
 // CHECK:STDOUT:   %IsGt.type: type = fn_type @IsGt [concrete]
 // CHECK:STDOUT:   %IsGt: %IsGt.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.c62: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.867, %OrderedWith.facet.8ee [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Greater.fdb, @Optional.as.OrderedWith.impl.Greater(%facet_value.3ed) [concrete]
+// CHECK:STDOUT:   %.651: type = fn_type_with_self_type %OrderedWith.WithSelf.Greater.type.90d, %OrderedWith.facet.99b [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Greater.19c, @Optional.as.OrderedWith.impl.Greater(%facet_value.752) [concrete]
 // CHECK:STDOUT:   %IsGe.type: type = fn_type @IsGe [concrete]
 // CHECK:STDOUT:   %IsGe: %IsGe.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.8a0: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.34f, %OrderedWith.facet.8ee [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.GreaterOrEquivalent.df6, @Optional.as.OrderedWith.impl.GreaterOrEquivalent(%facet_value.3ed) [concrete]
+// CHECK:STDOUT:   %.9db: type = fn_type_with_self_type %OrderedWith.WithSelf.GreaterOrEquivalent.type.71a, %OrderedWith.facet.99b [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.GreaterOrEquivalent.e21, @Optional.as.OrderedWith.impl.GreaterOrEquivalent(%facet_value.752) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -244,8 +242,6 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/types/int, Int, loaded [concrete = constants.%Int.generic]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.240 = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.240), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
@@ -271,200 +267,200 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %IsEq.decl: %IsEq.type = fn_decl @IsEq [concrete = constants.%IsEq] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc5_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc5_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc5_58.2: Core.Form = init_form %.loc5_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc5_29.1: type = splice_block %Optional.loc5_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc5_29.1: type = splice_block %Optional.loc5_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc5_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc5_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc5_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc5_29: %OptionalStorage.type = facet_value %i32.loc5_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc5_29.2: %OptionalStorage.type = converted %i32.loc5_26, %OptionalStorage.facet.loc5_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc5_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc5_29: %OptionalStorage.type = facet_value %i32.loc5_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc5_29.2: %OptionalStorage.type = converted %i32.loc5_26, %OptionalStorage.facet.loc5_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc5_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc5_52.1: type = splice_block %Optional.loc5_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc5_52.1: type = splice_block %Optional.loc5_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc5_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc5_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc5_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc5_52: %OptionalStorage.type = facet_value %i32.loc5_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc5_52.2: %OptionalStorage.type = converted %i32.loc5_49, %OptionalStorage.facet.loc5_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc5_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc5_52: %OptionalStorage.type = facet_value %i32.loc5_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc5_52.2: %OptionalStorage.type = converted %i32.loc5_49, %OptionalStorage.facet.loc5_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc5_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IsNe.decl: %IsNe.type = fn_decl @IsNe [concrete = constants.%IsNe] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc6_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc6_58.2: Core.Form = init_form %.loc6_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc6_29.1: type = splice_block %Optional.loc6_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc6_29.1: type = splice_block %Optional.loc6_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc6_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc6_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc6_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc6_29: %OptionalStorage.type = facet_value %i32.loc6_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc6_29.2: %OptionalStorage.type = converted %i32.loc6_26, %OptionalStorage.facet.loc6_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc6_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc6_29: %OptionalStorage.type = facet_value %i32.loc6_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc6_29.2: %OptionalStorage.type = converted %i32.loc6_26, %OptionalStorage.facet.loc6_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc6_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc6_52.1: type = splice_block %Optional.loc6_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc6_52.1: type = splice_block %Optional.loc6_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc6_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc6_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc6_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc6_52: %OptionalStorage.type = facet_value %i32.loc6_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc6_52.2: %OptionalStorage.type = converted %i32.loc6_49, %OptionalStorage.facet.loc6_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc6_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc6_52: %OptionalStorage.type = facet_value %i32.loc6_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc6_52.2: %OptionalStorage.type = converted %i32.loc6_49, %OptionalStorage.facet.loc6_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc6_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IsLt.decl: %IsLt.type = fn_decl @IsLt [concrete = constants.%IsLt] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc7_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc7_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc7_58.2: Core.Form = init_form %.loc7_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc7_29.1: type = splice_block %Optional.loc7_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc7_29.1: type = splice_block %Optional.loc7_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc7_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc7_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc7_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc7_29: %OptionalStorage.type = facet_value %i32.loc7_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc7_29.2: %OptionalStorage.type = converted %i32.loc7_26, %OptionalStorage.facet.loc7_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc7_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc7_29: %OptionalStorage.type = facet_value %i32.loc7_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc7_29.2: %OptionalStorage.type = converted %i32.loc7_26, %OptionalStorage.facet.loc7_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc7_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc7_52.1: type = splice_block %Optional.loc7_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc7_52.1: type = splice_block %Optional.loc7_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc7_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc7_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc7_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc7_52: %OptionalStorage.type = facet_value %i32.loc7_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc7_52.2: %OptionalStorage.type = converted %i32.loc7_49, %OptionalStorage.facet.loc7_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc7_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc7_52: %OptionalStorage.type = facet_value %i32.loc7_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc7_52.2: %OptionalStorage.type = converted %i32.loc7_49, %OptionalStorage.facet.loc7_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc7_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IsLe.decl: %IsLe.type = fn_decl @IsLe [concrete = constants.%IsLe] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc8_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc8_58.2: Core.Form = init_form %.loc8_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc8_29.1: type = splice_block %Optional.loc8_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc8_29.1: type = splice_block %Optional.loc8_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc8_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc8_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc8_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc8_29: %OptionalStorage.type = facet_value %i32.loc8_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc8_29.2: %OptionalStorage.type = converted %i32.loc8_26, %OptionalStorage.facet.loc8_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc8_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc8_29: %OptionalStorage.type = facet_value %i32.loc8_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc8_29.2: %OptionalStorage.type = converted %i32.loc8_26, %OptionalStorage.facet.loc8_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc8_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc8_52.1: type = splice_block %Optional.loc8_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc8_52.1: type = splice_block %Optional.loc8_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc8_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc8_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc8_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc8_52: %OptionalStorage.type = facet_value %i32.loc8_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc8_52.2: %OptionalStorage.type = converted %i32.loc8_49, %OptionalStorage.facet.loc8_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc8_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc8_52: %OptionalStorage.type = facet_value %i32.loc8_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc8_52.2: %OptionalStorage.type = converted %i32.loc8_49, %OptionalStorage.facet.loc8_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc8_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IsGt.decl: %IsGt.type = fn_decl @IsGt [concrete = constants.%IsGt] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc9_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc9_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc9_58.2: Core.Form = init_form %.loc9_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc9_29.1: type = splice_block %Optional.loc9_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc9_29.1: type = splice_block %Optional.loc9_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc9_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc9_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc9_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc9_29: %OptionalStorage.type = facet_value %i32.loc9_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc9_29.2: %OptionalStorage.type = converted %i32.loc9_26, %OptionalStorage.facet.loc9_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc9_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc9_29: %OptionalStorage.type = facet_value %i32.loc9_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc9_29.2: %OptionalStorage.type = converted %i32.loc9_26, %OptionalStorage.facet.loc9_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc9_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc9_52.1: type = splice_block %Optional.loc9_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc9_52.1: type = splice_block %Optional.loc9_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc9_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc9_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc9_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc9_52: %OptionalStorage.type = facet_value %i32.loc9_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc9_52.2: %OptionalStorage.type = converted %i32.loc9_49, %OptionalStorage.facet.loc9_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc9_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc9_52: %OptionalStorage.type = facet_value %i32.loc9_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc9_52.2: %OptionalStorage.type = converted %i32.loc9_49, %OptionalStorage.facet.loc9_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc9_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %IsGe.decl: %IsGe.type = fn_decl @IsGe [concrete = constants.%IsGe] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%a.param_patt.79e]
-// CHECK:STDOUT:     %a.patt: %pattern_type.d63 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.d76]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.d63 = value_param_pattern [concrete = constants.%b.param_patt.b76]
-// CHECK:STDOUT:     %b.patt: %pattern_type.d63 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.ff0]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%a.param_patt.022]
+// CHECK:STDOUT:     %a.patt: %pattern_type.acc = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.569]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.acc = value_param_pattern [concrete = constants.%b.param_patt.d37]
+// CHECK:STDOUT:     %b.patt: %pattern_type.acc = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.a0d]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc10_58.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc10_58.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc10_58.2: Core.Form = init_form %.loc10_58.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.bc7 = value_param call_param0
-// CHECK:STDOUT:     %.loc10_29.1: type = splice_block %Optional.loc10_29 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a.param: %Optional.a52 = value_param call_param0
+// CHECK:STDOUT:     %.loc10_29.1: type = splice_block %Optional.loc10_29 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc10_12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc10_16: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc10_26: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc10_29: %OptionalStorage.type = facet_value %i32.loc10_26, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc10_29.2: %OptionalStorage.type = converted %i32.loc10_26, %OptionalStorage.facet.loc10_29 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc10_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc10_29: %OptionalStorage.type = facet_value %i32.loc10_26, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc10_29.2: %OptionalStorage.type = converted %i32.loc10_26, %OptionalStorage.facet.loc10_29 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc10_29: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.bc7 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.bc7 = value_param call_param1
-// CHECK:STDOUT:     %.loc10_52.1: type = splice_block %Optional.loc10_52 [concrete = constants.%Optional.bc7] {
+// CHECK:STDOUT:     %a: %Optional.a52 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.a52 = value_param call_param1
+// CHECK:STDOUT:     %.loc10_52.1: type = splice_block %Optional.loc10_52 [concrete = constants.%Optional.a52] {
 // CHECK:STDOUT:       %Core.ref.loc10_35: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc10_39: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i32.loc10_49: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc10_52: %OptionalStorage.type = facet_value %i32.loc10_49, (constants.%OptionalStorage.impl_witness.8f0) [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %.loc10_52.2: %OptionalStorage.type = converted %i32.loc10_49, %OptionalStorage.facet.loc10_52 [concrete = constants.%OptionalStorage.facet.956]
-// CHECK:STDOUT:       %Optional.loc10_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.956) [concrete = constants.%Optional.bc7]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc10_52: %OptionalStorage.type = facet_value %i32.loc10_49, (constants.%OptionalStorage.impl_witness.bb2) [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %.loc10_52.2: %OptionalStorage.type = converted %i32.loc10_49, %OptionalStorage.facet.loc10_52 [concrete = constants.%OptionalStorage.facet.ada]
+// CHECK:STDOUT:       %Optional.loc10_52: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.ada) [concrete = constants.%Optional.a52]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.bc7 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.a52 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -472,75 +468,79 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_29.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc5_29.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc5_29.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsEq(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc5_29.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @IsEq(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.d7c = impl_witness_access constants.%EqWith.impl_witness.3ee, element0 [concrete = constants.%Optional.as.EqWith.impl.Equal.464]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem0: %.8bd = impl_witness_access constants.%EqWith.impl_witness.09c, element0 [concrete = constants.%Optional.as.EqWith.impl.Equal.ac9]
 // CHECK:STDOUT:   %bound_method.loc5_74.1: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.EqWith.impl.Equal(constants.%facet_value.f3b) [concrete = constants.%Optional.as.EqWith.impl.Equal.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.EqWith.impl.Equal(constants.%facet_value.765) [concrete = constants.%Optional.as.EqWith.impl.Equal.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc5_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc5_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.EqWith.impl.Equal.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsNe(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @IsNe(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1: %.745 = impl_witness_access constants.%EqWith.impl_witness.3ee, element1 [concrete = constants.%Optional.as.EqWith.impl.NotEqual.682]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem1: %.3f8 = impl_witness_access constants.%EqWith.impl_witness.09c, element1 [concrete = constants.%Optional.as.EqWith.impl.NotEqual.1a2]
 // CHECK:STDOUT:   %bound_method.loc6_74.1: <bound method> = bound_method %a.ref, %impl.elem1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Optional.as.EqWith.impl.NotEqual(constants.%facet_value.f3b) [concrete = constants.%Optional.as.EqWith.impl.NotEqual.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Optional.as.EqWith.impl.NotEqual(constants.%facet_value.765) [concrete = constants.%Optional.as.EqWith.impl.NotEqual.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.NotEqual.call: init bool = call %bound_method.loc6_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.EqWith.impl.NotEqual.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsLt(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @IsLt(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.dcf9 = impl_witness_access constants.%OrderedWith.impl_witness.8a4, element0 [concrete = constants.%Optional.as.OrderedWith.impl.Less.414]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem0: %.cad = impl_witness_access constants.%OrderedWith.impl_witness.b71, element0 [concrete = constants.%Optional.as.OrderedWith.impl.Less.ba8]
 // CHECK:STDOUT:   %bound_method.loc7_74.1: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.OrderedWith.impl.Less(constants.%facet_value.3ed) [concrete = constants.%Optional.as.OrderedWith.impl.Less.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.OrderedWith.impl.Less(constants.%facet_value.752) [concrete = constants.%Optional.as.OrderedWith.impl.Less.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc7_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.call: init bool = call %bound_method.loc7_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.OrderedWith.impl.Less.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsLe(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @IsLe(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1: %.99f = impl_witness_access constants.%OrderedWith.impl_witness.8a4, element1 [concrete = constants.%Optional.as.OrderedWith.impl.LessOrEquivalent.387]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem1: %.679 = impl_witness_access constants.%OrderedWith.impl_witness.b71, element1 [concrete = constants.%Optional.as.OrderedWith.impl.LessOrEquivalent.818]
 // CHECK:STDOUT:   %bound_method.loc8_74.1: <bound method> = bound_method %a.ref, %impl.elem1
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Optional.as.OrderedWith.impl.LessOrEquivalent(constants.%facet_value.3ed) [concrete = constants.%Optional.as.OrderedWith.impl.LessOrEquivalent.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @Optional.as.OrderedWith.impl.LessOrEquivalent(constants.%facet_value.752) [concrete = constants.%Optional.as.OrderedWith.impl.LessOrEquivalent.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.LessOrEquivalent.call: init bool = call %bound_method.loc8_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.OrderedWith.impl.LessOrEquivalent.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsGt(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @IsGt(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem2: %.c62 = impl_witness_access constants.%OrderedWith.impl_witness.8a4, element2 [concrete = constants.%Optional.as.OrderedWith.impl.Greater.fdb]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem2: %.651 = impl_witness_access constants.%OrderedWith.impl_witness.b71, element2 [concrete = constants.%Optional.as.OrderedWith.impl.Greater.19c]
 // CHECK:STDOUT:   %bound_method.loc9_74.1: <bound method> = bound_method %a.ref, %impl.elem2
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem2, @Optional.as.OrderedWith.impl.Greater(constants.%facet_value.3ed) [concrete = constants.%Optional.as.OrderedWith.impl.Greater.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem2, @Optional.as.OrderedWith.impl.Greater(constants.%facet_value.752) [concrete = constants.%Optional.as.OrderedWith.impl.Greater.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc9_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Greater.call: init bool = call %bound_method.loc9_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.OrderedWith.impl.Greater.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @IsGe(%a.param: %Optional.bc7, %b.param: %Optional.bc7) -> out %return.param: bool {
+// CHECK:STDOUT: fn @IsGe(%a.param: %Optional.a52, %b.param: %Optional.a52) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.bc7 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.bc7 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem3: %.8a0 = impl_witness_access constants.%OrderedWith.impl_witness.8a4, element3 [concrete = constants.%Optional.as.OrderedWith.impl.GreaterOrEquivalent.df6]
+// CHECK:STDOUT:   %a.ref: %Optional.a52 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.a52 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem3: %.9db = impl_witness_access constants.%OrderedWith.impl_witness.b71, element3 [concrete = constants.%Optional.as.OrderedWith.impl.GreaterOrEquivalent.e21]
 // CHECK:STDOUT:   %bound_method.loc10_74.1: <bound method> = bound_method %a.ref, %impl.elem3
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem3, @Optional.as.OrderedWith.impl.GreaterOrEquivalent(constants.%facet_value.3ed) [concrete = constants.%Optional.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem3, @Optional.as.OrderedWith.impl.GreaterOrEquivalent(constants.%facet_value.752) [concrete = constants.%Optional.as.OrderedWith.impl.GreaterOrEquivalent.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_74.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.GreaterOrEquivalent.call: init bool = call %bound_method.loc10_74.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.OrderedWith.impl.GreaterOrEquivalent.call
@@ -597,11 +597,8 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Destroy.facet.667: %Destroy.type = facet_value %DefaultOptionalStorage.6f0, (%DestroyImpl.lookup_impl_witness.103, %SubobjectDestroy.lookup_impl_witness.c3c) [symbolic]
 // CHECK:STDOUT:   %T.as_type.ddf: type = facet_access_type %T.dbe [symbolic]
 // CHECK:STDOUT:   %OptionalStorage.lookup_impl_witness.147: <witness> = lookup_impl_witness %T.dbe, @OptionalStorage [symbolic]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.251: <witness> = lookup_impl_witness %T.dbe, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.fab: <witness> = lookup_impl_witness %T.dbe, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.251: <witness> = lookup_impl_witness %T.dbe, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %OptionalStorage.facet.4e7: %OptionalStorage.type = facet_value %T.as_type.ddf, (%OptionalStorage.lookup_impl_witness.147) [symbolic]
 // CHECK:STDOUT:   %Optional.c84: type = class_type @Optional, @Optional(%OptionalStorage.facet.4e7) [symbolic]
 // CHECK:STDOUT:   %pattern_type.a034: type = pattern_type %Optional.c84 [symbolic]
@@ -640,39 +637,40 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc10_32.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.3: %SubobjectDestroy.WithSelf.Op.type.2cb159.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.0d5: %SubobjectDestroy.type = facet_value %i64, (%custom_witness.d60edf.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.074: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.0d5) [concrete]
-// CHECK:STDOUT:   %facet_value.584: %facet_type.130 = facet_value %i64, (%Copy.impl_witness.705, %DestroyImpl.impl_witness.074, %custom_witness.d60edf.3) [concrete]
-// CHECK:STDOUT:   %DefaultOptionalStorage.5e4: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.584) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.impl_witness.641: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.584) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.facet.6dc: %OptionalStorage.type = facet_value %i64, (%OptionalStorage.impl_witness.641) [concrete]
-// CHECK:STDOUT:   %Optional.17b: type = class_type @Optional, @Optional(%OptionalStorage.facet.6dc) [concrete]
-// CHECK:STDOUT:   %pattern_type.9f5: type = pattern_type %Optional.17b [concrete]
-// CHECK:STDOUT:   %a.param_patt.368: %pattern_type.9f5 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %a.patt.10b: %pattern_type.9f5 = wrapper_binding_pattern a, %a.param_patt.368 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.3: type = fn_type @DestroyImpl.WithSelf.Op.loc10_32.2 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.3: %DestroyImpl.WithSelf.Op.type.dc99b6.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.07e1bc.3: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.3), @DestroyImpl [concrete]
+// CHECK:STDOUT:   %facet_value.f4d: %facet_type.130 = facet_value %i64, (%Copy.impl_witness.705, %custom_witness.07e1bc.3, %custom_witness.d60edf.3) [concrete]
+// CHECK:STDOUT:   %DefaultOptionalStorage.a23: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.f4d) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.25b: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.f4d) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.22a: %OptionalStorage.type = facet_value %i64, (%OptionalStorage.impl_witness.25b) [concrete]
+// CHECK:STDOUT:   %Optional.25c: type = class_type @Optional, @Optional(%OptionalStorage.facet.22a) [concrete]
+// CHECK:STDOUT:   %pattern_type.5b5: type = pattern_type %Optional.25c [concrete]
+// CHECK:STDOUT:   %a.param_patt.852: %pattern_type.5b5 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.354: %pattern_type.5b5 = wrapper_binding_pattern a, %a.param_patt.852 [concrete]
 // CHECK:STDOUT:   %UseSame.type: type = fn_type @UseSame [concrete]
 // CHECK:STDOUT:   %UseSame: %UseSame.type = struct_value () [concrete]
-// CHECK:STDOUT:   %complete_type.27c: <witness> = complete_type_witness %DefaultOptionalStorage.5e4 [concrete]
+// CHECK:STDOUT:   %complete_type.a85: <witness> = complete_type_witness %DefaultOptionalStorage.a23 [concrete]
 // CHECK:STDOUT:   %M: Core.IntLiteral = symbolic_binding M, 1 [symbolic]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.type.777: type = fn_type @Int.as.EqWith.impl.Equal.1, @Int.as.EqWith.impl.da0(%N, %M) [symbolic]
 // CHECK:STDOUT:   %Int.as.EqWith.impl.Equal.7d0: %Int.as.EqWith.impl.Equal.type.777 = struct_value () [symbolic]
 // CHECK:STDOUT:   %EqWith.impl_witness.f10: <witness> = impl_witness imports.%EqWith.impl_witness_table.6ce, @Int.as.EqWith.impl.da0(%int_64, %int_64) [concrete]
-// CHECK:STDOUT:   %facet_value.da7: %facet_type.3ac = facet_value %i64, (%EqWith.impl_witness.f10, %Copy.impl_witness.705, %DestroyImpl.impl_witness.074, %custom_witness.d60edf.3) [concrete]
-// CHECK:STDOUT:   %b.param_patt.430: %pattern_type.9f5 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %b.patt.e2d: %pattern_type.9f5 = wrapper_binding_pattern b, %b.param_patt.430 [concrete]
-// CHECK:STDOUT:   %Same.specific_fn: <specific function> = specific_function %Same, @Same(%facet_value.da7) [concrete]
-// CHECK:STDOUT:   %EqWith.type.a51: type = facet_type <@EqWith, @EqWith(%Optional.17b)> [concrete]
-// CHECK:STDOUT:   %EqWith.assoc_type.be4: type = assoc_entity_type @EqWith, @EqWith(%Optional.17b) [concrete]
-// CHECK:STDOUT:   %assoc0.970: %EqWith.assoc_type.be4 = assoc_entity element0, imports.%Core.Equal.52a [concrete]
-// CHECK:STDOUT:   %complete_type.6ef: <witness> = complete_type_witness %EqWith.type.a51 [concrete]
-// CHECK:STDOUT:   %facet_value.ec9: %facet_type.585 = facet_value %i64, (%EqWith.impl_witness.f10, %DestroyImpl.impl_witness.074, %custom_witness.d60edf.3, %OptionalStorage.impl_witness.641) [concrete]
-// CHECK:STDOUT:   %EqWith.impl_witness.295: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.ec9) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.2b6: %EqWith.type.a51 = facet_value %Optional.17b, (%EqWith.impl_witness.295) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.228: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.17b, %EqWith.facet.2b6) [concrete]
-// CHECK:STDOUT:   %.28d: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.228, %EqWith.facet.2b6 [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.5ef: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.ec9) [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.d76: %Optional.as.EqWith.impl.Equal.type.5ef = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn.aee: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.d76, @Optional.as.EqWith.impl.Equal(%facet_value.ec9) [concrete]
+// CHECK:STDOUT:   %facet_value.c91: %facet_type.3ac = facet_value %i64, (%EqWith.impl_witness.f10, %Copy.impl_witness.705, %custom_witness.07e1bc.3, %custom_witness.d60edf.3) [concrete]
+// CHECK:STDOUT:   %b.param_patt.c83: %pattern_type.5b5 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.b7a: %pattern_type.5b5 = wrapper_binding_pattern b, %b.param_patt.c83 [concrete]
+// CHECK:STDOUT:   %Same.specific_fn: <specific function> = specific_function %Same, @Same(%facet_value.c91) [concrete]
+// CHECK:STDOUT:   %EqWith.type.91c: type = facet_type <@EqWith, @EqWith(%Optional.25c)> [concrete]
+// CHECK:STDOUT:   %EqWith.assoc_type.25a: type = assoc_entity_type @EqWith, @EqWith(%Optional.25c) [concrete]
+// CHECK:STDOUT:   %assoc0.4fb: %EqWith.assoc_type.25a = assoc_entity element0, imports.%Core.Equal.52a [concrete]
+// CHECK:STDOUT:   %complete_type.2da: <witness> = complete_type_witness %EqWith.type.91c [concrete]
+// CHECK:STDOUT:   %facet_value.a15: %facet_type.585 = facet_value %i64, (%EqWith.impl_witness.f10, %custom_witness.07e1bc.3, %custom_witness.d60edf.3, %OptionalStorage.impl_witness.25b) [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.e06: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.a15) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.02c: %EqWith.type.91c = facet_value %Optional.25c, (%EqWith.impl_witness.e06) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.0e8: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.25c, %EqWith.facet.02c) [concrete]
+// CHECK:STDOUT:   %.513: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.0e8, %EqWith.facet.02c [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.2e7: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.a15) [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.679: %Optional.as.EqWith.impl.Equal.type.2e7 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn.501: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.679, @Optional.as.EqWith.impl.Equal(%facet_value.a15) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -707,8 +705,6 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Core.import_ref.a8a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.1cf = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %OptionalStorage.impl_witness_table.f67 = impl_witness_table (%Core.import_ref.d9a, %Core.import_ref.75e, %Core.import_ref.37f, %Core.import_ref.f49, %Core.import_ref.a8a, %Core.import_ref.1cf), @T.as_type.as.OptionalStorage.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.Bool: type = import_ref Core//prelude/types/bool, Bool, loaded [concrete = bool]
@@ -782,23 +778,23 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %UseSame.decl: %UseSame.type = fn_decl @UseSame [concrete = constants.%UseSame] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.9f5 = value_param_pattern [concrete = constants.%a.param_patt.368]
-// CHECK:STDOUT:     %a.patt: %pattern_type.9f5 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.10b]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.5b5 = value_param_pattern [concrete = constants.%a.param_patt.852]
+// CHECK:STDOUT:     %a.patt: %pattern_type.5b5 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.354]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc10_38.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc10_38.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc10_38.2: Core.Form = init_form %.loc10_38.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.17b = value_param call_param0
-// CHECK:STDOUT:     %.loc10_32.1: type = splice_block %Optional [concrete = constants.%Optional.17b] {
+// CHECK:STDOUT:     %a.param: %Optional.25c = value_param call_param0
+// CHECK:STDOUT:     %.loc10_32.1: type = splice_block %Optional [concrete = constants.%Optional.25c] {
 // CHECK:STDOUT:       %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
-// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value %i64, (constants.%OptionalStorage.impl_witness.641) [concrete = constants.%OptionalStorage.facet.6dc]
-// CHECK:STDOUT:       %.loc10_32.2: %OptionalStorage.type = converted %i64, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.6dc]
-// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.6dc) [concrete = constants.%Optional.17b]
+// CHECK:STDOUT:       %OptionalStorage.facet: %OptionalStorage.type = facet_value %i64, (constants.%OptionalStorage.impl_witness.25b) [concrete = constants.%OptionalStorage.facet.22a]
+// CHECK:STDOUT:       %.loc10_32.2: %OptionalStorage.type = converted %i64, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.22a]
+// CHECK:STDOUT:       %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.22a) [concrete = constants.%Optional.25c]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.17b = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %a: %Optional.25c = wrapper_binding a, %a.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param1
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -853,22 +849,26 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_32.1(%self.param: ref %i64.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10_32.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10_32.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @UseSame(%a.param: %Optional.17b) -> out %return.param: bool {
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10_32.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @UseSame(%a.param: %Optional.25c) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Same.ref: %Same.type = name_ref Same, file.%Same.decl [concrete = constants.%Same]
-// CHECK:STDOUT:   %a.ref.loc10_57: %Optional.17b = name_ref a, %a
-// CHECK:STDOUT:   %a.ref.loc10_60: %Optional.17b = name_ref a, %a
-// CHECK:STDOUT:   %facet_value.loc10_61.1: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%DestroyImpl.impl_witness.074, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %.loc10_61.1: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.1 [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %facet_value.loc10_61.2: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%DestroyImpl.impl_witness.074, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %.loc10_61.2: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.2 [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %facet_value.loc10_61.3: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%DestroyImpl.impl_witness.074, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %.loc10_61.3: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.3 [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %facet_value.loc10_61.4: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%DestroyImpl.impl_witness.074, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %.loc10_61.4: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.4 [concrete = constants.%facet_value.da7]
-// CHECK:STDOUT:   %Same.specific_fn: <specific function> = specific_function %Same.ref, @Same(constants.%facet_value.da7) [concrete = constants.%Same.specific_fn]
+// CHECK:STDOUT:   %a.ref.loc10_57: %Optional.25c = name_ref a, %a
+// CHECK:STDOUT:   %a.ref.loc10_60: %Optional.25c = name_ref a, %a
+// CHECK:STDOUT:   %facet_value.loc10_61.1: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%custom_witness.07e1bc.3, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %.loc10_61.1: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.1 [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %facet_value.loc10_61.2: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%custom_witness.07e1bc.3, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %.loc10_61.2: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.2 [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %facet_value.loc10_61.3: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%custom_witness.07e1bc.3, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %.loc10_61.3: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.3 [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %facet_value.loc10_61.4: %facet_type.3ac = facet_value constants.%i64, (constants.%EqWith.impl_witness.f10, constants.%Copy.impl_witness.705, constants.%custom_witness.07e1bc.3, constants.%custom_witness.d60edf.3) [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %.loc10_61.4: %facet_type.3ac = converted constants.%i64, %facet_value.loc10_61.4 [concrete = constants.%facet_value.c91]
+// CHECK:STDOUT:   %Same.specific_fn: <specific function> = specific_function %Same.ref, @Same(constants.%facet_value.c91) [concrete = constants.%Same.specific_fn]
 // CHECK:STDOUT:   %Same.call: init bool = call %Same.specific_fn(%a.ref.loc10_57, %a.ref.loc10_60)
 // CHECK:STDOUT:   return %Same.call
 // CHECK:STDOUT: }
@@ -887,36 +887,36 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %b.patt.loc6_49.2 => constants.%b.patt.acb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Same(constants.%facet_value.da7) {
+// CHECK:STDOUT: specific @Same(constants.%facet_value.c91) {
 // CHECK:STDOUT:   %T.patt.loc5_10.2 => constants.%T.patt.bf3
-// CHECK:STDOUT:   %T.loc5_10.1 => constants.%facet_value.da7
+// CHECK:STDOUT:   %T.loc5_10.1 => constants.%facet_value.c91
 // CHECK:STDOUT:   %T.as_type.loc5_66.1 => constants.%i64
-// CHECK:STDOUT:   %OptionalStorage.lookup_impl_witness => constants.%OptionalStorage.impl_witness.641
-// CHECK:STDOUT:   %OptionalStorage.facet.loc5_66.1 => constants.%OptionalStorage.facet.6dc
-// CHECK:STDOUT:   %Optional.loc5_66.1 => constants.%Optional.17b
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9f5
-// CHECK:STDOUT:   %a.param_patt.loc5_49.2 => constants.%a.param_patt.368
-// CHECK:STDOUT:   %a.patt.loc5_49.2 => constants.%a.patt.10b
-// CHECK:STDOUT:   %b.param_patt.loc6_49.2 => constants.%b.param_patt.430
-// CHECK:STDOUT:   %b.patt.loc6_49.2 => constants.%b.patt.e2d
+// CHECK:STDOUT:   %OptionalStorage.lookup_impl_witness => constants.%OptionalStorage.impl_witness.25b
+// CHECK:STDOUT:   %OptionalStorage.facet.loc5_66.1 => constants.%OptionalStorage.facet.22a
+// CHECK:STDOUT:   %Optional.loc5_66.1 => constants.%Optional.25c
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5b5
+// CHECK:STDOUT:   %a.param_patt.loc5_49.2 => constants.%a.param_patt.852
+// CHECK:STDOUT:   %a.patt.loc5_49.2 => constants.%a.patt.354
+// CHECK:STDOUT:   %b.param_patt.loc6_49.2 => constants.%b.param_patt.c83
+// CHECK:STDOUT:   %b.patt.loc6_49.2 => constants.%b.patt.b7a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc5 => constants.%complete_type.27c
-// CHECK:STDOUT:   %EqWith.type.loc7_12.2 => constants.%EqWith.type.a51
-// CHECK:STDOUT:   %require_complete.loc7 => constants.%complete_type.6ef
-// CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.be4
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.970
+// CHECK:STDOUT:   %require_complete.loc5 => constants.%complete_type.a85
+// CHECK:STDOUT:   %EqWith.type.loc7_12.2 => constants.%EqWith.type.91c
+// CHECK:STDOUT:   %require_complete.loc7 => constants.%complete_type.2da
+// CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.25a
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4fb
 // CHECK:STDOUT:   %EqWith.lookup_impl_witness => constants.%EqWith.impl_witness.f10
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%DestroyImpl.impl_witness.074
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness => constants.%custom_witness.07e1bc.3
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness => constants.%custom_witness.d60edf.3
-// CHECK:STDOUT:   %facet_value => constants.%facet_value.ec9
-// CHECK:STDOUT:   %EqWith.impl_witness => constants.%EqWith.impl_witness.295
-// CHECK:STDOUT:   %EqWith.facet => constants.%EqWith.facet.2b6
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.228
-// CHECK:STDOUT:   %.loc7_12.2 => constants.%.28d
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type => constants.%Optional.as.EqWith.impl.Equal.type.5ef
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal => constants.%Optional.as.EqWith.impl.Equal.d76
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn => constants.%Optional.as.EqWith.impl.Equal.specific_fn.aee
+// CHECK:STDOUT:   %facet_value => constants.%facet_value.a15
+// CHECK:STDOUT:   %EqWith.impl_witness => constants.%EqWith.impl_witness.e06
+// CHECK:STDOUT:   %EqWith.facet => constants.%EqWith.facet.02c
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type => constants.%EqWith.WithSelf.Equal.type.0e8
+// CHECK:STDOUT:   %.loc7_12.2 => constants.%.513
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type => constants.%Optional.as.EqWith.impl.Equal.type.2e7
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal => constants.%Optional.as.EqWith.impl.Equal.679
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn => constants.%Optional.as.EqWith.impl.Equal.specific_fn.501
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- ordered_only.carbon = $ordered_only
@@ -952,38 +952,36 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.c3c: <witness> = lookup_impl_witness %DefaultOptionalStorage.6f0, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.103: <witness> = lookup_impl_witness %DefaultOptionalStorage.6f0, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.020: %Destroy.type = facet_value %DefaultOptionalStorage.6f0, (%SubobjectDestroy.lookup_impl_witness.c3c, %DestroyImpl.lookup_impl_witness.103) [symbolic]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc21_34.3 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.3: %SubobjectDestroy.WithSelf.Op.type.2cb159.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.c6c: %SubobjectDestroy.type = facet_value %Rank, (%custom_witness.d60edf.3) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.a21: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.c6c) [concrete]
-// CHECK:STDOUT:   %facet_value.e6b: %facet_type.130 = facet_value %Rank, (%Copy.impl_witness.356, %custom_witness.d60edf.3, %DestroyImpl.impl_witness.a21) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.impl_witness.601: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.e6b) [concrete]
-// CHECK:STDOUT:   %OptionalStorage.facet.2bb: %OptionalStorage.type = facet_value %Rank, (%OptionalStorage.impl_witness.601) [concrete]
-// CHECK:STDOUT:   %Optional.342: type = class_type @Optional, @Optional(%OptionalStorage.facet.2bb) [concrete]
-// CHECK:STDOUT:   %pattern_type.dd4: type = pattern_type %Optional.342 [concrete]
-// CHECK:STDOUT:   %a.param_patt.29b: %pattern_type.dd4 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %a.patt.3e3: %pattern_type.dd4 = wrapper_binding_pattern a, %a.param_patt.29b [concrete]
-// CHECK:STDOUT:   %b.param_patt.704: %pattern_type.dd4 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %b.patt.54d: %pattern_type.dd4 = wrapper_binding_pattern b, %b.param_patt.704 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.3: type = fn_type @DestroyImpl.WithSelf.Op.loc21_34.3 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.3: %DestroyImpl.WithSelf.Op.type.dc99b6.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.07e1bc.3: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.3), @DestroyImpl [concrete]
+// CHECK:STDOUT:   %facet_value.c49: %facet_type.130 = facet_value %Rank, (%Copy.impl_witness.356, %custom_witness.d60edf.3, %custom_witness.07e1bc.3) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.823: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.f67, @T.as_type.as.OptionalStorage.impl(%facet_value.c49) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.556: %OptionalStorage.type = facet_value %Rank, (%OptionalStorage.impl_witness.823) [concrete]
+// CHECK:STDOUT:   %Optional.7a3: type = class_type @Optional, @Optional(%OptionalStorage.facet.556) [concrete]
+// CHECK:STDOUT:   %pattern_type.999: type = pattern_type %Optional.7a3 [concrete]
+// CHECK:STDOUT:   %a.param_patt.11e: %pattern_type.999 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %a.patt.4aa: %pattern_type.999 = wrapper_binding_pattern a, %a.param_patt.11e [concrete]
+// CHECK:STDOUT:   %b.param_patt.f66: %pattern_type.999 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %b.patt.bc8: %pattern_type.999 = wrapper_binding_pattern b, %b.param_patt.f66 [concrete]
 // CHECK:STDOUT:   %RankLess.type: type = fn_type @RankLess [concrete]
 // CHECK:STDOUT:   %RankLess: %RankLess.type = struct_value () [concrete]
-// CHECK:STDOUT:   %OrderedWith.type.801: type = facet_type <@OrderedWith, @OrderedWith(%Optional.342)> [concrete]
+// CHECK:STDOUT:   %OrderedWith.type.fcc: type = facet_type <@OrderedWith, @OrderedWith(%Optional.7a3)> [concrete]
 // CHECK:STDOUT:   %facet_type.1ef: type = facet_type <@OptionalStorage & @Ordered & @Destroy> [concrete]
 // CHECK:STDOUT:   %T.212: %facet_type.1ef = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.3d7: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%T.212) [symbolic]
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.94d: %Optional.as.OrderedWith.impl.Less.type.3d7 = struct_value () [symbolic]
-// CHECK:STDOUT:   %facet_value.af1: %facet_type.1ef = facet_value %Rank, (%OrderedWith.impl_witness.61b, %OptionalStorage.impl_witness.601, %custom_witness.d60edf.3, %DestroyImpl.impl_witness.a21) [concrete]
-// CHECK:STDOUT:   %OrderedWith.impl_witness.5e7: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.d9d, @Optional.as.OrderedWith.impl(%facet_value.af1) [concrete]
-// CHECK:STDOUT:   %OrderedWith.facet.08d: %OrderedWith.type.801 = facet_value %Optional.342, (%OrderedWith.impl_witness.5e7) [concrete]
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.6ce: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Optional.342, %OrderedWith.facet.08d) [concrete]
-// CHECK:STDOUT:   %.549: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.6ce, %OrderedWith.facet.08d [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.399: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%facet_value.af1) [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.e71: %Optional.as.OrderedWith.impl.Less.type.399 = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Less.e71, @Optional.as.OrderedWith.impl.Less(%facet_value.af1) [concrete]
+// CHECK:STDOUT:   %facet_value.807: %facet_type.1ef = facet_value %Rank, (%OrderedWith.impl_witness.61b, %OptionalStorage.impl_witness.823, %custom_witness.d60edf.3, %custom_witness.07e1bc.3) [concrete]
+// CHECK:STDOUT:   %OrderedWith.impl_witness.2ca: <witness> = impl_witness imports.%OrderedWith.impl_witness_table.d9d, @Optional.as.OrderedWith.impl(%facet_value.807) [concrete]
+// CHECK:STDOUT:   %OrderedWith.facet.8ee: %OrderedWith.type.fcc = facet_value %Optional.7a3, (%OrderedWith.impl_witness.2ca) [concrete]
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.type.21a: type = fn_type @OrderedWith.WithSelf.Less, @OrderedWith.WithSelf(%Optional.7a3, %OrderedWith.facet.8ee) [concrete]
+// CHECK:STDOUT:   %.c65: type = fn_type_with_self_type %OrderedWith.WithSelf.Less.type.21a, %OrderedWith.facet.8ee [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.type.236: type = fn_type @Optional.as.OrderedWith.impl.Less, @Optional.as.OrderedWith.impl(%facet_value.807) [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.d24: %Optional.as.OrderedWith.impl.Less.type.236 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.specific_fn: <specific function> = specific_function %Optional.as.OrderedWith.impl.Less.d24, @Optional.as.OrderedWith.impl.Less(%facet_value.807) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1012,8 +1010,6 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %OptionalStorage.impl_witness_table.f67 = impl_witness_table (%Core.import_ref.d9a, %Core.import_ref.75e, %Core.import_ref.37f, %Core.import_ref.f49, %Core.import_ref.a8a, %Core.import_ref.1cf), @T.as_type.as.OptionalStorage.impl [concrete]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.b78: @Optional.as.OrderedWith.impl.%Optional.as.OrderedWith.impl.Less.type (%Optional.as.OrderedWith.impl.Less.type.3d7) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @Optional.as.OrderedWith.impl.%Optional.as.OrderedWith.impl.Less (constants.%Optional.as.OrderedWith.impl.Less.94d)]
 // CHECK:STDOUT:   %Core.import_ref.5d6 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.b2a = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
@@ -1023,35 +1019,35 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %RankLess.decl: %RankLess.type = fn_decl @RankLess [concrete = constants.%RankLess] {
-// CHECK:STDOUT:     %a.param_patt: %pattern_type.dd4 = value_param_pattern [concrete = constants.%a.param_patt.29b]
-// CHECK:STDOUT:     %a.patt: %pattern_type.dd4 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.3e3]
-// CHECK:STDOUT:     %b.param_patt: %pattern_type.dd4 = value_param_pattern [concrete = constants.%b.param_patt.704]
-// CHECK:STDOUT:     %b.patt: %pattern_type.dd4 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.54d]
+// CHECK:STDOUT:     %a.param_patt: %pattern_type.999 = value_param_pattern [concrete = constants.%a.param_patt.11e]
+// CHECK:STDOUT:     %a.patt: %pattern_type.999 = wrapper_binding_pattern a, %a.param_patt [concrete = constants.%a.patt.4aa]
+// CHECK:STDOUT:     %b.param_patt: %pattern_type.999 = value_param_pattern [concrete = constants.%b.param_patt.f66]
+// CHECK:STDOUT:     %b.patt: %pattern_type.999 = wrapper_binding_pattern b, %b.param_patt [concrete = constants.%b.patt.bc8]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.831 = out_param_pattern [concrete = constants.%return.param_patt.5a1]
 // CHECK:STDOUT:     %return.patt: %pattern_type.831 = return_slot_pattern %return.param_patt, %.loc21_64.1 [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc21_64.1: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %.loc21_64.2: Core.Form = init_form %.loc21_64.1 [concrete = constants.%.f34]
-// CHECK:STDOUT:     %a.param: %Optional.342 = value_param call_param0
-// CHECK:STDOUT:     %.loc21_34.1: type = splice_block %Optional.loc21_34 [concrete = constants.%Optional.342] {
+// CHECK:STDOUT:     %a.param: %Optional.7a3 = value_param call_param0
+// CHECK:STDOUT:     %.loc21_34.1: type = splice_block %Optional.loc21_34 [concrete = constants.%Optional.7a3] {
 // CHECK:STDOUT:       %Core.ref.loc21_16: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc21_20: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %Rank.ref.loc21_30: type = name_ref Rank, file.%Rank.decl [concrete = constants.%Rank]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc21_34: %OptionalStorage.type = facet_value %Rank.ref.loc21_30, (constants.%OptionalStorage.impl_witness.601) [concrete = constants.%OptionalStorage.facet.2bb]
-// CHECK:STDOUT:       %.loc21_34.2: %OptionalStorage.type = converted %Rank.ref.loc21_30, %OptionalStorage.facet.loc21_34 [concrete = constants.%OptionalStorage.facet.2bb]
-// CHECK:STDOUT:       %Optional.loc21_34: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.2bb) [concrete = constants.%Optional.342]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc21_34: %OptionalStorage.type = facet_value %Rank.ref.loc21_30, (constants.%OptionalStorage.impl_witness.823) [concrete = constants.%OptionalStorage.facet.556]
+// CHECK:STDOUT:       %.loc21_34.2: %OptionalStorage.type = converted %Rank.ref.loc21_30, %OptionalStorage.facet.loc21_34 [concrete = constants.%OptionalStorage.facet.556]
+// CHECK:STDOUT:       %Optional.loc21_34: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.556) [concrete = constants.%Optional.7a3]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: %Optional.342 = wrapper_binding a, %a.param
-// CHECK:STDOUT:     %b.param: %Optional.342 = value_param call_param1
-// CHECK:STDOUT:     %.loc21_58.1: type = splice_block %Optional.loc21_58 [concrete = constants.%Optional.342] {
+// CHECK:STDOUT:     %a: %Optional.7a3 = wrapper_binding a, %a.param
+// CHECK:STDOUT:     %b.param: %Optional.7a3 = value_param call_param1
+// CHECK:STDOUT:     %.loc21_58.1: type = splice_block %Optional.loc21_58 [concrete = constants.%Optional.7a3] {
 // CHECK:STDOUT:       %Core.ref.loc21_40: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Optional.ref.loc21_44: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
 // CHECK:STDOUT:       %Rank.ref.loc21_54: type = name_ref Rank, file.%Rank.decl [concrete = constants.%Rank]
-// CHECK:STDOUT:       %OptionalStorage.facet.loc21_58: %OptionalStorage.type = facet_value %Rank.ref.loc21_54, (constants.%OptionalStorage.impl_witness.601) [concrete = constants.%OptionalStorage.facet.2bb]
-// CHECK:STDOUT:       %.loc21_58.2: %OptionalStorage.type = converted %Rank.ref.loc21_54, %OptionalStorage.facet.loc21_58 [concrete = constants.%OptionalStorage.facet.2bb]
-// CHECK:STDOUT:       %Optional.loc21_58: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.2bb) [concrete = constants.%Optional.342]
+// CHECK:STDOUT:       %OptionalStorage.facet.loc21_58: %OptionalStorage.type = facet_value %Rank.ref.loc21_54, (constants.%OptionalStorage.impl_witness.823) [concrete = constants.%OptionalStorage.facet.556]
+// CHECK:STDOUT:       %.loc21_58.2: %OptionalStorage.type = converted %Rank.ref.loc21_54, %OptionalStorage.facet.loc21_58 [concrete = constants.%OptionalStorage.facet.556]
+// CHECK:STDOUT:       %Optional.loc21_58: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.556) [concrete = constants.%Optional.7a3]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b: %Optional.342 = wrapper_binding b, %b.param
+// CHECK:STDOUT:     %b: %Optional.7a3 = wrapper_binding b, %b.param
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -1059,17 +1055,23 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_34.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_34.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_34.3(%self.param: ref %Rank) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @RankLess(%a.param: %Optional.342, %b.param: %Optional.342) -> out %return.param: bool {
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_34.3(%self.param: ref %Rank) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @RankLess(%a.param: %Optional.7a3, %b.param: %Optional.7a3) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: %Optional.342 = name_ref a, %a
-// CHECK:STDOUT:   %b.ref: %Optional.342 = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.549 = impl_witness_access constants.%OrderedWith.impl_witness.5e7, element0 [concrete = constants.%Optional.as.OrderedWith.impl.Less.e71]
+// CHECK:STDOUT:   %a.ref: %Optional.7a3 = name_ref a, %a
+// CHECK:STDOUT:   %b.ref: %Optional.7a3 = name_ref b, %b
+// CHECK:STDOUT:   %impl.elem0: %.c65 = impl_witness_access constants.%OrderedWith.impl_witness.2ca, element0 [concrete = constants.%Optional.as.OrderedWith.impl.Less.d24]
 // CHECK:STDOUT:   %bound_method.loc22_12.1: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.OrderedWith.impl.Less(constants.%facet_value.af1) [concrete = constants.%Optional.as.OrderedWith.impl.Less.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.OrderedWith.impl.Less(constants.%facet_value.807) [concrete = constants.%Optional.as.OrderedWith.impl.Less.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc22_12.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.OrderedWith.impl.Less.call: init bool = call %bound_method.loc22_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.OrderedWith.impl.Less.call
@@ -1109,14 +1111,12 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f09: <witness> = lookup_impl_witness %MaybeUnformed.923, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.6c3: <witness> = lookup_impl_witness %MaybeUnformed.923, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.001: %Destroy.type = facet_value %MaybeUnformed.923, (%SubobjectDestroy.lookup_impl_witness.f09, %DestroyImpl.lookup_impl_witness.6c3) [symbolic]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.1: type = fn_type @SubobjectDestroy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.1: %SubobjectDestroy.WithSelf.Op.type.2cb159.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.1), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f38: %SubobjectDestroy.type = facet_value %ptr.6b6, (%custom_witness.d60edf.1) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.c89: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f38) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.1: type = fn_type @DestroyImpl.WithSelf.Op.2 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.1: %DestroyImpl.WithSelf.Op.type.dc99b6.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.07e1bc.1: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.1), @DestroyImpl [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.0b3: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.c1b, @ptr.as.OptionalStorage.impl(%C) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.df2: %OptionalStorage.type = facet_value %ptr.6b6, (%OptionalStorage.impl_witness.0b3) [concrete]
 // CHECK:STDOUT:   %Optional.bea: type = class_type @Optional, @Optional(%OptionalStorage.facet.df2) [concrete]
@@ -1132,14 +1132,14 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %T.c3a: %facet_type.585 = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.078: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%T.c3a) [symbolic]
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.942: %Optional.as.EqWith.impl.Equal.type.078 = struct_value () [symbolic]
-// CHECK:STDOUT:   %facet_value.258: %facet_type.585 = facet_value %ptr.6b6, (%EqWith.impl_witness.daf, %OptionalStorage.impl_witness.0b3, %custom_witness.d60edf.1, %DestroyImpl.impl_witness.c89) [concrete]
-// CHECK:STDOUT:   %EqWith.impl_witness.77c: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.258) [concrete]
-// CHECK:STDOUT:   %EqWith.facet.850: %EqWith.type.07f = facet_value %Optional.bea, (%EqWith.impl_witness.77c) [concrete]
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.a6b: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.bea, %EqWith.facet.850) [concrete]
-// CHECK:STDOUT:   %.7b9: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.a6b, %EqWith.facet.850 [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.0cc: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.258) [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.d1a: %Optional.as.EqWith.impl.Equal.type.0cc = struct_value () [concrete]
-// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.d1a, @Optional.as.EqWith.impl.Equal(%facet_value.258) [concrete]
+// CHECK:STDOUT:   %facet_value.bbf: %facet_type.585 = facet_value %ptr.6b6, (%EqWith.impl_witness.daf, %OptionalStorage.impl_witness.0b3, %custom_witness.d60edf.1, %custom_witness.07e1bc.1) [concrete]
+// CHECK:STDOUT:   %EqWith.impl_witness.972: <witness> = impl_witness imports.%EqWith.impl_witness_table.c1a, @Optional.as.EqWith.impl(%facet_value.bbf) [concrete]
+// CHECK:STDOUT:   %EqWith.facet.3dd: %EqWith.type.07f = facet_value %Optional.bea, (%EqWith.impl_witness.972) [concrete]
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.type.18f: type = fn_type @EqWith.WithSelf.Equal, @EqWith.WithSelf(%Optional.bea, %EqWith.facet.3dd) [concrete]
+// CHECK:STDOUT:   %.3a0: type = fn_type_with_self_type %EqWith.WithSelf.Equal.type.18f, %EqWith.facet.3dd [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.type.207: type = fn_type @Optional.as.EqWith.impl.Equal, @Optional.as.EqWith.impl(%facet_value.bbf) [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.28f: %Optional.as.EqWith.impl.Equal.type.207 = struct_value () [concrete]
+// CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.specific_fn: <specific function> = specific_function %Optional.as.EqWith.impl.Equal.28f, @Optional.as.EqWith.impl.Equal(%facet_value.bbf) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1164,8 +1164,6 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT:   %Core.import_ref.6d8: @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Get.type (%ptr.as.OptionalStorage.impl.Get.type.435) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%ptr.as.OptionalStorage.impl.Get (constants.%ptr.as.OptionalStorage.impl.Get.84d)]
 // CHECK:STDOUT:   %Core.import_ref.969 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %OptionalStorage.impl_witness_table.c1b = impl_witness_table (%Core.import_ref.99a, %Core.import_ref.e84, %Core.import_ref.48b, %Core.import_ref.32b, %Core.import_ref.6d8, %Core.import_ref.969), @ptr.as.OptionalStorage.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.import_ref.215: @Optional.as.EqWith.impl.%Optional.as.EqWith.impl.Equal.type (%Optional.as.EqWith.impl.Equal.type.078) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @Optional.as.EqWith.impl.%Optional.as.EqWith.impl.Equal (constants.%Optional.as.EqWith.impl.Equal.942)]
@@ -1215,9 +1213,9 @@ fn SameC(a: Core.Optional(C*), b: Core.Optional(C*)) -> bool {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %Optional.bea = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %Optional.bea = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0: %.7b9 = impl_witness_access constants.%EqWith.impl_witness.77c, element0 [concrete = constants.%Optional.as.EqWith.impl.Equal.d1a]
+// CHECK:STDOUT:   %impl.elem0: %.3a0 = impl_witness_access constants.%EqWith.impl_witness.972, element0 [concrete = constants.%Optional.as.EqWith.impl.Equal.28f]
 // CHECK:STDOUT:   %bound_method.loc17_12.1: <bound method> = bound_method %a.ref, %impl.elem0
-// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.EqWith.impl.Equal(constants.%facet_value.258) [concrete = constants.%Optional.as.EqWith.impl.Equal.specific_fn]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Optional.as.EqWith.impl.Equal(constants.%facet_value.bbf) [concrete = constants.%Optional.as.EqWith.impl.Equal.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc17_12.2: <bound method> = bound_method %a.ref, %specific_fn
 // CHECK:STDOUT:   %Optional.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc17_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %Optional.as.EqWith.impl.Equal.call

@@ -940,7 +940,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_23(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc45_23(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc45_22(%self.param: ref %MyResult.0b0) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc45_22(%self.param: ref %MyResult.0b0) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Statement(%n.param: %i32) -> out %return.param: %MyResult.0b0 {
 // CHECK:STDOUT: !entry:
@@ -1662,6 +1666,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc104(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc104(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- two_specifics.carbon = $two_specifics
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2004,7 +2010,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc39(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc39(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc40(%self.param: ref %ControlFlow.4c2) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc40(%self.param: ref %ControlFlow.4c2) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- repeat.carbon = $repeat
 // CHECK:STDOUT:
@@ -2232,7 +2242,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_17(%self.param: ref %ControlFlow.9df) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc47_17(%self.param: ref %ControlFlow.9df) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc47_18(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc47_18(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
@@ -2373,8 +2387,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.160: <witness> = lookup_impl_witness %ControlFlow.bcc, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.093: <witness> = lookup_impl_witness %ControlFlow.bcc, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.160: <witness> = lookup_impl_witness %ControlFlow.bcc, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.6ea: %Destroy.type = facet_value %ControlFlow.bcc, (%DestroyImpl.lookup_impl_witness.160, %SubobjectDestroy.lookup_impl_witness.093) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert.2, @Core.IntLiteral.as.ImplicitAs.impl.0da(%To.586) [symbolic]
@@ -2413,8 +2427,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %.043: type = fn_type_with_self_type %Try.WithSelf.FromBreak.type.07f, %Try.facet.1bd [symbolic]
 // CHECK:STDOUT:   %impl.elem3.750: %.043 = impl_witness_access %Try.lookup_impl_witness.79b, element3 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.99a: <specific function> = specific_impl_function %impl.elem3.750, @Try.WithSelf.FromBreak(%Try.facet.1bd) [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.385: <witness> = lookup_impl_witness %ControlFlow.106, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.082: <witness> = lookup_impl_witness %ControlFlow.106, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.385: <witness> = lookup_impl_witness %ControlFlow.106, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.523: %Destroy.type = facet_value %ControlFlow.106, (%DestroyImpl.lookup_impl_witness.385, %SubobjectDestroy.lookup_impl_witness.082) [symbolic]
 // CHECK:STDOUT:   %Discard.specific_fn.a90: <specific function> = specific_function %Discard, @Discard(%impl.elem0.6ba) [symbolic]
 // CHECK:STDOUT:   %t.param_patt.bc8: %pattern_type.e6836e.1 = value_param_pattern [symbolic]
@@ -2424,8 +2438,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %mr.patt.a7b: %pattern_type.eb627a.1 = ref_binding_pattern mr [symbolic]
 // CHECK:STDOUT:   %mr.var_patt: %pattern_type.eb627a.1 = var_pattern %mr.patt.a7b [symbolic]
 // CHECK:STDOUT:   %MyResult.Success.specific_fn.1690cd.2: <specific function> = specific_function %MyResult.Success.38da5a.1, @MyResult.Success(%T.d9f, %E) [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.142: <witness> = lookup_impl_witness %MyResult.923c34.1, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.6d4: <witness> = lookup_impl_witness %MyResult.923c34.1, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.142: <witness> = lookup_impl_witness %MyResult.923c34.1, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.33e: %Destroy.type = facet_value %MyResult.923c34.1, (%DestroyImpl.lookup_impl_witness.142, %SubobjectDestroy.lookup_impl_witness.6d4) [symbolic]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %WidenedScrutinee.type: type = fn_type @WidenedScrutinee [concrete]
@@ -2437,8 +2451,8 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.121: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.dd9 [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.0e7: <witness> = lookup_impl_witness %MyResult.c78, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f34: <witness> = lookup_impl_witness %MyResult.c78, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.0e7: <witness> = lookup_impl_witness %MyResult.c78, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.adb: %Destroy.type = facet_value %MyResult.c78, (%DestroyImpl.lookup_impl_witness.0e7, %SubobjectDestroy.lookup_impl_witness.f34) [symbolic]
 // CHECK:STDOUT:   %e.patt.aa8: %pattern_type.d94 = value_binding_pattern e [concrete]
 // CHECK:STDOUT:   %pattern_type.6e0: type = pattern_type %tuple.type.294 [concrete]
@@ -3358,7 +3372,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_24(%self.param: ref %ControlFlow.0ce) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc66_24(%self.param: ref %ControlFlow.0ce) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc66_23(%self.param: ref %MyResult.762) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc66_23(%self.param: ref %MyResult.762) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- return_choice_binding.carbon = $return_choice_binding
 // CHECK:STDOUT:
@@ -3817,7 +3835,11 @@ fn InShortCircuit(n: i32, c: bool) -> MyResult {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_42(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc31_42(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_41.1(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc31_41(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_41.2(%self.param: ref %MyResult) = "no_op";
 // CHECK:STDOUT:

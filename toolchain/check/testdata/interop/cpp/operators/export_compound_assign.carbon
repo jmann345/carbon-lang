@@ -527,7 +527,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op: %Meters.as.AddAssignWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddAssignWith.facet.80d: %AddAssignWith.type.8e0 = facet_value %Meters, (%AddAssignWith.impl_witness.d01) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.a79: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%X, %AddAssignWith.facet.80d) [concrete]
-// CHECK:STDOUT:   %.f3ce: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.a79, %AddAssignWith.facet.80d [concrete]
+// CHECK:STDOUT:   %.f3c: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.a79, %AddAssignWith.facet.80d [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
@@ -535,7 +535,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %m.ref.loc34: ref %Meters = name_ref m, %m
 // CHECK:STDOUT:   %x.ref: %X = name_ref x, %x
-// CHECK:STDOUT:   %impl.elem0.loc34: %.f3ce = impl_witness_access constants.%AddAssignWith.impl_witness.d01, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
+// CHECK:STDOUT:   %impl.elem0.loc34: %.f3c = impl_witness_access constants.%AddAssignWith.impl_witness.d01, element0 [concrete = constants.%Meters.as.AddAssignWith.impl.Op]
 // CHECK:STDOUT:   %bound_method.loc34: <bound method> = bound_method %m.ref.loc34, %impl.elem0.loc34
 // CHECK:STDOUT:   %Meters.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc34(%m.ref.loc34, %x.ref)
 // CHECK:STDOUT:   <elided>

@@ -340,6 +340,8 @@ choice Unformed {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6(%self.param: ref %Optional.ceb) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc6(%self.param: ref %Optional.ceb) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Slot.Held(%_.param: %Optional.ceb) -> out %return.param: %Slot {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %.loc5_13.1: ref %u1 = class_element_access %return.param, element0

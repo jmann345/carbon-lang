@@ -756,6 +756,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %A) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %A) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @ExplicitAndAlsoDeduced(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc6_36.2 => constants.%T.patt.f66
 // CHECK:STDOUT:   %T.loc6_36.1 => constants.%T.d9f

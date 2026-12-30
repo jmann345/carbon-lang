@@ -3,17 +3,17 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH the thunk converts its parameters after all arguments
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   1
 //   2
 //   50
-//   -2
+//   1
 //   -1
+//   -2
 //
-// The parameter of the `impl` has another type than that of the interface. The
-// first argument is converted to it before the second one is evaluated.
+// The parameter of the `impl` has another type than that of the interface, so
+// the call is to a synthetic function with the parameters of the interface. That
+// function converts them, after all arguments of the call are evaluated.
 
 import Core library "io";
 

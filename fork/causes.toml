@@ -157,7 +157,7 @@ programs = [
 
 [operand-conversions]
 what = "An operand keeps a reference until the whole list is checked, so a later operand can change the value that an earlier one copies"
-where = "check/param_and_arg_refs_stack.h ApplyComma, check/handle_operator.cpp HandleBinaryOperator, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep"
+where = "check/param_and_arg_refs_stack.h ApplyComma, check/handle_operator.cpp HandleBinaryOperator, check/pattern_match.cpp CallerPatternMatch, check/convert.cpp ConvertAggregateElement and CategoryConverter::DoStep, check/cpp/thunk.cpp PerformCppThunkCall"
 needs = []
 programs = [
     "error_handling/question_implicit_argument_order.carbon",
@@ -178,7 +178,6 @@ programs = [
     "types/tuple_element_before_write.carbon",
     "types/var_argument_before_write.carbon",
     "types/argument_before_write_at_file_scope.carbon",
-    "types/impl_thunk_argument_conversion_order.carbon",
     "types/pack_argument_before_write.carbon",
     "interop/cpp_class_argument_before_write.carbon",
 ]

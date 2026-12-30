@@ -9,7 +9,7 @@
 //   13
 //   4
 //
-// The first argument is converted before Bump changes the field.
+// The first argument is converted to a new value before Bump changes the field.
 
 import Core library "io";
 
@@ -18,7 +18,7 @@ fn Bump(ref c: Cell) -> i32 {
   c.n = 18;
   return 4;
 }
-fn Show(... each n: i32) { ... Core.Print(each n); }
+fn Show(... each n: i64) { ... Core.Print((each n) as i32); }
 
 fn Run() {
   var cell: Cell = {.n = 13};

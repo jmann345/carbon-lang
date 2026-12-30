@@ -214,6 +214,9 @@ static auto BuildAssignWithCall(Context& context, SemIR::LocId loc_id,
                             .type_id = type_id});
     };
     lhs_id = convert(lhs_id, cpp_lhs_type_id);
+    if (lhs_id == SemIR::ErrorInst::InstId) {
+      return lhs_id;
+    }
     rhs_id = convert(rhs_id, cpp_rhs_type_id);
   }
   SemIR::InstId args[] = {

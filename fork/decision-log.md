@@ -541,16 +541,15 @@ deliberations are archived in git history at commit `cb7821735`.
     `volatile` parameter or operand can lose.
 -   A file's C++ code may not declare a type that an impl in the file of the
     class needs, such as its result. C++ then finds the same operators as in a
-    file that declares it, but it is an error to use this one. If the type of
-    the operand is missing, the operator has a placeholder instead. Only a list
-    in braces, or a null pointer constant if the operand is a pointer, converts
-    to it.
--   Limits of that, which `interop/cpp_operator_with_missing_*` has: each use of
-    the operator is an error if the type is in the interface of a constraint, in
-    a field of type `T.(J.A)*`, in a class around the impl, or in a virtual
-    function of an operand that is a class by value. If C++ can't call the impl
-    in any file, a use with an operand that converts is only an error in the
-    file without the type.
+    file that declares it, but it is an error to use this one. Limits, which
+    `interop/cpp_operator_with_missing_*` has: each use of the operator is an
+    error if the type is that of the operand, because C++ can't know here what
+    converts to it. That needs one C++ syntax tree (`cpp-ast-per-file` in
+    `fork/causes.toml`). The same is so if the type is in the interface of a
+    constraint, in a field of type `T.(J.A)*`, in a class around the impl, or in
+    a virtual function of an operand that is a class by value. If C++ can't call
+    the impl in any file, a use with an operand that converts is only an error
+    in the file without the type.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

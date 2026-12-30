@@ -192,12 +192,6 @@ class MissingCppTypeFinder {
     return IsMissing();
   }
 
-  // Returns whether the import of the type of an operand needs one.
-  auto IsNeededForOperand(SemIR::InstId type_inst_id) -> bool {
-    VisitType(type_inst_id);
-    return IsMissing();
-  }
-
   // What is missing. This is empty for a class that has no name.
   auto missing_name() const -> llvm::StringRef { return *missing_name_; }
 
@@ -256,6 +250,7 @@ class MissingCppTypeFinder {
       return;
     }
     // What this doesn't look into, the import has to decide.
+    //
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
         impl_->interface,
@@ -266,9 +261,7 @@ class MissingCppTypeFinder {
             return;
           }
           auto type = GetFunctionPointerType(*file_, function_pointer_type_id);
-          if (auto corresponding =
-                  FindCorrespondingCppType(*context_, *file_, type);
-              corresponding && corresponding->isNull()) {
+          if (FindCorrespondingCppType(*context_, *file_, type).isNull()) {
             missing_name_ = type.getAsString();
           }
         });
@@ -484,95 +477,11 @@ static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
   }
 }
 
-// Creates `struct undeclared_type { undeclared_type(...); };` and
-// `enum class undeclared_enum : int {};`. No name lookup finds these.
-static auto CreatePlaceholders(Context& context) -> void {
-  auto& ast_context = context.ast_context();
-  clang::SourceLocation loc;
-  auto* record_decl = clang::CXXRecordDecl::Create(
-      ast_context, clang::TagTypeKind::Struct,
-      ast_context.getTranslationUnitDecl(), loc, loc,
-      &ast_context.Idents.get("undeclared_type"));
-  record_decl->startDefinition();
-  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
-  ext_proto_info.Variadic = true;
-  auto type =
-      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
-  auto name = ast_context.DeclarationNames.getCXXConstructorName(
-      ast_context.getCanonicalTagType(record_decl));
-  auto* constructor_decl = clang::CXXConstructorDecl::Create(
-      ast_context, record_decl, loc, {name, loc}, type,
-      ast_context.getTrivialTypeSourceInfo(type, loc),
-      clang::ExplicitSpecifier(), /*UsesFPIntrin=*/false, /*isInline=*/true,
-      /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
-  constructor_decl->setAccess(clang::AS_public);
-  record_decl->addDecl(constructor_decl);
-  record_decl->completeDefinition();
-
-  auto* enum_decl = clang::EnumDecl::Create(
-      ast_context, ast_context.getTranslationUnitDecl(), loc, loc,
-      &ast_context.Idents.get("undeclared_enum"), /*PrevDecl=*/nullptr,
-      /*IsScoped=*/true, /*IsScopedUsingClassTag=*/true, /*IsFixed=*/true);
-  enum_decl->setIntegerType(ast_context.IntTy);
-  enum_decl->startDefinition();
-  enum_decl->completeDefinition(ast_context.IntTy, ast_context.IntTy,
-                                /*NumPositiveBits=*/0, /*NumNegativeBits=*/0);
-
-  auto& state = context.cpp_context()->exported_operators();
-  state.placeholder_class = record_decl;
-  state.placeholder_enum = enum_decl;
-}
-
-// Returns the type that a deleted operator has for an operand type of `file`
-// that this file's C++ code can't have. Only what can have any type converts to
-// it: a list in braces, or for a pointer a null pointer constant.
-static auto MapMissingOperandTypeToCpp(Context& context,
-                                       const SemIR::File& file,
-                                       SemIR::InstId type_inst_id)
-    -> clang::QualType {
-  auto& ast_context = context.ast_context();
-  auto& state = context.cpp_context()->exported_operators();
-  if (!state.placeholder_class) {
-    CreatePlaceholders(context);
-  }
-  clang::QualType type =
-      ast_context.getCanonicalTagType(state.placeholder_class);
-
-  auto get_value = [&](SemIR::InstId inst_id) {
-    return file.insts().Get(file.constant_values().GetConstantInstId(inst_id));
-  };
-  auto inst = get_value(type_inst_id);
-  if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
-    inst = get_value(const_type->inner_id);
-  }
-  bool is_pointer = inst.Is<SemIR::PointerType>();
-  if (auto fn_type = inst.TryAs<SemIR::CppFunctionPointerType>()) {
-    is_pointer = true;
-    if (auto cpp_type = FindCorrespondingCppType(
-            context, file, GetFunctionPointerType(file, fn_type->clang_type_id),
-            state.placeholder_class);
-        cpp_type && !cpp_type->isNull()) {
-      return cpp_type->getCanonicalType();
-    }
-  } else if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
-    is_pointer = SemIR::RecognizedTypeInfo::ForType(file, *class_type).kind ==
-                 SemIR::RecognizedTypeInfo::Optional;
-    const auto* clang_decl = file.clang_decls().Lookup(
-        file.classes().Get(class_type->class_id).first_decl_id());
-    if (clang_decl && isa<clang::EnumDecl>(clang_decl->decl())) {
-      return ast_context.getCanonicalTagType(state.placeholder_enum);
-    }
-  }
-  if (is_pointer) {
-    return ast_context.getPointerType(type);
-  }
-  return ast_context.getLValueReferenceType(ast_context.getConstantArrayType(
-      type.withConst(), llvm::APInt(64, 64), /*SizeExpr=*/nullptr,
-      clang::ArraySizeModifier::Normal, /*IndexTypeQuals=*/0));
-}
-
 // Returns the operands that C++ has for an operator impl of another file, or
 // `nullopt` if one has no C++ type.
+//
+// TODO: Importing the type of an operand is an error if this is the missing
+// type. No object has it here, but a list in braces can.
 static auto MapMissingOperandsToCpp(Context& context,
                                     const ImplWithMissingType& missing)
     -> std::optional<ExportedOperatorOperands> {
@@ -583,13 +492,10 @@ static auto MapMissingOperandsToCpp(Context& context,
            file.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
     auto const_id = file.constant_values().Get(arg_id);
     auto cpp_type =
-        MissingCppTypeFinder(context, file, impl).IsNeededForOperand(arg_id)
-            ? MapMissingOperandTypeToCpp(context, file, arg_id)
-            : MapToCppOperandType(
-                  context,
-                  context.types().GetTypeIdForTypeConstantId(
-                      ImportId(context, missing.ir_id, const_id)),
-                  /*diagnose=*/false);
+        MapToCppOperandType(context,
+                            context.types().GetTypeIdForTypeConstantId(
+                                ImportId(context, missing.ir_id, const_id)),
+                            /*diagnose=*/false);
     if (cpp_type.isNull()) {
       return std::nullopt;
     }
@@ -621,11 +527,7 @@ static auto GetDeletedMember(Context& context,
                              const ExportedOperator& op,
                              const ExportedOperatorOperands& operands)
     -> clang::FunctionDecl* {
-  // The type of the parameter changes when this file declares a missing type.
-  const auto& param_types = operands.cpp_types;
-  ExportedOperators::MemberKey key(
-      missing.ir_id, missing.impl_id, op.kind,
-      param_types.empty() ? nullptr : param_types.front().getTypePtr());
+  std::pair key(std::pair(missing.ir_id, missing.impl_id), op.kind);
   auto& state = context.cpp_context()->exported_operators();
   auto& method_decl = state.deleted_members.Insert(key, nullptr).value();
   if (method_decl) {
@@ -642,8 +544,8 @@ static auto GetDeletedMember(Context& context,
   } else {
     ext_proto_info.TypeQuals.addConst();
   }
-  auto type = ast_context.getFunctionType(ast_context.VoidTy, param_types,
-                                          ext_proto_info);
+  auto type = ast_context.getFunctionType(ast_context.VoidTy,
+                                          operands.cpp_types, ext_proto_info);
   method_decl = clang::CXXMethodDecl::Create(
       ast_context, op.record_decl, loc,
       {ast_context.DeclarationNames.getCXXOperatorName(op.kind), loc}, type,
@@ -651,7 +553,7 @@ static auto GetDeletedMember(Context& context,
       /*UsesFPIntrin=*/false, /*isInline=*/true,
       clang::ConstexprSpecKind::Unspecified, loc);
   llvm::SmallVector<clang::ParmVarDecl*> params;
-  for (auto param_type : param_types) {
+  for (auto param_type : operands.cpp_types) {
     params.push_back(clang::ParmVarDecl::Create(
         ast_context, method_decl, loc, loc, /*Id=*/nullptr, param_type,
         /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr));

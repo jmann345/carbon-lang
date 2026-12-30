@@ -6,7 +6,6 @@
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
 #include <optional>
-#include <tuple>
 #include <utility>
 
 #include "clang/Basic/OperatorKinds.h"
@@ -19,11 +18,9 @@
 
 namespace clang {
 class CXXRecordDecl;
-class EnumDecl;
 class FunctionDecl;
 class FunctionTemplateDecl;
 class NamedDecl;
-class Type;
 }  // namespace clang
 
 namespace Carbon::Check {
@@ -52,15 +49,11 @@ struct ExportedOperators {
   Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_templates;
 
   // The deleted members for the impls in the files of their classes that have a
-  // type which this file's C++ code doesn't declare, by the type of the
-  // operand, if any.
-  using MemberKey =
-      std::tuple<SemIR::ImportIRId, SemIR::ImplId,
-                 clang::OverloadedOperatorKind, const clang::Type*>;
-  Map<MemberKey, clang::FunctionDecl*> deleted_members;
-  // What these have for a type that C++ can't have here.
-  clang::CXXRecordDecl* placeholder_class = nullptr;
-  clang::EnumDecl* placeholder_enum = nullptr;
+  // type which this file's C++ code doesn't declare.
+  Map<std::pair<std::pair<SemIR::ImportIRId, SemIR::ImplId>,
+                clang::OverloadedOperatorKind>,
+      clang::FunctionDecl*>
+      deleted_members;
 
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {

@@ -10,7 +10,7 @@ import Cpp;
 inline Cpp '''c++
 template <class T, class U>
 int AddOr(const T& t, const U& u) {
-  if constexpr (requires { t + u; }) { return t + u; } else { return -1; }
+  if constexpr (requires { int(t + u); }) { return t + u; } else { return -1; }
 }
 inline int Add(const Carbon::X* x) { return *x + *x; }
 inline int AddInt(const Carbon::X* x) { return *x + 1; }

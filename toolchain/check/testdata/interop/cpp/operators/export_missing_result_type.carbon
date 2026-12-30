@@ -57,7 +57,7 @@ import library "x";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_use_without_the_type.carbon:[[@LINE+33]]:39
+// CHECK:STDERR:        ╭─┤ fail_use_without_the_type.carbon:[[@LINE+44]]:39
 // CHECK:STDERR: ->     │ inline void F(const Carbon::X& x) { x + true; }
 // CHECK:STDERR:        ·                                     ━ ┳ ━━━━
 // CHECK:STDERR:        ·                                       ┗━━┫ error: overload resolution selected
@@ -90,6 +90,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_result_with_an_error.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: class_with_cpp_base.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./num.h:2:8
+// CHECK:STDERR: ->     │ struct Num { int n; };
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        · ┏━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 inline void F(const Carbon::X& x) { x + true; }
 ''';
 
@@ -106,4 +117,38 @@ inline int F(const Carbon::X& x) { return x + x; }
 inline Cpp '''
 #include "num.h"
 inline int G(const Carbon::X& x) { return (x + true).n; }
+''';
+
+// --- class_with_cpp_base.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "num.h";
+
+base class HasNumBase { extend base: Cpp.Num; }
+
+// --- fail_result_with_an_error.carbon
+library "[[@TEST_NAME]]";
+
+import library "class_with_cpp_base";
+import Cpp;
+
+class Y { var v: i32; }
+
+impl Y as Core.AddWith(Y) where .Result = i32 {
+  fn Op(unused self, unused other: Y) -> i32 { return 1; }
+}
+impl Y as Core.AddWith(i32) where .Result = HasNumBase* {
+  fn Op(self, other: i32) -> HasNumBase*;
+}
+
+// --- use_file_with_error.carbon
+library "[[@TEST_NAME]]";
+
+import library "result_with_an_error";
+import Cpp;
+
+// The class `HasNumBase` has an error in the file of the operators, so this file
+// can't have it either.
+inline Cpp '''
+inline int F(const Carbon::Y& y) { return y + y; }
 ''';

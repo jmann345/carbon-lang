@@ -225,6 +225,11 @@ class MissingCppTypeFinder {
       auto witness = TryGetConstant<SemIR::CompleteTypeWitness>(
           class_info.complete_type_witness_id);
       auto adapt_decl = TryGetConstant<SemIR::AdaptDecl>(class_info.adapt_id);
+      if ((class_info.is_complete() && !witness) ||
+          (class_info.adapt_id.has_value() && !adapt_decl)) {
+        // The class has an error in `file_`, and its import could crash.
+        missing_name_ = file_->names().GetFormatted(class_info.name_id);
+      }
       if (witness) {
         VisitType(witness->object_repr_type_inst_id);
       }

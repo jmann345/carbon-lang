@@ -200,19 +200,32 @@ specific.
 
 Destruction has none of these limits, because each type has its own generated
 operation behind an `impl` witness, and the loop over an array is in `Core`.
-Transfer gets the same shape. Two private interfaces in `Core` stand for the two
+Transfer gets the same shape. Two interfaces in `Core` stand for the two
 [roles](#a-complete-object-and-a-base):
 
 -   **The complete transfer** builds an object in storage that has no live
-    object, from a source of exactly the same type. It copies the virtual table
-    pointer of the source, which is right for the new object.
+    object, from a source of exactly the same type. After the bases are built,
+    it writes the virtual table pointer of the complete object, because the
+    constructor of a C++ base writes its own. A C++ base with virtual bases or
+    several such pointers has no transfer until that is designed.
 -   **The base transfer** replaces the value of any object that a `T*` can
     designate, whose old value was just destroyed. It never writes a virtual
-    table pointer. `Core.Movable` is the constraint for this one.
+    table pointer.
 
 The parts of an object use the complete transfer, except a base, which uses the
-base transfer when the enclosing operation does. Each interface has two
-functions:
+base transfer when the enclosing operation does. An abstract class has no
+complete objects, but the complete transfer of a derived object moves its
+abstract base field by field, as a part.
+
+`Core.Movable` requires both. A `T*` can designate either kind of object, and a
+class with a field of type `T` needs the complete transfer of that field.
+
+A program can neither implement these interfaces nor call their functions
+through the constraint. The compiler rejects an `impl` outside `Core`, and the
+constraint requires the interfaces without extending them. They can't be
+`private`, because the `impl` for arrays is in another library of `Core`.
+
+Each interface has two functions:
 
 -   `MoveTo` moves the parts of the source in declaration order or index order,
     and leaves the moved-from C++ objects alive.

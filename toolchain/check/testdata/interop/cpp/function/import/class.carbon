@@ -1065,8 +1065,8 @@ fn F() {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %OuterClass: type = class_type @OuterClass [concrete]
-// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %InnerClass: type = class_type @InnerClass [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %foo_in_outer_param.cpp_overload_set.type: type = cpp_overload_set_type @foo_in_outer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %foo_in_outer_param.cpp_overload_set.value: %foo_in_outer_param.cpp_overload_set.type = cpp_overload_set_value @foo_in_outer_param.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ptr.fb4: type = ptr_type %InnerClass [concrete]

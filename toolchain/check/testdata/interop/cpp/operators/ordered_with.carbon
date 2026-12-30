@@ -521,8 +521,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %specific_impl_fn.438: <specific function> = specific_impl_function %impl.elem3, @OrderedWith.WithSelf.GreaterOrEquivalent(%U, %T.ead) [symbolic]
 // CHECK:STDOUT:   %Ordered: type = class_type @Ordered.2 [concrete]
 // CHECK:STDOUT:   %pattern_type.e66: type = pattern_type %Ordered [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.b2b: type = facet_type <@OrderedWith.1, @OrderedWith.1(%Ordered)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.e03: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%Ordered) [concrete]
 // CHECK:STDOUT:   %assoc0.f22: %OrderedWith.assoc_type.e03 = assoc_entity element0, imports.%Core.Less [concrete]
@@ -674,8 +674,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc13_56.2 => constants.%y.patt.68b
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc13_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc13_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc13_50 => constants.%complete_type.d47
+// CHECK:STDOUT:   %require_complete.loc13_56 => constants.%complete_type.d47
 // CHECK:STDOUT:   %require_complete.loc15 => constants.%complete_type.ca6
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.e03
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.f22
@@ -770,8 +770,18 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %pattern_type.7fe: type = pattern_type %A3 [concrete]
 // CHECK:STDOUT:   %B3: type = class_type @B3 [concrete]
 // CHECK:STDOUT:   %pattern_type.2dd: type = pattern_type %B3 [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.26519c.1: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.1: <witness> = complete_type_witness %.26519c.1 [concrete]
+// CHECK:STDOUT:   %.26519c.2: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.2: <witness> = complete_type_witness %.26519c.2 [concrete]
+// CHECK:STDOUT:   %.26519c.3: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.3: <witness> = complete_type_witness %.26519c.3 [concrete]
+// CHECK:STDOUT:   %.26519c.4: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.4: <witness> = complete_type_witness %.26519c.4 [concrete]
+// CHECK:STDOUT:   %.26519c.5: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.5: <witness> = complete_type_witness %.26519c.5 [concrete]
+// CHECK:STDOUT:   %.26519c.6: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.6: <witness> = complete_type_witness %.26519c.6 [concrete]
 // CHECK:STDOUT:   %OrderedWith.type.330: type = facet_type <@OrderedWith.1, @OrderedWith.1(%B1)> [concrete]
 // CHECK:STDOUT:   %OrderedWith.assoc_type.b71: type = assoc_entity_type @OrderedWith.1, @OrderedWith.1(%B1) [concrete]
 // CHECK:STDOUT:   %assoc0.209: %OrderedWith.assoc_type.b71 = assoc_entity element0, imports.%Core.Less [concrete]
@@ -1047,8 +1057,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.9fc
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.129
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.b71
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.209
@@ -1090,8 +1100,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.ab9
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.570
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.808
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.385
@@ -1133,8 +1143,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.a96
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.d4708f.4
+// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.638
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.e02
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.dcf
@@ -1176,8 +1186,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.e2b
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.d4708f.5
+// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.d4708f.6
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.8bb
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.655
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.955
@@ -1219,8 +1229,8 @@ fn Test(missing_less: Cpp.MissingLess,
 // CHECK:STDOUT:   %y.patt.loc54_56.2 => constants.%y.patt.426
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc54_50 => constants.%complete_type.d4708f.6
+// CHECK:STDOUT:   %require_complete.loc54_56 => constants.%complete_type.d4708f.5
 // CHECK:STDOUT:   %require_complete.loc56 => constants.%complete_type.cdd
 // CHECK:STDOUT:   %OrderedWith.assoc_type => constants.%OrderedWith.assoc_type.4ba
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.5cc

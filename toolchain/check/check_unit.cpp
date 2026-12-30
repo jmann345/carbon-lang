@@ -661,6 +661,12 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
         // found. A witness that no `impl` provides, such as a custom witness
         // for a type completed since, isn't such a declaration.
         if (bad_impl_id.has_value()) {
+          auto decl_id = context_.impls().Get(bad_impl_id).first_decl_id();
+          if (poison.ignore_core_impl &&
+              SemIR::GetCanonicalFileAndInstId(&context_.sem_ir(), decl_id)
+                      .first->package_id() == PackageNameId::Core) {
+            continue;
+          }
           CARBON_DIAGNOSTIC(
               PoisonedImplLookupEmptyResult, Error,
               "found `impl` that would change the result of an earlier "
@@ -673,8 +679,7 @@ auto CheckUnit::CheckPoisonedConcreteImplLookupQueries() -> void {
               .Build(poison.loc_id, PoisonedImplLookupEmptyResult,
                      poison.query.query_self_inst_id,
                      poison.query.query_specific_interface_id)
-              .Attach(context_.impls().Get(bad_impl_id).first_decl_id(),
-                      PoisonedImplLookupEmptyResultNoteBadImpl)
+              .Attach(decl_id, PoisonedImplLookupEmptyResultNoteBadImpl)
               .Emit();
         }
         continue;

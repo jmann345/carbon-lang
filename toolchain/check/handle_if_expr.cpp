@@ -26,7 +26,7 @@ auto HandleParseNode(Context& context, Parse::IfExprIfId node_id) -> bool {
 
   // Start emitting the `then` block. The arm owns the cleanups registered
   // within it; see `BeginConditionalExprOperand`.
-  context.inst_block_stack().Pop();
+  BeginConditionalExpr(context, context.inst_block_stack().Pop());
   context.inst_block_stack().Push(then_block_id);
   context.region_stack().AddToRegion(then_block_id, node_id);
   BeginConditionalExprOperand(context);
@@ -54,8 +54,7 @@ auto HandleParseNode(Context& context, Parse::IfExprThenId node_id) -> bool {
   auto then_value_id = context.node_stack().PopExpr();
   auto else_block_id = context.node_stack().Peek<Parse::NodeKind::IfExprIf>();
 
-  // Convert the first operand to a value, and finish the `then` arm by
-  // destroying its temporaries.
+  // Convert the first operand and set aside the `then` arm's cleanups.
   then_value_id = ConvertToValueExpr(context, then_value_id);
   then_value_id = DecayIntLiteralToSizedInt(context, node_id, then_value_id);
   if (!EndConditionalExprOperand(context, node_id, then_value_id)) {
@@ -121,6 +120,8 @@ auto HandleParseNode(Context& context, Parse::IfExprElseId node_id) -> bool {
       context, if_node, {else_value_id, then_value_id});
   SetBlockArgResultBeforeConstantUse(context, chosen_value_id, cond_value_id,
                                      then_value_id, else_value_id);
+
+  FinishConditionalExpr(context);
 
   // Push the result value.
   context.node_stack().Push(else_node, chosen_value_id);

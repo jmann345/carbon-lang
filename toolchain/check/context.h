@@ -661,9 +661,8 @@ class Context {
     return impl_lookup_no_symbolic_final_lookups_;
   }
 
-  // An impl lookup query that resulted in a concrete witness from finding an
-  // `impl` declaration (not though a facet value), and its result. Used to look
-  // for conflicting `impl` declarations.
+  // A concrete lookup and its result, retained to diagnose conflicting impls
+  // declared later in the file.
   struct PoisonedConcreteImplLookupQuery {
     // The location the LookupImplWitness originated from.
     SemIR::LocId loc_id;
@@ -671,6 +670,8 @@ class Context {
     SemIR::LookupImplWitness query;
     // The resulting final witness, or `None` if the query found no impl.
     SemIR::ConstantId witness_id;
+    // A union field relies only on the absence of a user-provided copy.
+    bool ignore_core_impl = false;
   };
   auto poisoned_concrete_impl_lookup_queries()
       -> llvm::SmallVector<PoisonedConcreteImplLookupQuery>& {
@@ -760,6 +761,28 @@ class Context {
   // The operands of the call that is being built, until they are converted. See
   // `SetCallOperands`.
   auto call_operands() -> CallOperands& { return call_operands_; }
+
+  // The slots are compiler bookkeeping. Only the original object has a
+  // cleanup. The address is initialized only when the live flag is set.
+  struct ConditionalCleanup {
+    Parse::NodeId node_id;
+    SemIR::InstId live_id;
+    SemIR::InstId address_id;
+  };
+  auto conditional_cleanups() -> Map<SemIR::InstId, ConditionalCleanup>& {
+    return conditional_cleanups_;
+  }
+
+  // Hold finished arms apart from their siblings until the paths meet.
+  // The outermost split dominates the eventual cleanup of every inner arm.
+  struct ConditionalExpr {
+    SemIR::InstBlockId split_id;
+    llvm::SmallVector<SemIR::InstId, 0> setup;
+    llvm::SmallVector<SemIR::InstId, 0> cleanups;
+  };
+  auto conditional_exprs() -> llvm::SmallVector<ConditionalExpr, 0>& {
+    return conditional_exprs_;
+  }
 
   // Call completion indices for storage registered by a pending block.
   // The storage instruction can precede the call that initializes it.
@@ -1195,6 +1218,10 @@ class Context {
 
   // See `call_operands()`.
   CallOperands call_operands_;
+
+  // See `conditional_cleanups()` and `conditional_exprs()`.
+  Map<SemIR::InstId, ConditionalCleanup> conditional_cleanups_;
+  llvm::SmallVector<ConditionalExpr, 0> conditional_exprs_;
 
   // See `cleanup_completion_indices()`.
   Map<SemIR::InstId, int32_t> cleanup_completion_indices_;

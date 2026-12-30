@@ -490,8 +490,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %specific_impl_fn.316: <specific function> = specific_impl_function %impl.elem1.a1a, @EqWith.WithSelf.NotEqual(%U, %T.cc6) [symbolic]
 // CHECK:STDOUT:   %EqualityComparable: type = class_type @EqualityComparable [concrete]
 // CHECK:STDOUT:   %pattern_type.73b: type = pattern_type %EqualityComparable [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %EqWith.type.8d3: type = facet_type <@EqWith.1, @EqWith.1(%EqualityComparable)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.fed: type = assoc_entity_type @EqWith.1, @EqWith.1(%EqualityComparable) [concrete]
 // CHECK:STDOUT:   %assoc0.229: %EqWith.assoc_type.fed = assoc_entity element0, imports.%Core.Equal [concrete]
@@ -599,8 +599,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc11_46.2 => constants.%y.patt.522
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc11_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc11_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc11_40 => constants.%complete_type.d47
+// CHECK:STDOUT:   %require_complete.loc11_46 => constants.%complete_type.d47
 // CHECK:STDOUT:   %require_complete.loc13 => constants.%complete_type.688
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.fed
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.229
@@ -669,8 +669,18 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %pattern_type.7fe: type = pattern_type %A3 [concrete]
 // CHECK:STDOUT:   %B3: type = class_type @B3 [concrete]
 // CHECK:STDOUT:   %pattern_type.2dd: type = pattern_type %B3 [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.26519c.1: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.1: <witness> = complete_type_witness %.26519c.1 [concrete]
+// CHECK:STDOUT:   %.26519c.2: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.2: <witness> = complete_type_witness %.26519c.2 [concrete]
+// CHECK:STDOUT:   %.26519c.3: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.3: <witness> = complete_type_witness %.26519c.3 [concrete]
+// CHECK:STDOUT:   %.26519c.4: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.4: <witness> = complete_type_witness %.26519c.4 [concrete]
+// CHECK:STDOUT:   %.26519c.5: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.5: <witness> = complete_type_witness %.26519c.5 [concrete]
+// CHECK:STDOUT:   %.26519c.6: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.6: <witness> = complete_type_witness %.26519c.6 [concrete]
 // CHECK:STDOUT:   %EqWith.type.253: type = facet_type <@EqWith.1, @EqWith.1(%B1)> [concrete]
 // CHECK:STDOUT:   %EqWith.assoc_type.d5f: type = assoc_entity_type @EqWith.1, @EqWith.1(%B1) [concrete]
 // CHECK:STDOUT:   %assoc0.45d: %EqWith.assoc_type.d5f = assoc_entity element0, imports.%Core.Equal [concrete]
@@ -862,8 +872,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.9fc
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.b62
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.d5f
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.45d
@@ -895,8 +905,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.ab9
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.69c
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.e22
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.c14
@@ -928,8 +938,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.a96
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.d4708f.4
+// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.89a
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.491
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.798
@@ -961,8 +971,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.e2b
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.d4708f.5
+// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.d4708f.6
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.e44
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.a72
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.d4d
@@ -994,8 +1004,8 @@ fn Test(only_neq: Cpp.OnlyNeq,
 // CHECK:STDOUT:   %y.patt.loc34_46.2 => constants.%y.patt.426
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc34_40 => constants.%complete_type.d4708f.6
+// CHECK:STDOUT:   %require_complete.loc34_46 => constants.%complete_type.d4708f.5
 // CHECK:STDOUT:   %require_complete.loc36 => constants.%complete_type.3b9
 // CHECK:STDOUT:   %EqWith.assoc_type => constants.%EqWith.assoc_type.532
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.3aa

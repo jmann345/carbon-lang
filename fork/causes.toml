@@ -118,10 +118,12 @@ programs = [
 ]
 
 [empty-class-layout]
-what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
-where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
+what = "An empty Carbon class or an adapter of a zero-size type can give distinct objects the same address and arrays zero stride"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; lower/type.cpp BuildTypeForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
 needs = []
 programs = [
+    "interop/cpp_adapter_empty_array_destruction.carbon",
+    "interop/cpp_empty_class_addresses.carbon",
     "interop/cpp_empty_storage_array.carbon",
     "interop/cpp_empty_storage_delete.carbon",
     "interop/cpp_empty_storage_local.carbon",
@@ -189,24 +191,24 @@ programs = [
     "error_handling/question_implicit_argument_order.carbon",
     "generics/var_argument_order_checked/main.carbon",
     "generics/var_argument_order_template/main.carbon",
+    "interop/cpp_class_argument_before_write.carbon",
+    "interop/cpp_dependent_conversion_cleanup_order.carbon",
     "interop/cpp_int_argument_before_write.carbon",
     "interop/cpp_method_int_argument_before_write.carbon",
     "interop/cpp_named_int_before_write.carbon",
     "interop/cpp_operator_int_before_write.carbon",
     "interop/cpp_optional_argument_before_write.carbon",
-    "interop/cpp_dependent_conversion_cleanup_order.carbon",
+    "types/argument_before_write_at_file_scope.carbon",
     "types/array_element_before_write.carbon",
     "types/cleanup_from_another_action.carbon",
     "types/conversion_before_var_argument_and_write.carbon",
     "types/conversion_order_in_reordered_literal.carbon",
     "types/nested_tuple_elements_before_write.carbon",
     "types/nested_var_arguments_before_write.carbon",
+    "types/pack_argument_before_write.carbon",
     "types/struct_field_before_write.carbon",
     "types/tuple_element_before_write.carbon",
     "types/var_argument_before_write.carbon",
-    "types/argument_before_write_at_file_scope.carbon",
-    "types/pack_argument_before_write.carbon",
-    "interop/cpp_class_argument_before_write.carbon",
 ]
 
 [match-binding-order]
@@ -229,20 +231,36 @@ programs = [
     "control_flow/expr_import_literal/main.carbon",
 ]
 
+[conditional-temporaries]
+what = "The checker ends an arm's cleanups before its value is used, refuses the value or loses a delayed cleanup"
+where = "check/control_flow.cpp BeginConditionalExprOperand and EndConditionalExprOperand, check/handle_if_expr.cpp and check/handle_operator.cpp"
+needs = []
+programs = [
+    "control_flow/if_expression_call_arms.carbon",
+    "control_flow/short_circuit_temporary_in_lambda.carbon",
+    "control_flow/short_circuit_temporary_lifetime.carbon",
+    "generics/templates_pack_if_arm_destroyed.carbon",
+    "interop/cpp_temporary_in_conditional_arm.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
-needs = ["operand-conversions"]
+needs = ["operand-conversions", "conditional-temporaries"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
+    "error_handling/question_selected_temporary.carbon",
     "generics/templates_nested_call_cleanup.carbon",
     "generics/templates_pack_discard_adapter.carbon",
     "generics/templates_pack_propagate_cleanup.carbon",
     "interop/cpp_discard_enum_result.carbon",
     "types/choice_fresh_unbounded.carbon",
+    "types/choice_relay_selected.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
+    "types/cleanup_selected_deduced_return.carbon",
+    "types/cleanup_selected_late_operand.carbon",
     "types/cleanup_template_nested_call.carbon",
     "types/cleanup_value_token_element.carbon",
 ]
@@ -309,16 +327,15 @@ where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAs
 needs = ["choices-own-payloads"]
 programs = [
     "interop/choice_checked_clear.carbon",
-    "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
-    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "interop/cpp_replace_array.carbon",
+    "interop/cpp_replace_native_base.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
-    "types/class_assign_destroys_old_value.carbon",
     "types/clear_owning_choice.carbon",
 ]
 
@@ -453,6 +470,17 @@ programs = [
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
+# cpp_vtable_new_function_returns_class also passes a record argument.
+[cpp-vtable-carbon-result]
+what = "A virtual function that Carbon adds to a C++ vtable has only the C++ entry. A Carbon call passes a return slot for a small class that the C++ entry returns in registers. The method can also take the address of the result for its receiver and write through it"
+where = "check/class.cpp BuildVtable; lower/handle_call.cpp HandleVirtualCall"
+needs = []
+programs = [
+    "interop/cpp_reimport_direct_override.carbon",
+    "interop/cpp_reimport_small_result.carbon",
+    "interop/cpp_virtual_result_only.carbon",
+]
+
 [constant-base-class-object]
 what = "The object of a base class in a constant object is a constant of its own, so a virtual call on it could not find the whole object. The vtable pointer in it stays unset"
 where = "check/eval_inst.cpp EvalConstantInst for UpdateInit"
@@ -463,12 +491,16 @@ programs = [
 ]
 
 [import-address-of]
-what = "The importer has no case for the address of a variable (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
-where = "check/import_ref.cpp TryResolveInstCanonical"
+what = "The importer has no case for the address of a variable or field (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
+where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf; lower/constant.cpp LowerConstants for imported pointer values"
 needs = []
 programs = [
     "code_org/default_value_is_address_in_library/main.carbon",
+    "code_org/import_address_through_relay/main.carbon",
+    "code_org/import_generic_pointer_argument/main.carbon",
+    "code_org/import_object_field_address/main.carbon",
     "code_org/import_pointer_alias/main.carbon",
+    "code_org/import_temporary_field_address/main.carbon",
 ]
 
 [cpp-late-constructors]
@@ -500,8 +532,11 @@ programs = [
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_call_with_defaulted_empty_pattern.carbon",
+    "interop/cpp_call_with_empty_pattern.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
+    "interop/cpp_class_with_tuple_pattern_method.carbon",
     "interop/cpp_constructor_takes_object_by_value.carbon",
     "interop/cpp_default_value_depends_on_parameter.carbon",
     "interop/cpp_default_value_of_move_only_class.carbon",

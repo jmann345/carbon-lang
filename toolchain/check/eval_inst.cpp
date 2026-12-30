@@ -216,24 +216,13 @@ auto EvalConstantInst(Context& context, SemIR::ClassDecl inst)
 
 auto EvalConstantInst(Context& context, SemIR::ClassInit inst)
     -> ConstantEvalResult {
-  // A union value has no constant object representation in lowering: its
-  // fields overlap, and a folded `ClassInit` becomes a `StructValue` whose
-  // lowering is an `llvm::ConstantStruct` over the class's LLVM type, which
-  // for a union is a byte array (lower/type.cpp). Union initializers are
-  // therefore always runtime stores (docs/design/unions.md, "Initialization and
-  // assignment"). The gate is the representation, not the flag alone: an empty
-  // imported C++ union keeps the empty `StructType` representation, which
-  // lowers to an empty struct and folds as before.
-  if (auto class_type =
-          context.types().TryGetAs<SemIR::ClassType>(inst.type_id)) {
-    const auto& class_info = context.classes().Get(class_type->class_id);
-    auto object_repr_id =
-        class_info.GetObjectRepr(context.sem_ir(), class_type->specific_id);
-    if (class_info.is_union && object_repr_id.has_value() &&
-        object_repr_id != SemIR::ErrorInst::TypeId &&
-        context.types().Is<SemIR::CustomLayoutType>(object_repr_id)) {
-      return ConstantEvalResult::NotConstant;
-    }
+  // Initializing a designated union member is a runtime store. A fieldless
+  // C++ union has no member to store, so its empty initializer can fold.
+  auto type_id = context.types().GetUnqualifiedType(inst.type_id);
+  if (auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+      class_type && context.classes().Get(class_type->class_id).is_union &&
+      !context.inst_blocks().Get(inst.elements_id).empty()) {
+    return ConstantEvalResult::NotConstant;
   }
   // TODO: Add a `ClassValue` to represent a constant class object
   // representation instead of using a `StructValue`.

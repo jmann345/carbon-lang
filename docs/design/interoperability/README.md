@@ -652,6 +652,12 @@ classes at offset zero. A chain of Carbon classes adding no fields or
 virtual functions retains the root. As an ordinary field, an object of
 this type occupies its full size.
 
+A base outside this rule keeps its complete size. Its layout can differ
+from that of the corresponding native class. For example, if `A1` and
+`A2` each inherit from `Root`, the two `Root` subobjects of
+`struct Rep : A1, A2 {};` have different offsets. A Carbon class with a
+`Cpp.Rep` base places a following `i32` at 4. C++ can place it at zero.
+
 Following the
 [Itanium C++ ABI](https://github.com/itanium-cxx-abi/cxx-abi/blob/fae5e46c86147a457a057c6372fa95ec38209fe8/abi.html#L1086-L1149),
 place the base at zero and keep its alignment. For **each** field,
@@ -686,6 +692,13 @@ nonempty array. Include subobjects even when Carbon omits the corresponding
 field or flattens an anonymous union. This makes placement independent of
 which fields the importer currently supports.
 
+A Carbon class, struct or tuple combines the sets of all of its parts at
+offset zero, including the base of a class. An empty Carbon class in the
+chain adds its own type to the set. A nonempty array takes the set of
+its first element. An array of length zero has an empty set. For example,
+a field of type `(Cpp.Root, i32)` repeats the `Root` of a `Cpp.Root` base
+and must move to offset 4.
+
 An `array(Cpp.Two, 2)` field moves as a whole because its first element
 repeats `Root`. The same applies to a Carbon base `Tag` and an array of
 classes derived from `Tag`. A root only at a later offset does not conflict.
@@ -706,6 +719,12 @@ preserve the required constructor calls. This applies to assignment through a
 base pointer and to initialization in either source order, including when `.n`
 is initialized before `.base`. The base still runs its constructor and
 destructor.
+
+**Current toolchain.** The compiler still places an imported base like
+an ordinary field. It can reserve too much space for a base with a
+constructor, lose the alignment of an empty aggregate or miss a second
+object of the same type. The examples under `empty-imported-base-layout`
+in [the list of shared causes](/fork/causes.toml) record these failures.
 
 ## Accessing global variables
 

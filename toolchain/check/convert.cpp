@@ -2659,6 +2659,22 @@ static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
   return true;
 }
 
+// Returns whether an object of type `type_id` is one of a type `partial T`, or
+// an adapter holds one, where only a specific tells what kind of type `T` is.
+static auto IsPartialOfUnknownKind(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  while (type_id.has_value()) {
+    auto [unqual_type_id, quals] =
+        context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
+        IsTypeOfUnknownKind(context, unqual_type_id)) {
+      return true;
+    }
+    type_id = context.types().GetAdaptedType(unqual_type_id);
+  }
+  return false;
+}
+
 // Diagnoses a failed conversion of `expr_id` to the facet type
 // `target_type_id`. `query_self_const_id` is the self that impl lookup was
 // queried with. The error carries notes explaining the first unsatisfied
@@ -2862,7 +2878,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto category = SemIR::GetExprCategory(context.sem_ir(), value_id);
       auto added_quals = target_quals & ~value_quals;
       auto removed_quals = value_quals & ~target_quals;
-      if (CanAddQualifiers(added_quals, category) &&
+      // An object of type `partial T` stays one if only a specific tells
+      // whether `T` has a vptr.
+      // TODO: Store the vptr in each specific.
+      bool cannot_complete = SemIR::IsInitializerCategory(category) &&
+                             IsPartialOfUnknownKind(context, value_type_id) &&
+                             !IsPartialOfUnknownKind(context, target.type_id);
+      if (!cannot_complete && CanAddQualifiers(added_quals, category) &&
           CanRemoveQualifiers(removed_quals, category, target.kind)) {
         // A struct or tuple literal still initializes each element directly
         // when the destination adds const. Converting it to a value first
@@ -2942,12 +2964,15 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
               vtable_class_type = context.types().GetAs<SemIR::ClassType>(
                   partial_target.type_id);
             }
-            // An explicit conversion looks through adapters, so the type that
-            // stops being `partial` can be the one that an adapter adapts.
+            // The object can be in the storage of an adapter of a `partial`
+            // type. It is completed unless the target holds a `partial` object.
+            bool complete_adapted =
+                !context.types()
+                     .GetTransitiveUnqualifiedAdaptedType(target.type_id)
+                     .second.HasAnyOf(SemIR::TypeQualifiers::Partial);
             value_id = ConvertPartialInitializerToNonPartial(
                 context, GetInstLocationOrFallback(context, value_id, loc_id),
-                partial_target, vtable_class_type,
-                /*complete_adapted=*/target.is_explicit_as(), value_id);
+                partial_target, vtable_class_type, complete_adapted, value_id);
           }
         }
 

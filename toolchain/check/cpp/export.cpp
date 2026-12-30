@@ -1475,7 +1475,8 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
 // clang. To generate a unique name, `parameter_index` should be the index of
 // the parameter within the function. `pattern_id` is the parameter pattern.
 // Returns a `clang::Expr*` suitable for conversion into an argument default
-// value to provide to clang, or `nullptr` if `value_id` is None.
+// value to provide to clang, or `nullptr` if `value_id` is None or the type of
+// the parameter can't be completed.
 static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
                                   int32_t parameter_index,
@@ -1488,6 +1489,15 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // Generic function decls must provide an evaluated context for synthesis
   // of these default values.
   CARBON_CHECK(!context.clang_sema().isUnevaluatedContext());
+
+  // Lowering needs the layout of the variable, and nothing else in this file
+  // has to use the type of the parameter.
+  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
+  auto type_id =
+      ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
+  if (!TryToCompleteType(context, type_id, loc_id)) {
+    return nullptr;
+  }
 
   // Synthesize a global variable, initialized to the default value, for export
   // to C++.
@@ -1511,7 +1521,6 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // special block. During lowering this block is scanned for `VarStorage`
   // instructions, and each one encountered is exported as a global variable
   // with the associated typed storage.
-  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
 
   // TODO: we are not storing the original TypeInstIds of the parameter patterns
   // with the function, so the location of those instructions are lost in this
@@ -1539,11 +1548,9 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // Note that as this is a global variable, we will not be pushing any cleanup
   // instructions.
   auto var_storage_id = AddInstInNoBlock(
-      context,
-      SemIR::LocIdAndInst(
-          loc_id, SemIR::VarStorage({.type_id = ExtractExpectedScrutineeType(
-                                         context.sem_ir(), pattern_type_id),
-                                     .pattern_id = var_pattern_id})));
+      context, SemIR::LocIdAndInst(
+                   loc_id, SemIR::VarStorage({.type_id = type_id,
+                                              .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);
 
   // The value follows the variable. Lowering makes it the initializer, and not
@@ -1556,6 +1563,9 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
                      context.insts().GetAs<SemIR::VarStorage>(var_storage_id));
+  // The same for the layout that Clang's code generation needs.
+  context.clang_sema().isCompleteType(GetCppLocation(context, loc_id),
+                                      var_decl->getType());
   auto decl_ref_expr = context.clang_sema().BuildDeclarationNameExpr(
       clang::CXXScopeSpec(),
       clang::DeclarationNameInfo(var_decl->getDeclName(),
@@ -2082,11 +2092,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       auto* default_value_expr = BuildDefaultValueExpr(
           context, loc_id, target, i, param.pattern_inst_id,
           param.default_value_const_id);
-      auto converted_result = context.clang_sema().ConvertParamDefaultArgument(
-          thunk_param, default_value_expr, clang_loc);
-      CARBON_CHECK(!converted_result.isInvalid());
-      context.clang_sema().SetParamDefaultArgument(
-          thunk_param, converted_result.get(), clang_loc);
+      if (default_value_expr) {
+        auto converted_result =
+            context.clang_sema().ConvertParamDefaultArgument(
+                thunk_param, default_value_expr, clang_loc);
+        CARBON_CHECK(!converted_result.isInvalid());
+        context.clang_sema().SetParamDefaultArgument(
+            thunk_param, converted_result.get(), clang_loc);
+      }
     }
     param_var_decls.push_back(thunk_param);
   }

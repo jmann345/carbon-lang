@@ -41,7 +41,7 @@ fn Use() -> i32 { return F(1) + Cpp.CallOne(); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_C__carbon_default_value__CF:overload0.Main_1.Main" = linkonce_odr global i32 2, align 4
+// CHECK:STDOUT: @"_C__carbon_default_value__CF:overload0.Main_1.Main" = weak_odr global i32 2, align 4
 // CHECK:STDOUT: @.str = private unnamed_addr constant [74 x i8] c"carbon: C++ exception escaped into Carbon through `CallOne`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind

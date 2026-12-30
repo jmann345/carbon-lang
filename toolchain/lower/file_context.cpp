@@ -577,8 +577,10 @@ auto FileContext::InitializeDefaultValueVariables() -> void {
         data_layout.getABITypeAlign(llvm_var->getValueType())));
     llvm_var->replaceInitializer(value);
     // Each file in which C++ sees the function defines the variable, with the
-    // same value.
-    llvm_var->setLinkage(llvm::GlobalVariable::LinkOnceODRLinkage);
+    // same value. It isn't `linkonce_odr`: with one C++ syntax tree for several
+    // files, code in another file can use this definition, so it has to stay if
+    // nothing in this file uses it.
+    llvm_var->setLinkage(llvm::GlobalVariable::WeakODRLinkage);
     llvm_var = nullptr;
   }
 }

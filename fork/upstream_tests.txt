@@ -15,6 +15,7 @@ toolchain/check/testdata/facet/eval_fn_in_identify.carbon 8582d05d2294 errors -I
 toolchain/check/testdata/facet/require_import.carbon adf600707a02 errors -MissingImplInMemberAccess*1 # a generic can use a direct `require impls` requirement
 toolchain/check/testdata/facet/validate_rewrite_constraints.carbon a8c9fffd2dea errors -ConversionFailureTypeToFacet*1 -InitializingGenericParam*1 # one error less that follows from an earlier one
 toolchain/check/testdata/function/definition/terse.carbon edf3cc577806 errors +CopyOfUncopyableType*1 -MissingImplInMemberAccess*1 # one error less precise, for the same line; the error for `Run` names one more result type
+toolchain/check/testdata/function/generic/deduce.carbon 971ef0810d77 errors -DeductionGenericHere*1 -DeductionIncomplete*1 # upstream expects this to work (`fail_todo_`): fields are deduced by name
 toolchain/check/testdata/generic/template/call.carbon b37c092b81dc errors +CoreNotFound*1 +InCallToFunctionParam*1 -CallToNonCallable*2 -ResolvingSpecificHere*1 # a dependent call with a runtime argument works; `Core.ImplicitAs` is missing in this test
 toolchain/check/testdata/generic/template/operator.carbon 3d90c3c87620 errors +AssignmentToNonAssignable*2 +ResolvingSpecificHere*2 # upstream expects this error (`todo_fail_`)
 toolchain/check/testdata/generic/template/stringify.carbon 80e7b65670d3 errors -DerefOfNonPointer*15 -PartialOnFinal*1 # dereferences that depend on a template are checked for each specific, and `partial` can be applied to a type that depends on one

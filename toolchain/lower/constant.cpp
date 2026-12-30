@@ -397,9 +397,9 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::BoolLiteral inst)
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::BoundMethod inst)
     -> llvm::Constant* {
-  // Propagate just the function; the object is separately provided to the
-  // enclosing call as an implicit argument.
-  return context.GetConstant(inst.function_decl_id);
+  // As for a non-constant bound method, the call resolves the callee and
+  // passes the receiver separately.
+  return llvm::Constant::getNullValue(context.GetType(inst.type_id));
 }
 
 static auto EmitAsConstant(ConstantContext& context,

@@ -33,6 +33,9 @@ CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveCopy)
 // object.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrimitiveAssign)
 
+// Copies the bytes of an object into the place of another one of its type.
+CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(TransferObject)
+
 // Temporary builtins for primitive IO.
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintChar)
 CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(PrintInt)

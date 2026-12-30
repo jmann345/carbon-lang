@@ -117,6 +117,16 @@ programs = [
     "interop/cpp_empty_import_union.carbon",
 ]
 
+[empty-imported-base-layout]
+what = "Carbon lays out an empty C++ base as an ordinary field and ignores which subobjects can share its address"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for StructType, sem_ir/type_info.h ObjectLayout::AppendField, sem_ir/read_only_ast_source.cpp CalculateCppSubobjectOffsets, lower/type.cpp BuildStructType"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_imported_base_alignment.carbon",
+    "interop/cpp_empty_imported_base_collision.carbon",
+    "interop/cpp_empty_imported_base_constructor.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class or an adapter of a zero-size type can give distinct objects the same address and arrays zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; lower/type.cpp BuildTypeForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
@@ -127,6 +137,16 @@ programs = [
     "interop/cpp_empty_storage_array.carbon",
     "interop/cpp_empty_storage_delete.carbon",
     "interop/cpp_empty_storage_local.carbon",
+]
+
+[empty-cpp-aggregate-member]
+what = "An empty C++ aggregate loses the layout and initialization of its [[no_unique_address]] members"
+where = "check/cpp/import.cpp ImportClassObjectRepr; check/convert.cpp ConvertStructToClass"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_member_constructor.carbon",
+    "interop/cpp_empty_member_default_initializer.carbon",
+    "interop/cpp_empty_member_initializers.carbon",
 ]
 
 [cpp-ast-per-file]
@@ -141,6 +161,7 @@ programs = [
     "interop/cpp_conversion_to_missing_type/main.carbon",
     "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
     "interop/cpp_ctor_in_imported_generic/main.carbon",
+    "interop/cpp_empty_field_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",
@@ -382,6 +403,28 @@ programs = [
     "generics/impl_for_facet_of_library/main.carbon",
     "interop/cpp_private_variable_two_libraries/main.carbon",
     "stdlib/optional_imported_nested_alias/main.carbon",
+]
+
+[nested-interface-import]
+what = "An imported interface declared inside a generic loses its enclosing arguments when it has no parameters of its own"
+where = "check/import_ref.cpp GetLocalConstantId, GetLocalGenericId, ImportInterfaceDecl, ImportNamedConstraintDecl"
+needs = []
+programs = [
+    "generics/impl_for_interface_in_generic_class/main.carbon",
+    "generics/interface_in_imported_generic/main.carbon",
+    "generics/interface_in_imported_generic_class/main.carbon",
+]
+
+[generic-static-storage]
+what = "The compiler lowers a static variable once for the generic class. Different class types share storage, and even an unused generic can reach lowering with a symbolic type or initializer."
+where = "check/eval_inst.cpp EvalConstantInst(VarStorage), check/member_access.cpp LookupMemberNameInTypeScopesImpl, lower/file_context.cpp BuildNonCppGlobalVariableDecl and LowerDefinitions, sem_ir/mangler.cpp MangleGlobalVariable"
+needs = []
+programs = [
+    "generics/static_member_from_argument.carbon",
+    "generics/static_member_in_generic_function.carbon",
+    "generics/static_member_of_nested_class.carbon",
+    "generics/static_member_per_specific.carbon",
+    "generics/static_member_unused_generic.carbon",
 ]
 
 [cpp-classes-without-linkage]

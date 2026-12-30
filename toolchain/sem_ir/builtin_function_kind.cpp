@@ -417,6 +417,13 @@ constexpr BuiltinInfo PrimitiveAssign = {
     ValidateSignature<
         auto(ByRef<PrimitiveCopyParamT>, PrimitiveCopyParamT)->NoReturn>};
 
+// "transfer_object": copies the bytes of the first object, without its tail
+// padding, to the second.
+constexpr BuiltinInfo TransferObject = {
+    "transfer_object", ValidateSignature<auto(ByRef<TypeParam<0, AnyType>>,
+                                              ByRef<TypeParam<0, AnyType>>)
+                                             ->NoReturn>};
+
 // Prints a single character.
 constexpr BuiltinInfo PrintChar = {
     "print.char", ValidateSignature<auto(AnySizedInt)->AnySizedInt>};

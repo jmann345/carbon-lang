@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: COMPILE-FAIL importing the alias reaches an unhandled AddrOf
+// KNOWN-FAIL: COMPILE-FAIL the importer rejects the address of a field of a temporary
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0

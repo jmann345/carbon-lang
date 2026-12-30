@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: COMPILE-FAIL the compiler can't import a default value that is the address of a global variable
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   77

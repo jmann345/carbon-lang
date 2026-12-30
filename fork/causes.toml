@@ -476,8 +476,8 @@ programs = [
 ]
 
 [import-address-of]
-what = "The importer has no case for the address of a variable or field (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
-where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf; lower/constant.cpp LowerConstants for imported pointer values"
+what = "An imported constant address must refer to the original object. The importer rejects addresses of temporary objects and their subobjects."
+where = "check/import_ref.cpp TryResolveInstCanonical and TryResolveTypedInst for AddrOf, lower/constant.cpp LowerConstants"
 needs = []
 programs = [
     "code_org/default_value_is_address_in_library/main.carbon",

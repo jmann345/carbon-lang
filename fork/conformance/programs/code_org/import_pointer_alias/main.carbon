@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Code organization: Importing
-// KNOWN-FAIL: COMPILE-FAIL importing the alias to a variable address reaches an unhandled AddrOf
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

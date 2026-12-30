@@ -29,6 +29,7 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/constant.h"
+#include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -2261,6 +2262,36 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver, import_inst_id,
       {.adapted_type_inst_id = adapted_type_inst_id,
        .is_extending = inst.is_extending});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver, SemIR::AddrOf inst,
+                                SemIR::InstId import_inst_id) -> ResolveResult {
+  // A temporary's constant records its contents. Importing it would give
+  // the address of a copy in this file, even for a field of the temporary.
+  if (SemIR::RefersToTemporary(resolver.import_ir(), inst.lvalue_id)) {
+    if (resolver.HasNewWork()) {
+      return ResolveResult::Retry();
+    }
+    resolver.local_context().TODO(
+        SemIR::LocId(AddImportIRInst(resolver, import_inst_id)),
+        "importing the address of a temporary or one of its subobjects");
+    return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
+  }
+
+  auto type_id = GetLocalConstantId(resolver, inst.type_id);
+  auto lvalue_id = GetLocalConstantInstId(resolver, inst.lvalue_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  // An imported address can be dereferenced without naming its pointer
+  // type in this file. Lowering needs the value representation of that
+  // pointer, even if the pointee is incomplete.
+  auto pointer_type_id =
+      resolver.local_types().GetTypeIdForTypeConstantId(type_id);
+  CompleteTypeOrCheckFail(resolver.local_context(), pointer_type_id);
+  return ResolveResult::Deduplicated<SemIR::AddrOf>(
+      resolver, {.type_id = pointer_type_id, .lvalue_id = lvalue_id});
 }
 
 template <typename ParamPatternT>
@@ -5842,6 +5873,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
   CARBON_KIND_SWITCH(untyped_constant_inst) {
     case CARBON_KIND(SemIR::AdaptDecl inst): {
       return TryResolveTypedInst(resolver, inst, constant_inst_id);
+    }
+    case CARBON_KIND(SemIR::AddrOf inst): {
+      return TryResolveTypedInst(resolver, inst, inst_id);
     }
     case CARBON_KIND(SemIR::ArrayType inst): {
       return TryResolveTypedInst(resolver, inst);

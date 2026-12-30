@@ -139,6 +139,16 @@ programs = [
     "interop/cpp_empty_storage_local.carbon",
 ]
 
+[empty-cpp-aggregate-member]
+what = "An empty C++ aggregate loses the layout and initialization of its [[no_unique_address]] members"
+where = "check/cpp/import.cpp ImportClassObjectRepr; check/convert.cpp ConvertStructToClass"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_member_constructor.carbon",
+    "interop/cpp_empty_member_default_initializer.carbon",
+    "interop/cpp_empty_member_initializers.carbon",
+]
+
 [cpp-ast-per-file]
 what = "Each Carbon file has a C++ syntax tree of its own, and matches declarations of other trees by name"
 where = "check/cpp/import.cpp FindCorrespondingClangDeclKey; lower/file_context.cpp HandleReferencedCppFunction"
@@ -151,6 +161,7 @@ programs = [
     "interop/cpp_conversion_to_missing_type/main.carbon",
     "interop/cpp_ctor_in_generic_without_cpp/main.carbon",
     "interop/cpp_ctor_in_imported_generic/main.carbon",
+    "interop/cpp_empty_field_in_imported_generic/main.carbon",
     "interop/cpp_forward_declared_class_conversion/main.carbon",
     "interop/cpp_forward_declared_class_impl/main.carbon",
     "interop/cpp_forward_declared_class_overload/main.carbon",

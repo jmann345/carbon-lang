@@ -698,14 +698,14 @@ same type. Distinct generic specializations have distinct identities.
 A second file must know the same writable extent even when it has no local
 Clang declaration from which to recompute it.
 
-A function returning a C++ object can write its full size into its result
-slot. Once a field that shares the base address is live, the compiler
-must keep such a slot separate from the base. For a trivial transfer,
-initialize a temporary and transfer only the bytes belonging to the base.
-A nontrivial initialization must preserve the required constructor calls. This applies to
-assignment through a base pointer and to initialization in either source
-order, including when `.n` is initialized before `.base`. The base still
-runs its constructor and destructor.
+A function returning a C++ object can write its full size into its result slot.
+Once a field that shares the base address is live, the compiler must keep such a
+slot separate from the base. For a trivial transfer, initialize a temporary and
+transfer only the bytes belonging to the base. A nontrivial initialization must
+preserve the required constructor calls. This applies to assignment through a
+base pointer and to initialization in either source order, including when `.n`
+is initialized before `.base`. The base still runs its constructor and
+destructor.
 
 ## Accessing global variables
 

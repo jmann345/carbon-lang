@@ -19,6 +19,11 @@
 //   end1 end2 live0
 //   new1 new2 new3 new4 end2 end1 move3 move4 end0 end0 2 2 live2
 //   end4 end3 live0
+//   new1 new2 live2
+//   new3 new4 end2 end1 move3 move4 end0 end0 live2
+//   end4 end3 live0
+//   new1 new2 new3 new4 end2 end1 move3 move4 end0 end0 live2
+//   end4 end3 live0
 //
 // An array of C++ objects as a part of another object, and an array of objects
 // with C++ parts (docs/design/moves.md). The parts move in order, the elements
@@ -127,6 +132,25 @@ fn Dispatch() {
   Cpp.Line();
 }
 
+class Pack { adapt array(Cpp.Object, 2); }
+fn MakeItems(n: i32) -> array(Cpp.Object, 2) {
+  return (Cpp.Object.Object(n), Cpp.Object.Object(n + 1));
+}
+fn MakePack(n: i32) -> Pack { return MakeItems(n) as Pack; }
+fn Adapter() {
+  var a: Pack = MakePack(1);
+  Cpp.Line();
+  a = MakePack(3);
+  Cpp.Line();
+}
+
+fn ConstElements() {
+  var a: array(const Cpp.Object, 2) =
+      (Cpp.Object.Object(1), Cpp.Object.Object(2));
+  a = (Cpp.Object.Object(3), Cpp.Object.Object(4));
+  Cpp.Line();
+}
+
 fn Run() {
   Nested();
   Cpp.Line();
@@ -141,5 +165,9 @@ fn Run() {
   FromOwnElements();
   Cpp.Line();
   Dispatch();
+  Cpp.Line();
+  Adapter();
+  Cpp.Line();
+  ConstElements();
   Cpp.Line();
 }

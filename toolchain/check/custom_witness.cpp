@@ -3091,7 +3091,7 @@ static auto IsCoreArray(Context& context, SemIR::TypeId type_id) -> bool {
          context.types().Is<SemIR::ArrayType>(adapted_type_id);
 }
 
-// Returns whether the functions that `MakeTransferFunctions` generates can move
+// Returns whether the functions that `MakeTransferFunction` generates can move
 // an object of the concrete type.
 static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId self_type_id, TransferRole role)

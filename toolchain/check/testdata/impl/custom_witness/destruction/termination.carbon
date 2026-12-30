@@ -250,8 +250,7 @@ library "[[@TEST_NAME]]";
 // TODO: Reject this where it is written. `Node(T) as Core.Destroy` is a cycle
 // by the acyclic rule for every `T`, but the checked generic is accepted, and
 // the cycle is only found for a specific. The same query through an ordinary
-// interface is rejected in the generic: for a symbolic self, lookup takes the
-// toolchain's default `DestroyImpl` before considering the `impl` for `Own`.
+// interface is rejected in the generic.
 class Own(T: type) { var p: T*; }
 impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
 class Node(T: type) { var next: Own(Node(T)); var v: T; }

@@ -57,9 +57,9 @@ final match_first {
   // The toolchain automatically calls `Core.SelfDestruct[const T]` for constant
   // objects with non-trivial destruction. Its call to `t.(Core.Destroy.Op)()`
   // matches against `const T as Destroy`. This blanket impl provides users with
-  // an automatic passthrough from `const T` to `T`. Removing it causes all
-  // `const`-qualified types to use the default blanket impl, meaning `const T`
-  // would have trivial destruction, even when `T` does not.
+  // an automatic passthrough from `const T` to `T`. Without it, `const T`
+  // would get the toolchain's default, whose `Op` does nothing, even when `T`'s
+  // does something.
   impl forall [T: Destroy] const T as DestroyImpl {
     fn Op(ref self) {
       (&self unsafe as T*)->(DestroyImpl.Op)();
@@ -70,10 +70,8 @@ final match_first {
 // `partial T` is destroyed as `T` is. These impls aren't `final`, because a
 // program can have an `impl partial C as Core.DestroyImpl`.
 match_first {
-  // `partial T` has trivial destruction if `T` does. This doesn't ask for
-  // `TrivialDestroy`, which has `DestroyImpl`: a lookup that considers the impl
-  // for all types above before the fields of `T` can't prove that a field with a
-  // pointer to `T` can be destroyed.
+  // `partial T` has trivial destruction if `T` does. This asks only for
+  // `TrivialDestroyImpl`, which the toolchain decides from `T` itself.
   impl forall [T: TrivialDestroyImpl] partial T as DestroyImpl {
     fn Op(ref self) = "no_op";
   }

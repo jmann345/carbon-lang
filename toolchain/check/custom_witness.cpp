@@ -1108,14 +1108,15 @@ static auto LookupBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns whether the base class `base_type_id` has a `Core.DestroyImpl` of its
-// own for this specific: an impl that impl lookup finds for it and that isn't
-// the prelude's. When a concrete query finds no impl at all, as for an abstract
-// class without one, the query is also poisoned as one that found no impl, so
-// that an `impl` declared later in the file that would be found is diagnosed
-// at the end of the file (docs/design/generics/details.md, "Declaring
-// implementations": an `impl` that matches a query must be declared before the
-// query). A query that finds the prelude's impl was poisoned by the lookup that
-// found it, or by the lookup of the base's destroy format.
+// own for this specific: an impl that impl lookup finds for it, which isn't in
+// `Core` or the toolchain's default. When a concrete query finds no impl at
+// all, as for an abstract class without one, the query is also poisoned as one
+// that found no impl, so that an `impl` declared later in the file that would
+// be found is diagnosed at the end of the file
+// (docs/design/generics/details.md, "Declaring implementations": an `impl` that
+// matches a query must be declared before the query). A query that finds the
+// toolchain's default was poisoned by the lookup that found it, as a fallback
+// result, or by the lookup of the base's destroy format.
 static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
                                   SemIR::TypeId base_type_id) -> bool {
   auto destroy_impl_id =

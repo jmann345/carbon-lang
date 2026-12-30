@@ -247,9 +247,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !84 = !DILocation(line: 31, column: 5, scope: !80)
 // CHECK:STDOUT: !85 = !DILocation(line: 29, column: 1, scope: !80)
 // CHECK:STDOUT: !86 = !{!81}
-// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c359edf69df1660d:DestroyImpl.Core.ad2e63a4ba8924ed", scope: null, file: !65, line: 84, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !94)
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c359edf69df1660d:DestroyImpl.Core.ad2e63a4ba8924ed", scope: null, file: !65, line: 82, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !94)
 // CHECK:STDOUT: !88 = !DILocalVariable(arg: 1, scope: !87, type: !7)
-// CHECK:STDOUT: !92 = !DILocation(line: 85, column: 7, scope: !87)
-// CHECK:STDOUT: !93 = !DILocation(line: 84, column: 5, scope: !87)
+// CHECK:STDOUT: !92 = !DILocation(line: 83, column: 7, scope: !87)
+// CHECK:STDOUT: !93 = !DILocation(line: 82, column: 5, scope: !87)
 // CHECK:STDOUT: !94 = !{!88}
 // CHECK:STDOUT:

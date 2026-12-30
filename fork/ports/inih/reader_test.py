@@ -333,13 +333,24 @@ k=42
     )
 
     libraries = ("parser", "reader")
+    inputs = {name: (*libraries, name) for name in cases}
+    cases["reader_method_test"] = b""
+    inputs["reader_method_test"] = (
+        *libraries,
+        "reader_settings_test",
+        "reader_method_test",
+    )
+
+    # Compile each library once per mode, with the first program that uses it.
+    # Each compilation sees just one entry point.
+    compile_inputs = {}
+    for units in inputs.values():
+        for unit in units:
+            compile_inputs.setdefault(unit, units)
+
     for mode in ("default", "none", "speed"):
         flags = [] if mode == "default" else ["--optimize=" + mode]
-        for unit in (*libraries, *cases):
-            # Give the compiler one entry point at a time. Compile the shared
-            # libraries once per mode and link each program separately.
-            main = "reader_example" if unit in libraries else unit
-            units = (*libraries, main)
+        for unit, units in compile_inputs.items():
             run(
                 "compile",
                 "--verify-llvm-ir",
@@ -355,7 +366,7 @@ k=42
             run(
                 "link",
                 f"--output={binary}",
-                *(work / f"{unit}.o" for unit in (*libraries, name)),
+                *(work / f"{unit}.o" for unit in inputs[name]),
             )
             runs = [("Carbon", examples, expected)]
             if name == "reader_example":

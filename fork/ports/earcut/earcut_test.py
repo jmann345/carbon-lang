@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 import argparse
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -406,8 +407,10 @@ def main():
         original = results[len(stalled_names) :]
 
         input_rows = input_reference(carbon, build, prefix)
+        writers = [cpp]
         for mode in ("default", "none", "speed"):
             binary = build / mode
+            writers.append(binary)
             flags = [] if mode == "default" else [f"--optimize={mode}"]
             objects = []
             for other, unit in (
@@ -482,6 +485,28 @@ def main():
                         f"got exit {rejected.returncode} and "
                         f"{len(rejected.stdout)} bytes"
                     )
+
+        # End the input at the last coordinate. Check the normal row first,
+        # then give stdout a read-only descriptor so the write fails even
+        # if the program buffers the entire row until its final flush.
+        index = names.index("square")
+        square = lines[index].encode("ascii")
+        for binary in writers:
+            if run([*prefix, binary], square) != expected[index] + b"\n":
+                raise ValueError(f"{binary.name} failed on square without LF")
+            with Path(os.devnull).open("rb") as read_only:
+                failed = subprocess.run(
+                    [*prefix, binary],
+                    input=square,
+                    stdout=read_only,
+                    timeout=60,
+                )
+            if failed.returncode != 2:
+                raise ValueError(
+                    f"{binary.name} on output failure expected exit 2, "
+                    f"got {failed.returncode}"
+                )
+        print("C++ and all three Carbon drivers reported the output failure")
 
 
 if __name__ == "__main__":

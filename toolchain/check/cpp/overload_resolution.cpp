@@ -271,8 +271,11 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
 }
 
 // Diagnoses an argument whose conversion to the type of `param` is ambiguous
-// for overload resolution. As in Clang, the initialization of the parameter
-// fails, and gives the reason.
+// for overload resolution. As in Clang, the error is the one of the
+// initialization of the parameter.
+// TODO: The initialization can succeed, because it also considers functions
+// that overload resolution doesn't, such as the constructors of the class for a
+// reference. The call is valid then, and needs a passing mode.
 static auto DiagnoseAmbiguousArgument(Context& context,
                                       clang::SourceLocation loc,
                                       clang::ParmVarDecl* param,

@@ -201,6 +201,59 @@ fn Call(t: Cpp.Two) {
   Cpp.Overloaded(t);
 }
 
+// --- fail_list.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "two.h";
+inline Cpp '''
+void Array(const bool (&)[2]);
+''';
+
+fn Call(t: Cpp.Two) {
+  // CHECK:STDERR:        ╭─┤ fail_list.carbon:[[@LINE+40]]:14
+  // CHECK:STDERR: ->     │   Cpp.Array((t, t));
+  // CHECK:STDERR:        ·              ┳
+  // CHECK:STDERR:        ·              ┗━━┫ error: conversion from 'const Two' to 'const bool' is
+  // CHECK:STDERR:        ·                 ┃        ambiguous
+  // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./two.h
+  // CHECK:STDERR:        │   operator int() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │   operator double() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_list.carbon:[[@LINE+24]]:17
+  // CHECK:STDERR:        │ void Array(const bool (&)[2]);
+  // CHECK:STDERR:        ·                         ┬
+  // CHECK:STDERR:        ·                         ╰──┤ in initialization of temporary of type 'const
+  // CHECK:STDERR:        ·                         │  │ bool[2]' created to list-initialize this reference
+  // CHECK:STDERR:        ·                         │  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                         ╰────┤ passing argument to parameter here
+  // CHECK:STDERR:        ·                              │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.Array((t, t));
+  // CHECK:STDERR:        ·                 ┳
+  // CHECK:STDERR:        ·                 ┗━━┫ error: conversion from 'const Two' to 'const bool' is
+  // CHECK:STDERR:        ·                    ┃        ambiguous
+  // CHECK:STDERR:        ·                    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./two.h
+  // CHECK:STDERR:        │   operator int() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │   operator double() const;
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.Array((t, t));
+}
+
 // --- fail_class.carbon
 
 library "[[@TEST_NAME]]";

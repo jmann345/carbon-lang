@@ -210,7 +210,7 @@ class GenericConstructor {
 
 inline Cpp '''
 void CallGenericConstructor() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_call_generic_constructor.carbon:[[@LINE+27]]:30
+  // CHECK:STDERR:        ╭─┤ fail_todo_call_generic_constructor.carbon:[[@LINE+23]]:30
   // CHECK:STDERR:        │ class GenericConstructor {
   // CHECK:STDERR:        ·                          ┬
   // CHECK:STDERR:        ·                          ╰──┤ candidate constructor (the implicit copy
@@ -219,14 +219,10 @@ void CallGenericConstructor() {
   // CHECK:STDERR:        ·                          │  │ argument
   // CHECK:STDERR:        ·                          │  │ [CppInteropParseNote]
   // CHECK:STDERR:        ·                          ╰────┤ candidate constructor (the implicit move
-  // CHECK:STDERR:        ·                          │    │ constructor) not viable: no known conversion
-  // CHECK:STDERR:        ·                          │    │ from 'int' to 'GenericConstructor' for 1st
-  // CHECK:STDERR:        ·                          │    │ argument
-  // CHECK:STDERR:        ·                          │    │ [CppInteropParseNote]
-  // CHECK:STDERR:        ·                          ╰──────┤ candidate constructor (the implicit default
-  // CHECK:STDERR:        ·                                 │ constructor) not viable: requires 0 arguments,
-  // CHECK:STDERR:        ·                                 │ but 1 was provided
-  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                               │ constructor) not viable: no known conversion
+  // CHECK:STDERR:        ·                               │ from 'int' to 'GenericConstructor' for 1st
+  // CHECK:STDERR:        ·                               │ argument
+  // CHECK:STDERR:        ·                               │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::GenericConstructor b(0);
   // CHECK:STDERR:        ·                              ┳ ━
@@ -335,7 +331,7 @@ class C(T: type) {
 inline Cpp '''
 void F() {
   Carbon::B b;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_constructor_additional_generic_param.carbon:[[@LINE+26]]:24
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_constructor_additional_generic_param.carbon:[[@LINE+22]]:24
   // CHECK:STDERR:        │ class C(T: type) {
   // CHECK:STDERR:        ·                  ┬
   // CHECK:STDERR:        ·                  ╰──┤ candidate constructor (the implicit copy constructor) not
@@ -344,14 +340,10 @@ void F() {
   // CHECK:STDERR:        ·                  │  │ argument
   // CHECK:STDERR:        ·                  │  │ [CppInteropParseNote]
   // CHECK:STDERR:        ·                  ╰────┤ candidate constructor (the implicit move constructor)
-  // CHECK:STDERR:        ·                  │    │ not viable: no known conversion from 'Carbon::B' (aka
-  // CHECK:STDERR:        ·                  │    │ 'Carbon::Main::B') to 'C<Carbon::Main::A>' for 1st
-  // CHECK:STDERR:        ·                  │    │ argument
-  // CHECK:STDERR:        ·                  │    │ [CppInteropParseNote]
-  // CHECK:STDERR:        ·                  ╰──────┤ candidate constructor (the implicit default
-  // CHECK:STDERR:        ·                         │ constructor) not viable: requires 0 arguments, but 1
-  // CHECK:STDERR:        ·                         │ was provided
-  // CHECK:STDERR:        ·                         │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                       │ not viable: no known conversion from 'Carbon::B' (aka
+  // CHECK:STDERR:        ·                       │ 'Carbon::Main::B') to 'C<Carbon::Main::A>' for 1st
+  // CHECK:STDERR:        ·                       │ argument
+  // CHECK:STDERR:        ·                       │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<Carbon::A> c(b);
   // CHECK:STDERR:        ·                        ┳ ━
@@ -388,7 +380,7 @@ class C(T: type) {
 inline Cpp '''
 void F() {
   Carbon::B b;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_constructor_additional_generic_param_same_arg.carbon:[[@LINE+26]]:24
+  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_constructor_additional_generic_param_same_arg.carbon:[[@LINE+22]]:24
   // CHECK:STDERR:        │ class C(T: type) {
   // CHECK:STDERR:        ·                  ┬
   // CHECK:STDERR:        ·                  ╰──┤ candidate constructor (the implicit copy constructor) not
@@ -397,14 +389,10 @@ void F() {
   // CHECK:STDERR:        ·                  │  │ argument
   // CHECK:STDERR:        ·                  │  │ [CppInteropParseNote]
   // CHECK:STDERR:        ·                  ╰────┤ candidate constructor (the implicit move constructor)
-  // CHECK:STDERR:        ·                  │    │ not viable: no known conversion from 'Carbon::B' (aka
-  // CHECK:STDERR:        ·                  │    │ 'Carbon::Main::B') to 'C<Carbon::Main::B>' for 1st
-  // CHECK:STDERR:        ·                  │    │ argument
-  // CHECK:STDERR:        ·                  │    │ [CppInteropParseNote]
-  // CHECK:STDERR:        ·                  ╰──────┤ candidate constructor (the implicit default
-  // CHECK:STDERR:        ·                         │ constructor) not viable: requires 0 arguments, but 1
-  // CHECK:STDERR:        ·                         │ was provided
-  // CHECK:STDERR:        ·                         │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                       │ not viable: no known conversion from 'Carbon::B' (aka
+  // CHECK:STDERR:        ·                       │ 'Carbon::Main::B') to 'C<Carbon::Main::B>' for 1st
+  // CHECK:STDERR:        ·                       │ argument
+  // CHECK:STDERR:        ·                       │ [CppInteropParseNote]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   Carbon::C<Carbon::B> c(b);
   // CHECK:STDERR:        ·                        ┳ ━

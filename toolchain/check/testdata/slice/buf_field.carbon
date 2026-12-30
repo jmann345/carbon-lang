@@ -259,10 +259,10 @@ fn G(n: i64) -> i32 {
 // CHECK:STDOUT:   %.loc18_13: %Buf.Get.type.c77 = specific_constant imports.%Core.import_ref.4f9, @Buf(constants.%facet_value) [concrete = constants.%Buf.Get.43b]
 // CHECK:STDOUT:   %Get.ref: %Buf.Get.type.c77 = name_ref Get, %.loc18_13 [concrete = constants.%Buf.Get.43b]
 // CHECK:STDOUT:   %Buf.Get.bound: <bound method> = bound_method %.loc18_11.1, %Get.ref
+// CHECK:STDOUT:   %.loc18_11.2: %Buf.455 = acquire_value %.loc18_11.1
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %Buf.Get.specific_fn: <specific function> = specific_function %Get.ref, @Buf.Get(constants.%facet_value) [concrete = constants.%Buf.Get.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc18_19: <bound method> = bound_method %.loc18_11.1, %Buf.Get.specific_fn
-// CHECK:STDOUT:   %.loc18_11.2: %Buf.455 = acquire_value %.loc18_11.1
 // CHECK:STDOUT:   %impl.elem0.loc18: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc18_18.1: <bound method> = bound_method %int_0, %impl.elem0.loc18 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.491]
 // CHECK:STDOUT:   %specific_fn.loc18: <specific function> = specific_function %impl.elem0.loc18, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]
@@ -493,10 +493,10 @@ fn G(n: i64) -> i32 {
 // CHECK:STDOUT:   %.loc22_13: %Buf.Get.type.c77 = specific_constant imports.%Core.import_ref.4f9, @Buf(constants.%facet_value) [concrete = constants.%Buf.Get.43b]
 // CHECK:STDOUT:   %Get.ref: %Buf.Get.type.c77 = name_ref Get, %.loc22_13 [concrete = constants.%Buf.Get.43b]
 // CHECK:STDOUT:   %Buf.Get.bound: <bound method> = bound_method %.loc22_11.1, %Get.ref
+// CHECK:STDOUT:   %.loc22_11.2: %Buf.455 = acquire_value %.loc22_11.1
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
 // CHECK:STDOUT:   %Buf.Get.specific_fn: <specific function> = specific_function %Get.ref, @Buf.Get(constants.%facet_value) [concrete = constants.%Buf.Get.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc22_19: <bound method> = bound_method %.loc22_11.1, %Buf.Get.specific_fn
-// CHECK:STDOUT:   %.loc22_11.2: %Buf.455 = acquire_value %.loc22_11.1
 // CHECK:STDOUT:   %impl.elem0.loc22: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:   %bound_method.loc22_18.1: <bound method> = bound_method %int_0, %impl.elem0.loc22 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.491]
 // CHECK:STDOUT:   %specific_fn.loc22: <specific function> = specific_function %impl.elem0.loc22, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn.c87]

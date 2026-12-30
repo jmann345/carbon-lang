@@ -186,9 +186,9 @@ struct C {
 };
 ''';
 
-// A value of `T` is not a copy in the specific for `Cpp.C`, so the operand's
-// value could refer into its temporaries. Concrete code reports the same
-// `TODO` at the operand.
+// In the `Cpp.C` specific, the value of `T.Make()` is passed by address.
+// The delayed call's cleanup would destroy the object before `.Ok()`
+// could use it after the join, so the checker diagnoses both arms.
 fn Template[template T: type](unused ref a: T, b: bool) -> bool {
   //@dump-sem-ir-begin
   // CHECK:STDERR:        ╭─┤ fail_todo_conditional_arm_not_copied.carbon:[[@LINE+28]]:16

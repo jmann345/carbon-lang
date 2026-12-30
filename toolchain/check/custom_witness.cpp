@@ -4,6 +4,7 @@
 
 #include "toolchain/check/custom_witness.h"
 
+#include <array>
 #include <utility>
 
 #include "clang/AST/ASTContext.h"
@@ -17,6 +18,7 @@
 #include "toolchain/check/class.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/cpp/impl_lookup.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
@@ -797,9 +799,9 @@ static auto IsDeclaredInCore(const SemIR::File& sem_ir, const SemIR::Impl& impl)
 }
 
 // Checks whether the program declares a Copy impl for any specific of
-// this class. Only a class with such an impl needs the full lookup. Core's
-// impls for trivially destructible shapes copy their bytes, so they do not
-// count as user-provided copies under the union field rule.
+// this class. Callers that only need the current answer can skip lookup
+// when the program has no such impl. A union field also depends on the
+// absence of a later copy and therefore needs the specific lookup.
 //
 // Check imported impls in their declaring files without materializing them
 // in the local store.
@@ -945,27 +947,9 @@ static auto GetAdaptedTypeOrObjectRepr(Context& context,
                                         class_type.specific_id);
 }
 
-// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
-// that is declared outside of package `Core`.
-static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
-                               SemIR::ClassType class_type) -> bool {
-  // Most classes have no such impl, and need no lookup.
-  if (!HasUserCopyImplForClass(context, class_type)) {
-    return false;
-  }
-
-  // The impl can be for another specific of the class.
-  auto copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
-  if (!copy_id.has_value()) {
-    return false;
-  }
-  auto witnesses_id = LookupImplWitness(
-      context, loc_id,
-      context.types().GetConstantId(
-          GetClassType(context, class_type.class_id, class_type.specific_id)),
-      GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
-          .AsConstantId(),
-      /*diagnose=*/false);
+// Whether a lookup for a single interface selected a user-provided impl.
+static auto IsUserImplWitness(Context& context,
+                              SemIR::InstBlockIdOrError witnesses_id) -> bool {
   if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
     return false;
   }
@@ -981,14 +965,64 @@ static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
   return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
 }
 
+// Returns whether an object of the class is copied by an `impl` of `Core.Copy`
+// that is declared outside of package `Core`.
+static auto IsCopiedByUserImpl(Context& context, SemIR::LocId loc_id,
+                               SemIR::ClassType class_type) -> bool {
+  // Most classes have no such impl, and need no lookup.
+  if (!HasUserCopyImplForClass(context, class_type)) {
+    return false;
+  }
+
+  auto type_id =
+      GetClassType(context, class_type.class_id, class_type.specific_id);
+  auto witnesses =
+      LookupCoreImplWitness(context, loc_id, CoreIdentifier::Copy, type_id);
+  return IsUserImplWitness(context, witnesses);
+}
+
+// The absence of an impl can itself be a requirement. Recheck the first
+// such query for this concrete type and interface at the end of the file.
+static auto RecordMissingImpl(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id,
+                              SemIR::InterfaceId interface_id,
+                              bool ignore_core_impl) -> void {
+  SemIR::LookupImplWitness query = {
+      .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+      .query_self_inst_id = context.types().GetTypeInstId(type_id),
+      .query_specific_interface_id = context.specific_interfaces().Add(
+          {.interface_id = interface_id,
+           .specific_id = SemIR::SpecificId::None})};
+  auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
+  if (llvm::none_of(poisoned, [&](const auto& poison) {
+        return !poison.witness_id.has_value() &&
+               poison.query.query_self_inst_id == query.query_self_inst_id &&
+               poison.query.query_specific_interface_id ==
+                   query.query_specific_interface_id;
+      })) {
+    poisoned.push_back({.loc_id = loc_id,
+                        .query = query,
+                        .witness_id = SemIR::ConstantId::None,
+                        .ignore_core_impl = ignore_core_impl});
+  }
+}
+
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool {
+  auto copy_id = SemIR::InterfaceId::None;
+  llvm::SmallVector<SemIR::TypeId> missing;
   // Iterative worklist, mirroring `IsTriviallyDestructible`'s walk through
   // arrays, adapters, object representations and aggregates; a class found
   // anywhere in the shape is checked for a user `Core.Copy` impl.
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
+    // The array class has its own operations. A known zero bound leaves
+    // no elements in its representation to check.
+    if (auto array = context.types().TryGetAs<SemIR::ArrayType>(current_id);
+        array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) {
+      continue;
+    }
     if (AddPartsOfAggregate(context, current_id, worklist)) {
       continue;
     }
@@ -997,7 +1031,29 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
       // Scalars, pointers and everything else contain no class.
       continue;
     }
-    if (IsCopiedByUserImpl(context, loc_id, *class_type)) {
+    if (!copy_id.has_value()) {
+      if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::Copy)
+               .has_value()) {
+        return false;
+      }
+      copy_id = GetCoreInterfaceId(context, loc_id, CoreIdentifier::Copy);
+      if (!copy_id.has_value()) {
+        return false;
+      }
+    }
+
+    // Even if no impl for the class has been seen yet, this field depends
+    // on the result for this specific. A later declaration can change it.
+    auto self = context.types().GetConstantId(current_id);
+    auto witnesses = LookupImplWitness(
+        context, loc_id, self,
+        GetInterfaceType(context, copy_id, SemIR::SpecificId::None)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witnesses.has_value() && self.is_concrete()) {
+      missing.push_back(current_id);
+    }
+    if (IsUserImplWitness(context, witnesses)) {
       return true;
     }
     auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, *class_type);
@@ -1006,6 +1062,10 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
       continue;
     }
     worklist.push_back(object_repr_id);
+  }
+  // A field already rejected above does not depend on a failed lookup.
+  for (auto id : missing) {
+    RecordMissingImpl(context, loc_id, id, copy_id, /*ignore_core_impl=*/true);
   }
   return false;
 }
@@ -1067,23 +1127,8 @@ static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
       LookupBaseDestroyImpl(context, loc_id, destroy_impl_id, base_type_id);
   if (found == BaseDestroyImpl::None &&
       context.types().GetConstantId(base_type_id).is_concrete()) {
-    SemIR::LookupImplWitness query = {
-        .type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-        .query_self_inst_id = context.types().GetTypeInstId(base_type_id),
-        .query_specific_interface_id = context.specific_interfaces().Add(
-            {.interface_id = destroy_impl_id,
-             .specific_id = SemIR::SpecificId::None})};
-    auto& poisoned = context.poisoned_concrete_impl_lookup_queries();
-    if (llvm::none_of(poisoned, [&](const auto& poison) {
-          return !poison.witness_id.has_value() &&
-                 poison.query.query_self_inst_id == query.query_self_inst_id &&
-                 poison.query.query_specific_interface_id ==
-                     query.query_specific_interface_id;
-        })) {
-      poisoned.push_back({.loc_id = loc_id,
-                          .query = query,
-                          .witness_id = SemIR::ConstantId::None});
-    }
+    RecordMissingImpl(context, loc_id, base_type_id, destroy_impl_id,
+                      /*ignore_core_impl=*/false);
   }
   return found == BaseDestroyImpl::Own;
 }
@@ -1292,19 +1337,7 @@ static auto HasImplOutsideCore(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool {
   auto witnesses_id =
       LookupCoreImplWitness(context, loc_id, interface_name, type_id);
-  if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
-    return false;
-  }
-  auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
-      context.constant_values().GetConstantInstId(
-          context.inst_blocks().Get(witnesses_id.inst_block_id()).front()));
-  if (!witness) {
-    return false;
-  }
-  auto impl_id = context.insts()
-                     .GetAs<SemIR::ImplWitnessTable>(witness->witness_table_id)
-                     .impl_id;
-  return !IsDeclaredInCore(context.sem_ir(), context.impls().Get(impl_id));
+  return IsUserImplWitness(context, witnesses_id);
 }
 
 auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
@@ -2868,14 +2901,17 @@ static auto AddTransferredPartsOfClass(
 // (docs/design/moves.md). For a symbolic type, this has to hold for each
 // specific that its constraints allow.
 //
-// Copying the bytes is the only transfer so far.
-// TODO: Support C++ objects that a constructor has to move, and bases with a
-// vptr.
+// Copying the bytes is the only transfer that this knows. For a concrete type,
+// `role` can say that the object is known to be complete, and `movable` isn't
+// used.
+// TODO: Support C++ objects that a constructor has to move, as
+// `IsMovedByParts` does for a concrete type, and bases with a vptr.
 static auto CanTransfer(Context& context, SemIR::LocId loc_id,
                         SemIR::TypeId self_type_id,
-                        SemIR::SpecificInterface movable) -> bool {
+                        SemIR::SpecificInterface movable,
+                        TransferRole role = TransferRole::Any) -> bool {
   llvm::SmallVector<TransferredPart> worklist = {
-      {.type_id = self_type_id, .role = TransferRole::Any}};
+      {.type_id = self_type_id, .role = role}};
   while (!worklist.empty()) {
     auto part = worklist.pop_back_val();
     auto const_id = context.types().GetConstantId(part.type_id);
@@ -2971,6 +3007,237 @@ static auto CanTransfer(Context& context, SemIR::LocId loc_id,
     }
   }
   return true;
+}
+
+// Returns whether copying the bytes of an object of the concrete type moves it.
+static auto IsMovedByBytes(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeId type_id, TransferRole role) -> bool {
+  // Only the base part of an object has an abstract class, and no instruction
+  // copies such a part as a whole. Its fields move one by one.
+  if (SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+      SemIR::InitRepr::Abstract) {
+    return false;
+  }
+  return CanTransfer(context, loc_id, type_id,
+                     {.interface_id = SemIR::InterfaceId::None,
+                      .specific_id = SemIR::SpecificId::None},
+                     role);
+}
+
+// Returns whether `MoveObjectByParts` can move an object of the concrete type.
+static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
+                         SemIR::TypeId self_type_id) -> bool {
+  llvm::SmallVector<TransferredPart> worklist = {
+      {.type_id = self_type_id, .role = TransferRole::Any}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    if (IsMovedByBytes(context, loc_id, part.type_id, part.role)) {
+      continue;
+    }
+    auto inst = context.types().GetAsInst(part.type_id);
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      const auto& class_info = context.classes().Get(class_type->class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        // TODO: Support a C++ object that can be the base part of another one.
+        if (part.role != TransferRole::Complete ||
+            LookupCppMoveConstructor(context, part.type_id) == nullptr) {
+          return false;
+        }
+        continue;
+      }
+      // TODO: Support a `choice`, which moves the payload that it holds.
+      if (class_info.is_choice || class_info.is_union) {
+        return false;
+      }
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type->specific_id);
+          adapted_type_id.has_value()) {
+        worklist.push_back({.type_id = adapted_type_id, .role = part.role});
+        continue;
+      }
+      // The parts are pushed in reverse, to look at them in order.
+      for (const auto& field : llvm::reverse(
+               ClassFieldsForDestruction(class_info.GetStructTypeFields(
+                   context.sem_ir(), class_type->specific_id)))) {
+        worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
+                                field.type_inst_id),
+                            .role = field.name_id == SemIR::NameId::Base
+                                        ? TransferRole::Any
+                                        : TransferRole::Complete});
+      }
+      continue;
+    }
+    if (auto const_type = inst.TryAs<SemIR::ConstType>();
+        const_type && part.role == TransferRole::Complete) {
+      worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
+                              const_type->inner_id),
+                          .role = part.role});
+      continue;
+    }
+    // TODO: Support an array, which needs a loop.
+    if (!inst.IsOneOf<SemIR::StructType, SemIR::TupleType>()) {
+      return false;
+    }
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    AddPartsOfAggregate(context, part.type_id, type_ids);
+    for (auto type_id : llvm::reverse(type_ids)) {
+      worklist.push_back({.type_id = type_id, .role = TransferRole::Complete});
+    }
+  }
+  return true;
+}
+
+auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
+                    SemIR::TypeId type_id) -> bool {
+  if (!type_id.is_concrete() || !TryToCompleteType(context, type_id, loc_id) ||
+      SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind !=
+          SemIR::InitRepr::InPlace ||
+      IsMovedByBytes(context, loc_id, type_id, TransferRole::Complete) ||
+      !CanMoveParts(context, loc_id, type_id)) {
+    return false;
+  }
+  // The old value has to be destroyed.
+  return llvm::all_of(
+      std::array{CoreIdentifier::SubobjectDestroy, CoreIdentifier::DestroyImpl},
+      [&](CoreIdentifier name) {
+        auto witnesses = LookupCoreImplWitness(context, loc_id, name, type_id);
+        return witnesses.has_value() && !witnesses.has_error_value();
+      });
+}
+
+namespace {
+// A part that `MoveObjectByParts` still has to move.
+struct MovedPart {
+  // The objects that hold the part, or the objects to move themselves if
+  // neither `field_name_id` nor `element_type_id` has a value.
+  SemIR::InstId dest_id;
+  SemIR::InstId source_id;
+  TransferRole role;
+  // The field of a class.
+  SemIR::NameId field_name_id = SemIR::NameId::None;
+  // The element of a struct or tuple.
+  SemIR::TypeId element_type_id = SemIR::TypeId::None;
+  int32_t element_index = 0;
+};
+}  // namespace
+
+// Adds the access to `part` in `object_id`, which holds it.
+static auto AccessMovedPart(Context& context, SemIR::LocId loc_id,
+                            const MovedPart& part, SemIR::InstId object_id)
+    -> SemIR::InstId {
+  if (part.field_name_id.has_value()) {
+    return PerformMemberAccess(context, loc_id, object_id, part.field_name_id);
+  }
+  if (!part.element_type_id.has_value()) {
+    return object_id;
+  }
+  auto index = SemIR::ElementIndex(part.element_index);
+  if (context.types().Is<SemIR::TupleType>(
+          context.insts().Get(object_id).type_id())) {
+    return AddInst<SemIR::TupleAccess>(context, loc_id,
+                                       {.type_id = part.element_type_id,
+                                        .tuple_id = object_id,
+                                        .index = index});
+  }
+  return AddInst<SemIR::StructAccess>(context, loc_id,
+                                      {.type_id = part.element_type_id,
+                                       .struct_id = object_id,
+                                       .index = index});
+}
+
+auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
+                       SemIR::InstId dest_id, SemIR::InstId source_id) -> void {
+  auto access_context = llvm::SaveAndRestore(
+      context.access_context(), SemIR::NameScopeId::AllowHighestAccessLevel);
+  // The C++ objects that a constructor moved from.
+  llvm::SmallVector<SemIR::InstId> moved_from;
+  // The parts are pushed in reverse, to move them in the order of their
+  // declaration.
+  llvm::SmallVector<MovedPart> worklist = {
+      {.dest_id = dest_id, .source_id = source_id, .role = TransferRole::Any}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    auto part_dest_id = AccessMovedPart(context, loc_id, part, part.dest_id);
+    auto part_source_id =
+        AccessMovedPart(context, loc_id, part, part.source_id);
+    auto type_id = context.insts().Get(part_dest_id).type_id();
+    if (IsMovedByBytes(context, loc_id, type_id, part.role)) {
+      if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
+        AddInst<SemIR::FinishAssign>(
+            context, loc_id,
+            {.lhs_id = part_dest_id, .storage_id = part_source_id});
+      } else {
+        auto value_id = ConvertToValueExpr(context, part_source_id);
+        AddInst<SemIR::Assign>(context, loc_id,
+                               {.lhs_id = part_dest_id, .rhs_id = value_id});
+      }
+      continue;
+    }
+
+    // Adds the same part as an object of another type with its layout.
+    auto push_as = [&](SemIR::TypeId compatible_type_id) {
+      auto as_compatible = [&](SemIR::InstId id) {
+        return AddInst<SemIR::AsCompatible>(
+            context, loc_id, {.type_id = compatible_type_id, .source_id = id});
+      };
+      auto compatible_dest_id = as_compatible(part_dest_id);
+      worklist.push_back({.dest_id = compatible_dest_id,
+                          .source_id = as_compatible(part_source_id),
+                          .role = part.role});
+    };
+
+    auto inst = context.types().GetAsInst(type_id);
+    if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
+      push_as(context.types().GetTypeIdForTypeInstId(const_type->inner_id));
+      continue;
+    }
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      const auto& class_info = context.classes().Get(class_type->class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        auto call_id = PerformCall(
+            context, loc_id, ImportCppMoveConstructor(context, loc_id, type_id),
+            {part_source_id}, /*is_desugared=*/true);
+        auto init_id =
+            InitializeExisting(context, loc_id, part_dest_id, call_id);
+        AddInst<SemIR::Assign>(context, loc_id,
+                               {.lhs_id = part_dest_id, .rhs_id = init_id});
+        moved_from.push_back(part_source_id);
+        continue;
+      }
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type->specific_id);
+          adapted_type_id.has_value()) {
+        push_as(adapted_type_id);
+        continue;
+      }
+      // The destination keeps its vptr, which is that of its dynamic type.
+      for (const auto& field : llvm::reverse(
+               ClassFieldsForDestruction(class_info.GetStructTypeFields(
+                   context.sem_ir(), class_type->specific_id)))) {
+        worklist.push_back({.dest_id = part_dest_id,
+                            .source_id = part_source_id,
+                            .role = field.name_id == SemIR::NameId::Base
+                                        ? TransferRole::Any
+                                        : TransferRole::Complete,
+                            .field_name_id = field.name_id});
+      }
+      continue;
+    }
+
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    AddPartsOfAggregate(context, type_id, type_ids);
+    for (auto i = static_cast<int32_t>(type_ids.size()) - 1; i >= 0; --i) {
+      worklist.push_back({.dest_id = part_dest_id,
+                          .source_id = part_source_id,
+                          .role = TransferRole::Complete,
+                          .element_type_id = type_ids[i],
+                          .element_index = i});
+    }
+  }
+
+  for (auto object_id : llvm::reverse(moved_from)) {
+    BuildSelfDestructCall(context, object_id);
+  }
 }
 
 // Returns a custom witness for `Core.Movable` if a value of `Self` can be

@@ -765,6 +765,28 @@ for it. That could occur for any specific of the class we monomorphize? Or only
 specifics of the static member variable that are referenced? Answering this is
 left as future work.
 
+**Fork proposal (F-084).** The declaration of a static member variable and its
+concrete enclosing class type identify one object. For example, if `G(T)`
+declares `static var n: i32;`, then `G(i32).n` and `G(i64).n` have different
+addresses. All files that name `G(i32).n` refer to the same object, including
+through an alias or a re-export. For a nested class, the enclosing type includes
+the arguments of the outer classes.
+
+Reading the variable, writing it or taking its address in a concrete body or
+initializer requires storage, even in an untaken run-time branch. Merely naming
+the class type, inspecting the variable in `typeof` or checking a generic body
+before instantiation requires no storage. Apply the same rule to the
+initializers of required variables.
+
+Each file that requires a variable requests its initialization at startup. A
+declaration in that file keeps its place among the file's global initializers.
+The file requests imported variables before its own, in declaration order within
+each imported file. Only the first request for each declaration and concrete
+class type runs the initializer, even when a pattern binds several names.
+Different specifics of one declaration have no prescribed order. The
+[fork rules](/fork/decision-log.md) for object lifetime (F-048) and library
+initialization order (F-079) still apply.
+
 #### Syntax
 
 The pattern in a field declaration must be a run-time binding pattern, so the

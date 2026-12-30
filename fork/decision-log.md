@@ -1606,3 +1606,9 @@ literals.
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
+
+### F-084: Static member variables of generic classes (2026-12-30)
+
+The [proposed rule](/docs/design/classes.md#initializers) requests startup
+initialization once per referenced declaration and concrete enclosing class
+type. Replace it when upstream decides which static members require storage.

@@ -80,6 +80,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
             -   [Virtual base classes](#virtual-base-classes)
     -   [Mixins](#mixins-1)
     -   [Memory layout](#memory-layout)
+        -   [Empty Carbon classes](#empty-carbon-classes)
     -   [No `static` variables](#no-static-variables)
     -   [Computed properties](#computed-properties)
     -   [Interfaces implemented for data classes](#interfaces-implemented-for-data-classes)
@@ -2254,12 +2255,14 @@ class Labeled {
 `Item` is aligned to 8 bytes and has 16, the last 4 of which are tail padding.
 Struct and tuple types follow the same rule.
 
-Nothing is placed in the tail padding of an object, so all `sizeof` bytes of it
-can be written. Carbon starts the next field, or the fields of a derived class,
-after the padding: `Labeled.label` is at offset 16 and `Labeled` has 24 bytes.
-In C++, the padding is part of the data of the class, so C++ places no member
-there either, neither in a class that is derived from the Carbon class nor after
-a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
+An [empty Carbon class](#empty-carbon-classes) can occupy zero bytes as a base
+or a C++ `[[no_unique_address]]` member. Otherwise, nothing is placed in the
+tail padding of an object, so all `sizeof` bytes of it can be written. Carbon
+starts the next field, or the fields of a derived class, after the padding.
+`Labeled.label` is at offset 16 and `Labeled` has 24 bytes. In C++, the padding
+is part of the data of the class, so C++ places no member there either, neither
+in a class that is derived from the Carbon class nor after a
+`[[no_unique_address]]` member. The tail padding of a C++ class follows the
 rules of its ABI.
 
 C++ cannot name what is in a `choice`, nor the object that an adapter has. It
@@ -2316,6 +2319,66 @@ base class. In C++, that happens only due to virtual base classes getting
 initialized early and laid out at the end of the object; if we disallow virtual
 base classes then we can guarantee that initialization order is address order,
 removing most of the downside of tail-padding reuse.
+
+#### Empty Carbon classes
+
+Upstream allows [data members of size zero](#non-polymorphic-inheritance). No
+accepted proposal specifies
+[how C++ sees Carbon classes](interoperability/README.md#using-carbon-from-c).
+This fork makes the following choice for an ordinary Carbon class with no
+fields, no virtual functions and at most an empty base.
+
+A complete object of such a class occupies at least one byte. Its size is a
+multiple of its alignment. An ordinary field and each array element occupy that
+much space. The layout is the same in all files, even in a file that never
+imports C++. This applies to nested classes and to each instantiation of a
+generic class.
+
+```carbon
+base class Tag {}
+
+class Tagged {
+  extend base: Tag;
+  var value: i32;
+}
+
+class Box { var tag: Tag; }
+
+class Both {
+  extend base: Tag;
+  var box: Box;
+}
+```
+
+In C++, `std::is_empty_v<Carbon::Tag>` is true. Under the
+[C++ object model](https://eel.is/c++draft/intro.object), an empty base or a
+`[[no_unique_address]]` member can occupy zero bytes.
+[`sizeof`](https://eel.is/c++draft/expr.sizeof) still gives the size of a
+complete object. A copy or move of such a subobject must leave any other live
+data at its address intact.
+
+For example, `Carbon::Tagged` is a
+[standard-layout class](https://eel.is/c++draft/class.mem.general). Its base and
+its first member, `value`, both have offset zero. An assignment through a
+pointer to the base must preserve `value`. In `Both`, the base and `box.tag`
+have the same type and must have distinct addresses. If the first member is an
+array of `Tag`, the base must have a different address from every element.
+
+When C++ walks an array of three `Tag` objects, it visits three addresses,
+`sizeof(Carbon::Tag)` bytes apart, whether Carbon or C++ made the array. Adding
+a nonvirtual destructor to `Tag` leaves this layout unchanged. The local array
+then needs three destructor calls at scope exit. For `new Carbon::Tag[n]`,
+`delete[]` runs the destructor `n` times, including zero times for `n == 0`.
+
+Suppose `fn Make() -> Tag { return {}; }` returns a `Tag` with that destructor.
+A C++ caller passes `Carbon::Make()` twice to a function with an empty body and
+two `Tag` parameters by value. Each result initializes its parameter directly.
+The two parameters have distinct addresses and the call runs exactly two
+destructors. The same holds when Carbon calls the C++ function.
+
+The toolchain still gives a complete `Tag` size zero. The
+[known failures](/fork/causes.toml) under `empty-class-layout` cover the
+parameter addresses and the three array cases.
 
 ### No `static` variables
 

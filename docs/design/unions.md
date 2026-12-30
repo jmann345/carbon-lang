@@ -264,11 +264,9 @@ shape of an _imported_ C++ union is governed by C++'s own rules, as specified in
 > The 0.1 checker conservatively rejects two field types that the design
 > permits. It defers fields of `choice` type to the destroy machinery and
 > never assumes triviality for an imported C++ class or union. `str` is
-> `Core.String` in this
-> toolchain and is admitted like every other prelude type. On "diagnosed at the
-> point where the union type is required to be complete": for a Carbon-authored
-> union the `}` of its definition is the point at which the type becomes
-> complete, so the definition-site diagnosis and the sentence above coincide.
+> `Core.String` in this toolchain and is admitted like every other prelude
+> type. A Carbon union becomes complete at the closing `}` of its definition,
+> so the checker diagnoses an invalid field there.
 
 Rationale: because a union does not know which field is live, it cannot run the
 right destructor or the right copy constructor. Restricting fields to types for

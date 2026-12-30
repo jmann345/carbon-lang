@@ -13,6 +13,8 @@
 //
 // No Record exists in the row. Copying the whole Packet must still call
 // its own copy, even when the active alternative stores only an integer.
+// Replacing the row with an integer gives the same wrong result. The
+// empty row made this program possible but does not cause the wrong copy.
 
 import Core library "io";
 import Cpp;

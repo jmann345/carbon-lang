@@ -1609,10 +1609,10 @@ literals.
 
 ### F-084: Static member variables of generic classes (2026-12-30)
 
-The [rule for static variables](/docs/design/classes.md#initializers) requests
-startup initialization once per referenced declaration and concrete enclosing
-class type. A request preserves earlier initializers in the declaring file and
-follows the initializer's dependencies. A class declared inside a generic
-function includes its enclosing arguments. Run-time class-scope `let` bindings
-remain open. Replace this rule when upstream decides which static members
-require storage.
+The [rule for static variables](/docs/design/classes.md#initializers) uses
+the declaration and the concrete enclosing class type, including arguments of
+enclosing functions. A reference requires storage. This decision covers only
+constant initialization and unformed storage. Keep the existing behavior for
+run-time initializers, including the import order of F-079, pending a decision
+that also covers calls through other files. Run-time class-scope `let` bindings
+remain open. Replace the rule when upstream settles the question.

@@ -783,9 +783,10 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
         same.push_back(&other);
       }
     }
-    // Only the C++ syntax tree of another file can tell whether C++ has a type
-    // for a result with a missing type: it has none for a tuple. If that can
-    // decide which of these C++ has, it is an error to use the operator.
+    // If the result has a missing type, only the C++ syntax tree of another
+    // file can tell whether C++ has a type for it. It has none for a tuple, for
+    // example. If this can decide which of these C++ has, it is an error to use
+    // the operator.
     llvm::SmallVector<const Candidate*> known;
     llvm::copy_if(same, std::back_inserter(known),
                   [](const Candidate* other) { return other->op.has_value(); });

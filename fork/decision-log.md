@@ -531,8 +531,7 @@ deliberations are archived in git history at commit `cb7821735`.
     lookup finds it, Carbon calls the impl that is for exactly these Carbon
     types, and ignores the function if none is. That is also so if the function
     is ambiguous with another template that is only a pack. In C++, this is an
-    error. Limit: the function doesn't know an impl with a result type that this
-    file's C++ code doesn't declare, so Carbon can call another impl instead.
+    error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
@@ -553,6 +552,23 @@ deliberations are archived in git history at commit `cb7821735`.
     function of an operand that is a class by value. If C++ can't call
     the impl in any file, a use with an operand that converts is only an error
     in the file without the type.
+-   This file can't tell whether C++ can call such an impl in a file that
+    declares the type: it can't if the result is a tuple. If another impl has
+    the same C++ signature, and it depends on this which one C++ has, each use
+    of the operator is an error
+    (`interop/cpp_operator_with_missing_type_and_same_signature`). That is also
+    so if C++ could call both, and would convert the operand for a third impl
+    (`interop/cpp_operator_with_missing_result_and_same_signature`). In a
+    `requires` or a concept, the answer is false instead, with no message
+    (`interop/cpp_operator_with_missing_result_in_requires`). All of these need
+    one C++ syntax tree, too. So does a result such as `Core.Optional(Cpp.Num)`,
+    a generic class with a constraint. Its import is an error also in a file
+    that declares `Num`
+    (`interop/cpp_operator_with_generic_result_of_cpp_type`).
+-   Limit: a result such as `str` only has a C++ type in a file that includes
+    `<string_view>`. In another file, C++ doesn't know this impl for operands
+    that convert, and can use another operator for them
+    (`interop/cpp_operator_with_result_of_unincluded_header`).
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

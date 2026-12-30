@@ -11,6 +11,7 @@
 #include "toolchain/check/interface.h"
 #include "toolchain/check/merge.h"
 #include "toolchain/check/modifiers.h"
+#include "toolchain/check/pattern.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/named_constraint.h"
@@ -205,8 +206,9 @@ auto HandleParseNode(Context& context,
 
 // Returns the kind of the first parameter of `function` that is a tuple pattern
 // or an expression pattern, directly or under `var` or a default value (a
-// `DefaultValuePattern` wraps its subpattern as `var` does), or `std::nullopt`
-// if there is none.
+// `DefaultValuePattern` wraps its subpattern as `var` does), or that is a
+// struct pattern with an expression pattern anywhere in it. Returns
+// `std::nullopt` if there is none.
 static auto GetRefusedParamPatternKind(Context& context,
                                        const SemIR::Function& function)
     -> std::optional<SemIR::InstKind> {
@@ -214,20 +216,28 @@ static auto GetRefusedParamPatternKind(Context& context,
        {function.implicit_param_patterns_id, function.param_patterns_id}) {
     for (auto pattern_id :
          context.inst_blocks().GetOrEmpty(param_patterns_id)) {
-      auto pattern = context.insts().Get(pattern_id);
-      while (true) {
+      bool in_struct_pattern = false;
+      llvm::SmallVector<SemIR::InstId> worklist = {pattern_id};
+      while (!worklist.empty()) {
+        pattern_id = worklist.pop_back_val();
+        auto pattern = context.insts().Get(pattern_id);
         if (auto var_pattern = pattern.TryAs<SemIR::AnyVarPattern>()) {
-          pattern = context.insts().Get(var_pattern->subpattern_id);
-        } else if (auto default_pattern =
-                       pattern.TryAs<SemIR::DefaultValuePattern>()) {
-          pattern = context.insts().Get(default_pattern->subpattern_id);
-        } else {
-          break;
+          worklist.push_back(var_pattern->subpattern_id);
+          continue;
         }
-      }
-      if (pattern.Is<SemIR::TuplePattern>() ||
-          pattern.Is<SemIR::ExprPattern>()) {
-        return pattern.kind();
+        if (auto default_pattern =
+                pattern.TryAs<SemIR::DefaultValuePattern>()) {
+          worklist.push_back(default_pattern->subpattern_id);
+          continue;
+        }
+        if (pattern.Is<SemIR::ExprPattern>() ||
+            (pattern.Is<SemIR::TuplePattern>() && !in_struct_pattern)) {
+          return pattern.kind();
+        }
+        in_struct_pattern = true;
+        llvm::append_range(
+            worklist, context.inst_blocks().GetOrEmpty(
+                          GetAggregatePatternElements(context, pattern_id)));
       }
     }
   }
@@ -242,9 +252,11 @@ static auto GetRefusedParamPatternKind(Context& context,
 // diagnosed as a TODO by `BuildFunctionDecl` and is not collected). A
 // requirement with a tuple pattern or an expression pattern parameter is
 // diagnosed as a TODO here and is not collected, since the signature comparison
-// fails fatally on a `TuplePattern` or an `ExprPattern` pair (merge.cpp
-// `CheckRedeclParam`, as it does for an impl of an interface with such a
-// member).
+// fails fatally on an `ExprPattern` pair (merge.cpp `CheckRedeclParam`, as it
+// does for an impl of an interface with such a member).
+//
+// TODO: Accept a tuple pattern, which the comparison handles as it does a
+// struct pattern.
 static auto CollectStructuralMembers(
     Context& context, const SemIR::NamedConstraint& constraint_info)
     -> SemIR::InstBlockId {

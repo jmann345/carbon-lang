@@ -226,18 +226,19 @@ struct DeclaredParamPattern {
   // The pattern this one wraps: the subpattern of a `DefaultValuePattern`, of a
   // `var` pattern or of a `WrapperBindingPattern`; `None` for any other.
   SemIR::InstId subpattern_id = SemIR::InstId::None;
-  // Whether the pattern this one wraps is a `TuplePattern` or an `ExprPattern`
-  // of an import IR, the kinds that no requirement has. It is not imported, as
-  // upstream cannot import an `ExprPattern` or a `TuplePattern` that holds one;
+  // The kind of the pattern this one wraps if that is a `TuplePattern`, a
+  // `StructPattern` or an `ExprPattern` of an import IR. It is not imported, as
+  // upstream cannot import an `ExprPattern` or a pattern that holds one;
   // `subpattern_id` is then `None`.
-  bool wraps_unimported_pattern = false;
+  std::optional<SemIR::InstKind> unimported_subpattern_kind = std::nullopt;
 };
 
 // Returns the parameter pattern `pattern_id`, whose constant value is
 // `const_inst`, as declared. A pattern with an error has the error as its
 // constant value, so it is read from the instruction that declares it, and the
 // subpattern of an imported one is imported in turn, unless it is a
-// `TuplePattern` or an `ExprPattern` (see `wraps_unimported_pattern`). Returns
+// `TuplePattern`, a `StructPattern` or an `ExprPattern` (see
+// `unimported_subpattern_kind`). Returns
 // `std::nullopt` only for a parameter that is the error itself, as one declared
 // with a form that has an error is (`y:? form(ref Undefined)`). The kinds with
 // a subpattern are those of `CheckRedeclParam`'s switch; a kind with a
@@ -261,10 +262,12 @@ static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
                                   .subpattern_id = subpattern_id};
     }
     const auto& import_insts = context.import_irs().Get(ir_id).sem_ir->insts();
-    if (import_insts.Is<SemIR::TuplePattern>(subpattern_id) ||
-        import_insts.Is<SemIR::ExprPattern>(subpattern_id)) {
-      return DeclaredParamPattern{.kind = inst.kind(),
-                                  .wraps_unimported_pattern = true};
+    auto subpattern_kind = import_insts.Get(subpattern_id).kind();
+    if (subpattern_kind == SemIR::TuplePattern::Kind ||
+        subpattern_kind == SemIR::StructPattern::Kind ||
+        subpattern_kind == SemIR::ExprPattern::Kind) {
+      return DeclaredParamPattern{
+          .kind = inst.kind(), .unimported_subpattern_kind = subpattern_kind};
     }
     auto local_id =
         AddImportRef(context, SemIR::ImportIRInst(ir_id, subpattern_id),
@@ -285,9 +288,7 @@ static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
     return std::nullopt;
   }
   // Any other pattern is compared by its kind and type alone: a leaf parameter
-  // pattern, or a member's `TuplePattern` or `ExprPattern`, which no
-  // requirement has, so that it matches only a parameter that is the error
-  // itself.
+  // pattern, a `TuplePattern`, a `StructPattern` or an `ExprPattern`.
   return DeclaredParamPattern{.kind = inst.kind()};
 }
 
@@ -406,22 +407,31 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                                                         prev_type_id)) {
           return false;
         }
-        // An imported `TuplePattern` or `ExprPattern` that one wraps is
-        // compared with the pattern in its place in the other by its kind
-        // alone, as a local one is. No requirement has one, so it matches only
-        // a pattern that is the error itself.
-        if (new_declared->wraps_unimported_pattern ||
-            prev_declared->wraps_unimported_pattern) {
-          auto [other_id, other_specific_id] =
-              new_declared->wraps_unimported_pattern
-                  ? std::pair(prev_declared->subpattern_id, prev_specific_id)
-                  : std::pair(new_declared->subpattern_id, new_specific_id);
-          if (other_id.has_value() &&
-              GetDeclaredParamPattern(
-                  context, other_id,
-                  context.constant_values().GetInst(
-                      SemIR::GetConstantValueInSpecific(
-                          context.sem_ir(), other_specific_id, other_id)))) {
+        // A wrapped pattern that isn't imported is compared with the pattern
+        // in its place in the other by its kind alone.
+        if (new_declared->unimported_subpattern_kind ||
+            prev_declared->unimported_subpattern_kind) {
+          auto subpattern_kind = [&](const DeclaredParamPattern& declared,
+                                     SemIR::SpecificId specific_id)
+              -> std::optional<SemIR::InstKind> {
+            if (declared.unimported_subpattern_kind ||
+                !declared.subpattern_id.has_value()) {
+              return declared.unimported_subpattern_kind;
+            }
+            auto subpattern =
+                GetDeclaredParamPattern(context, declared.subpattern_id,
+                                        context.constant_values().GetInst(
+                                            SemIR::GetConstantValueInSpecific(
+                                                context.sem_ir(), specific_id,
+                                                declared.subpattern_id)));
+            if (!subpattern) {
+              return std::nullopt;
+            }
+            return subpattern->kind;
+          };
+          auto new_kind = subpattern_kind(*new_declared, new_specific_id);
+          auto prev_kind = subpattern_kind(*prev_declared, prev_specific_id);
+          if (new_kind && prev_kind && *new_kind != *prev_kind) {
             return false;
           }
           continue;
@@ -483,7 +493,41 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
           context.sem_ir(), prev_specific_id, patterns.prev_id));
     };
 
+    // Compares two tuple patterns or two struct patterns, and then their
+    // elements. The number of elements and the names of the fields are parts of
+    // the type.
+    auto check_elements = [&](auto new_pattern) {
+      if (!check_for_type_mismatch()) {
+        return false;
+      }
+      auto new_element_ids = context.inst_blocks().Get(new_pattern.elements_id);
+      auto prev_element_ids = context.inst_blocks().Get(
+          prev_param_pattern.As<decltype(new_pattern)>().elements_id);
+      if (new_element_ids.size() != prev_element_ids.size()) {
+        // Only possible for template types, which weren't compared.
+        emit_general_diagnostic();
+        return false;
+      }
+      for (auto [new_id, prev_id] :
+           llvm::reverse(llvm::zip_equal(new_element_ids, prev_element_ids))) {
+        pattern_stack.push_back({.prev_id = prev_id, .new_id = new_id});
+      }
+      return true;
+    };
+
     CARBON_KIND_SWITCH(new_param_pattern) {
+      case CARBON_KIND(SemIR::TuplePattern new_tuple_pattern): {
+        if (!check_elements(new_tuple_pattern)) {
+          return false;
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::StructPattern new_struct_pattern): {
+        if (!check_elements(new_struct_pattern)) {
+          return false;
+        }
+        break;
+      }
       case CARBON_KIND_ANY(SemIR::AnyLeafParamPattern, _): {
         if (!check_for_type_mismatch()) {
           return false;

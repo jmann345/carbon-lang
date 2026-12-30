@@ -85,6 +85,7 @@ allow that its destructor runs or does not run, and that it is assigned to.
         is a bug. For example, initializing a variable from the selected
         value can call `Copy` and destroy the copy alone. A value can also
         refer to an object that outlives the arm, such as a named variable.
+
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.

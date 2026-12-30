@@ -60,44 +60,44 @@ fn VarAlternative(o: OptInt) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc24_25.41, !dbg !24
 // CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %let.then, label %let.else, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: let.else:                                         ; preds = %entry
-// CHECK:STDOUT:   ret i32 -1, !dbg !25
-// CHECK:STDOUT:
 // CHECK:STDOUT: let.then:                                         ; preds = %entry
-// CHECK:STDOUT:   %.loc24_3.1.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !26
-// CHECK:STDOUT:   %.loc24_3.2.Some = getelementptr inbounds nuw i8, ptr %.loc24_3.1.payload, i64 0, !dbg !26
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc24_3.2.Some, i64 0, !dbg !26
-// CHECK:STDOUT:   %.loc24_3.3 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !26
-// CHECK:STDOUT:   ret i32 %.loc24_3.3, !dbg !29
+// CHECK:STDOUT:   %.loc24_25.7.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !24
+// CHECK:STDOUT:   %.loc24_25.8.Some = getelementptr inbounds nuw i8, ptr %.loc24_25.7.payload, i64 0, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc24_25.8.Some, i64 0, !dbg !24
+// CHECK:STDOUT:   %.loc24_25.9 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   ret i32 %.loc24_25.9, !dbg !27
+// CHECK:STDOUT:
+// CHECK:STDOUT: let.else:                                         ; preds = %entry
+// CHECK:STDOUT:   ret i32 -1, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @_CVarAlternative.Main(ptr %o) #0 !dbg !31 {
+// CHECK:STDOUT: define i32 @_CVarAlternative.Main(ptr %o) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.var = alloca { i32 }, align 4, !dbg !39
-// CHECK:STDOUT:   %.loc29_25.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !37
-// CHECK:STDOUT:   %.loc29_25.4 = load i8, ptr %.loc29_25.3.discriminant, align 1, !dbg !37
-// CHECK:STDOUT:   %.loc29_25.41 = trunc i8 %.loc29_25.4 to i1, !dbg !37
-// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc29_25.41, !dbg !37
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %let.then, label %let.else, !dbg !37
-// CHECK:STDOUT:
-// CHECK:STDOUT: let.else:                                         ; preds = %entry
-// CHECK:STDOUT:   ret i32 0, !dbg !38
+// CHECK:STDOUT:   %.var = alloca { i32 }, align 4, !dbg !37
+// CHECK:STDOUT:   %.loc29_25.3.discriminant = getelementptr inbounds nuw i8, ptr %o, i64 0, !dbg !36
+// CHECK:STDOUT:   %.loc29_25.4 = load i8, ptr %.loc29_25.3.discriminant, align 1, !dbg !36
+// CHECK:STDOUT:   %.loc29_25.41 = trunc i8 %.loc29_25.4 to i1, !dbg !36
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc29_25.41, !dbg !36
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %let.then, label %let.else, !dbg !36
 // CHECK:STDOUT:
 // CHECK:STDOUT: let.then:                                         ; preds = %entry
-// CHECK:STDOUT:   %.loc29_3.1.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !39
-// CHECK:STDOUT:   %.loc29_3.2.Some = getelementptr inbounds nuw i8, ptr %.loc29_3.1.payload, i64 0, !dbg !39
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.var), !dbg !39
-// CHECK:STDOUT:   %tuple.elem0.loc29_3.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc29_3.2.Some, i64 0, !dbg !39
-// CHECK:STDOUT:   %.loc29_3.3 = load i32, ptr %tuple.elem0.loc29_3.1.tuple.elem, align 4, !dbg !39
-// CHECK:STDOUT:   %.loc29_3.4.tuple.init = insertvalue { i32 } poison, i32 %.loc29_3.3, 0, !dbg !39
-// CHECK:STDOUT:   store { i32 } %.loc29_3.4.tuple.init, ptr %.var, align 4, !dbg !39
-// CHECK:STDOUT:   %tuple.elem0.loc29_3.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !39
-// CHECK:STDOUT:   %.loc30_7 = load i32, ptr %tuple.elem0.loc29_3.2.tuple.elem, align 4, !dbg !42
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc30_7, 1, !dbg !42
-// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem0.loc29_3.2.tuple.elem, align 4, !dbg !41
-// CHECK:STDOUT:   %.loc31 = load i32, ptr %tuple.elem0.loc29_3.2.tuple.elem, align 4, !dbg !43
-// CHECK:STDOUT:   ret i32 %.loc31, !dbg !44
+// CHECK:STDOUT:   %.loc29_25.7.payload = getelementptr inbounds nuw i8, ptr %o, i64 4, !dbg !36
+// CHECK:STDOUT:   %.loc29_25.8.Some = getelementptr inbounds nuw i8, ptr %.loc29_25.7.payload, i64 0, !dbg !36
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.var), !dbg !37
+// CHECK:STDOUT:   %tuple.elem0.loc29_25.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc29_25.8.Some, i64 0, !dbg !36
+// CHECK:STDOUT:   %.loc29_25.9 = load i32, ptr %tuple.elem0.loc29_25.tuple.elem, align 4, !dbg !36
+// CHECK:STDOUT:   %.loc29_25.10.tuple.init = insertvalue { i32 } poison, i32 %.loc29_25.9, 0, !dbg !36
+// CHECK:STDOUT:   store { i32 } %.loc29_25.10.tuple.init, ptr %.var, align 4, !dbg !37
+// CHECK:STDOUT:   %tuple.elem0.loc29_3.tuple.elem = getelementptr inbounds nuw i8, ptr %.var, i64 0, !dbg !37
+// CHECK:STDOUT:   %.loc30_7 = load i32, ptr %tuple.elem0.loc29_3.tuple.elem, align 4, !dbg !40
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %.loc30_7, 1, !dbg !40
+// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem0.loc29_3.tuple.elem, align 4, !dbg !39
+// CHECK:STDOUT:   %.loc31 = load i32, ptr %tuple.elem0.loc29_3.tuple.elem, align 4, !dbg !41
+// CHECK:STDOUT:   ret i32 %.loc31, !dbg !42
+// CHECK:STDOUT:
+// CHECK:STDOUT: let.else:                                         ; preds = %entry
+// CHECK:STDOUT:   ret i32 0, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -124,21 +124,20 @@ fn VarAlternative(o: OptInt) -> i32 {
 // CHECK:STDOUT: !15 = !DILocation(line: 18, column: 1, scope: !13)
 // CHECK:STDOUT: !16 = !DILocation(line: 19, column: 15, scope: !13)
 // CHECK:STDOUT: !17 = !{!14}
-// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 23, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !30)
+// CHECK:STDOUT: !18 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !4, line: 23, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !29)
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !8)
 // CHECK:STDOUT: !24 = !DILocation(line: 24, column: 25, scope: !18)
-// CHECK:STDOUT: !25 = !DILocation(line: 24, column: 32, scope: !18)
-// CHECK:STDOUT: !26 = !DILocation(line: 24, column: 3, scope: !18)
-// CHECK:STDOUT: !29 = !DILocation(line: 25, column: 3, scope: !18)
-// CHECK:STDOUT: !30 = !{!19}
-// CHECK:STDOUT: !31 = distinct !DISubprogram(name: "VarAlternative", linkageName: "_CVarAlternative.Main", scope: null, file: !4, line: 28, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !45)
-// CHECK:STDOUT: !32 = !DILocalVariable(arg: 1, scope: !31, type: !8)
-// CHECK:STDOUT: !37 = !DILocation(line: 29, column: 25, scope: !31)
-// CHECK:STDOUT: !38 = !DILocation(line: 29, column: 32, scope: !31)
-// CHECK:STDOUT: !39 = !DILocation(line: 29, column: 3, scope: !31)
-// CHECK:STDOUT: !41 = !DILocation(line: 30, column: 3, scope: !31)
-// CHECK:STDOUT: !42 = !DILocation(line: 30, column: 7, scope: !31)
-// CHECK:STDOUT: !43 = !DILocation(line: 31, column: 10, scope: !31)
-// CHECK:STDOUT: !44 = !DILocation(line: 31, column: 3, scope: !31)
-// CHECK:STDOUT: !45 = !{!32}
+// CHECK:STDOUT: !27 = !DILocation(line: 25, column: 3, scope: !18)
+// CHECK:STDOUT: !28 = !DILocation(line: 24, column: 32, scope: !18)
+// CHECK:STDOUT: !29 = !{!19}
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "VarAlternative", linkageName: "_CVarAlternative.Main", scope: null, file: !4, line: 28, type: !12, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !44)
+// CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !8)
+// CHECK:STDOUT: !36 = !DILocation(line: 29, column: 25, scope: !30)
+// CHECK:STDOUT: !37 = !DILocation(line: 29, column: 3, scope: !30)
+// CHECK:STDOUT: !39 = !DILocation(line: 30, column: 3, scope: !30)
+// CHECK:STDOUT: !40 = !DILocation(line: 30, column: 7, scope: !30)
+// CHECK:STDOUT: !41 = !DILocation(line: 31, column: 10, scope: !30)
+// CHECK:STDOUT: !42 = !DILocation(line: 31, column: 3, scope: !30)
+// CHECK:STDOUT: !43 = !DILocation(line: 29, column: 32, scope: !30)
+// CHECK:STDOUT: !44 = !{!31}
 // CHECK:STDOUT:

@@ -33,10 +33,10 @@ fn F(t: (bool, i32)) -> i32 {
 // --- bool_pair_exhaustive.carbon
 library "[[@TEST_NAME]]";
 
-// Constant tuple patterns are treated as tuple patterns and `bool` like a
-// choice (docs/design/pattern_matching.md), so a `(bool, bool)` match whose
-// constant arms enumerate all four value pairs is exhaustive without a
-// `default` arm.
+// The four pairs of bools cover the entire domain. Test the second
+// element only if the first one matches. With all four cases present,
+// the compiler can end the last failure block with a trap. No valid
+// pair can reach that block.
 //@dump-sem-ir-begin
 fn G(t: (bool, bool)) -> i32 {
   match (t) {
@@ -188,13 +188,16 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:     %.loc6_18: %pattern_type.c79 = tuple_pattern (%expr_patt.loc6_11, %expr_patt.loc6_17) [concrete = constants.%.ac8]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc5_10.1: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem1.loc5_10.1: %i32 = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc6_20.1: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc6_20.1: <bound method> = bound_method %true, %impl.elem0.loc6_20.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.97c]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc6: init bool = call %bound_method.loc6_20.1(%true, %tuple.elem0.loc5_10.1)
 // CHECK:STDOUT:   %.loc6_20.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc6
 // CHECK:STDOUT:   %.loc6_20.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc6, %.loc6_20.1
+// CHECK:STDOUT:   if %.loc6_20.2 br !match.case.then.loc6_20.1 else br !match.case.else.loc6
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc6_20.1:
+// CHECK:STDOUT:   %tuple.elem1.loc5_10.1: %i32 = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %int_1.loc6_17: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc6_20.2: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc6_20.2: <bound method> = bound_method %int_1.loc6_17, %impl.elem0.loc6_20.2 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.bb735d.1]
@@ -215,15 +218,7 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc6_20.4(%.loc6_17.2, %tuple.elem1.loc5_10.1)
 // CHECK:STDOUT:   %.loc6_20.4: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc6_20.5: bool = converted %T.as_type.as.EqWith.impl.Equal.call, %.loc6_20.4
-// CHECK:STDOUT:   %false.loc6: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc6_20.2 br !match.case.then.loc6_20.1 else br !match.<unexpected BranchWithArg>(%false.loc6)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc6_20.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc6_20.5)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc6_20.6: bool = block_arg !match.<unexpected BranchWithArg>
-// CHECK:STDOUT:   if %.loc6_20.6 br !match.case.then.loc6_20.2 else br !match.case.else.loc6
+// CHECK:STDOUT:   if %.loc6_20.5 br !match.case.then.loc6_20.2 else br !match.case.else.loc6
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc6_20.2:
 // CHECK:STDOUT:   %int_1.loc6_32: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -237,17 +232,17 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc6:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.831 = expr_pattern %false.loc7 [concrete] in {
-// CHECK:STDOUT:       %false.loc7: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     %expr_patt.loc7: %pattern_type.831 = expr_pattern %false [concrete] in {
+// CHECK:STDOUT:       %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %n.patt: %pattern_type.d94 = value_binding_pattern n [concrete = constants.%n.patt]
 // CHECK:STDOUT:     %.loc7_24: %pattern_type.266 = tuple_pattern (%expr_patt.loc7, %n.patt) [concrete = constants.%.5fd]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc5_10.2: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %false.loc7: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:   %impl.elem0.loc7_26: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
-// CHECK:STDOUT:   %bound_method.loc7_26: <bound method> = bound_method %false.loc7, %impl.elem0.loc7_26 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
-// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc7: init bool = call %bound_method.loc7_26(%false.loc7, %tuple.elem0.loc5_10.2)
+// CHECK:STDOUT:   %bound_method.loc7_26: <bound method> = bound_method %false, %impl.elem0.loc7_26 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc7: init bool = call %bound_method.loc7_26(%false, %tuple.elem0.loc5_10.2)
 // CHECK:STDOUT:   %.loc7_26.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc7
 // CHECK:STDOUT:   %.loc7_26.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc7, %.loc7_26.1
 // CHECK:STDOUT:   if %.loc7_26.2 br !match.case.then.loc7 else br !match.case.else.loc7
@@ -381,28 +376,23 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:     %.loc10_23: %pattern_type.860 = tuple_pattern (%expr_patt.loc10_11, %expr_patt.loc10_18) [concrete = constants.%.e1c]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc9_10.1: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem1.loc9_10.1: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %false.loc10_11: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:   %impl.elem0.loc10_25.1: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc10_25.1: <bound method> = bound_method %false.loc10_11, %impl.elem0.loc10_25.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc10_25.1: init bool = call %bound_method.loc10_25.1(%false.loc10_11, %tuple.elem0.loc9_10.1)
 // CHECK:STDOUT:   %.loc10_25.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc10_25.1
 // CHECK:STDOUT:   %.loc10_25.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc10_25.1, %.loc10_25.1
+// CHECK:STDOUT:   if %.loc10_25.2 br !match.case.then.loc10_25.1 else br !match.case.else.loc10
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc10_25.1:
+// CHECK:STDOUT:   %tuple.elem1.loc9_10.1: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %false.loc10_18: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:   %impl.elem0.loc10_25.2: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc10_25.2: <bound method> = bound_method %false.loc10_18, %impl.elem0.loc10_25.2 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc10_25.2: init bool = call %bound_method.loc10_25.2(%false.loc10_18, %tuple.elem1.loc9_10.1)
 // CHECK:STDOUT:   %.loc10_25.3: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc10_25.2
 // CHECK:STDOUT:   %.loc10_25.4: bool = converted %bool.as.EqWith.impl.Equal.call.loc10_25.2, %.loc10_25.3
-// CHECK:STDOUT:   %false.loc10_25: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc10_25.2 br !match.case.then.loc10_25.1 else br !match.<unexpected BranchWithArg>.loc10(%false.loc10_25)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc10_25.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc10(%.loc10_25.4)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc10:
-// CHECK:STDOUT:   %.loc10_25.5: bool = block_arg !match.<unexpected BranchWithArg>.loc10
-// CHECK:STDOUT:   if %.loc10_25.5 br !match.case.then.loc10_25.2 else br !match.case.else.loc10
+// CHECK:STDOUT:   if %.loc10_25.4 br !match.case.then.loc10_25.2 else br !match.case.else.loc10
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc10_25.2:
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
@@ -416,8 +406,8 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc10:
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc11_11: %pattern_type.831 = expr_pattern %false.loc11_11 [concrete] in {
-// CHECK:STDOUT:       %false.loc11_11: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     %expr_patt.loc11_11: %pattern_type.831 = expr_pattern %false.loc11 [concrete] in {
+// CHECK:STDOUT:       %false.loc11: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %expr_patt.loc11_18: %pattern_type.831 = expr_pattern %true.loc11 [concrete] in {
 // CHECK:STDOUT:       %true.loc11: bool = bool_literal true [concrete = constants.%true]
@@ -425,28 +415,23 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:     %.loc11_22: %pattern_type.860 = tuple_pattern (%expr_patt.loc11_11, %expr_patt.loc11_18) [concrete = constants.%.e71]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc9_10.2: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem1.loc9_10.2: bool = tuple_access %t.ref, element1
-// CHECK:STDOUT:   %false.loc11_11: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %false.loc11: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:   %impl.elem0.loc11_24.1: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
-// CHECK:STDOUT:   %bound_method.loc11_24.1: <bound method> = bound_method %false.loc11_11, %impl.elem0.loc11_24.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
-// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc11_24.1: init bool = call %bound_method.loc11_24.1(%false.loc11_11, %tuple.elem0.loc9_10.2)
+// CHECK:STDOUT:   %bound_method.loc11_24.1: <bound method> = bound_method %false.loc11, %impl.elem0.loc11_24.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc11_24.1: init bool = call %bound_method.loc11_24.1(%false.loc11, %tuple.elem0.loc9_10.2)
 // CHECK:STDOUT:   %.loc11_24.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc11_24.1
 // CHECK:STDOUT:   %.loc11_24.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc11_24.1, %.loc11_24.1
+// CHECK:STDOUT:   if %.loc11_24.2 br !match.case.then.loc11_24.1 else br !match.case.else.loc11
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc11_24.1:
+// CHECK:STDOUT:   %tuple.elem1.loc9_10.2: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %true.loc11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc11_24.2: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc11_24.2: <bound method> = bound_method %true.loc11, %impl.elem0.loc11_24.2 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.97c]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc11_24.2: init bool = call %bound_method.loc11_24.2(%true.loc11, %tuple.elem1.loc9_10.2)
 // CHECK:STDOUT:   %.loc11_24.3: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc11_24.2
 // CHECK:STDOUT:   %.loc11_24.4: bool = converted %bool.as.EqWith.impl.Equal.call.loc11_24.2, %.loc11_24.3
-// CHECK:STDOUT:   %false.loc11_24: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc11_24.2 br !match.case.then.loc11_24.1 else br !match.<unexpected BranchWithArg>.loc11(%false.loc11_24)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc11_24.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc11(%.loc11_24.4)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc11:
-// CHECK:STDOUT:   %.loc11_24.5: bool = block_arg !match.<unexpected BranchWithArg>.loc11
-// CHECK:STDOUT:   if %.loc11_24.5 br !match.case.then.loc11_24.2 else br !match.case.else.loc11
+// CHECK:STDOUT:   if %.loc11_24.4 br !match.case.then.loc11_24.2 else br !match.case.else.loc11
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc11_24.2:
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -463,34 +448,29 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:     %expr_patt.loc12_11: %pattern_type.831 = expr_pattern %true.loc12 [concrete] in {
 // CHECK:STDOUT:       %true.loc12: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc12_17: %pattern_type.831 = expr_pattern %false.loc12_17 [concrete] in {
-// CHECK:STDOUT:       %false.loc12_17: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:     %expr_patt.loc12_17: %pattern_type.831 = expr_pattern %false.loc12 [concrete] in {
+// CHECK:STDOUT:       %false.loc12: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc12_22: %pattern_type.860 = tuple_pattern (%expr_patt.loc12_11, %expr_patt.loc12_17) [concrete = constants.%.c9e]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc9_10.3: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem1.loc9_10.3: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %true.loc12: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc12_24.1: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc12_24.1: <bound method> = bound_method %true.loc12, %impl.elem0.loc12_24.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.97c]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc12_24.1: init bool = call %bound_method.loc12_24.1(%true.loc12, %tuple.elem0.loc9_10.3)
 // CHECK:STDOUT:   %.loc12_24.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc12_24.1
 // CHECK:STDOUT:   %.loc12_24.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc12_24.1, %.loc12_24.1
-// CHECK:STDOUT:   %false.loc12_17: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   %impl.elem0.loc12_24.2: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
-// CHECK:STDOUT:   %bound_method.loc12_24.2: <bound method> = bound_method %false.loc12_17, %impl.elem0.loc12_24.2 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
-// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc12_24.2: init bool = call %bound_method.loc12_24.2(%false.loc12_17, %tuple.elem1.loc9_10.3)
-// CHECK:STDOUT:   %.loc12_24.3: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc12_24.2
-// CHECK:STDOUT:   %.loc12_24.4: bool = converted %bool.as.EqWith.impl.Equal.call.loc12_24.2, %.loc12_24.3
-// CHECK:STDOUT:   %false.loc12_24: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc12_24.2 br !match.case.then.loc12_24.1 else br !match.<unexpected BranchWithArg>.loc12(%false.loc12_24)
+// CHECK:STDOUT:   if %.loc12_24.2 br !match.case.then.loc12_24.1 else br !match.case.else.loc12
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc12_24.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc12(%.loc12_24.4)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc12:
-// CHECK:STDOUT:   %.loc12_24.5: bool = block_arg !match.<unexpected BranchWithArg>.loc12
-// CHECK:STDOUT:   if %.loc12_24.5 br !match.case.then.loc12_24.2 else br !match.case.else.loc12
+// CHECK:STDOUT:   %tuple.elem1.loc9_10.3: bool = tuple_access %t.ref, element1
+// CHECK:STDOUT:   %false.loc12: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   %impl.elem0.loc12_24.2: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
+// CHECK:STDOUT:   %bound_method.loc12_24.2: <bound method> = bound_method %false.loc12, %impl.elem0.loc12_24.2 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.1d9]
+// CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc12_24.2: init bool = call %bound_method.loc12_24.2(%false.loc12, %tuple.elem1.loc9_10.3)
+// CHECK:STDOUT:   %.loc12_24.3: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc12_24.2
+// CHECK:STDOUT:   %.loc12_24.4: bool = converted %bool.as.EqWith.impl.Equal.call.loc12_24.2, %.loc12_24.3
+// CHECK:STDOUT:   if %.loc12_24.4 br !match.case.then.loc12_24.2 else br !match.case.else.loc12
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc12_24.2:
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
@@ -513,28 +493,23 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:     %.loc13_21: %pattern_type.860 = tuple_pattern (%expr_patt.loc13_11, %expr_patt.loc13_17) [concrete = constants.%.aca]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.elem0.loc9_10.4: bool = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem1.loc9_10.4: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %true.loc13_11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc13_23.1: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc13_23.1: <bound method> = bound_method %true.loc13_11, %impl.elem0.loc13_23.1 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.97c]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc13_23.1: init bool = call %bound_method.loc13_23.1(%true.loc13_11, %tuple.elem0.loc9_10.4)
 // CHECK:STDOUT:   %.loc13_23.1: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc13_23.1
 // CHECK:STDOUT:   %.loc13_23.2: bool = converted %bool.as.EqWith.impl.Equal.call.loc13_23.1, %.loc13_23.1
+// CHECK:STDOUT:   if %.loc13_23.2 br !match.case.then.loc13_23.1 else br !match.case.else.loc13
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc13_23.1:
+// CHECK:STDOUT:   %tuple.elem1.loc9_10.4: bool = tuple_access %t.ref, element1
 // CHECK:STDOUT:   %true.loc13_17: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %impl.elem0.loc13_23.2: %.bd3 = impl_witness_access constants.%EqWith.impl_witness.da9, element0 [concrete = constants.%bool.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc13_23.2: <bound method> = bound_method %true.loc13_17, %impl.elem0.loc13_23.2 [concrete = constants.%bool.as.EqWith.impl.Equal.bound.97c]
 // CHECK:STDOUT:   %bool.as.EqWith.impl.Equal.call.loc13_23.2: init bool = call %bound_method.loc13_23.2(%true.loc13_17, %tuple.elem1.loc9_10.4)
 // CHECK:STDOUT:   %.loc13_23.3: bool = value_of_initializer %bool.as.EqWith.impl.Equal.call.loc13_23.2
 // CHECK:STDOUT:   %.loc13_23.4: bool = converted %bool.as.EqWith.impl.Equal.call.loc13_23.2, %.loc13_23.3
-// CHECK:STDOUT:   %false.loc13: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc13_23.2 br !match.case.then.loc13_23.1 else br !match.<unexpected BranchWithArg>.loc13(%false.loc13)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc13_23.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc13(%.loc13_23.4)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc13:
-// CHECK:STDOUT:   %.loc13_23.5: bool = block_arg !match.<unexpected BranchWithArg>.loc13
-// CHECK:STDOUT:   if %.loc13_23.5 br !match.case.then.loc13_23.2 else br !match.case.else.loc13
+// CHECK:STDOUT:   if %.loc13_23.4 br !match.case.then.loc13_23.2 else br !match.case.else.loc13
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc13_23.2:
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
@@ -547,6 +522,6 @@ fn G(t: (bool, bool)) -> i32 {
 // CHECK:STDOUT:   return %.loc13_36
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.else.loc13:
-// CHECK:STDOUT:   br !match.case.then.loc13_23.2
+// CHECK:STDOUT:   trap
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

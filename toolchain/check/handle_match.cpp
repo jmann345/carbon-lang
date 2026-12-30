@@ -35,14 +35,8 @@ namespace Carbon::Check {
 // mirroring the `for` loop's driving sequence in handle_loop_statement.cpp, and
 // the finished pattern block is attached to a `NameBindingDecl` in the arm's
 // test block — the same SemIR home `let` and `var` give their patterns. The
-// arm's refutable test is emitted by `MatchCasePatternMatch`
-// (pattern_match.cpp), which returns a boolean condition inst. The context
-// setup, the scrutinee gate, the test pass and the bind pass are the shared
-// refutable-binding driver (refutable_binding.h), which the pattern conditions
-// `if (let P = e)` / `while (let P = e)` and the `let`-`else` declaration drive
-// too: everything the match engine admits, they admit, and everything it gates,
-// they gate. Only the usefulness and exhaustiveness work below is
-// `match`-specific.
+// shared refutable-binding driver checks the scrutinee and classifies
+// each pattern. Refutable products test and bind fields in source order.
 //
 // CFG layer (owned here): first-match-wins dispatch as an
 // `if`/`else if`/`else` chain — each arm's condition conditionally branches
@@ -61,14 +55,12 @@ namespace Carbon::Check {
 // scrutinee's `.discriminant` field, and payload-destructuring
 // (`case .Success(value: i32)`, `case .Success(42)`), whose payload subpatterns
 // mix bindings, constant integer expressions, and nested tuples of those:
-// expression subpatterns contribute payload-value conditions in a block
-// dominated by the discriminant test, and binding subpatterns initialize in the
-// bind pass from the alternative's payload tuple, extracted from the
-// scrutinee's payload region; tuple scrutinees (tuples of the above,
-// recursively) with tuple `case` patterns over the same element kinds, tested
-// elementwise against the scrutinee's own tuple type and folded into one
-// condition; and struct scrutinees (structs of the above, recursively, and
-// mixed with tuples) with struct `case` patterns — designated fields
+// the discriminant test dominates all payload accesses, including the
+// initialization of a binding that precedes a later comparison. Tuple
+// scrutinees (tuples of the above, recursively) are matched elementwise
+// against the scrutinee's own tuple type. Struct scrutinees (structs of
+// the above, recursively, and mixed with tuples) use struct `case`
+// patterns — designated fields
 // (`case {.a = 1, .b = b: i32}`), shorthand fields (`b: i32` means
 // `.b = b: i32`), reordered and field-subset patterns with a trailing `_`
 // discard — whose field subpatterns resolve name-keyed against the scrutinee's
@@ -281,8 +273,7 @@ auto HandleParseNode(Context& context, Parse::AlternativePatternStartId node_id)
 // the subpatterns — bindings, constant-integer expressions, and nested
 // tuples of those — become a `TuplePattern` matched against the
 // alternative's payload tuple, extracted from the scrutinee's payload
-// region: expression subpatterns compare in the test pass under the arm's
-// discriminant test, and bindings initialize in the bind pass.
+// region. The tag test dominates all payload comparisons and bindings.
 //
 // In a pattern condition or `let`-`else` the initializer follows the pattern,
 // so the scrutinee's type is `None` here: only the scrutinee-independent half
@@ -855,13 +846,8 @@ static auto UnguardedArmsCoverWholeDomain(
              });
 }
 
-// Emits a case arm's test and bind passes, once the arm's pattern is
-// finished (`FinishCasePattern`): the shared driver's test pass
-// (`EmitRefutableBindingTest`: the pattern block's `NameBindingDecl` home in
-// the arm's test block, the classification of the checked pattern root, and
-// the arm's condition), the `match`-only usefulness check and coverage
-// recording, the then/else dispatch blocks, and the driver's bind pass in
-// the arm's then (body) block, which is left pushed as the current block.
+// Emit an arm's tests and bindings and check usefulness and coverage.
+// Leave the body block pushed, with every binding initialized.
 // Returns the arm's else block — the next test's home, which a guard's
 // failure edge also targets — or `nullopt` after a "semantics TODO"
 // diagnostic aborted checking.
@@ -890,10 +876,16 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
   // warning. The resolved alternative is copied into `test`: an unguarded
   // arm's case-arm context is popped below, before the bind pass reads it.
   auto test = EmitRefutableBindingTest(
-      context, node_id, pattern_id, scrutinee_id, /*warn_irrefutable=*/false);
+      context, node_id, pattern_id, scrutinee_id, /*warn_irrefutable=*/false,
+      context.scope_stack().enclosing_cleanup_scope_depth());
   if (!test) {
     // A "semantics TODO" was diagnosed, which aborts checking.
     return std::nullopt;
+  }
+  auto else_block_id = test->failure_id;
+  auto& match = context.match_statement_stack().back();
+  if (test->failure_may_run_code && !match.has_scrutinee_copy) {
+    MarkCoverageMaybeInvalidated(match);
   }
   const auto& alternative = test->alternative;
 
@@ -1076,26 +1068,18 @@ static auto EmitCaseArmTestAndBind(Context& context, Parse::NodeId node_id,
     context.match_case_stack().pop_back();
   }
 
-  // Create the arm's body block and the block for the next test (or the
-  // `default` body), and branch to the right one.
-  auto then_block_id =
-      AddDominatedBlockAndBranchIf(context, node_id, test->cond_id);
-  auto else_block_id = AddDominatedBlockAndBranch(context, node_id);
+  auto then_block_id = SemIR::InstBlockId::Unreachable;
+  if (!else_block_id.has_value()) {
+    BranchOnRefutableTest(context, node_id, node_id, test->cond_id,
+                          context.scope_stack().cleanup_scope_depth(),
+                          else_block_id);
+    then_block_id = context.inst_block_stack().PeekOrAdd();
+    EmitRefutableBindingBind(context, node_id, pattern_id, scrutinee_id, *test);
+  }
   context.match_statement_stack().back().last_case_body_id =
       can_enter_if_exhaustive ? then_block_id : SemIR::InstBlockId::None;
   context.match_statement_stack().back().last_case_is_irrefutable =
       test->is_irrefutable;
-
-  // Start emitting the arm's body block.
-  context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(then_block_id);
-  context.region_stack().AddToRegion(then_block_id, node_id);
-
-  // Bind pass: initialize the pattern's bindings from the scrutinee in the
-  // arm's body block, where they are reachable only when the arm has
-  // matched; `MatchHandler`'s scope cleanups discharge the bindings' objects
-  // at arm exit.
-  EmitRefutableBindingBind(context, node_id, pattern_id, scrutinee_id, *test);
 
   return else_block_id;
 }
@@ -1158,14 +1142,7 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
   return true;
 }
 
-// Branches on a guard condition: into a new dominated body block on success,
-// and to `else_block_id` on failure, destroying the arm's objects on the
-// failure edge (which leaves the arm's scope). Destroy insts cannot sit inside
-// a block's `BranchIf` + `Branch` terminator sequence, so when the arm owns
-// cleanups — on-demand `var` case-binding storage is the first such object —
-// the failure edge gets its own block; a cleanup-free failure edge ends in the
-// two-terminator `BranchIf` + `Branch` sequence. Pops the current block and
-// leaves the body block pushed.
+// A failed guard also leaves the arm, with all its bindings live.
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,
                           SemIR::InstBlockId else_block_id) -> void {
@@ -1175,18 +1152,9 @@ static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
       (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
     MarkCoverageMaybeInvalidated(match);
   }
-  auto body_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
-  auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
-  if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
-    auto fail_block_id = AddDominatedBlockAndBranch(context, node_id);
-    context.inst_block_stack().Pop();
-    context.inst_block_stack().Push(fail_block_id);
-    context.region_stack().AddToRegion(fail_block_id, node_id);
-  }
-  AddBranchWithCleanups(context, guard_loc_id, else_block_id, depth);
-  context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(body_block_id);
-  context.region_stack().AddToRegion(body_block_id, node_id);
+  BranchOnRefutableTest(context, node_id, guard_loc_id, cond_id,
+                        context.scope_stack().enclosing_cleanup_scope_depth(),
+                        else_block_id);
 }
 
 auto HandleParseNode(Context& context, Parse::MatchCaseGuardId node_id)
@@ -1682,11 +1650,12 @@ auto HandleParseNode(Context& context, Parse::MatchStatementId node_id)
       !match_context.has_fallthrough_arm &&
       match_context.last_case_body_id.has_value() &&
       context.inst_block_stack().is_current_block_reachable()) {
-    if (match_context.may_invalidate_coverage_erroneously &&
-        !match_context.last_case_is_irrefutable) {
-      // Only an erroneous write to the value scrutinee's object can make the
-      // last test fail. Its payload may then belong to another alternative,
-      // so stop the program rather than enter the last arm.
+    if (match_context.last_case_body_id == SemIR::InstBlockId::Unreachable ||
+        (match_context.may_invalidate_coverage_erroneously &&
+         !match_context.last_case_is_irrefutable)) {
+      // The failed edge may have skipped a binding, destroyed the prefix,
+      // or seen a different alternative after an erroneous write. None of
+      // these paths can safely enter the body.
       AddInst<SemIR::Trap>(context, node_id, {});
     } else {
       // The last unguarded case must match. Keep the test and send its empty

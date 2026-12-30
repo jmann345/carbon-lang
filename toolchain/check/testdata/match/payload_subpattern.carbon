@@ -10,12 +10,12 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/match/payload_subpattern.carbon
 
-// Non-binding payload subpatterns in alternative patterns (W-008 W8a): the
-// payload's expression subpatterns compare the payload's values in a block
-// strictly dominated by the arm's discriminant test — the payload region of
-// a non-active alternative is uninitialized storage — and the discriminant
-// and payload conditions merge into the arm's single bool. A refutable
-// payload arm records nothing toward exhaustiveness.
+// Check the discriminant before accessing a payload. An inactive
+// alternative has uninitialized storage. When the discriminant matches,
+// visit the payload fields in pattern order. A failed comparison skips
+// the remaining fields and continues with the next arm. A refutable
+// payload pattern can reject a value with the right discriminant, so
+// this arm alone cannot cover the alternative.
 
 // --- literal.carbon
 library "[[@TEST_NAME]]";
@@ -170,7 +170,6 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.bound: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.310 [concrete]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.c9f: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.310, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.c5d: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.7163d0.1: type = facet_type <@ImplicitAs, @ImplicitAs(%Int.f670f2.1)> [symbolic]
 // CHECK:STDOUT:   %T.51d: %ImplicitAs.type.7163d0.1 = symbolic_binding T, 1 [symbolic]
@@ -270,8 +269,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc11_23.4(%.loc11_23.2, %.loc11_23.4)
 // CHECK:STDOUT:   %.loc11_23.5: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc11_23.6: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc11_23.5
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc11_23.6 br !match.case.then.loc11_23.1 else br !match.<unexpected BranchWithArg>(%false)
+// CHECK:STDOUT:   if %.loc11_23.6 br !match.case.then.loc11_23.1 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc11_23.1:
 // CHECK:STDOUT:   %.loc11_23.7: ref %.855 = class_element_access %r.ref, element1
@@ -298,11 +296,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc11_23.7(%.loc11_19.3, %.loc11_23.9)
 // CHECK:STDOUT:   %.loc11_23.11: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc11_23.12: bool = converted %T.as_type.as.EqWith.impl.Equal.call, %.loc11_23.11
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc11_23.12)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc11_23.13: bool = block_arg !match.<unexpected BranchWithArg>
-// CHECK:STDOUT:   if %.loc11_23.13 br !match.case.then.loc11_23.2 else br !match.case.else
+// CHECK:STDOUT:   if %.loc11_23.12 br !match.case.then.loc11_23.2 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc11_23.2:
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -390,7 +384,6 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.bound: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.310 [concrete]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.c9f: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.310, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.c5d: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.7163d0.1: type = facet_type <@ImplicitAs, @ImplicitAs(%Int.f670f2.1)> [symbolic]
 // CHECK:STDOUT:   %T.51d: %ImplicitAs.type.7163d0.1 = symbolic_binding T, 1 [symbolic]
@@ -490,8 +483,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc11_27.4(%.loc11_27.2, %.loc11_27.4)
 // CHECK:STDOUT:   %.loc11_27.5: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc11_27.6: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc11_27.5
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc11_27.6 br !match.case.then.loc11_27.1 else br !match.<unexpected BranchWithArg>(%false)
+// CHECK:STDOUT:   if %.loc11_27.6 br !match.case.then.loc11_27.1 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc11_27.1:
 // CHECK:STDOUT:   %.loc11_27.7: ref %.df69 = class_element_access %s.ref, element1
@@ -518,19 +510,13 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc11_27.7(%.loc11_16.2, %.loc11_27.9)
 // CHECK:STDOUT:   %.loc11_27.11: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc11_27.12: bool = converted %T.as_type.as.EqWith.impl.Equal.call, %.loc11_27.11
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc11_27.12)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc11_27.13: bool = block_arg !match.<unexpected BranchWithArg>
-// CHECK:STDOUT:   if %.loc11_27.13 br !match.case.then.loc11_27.2 else br !match.case.else
+// CHECK:STDOUT:   if %.loc11_27.12 br !match.case.then.loc11_27.2 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc11_27.2:
-// CHECK:STDOUT:   %.loc11_27.14: ref %.df69 = class_element_access %s.ref, element1
-// CHECK:STDOUT:   %.loc11_27.15: ref %tuple.type.35f = class_element_access %.loc11_27.14, element0
-// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc11_27.15, element1
-// CHECK:STDOUT:   %.loc11_27.16: %i32 = acquire_value %tuple.elem1
+// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc11_27.8, element1
+// CHECK:STDOUT:   %.loc11_27.13: %i32 = acquire_value %tuple.elem1
 // CHECK:STDOUT:   %i32.loc11: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %b: %i32 = wrapper_binding b, %.loc11_27.16
+// CHECK:STDOUT:   %b: %i32 = wrapper_binding b, %.loc11_27.13
 // CHECK:STDOUT:   %b.ref: %i32 = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0.loc11_39: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:   %bound_method.loc11_39.1: <bound method> = bound_method %b.ref, %impl.elem0.loc11_39
@@ -610,7 +596,6 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.bound.fd1: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.310 [concrete]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.c9f: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.310, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.c5d: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.7163d0.1: type = facet_type <@ImplicitAs, @ImplicitAs(%Int.f670f2.1)> [symbolic]
 // CHECK:STDOUT:   %T.51d: %ImplicitAs.type.7163d0.1 = symbolic_binding T, 1 [symbolic]
@@ -736,14 +721,12 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13: init bool = call %bound_method.loc13_22.4(%.loc13_22.2, %.loc13_22.4)
 // CHECK:STDOUT:   %.loc13_22.5: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13
 // CHECK:STDOUT:   %.loc13_22.6: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13, %.loc13_22.5
-// CHECK:STDOUT:   %false.loc13_22.1: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc13_22.6 br !match.case.then.loc13_22.1 else br !match.<unexpected BranchWithArg>.loc13_22.1(%false.loc13_22.1)
+// CHECK:STDOUT:   if %.loc13_22.6 br !match.case.then.loc13_22.1 else br !match.case.else.loc13
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc13_22.1:
 // CHECK:STDOUT:   %.loc13_22.7: ref %.df69 = class_element_access %s.ref, element1
 // CHECK:STDOUT:   %.loc13_22.8: ref %tuple.type.35f = class_element_access %.loc13_22.7, element0
 // CHECK:STDOUT:   %tuple.elem0.loc13: ref %i32 = tuple_access %.loc13_22.8, element0
-// CHECK:STDOUT:   %tuple.elem1.loc13: ref %i32 = tuple_access %.loc13_22.8, element1
 // CHECK:STDOUT:   %int_1.loc13_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc13_22.3: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc13_22.5: <bound method> = bound_method %int_1.loc13_16, %impl.elem0.loc13_22.3 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.bb735d.1]
@@ -765,6 +748,10 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc13_22.1: init bool = call %bound_method.loc13_22.7(%.loc13_16.2, %.loc13_22.9)
 // CHECK:STDOUT:   %.loc13_22.11: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc13_22.1
 // CHECK:STDOUT:   %.loc13_22.12: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc13_22.1, %.loc13_22.11
+// CHECK:STDOUT:   if %.loc13_22.12 br !match.case.then.loc13_22.2 else br !match.case.else.loc13
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc13_22.2:
+// CHECK:STDOUT:   %tuple.elem1.loc13: ref %i32 = tuple_access %.loc13_22.8, element1
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc13_22.4: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc13_22.8: <bound method> = bound_method %int_2, %impl.elem0.loc13_22.4 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.a8e650.1]
@@ -786,19 +773,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc13_22.2: init bool = call %bound_method.loc13_22.10(%.loc13_19.2, %.loc13_22.13)
 // CHECK:STDOUT:   %.loc13_22.15: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc13_22.2
 // CHECK:STDOUT:   %.loc13_22.16: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc13_22.2, %.loc13_22.15
-// CHECK:STDOUT:   %false.loc13_22.2: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc13_22.12 br !match.case.then.loc13_22.2 else br !match.<unexpected BranchWithArg>.loc13_22.2(%false.loc13_22.2)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc13_22.2:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc13_22.2(%.loc13_22.16)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc13_22.2:
-// CHECK:STDOUT:   %.loc13_22.17: bool = block_arg !match.<unexpected BranchWithArg>.loc13_22.2
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>.loc13_22.1(%.loc13_22.17)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>.loc13_22.1:
-// CHECK:STDOUT:   %.loc13_22.18: bool = block_arg !match.<unexpected BranchWithArg>.loc13_22.1
-// CHECK:STDOUT:   if %.loc13_22.18 br !match.case.then.loc13_22.3 else br !match.case.else.loc13
+// CHECK:STDOUT:   if %.loc13_22.16 br !match.case.then.loc13_22.3 else br !match.case.else.loc13
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc13_22.3:
 // CHECK:STDOUT:   %int_1.loc13_34: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -963,7 +938,6 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.bound: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.310 [concrete]
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.specific_fn.c9f: <specific function> = specific_function %UInt.as.EqWith.impl.Equal.310, @UInt.as.EqWith.impl.Equal.1(%int_1.5b8, %int_1.5b8) [concrete]
 // CHECK:STDOUT:   %bound_method.c5d: <bound method> = bound_method %int_0.97a, %UInt.as.EqWith.impl.Equal.specific_fn.c9f [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %EqWith.type.4ba: type = facet_type <@EqWith, @EqWith(%i32)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.7163d0.1: type = facet_type <@ImplicitAs, @ImplicitAs(%Int.f670f2.1)> [symbolic]
 // CHECK:STDOUT:   %T.51d: %ImplicitAs.type.7163d0.1 = symbolic_binding T, 1 [symbolic]
@@ -1073,8 +1047,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc13: init bool = call %bound_method.loc13_23.4(%.loc13_23.2, %.loc13_23.4)
 // CHECK:STDOUT:   %.loc13_23.5: bool = value_of_initializer %UInt.as.EqWith.impl.Equal.call.loc13
 // CHECK:STDOUT:   %.loc13_23.6: bool = converted %UInt.as.EqWith.impl.Equal.call.loc13, %.loc13_23.5
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc13_23.6 br !.loc13_23.1 else br !.loc13_23.2(%false)
+// CHECK:STDOUT:   if %.loc13_23.6 br !.loc13_23.1 else br !.loc13_23.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_23.1:
 // CHECK:STDOUT:   %.loc13_23.7: ref %.855 = class_element_access %r.ref, element1
@@ -1101,15 +1074,11 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call: init bool = call %bound_method.loc13_23.7(%.loc13_19.3, %.loc13_23.9)
 // CHECK:STDOUT:   %.loc13_23.11: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call
 // CHECK:STDOUT:   %.loc13_23.12: bool = converted %T.as_type.as.EqWith.impl.Equal.call, %.loc13_23.11
-// CHECK:STDOUT:   br !.loc13_23.2(%.loc13_23.12)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !.loc13_23.2:
-// CHECK:STDOUT:   %.loc13_23.13: bool = block_arg !.loc13_23.2
-// CHECK:STDOUT:   if %.loc13_23.13 br !.loc13_23.3 else br !.loc13_23.4
+// CHECK:STDOUT:   if %.loc13_23.12 br !.loc13_23.3 else br !.loc13_23.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_23.3:
 // CHECK:STDOUT:   %b.ref: bool = name_ref b, %b
-// CHECK:STDOUT:   if %b.ref br !.loc13_28 else br !.loc13_23.4
+// CHECK:STDOUT:   if %b.ref br !.loc13_28 else br !.loc13_23.2
 // CHECK:STDOUT:
 // CHECK:STDOUT: !.loc13_28:
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -1121,7 +1090,7 @@ fn F(v: Boxed) -> i32 {
 // CHECK:STDOUT:   %.loc13_43: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc13_43 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   return %.loc13_43
 // CHECK:STDOUT:
-// CHECK:STDOUT: !.loc13_23.4:
+// CHECK:STDOUT: !.loc13_23.2:
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %value.patt: %pattern_type.d94 = value_binding_pattern value [concrete = constants.%value.patt.1b5]
 // CHECK:STDOUT:     %.loc14_24: %pattern_type.6e0 = tuple_pattern (%value.patt) [concrete = constants.%.11c5]

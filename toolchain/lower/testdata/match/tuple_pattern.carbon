@@ -10,11 +10,11 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/match/tuple_pattern.carbon
 
-// Tuple case patterns must lower to elementwise compares folded into one
-// arm condition (the `and`-shape block_arg chain), with the arm's bindings
-// re-extracted in the arm's body block. Both the design's nested mixed
-// shape on a by-value parameter and a mixed pattern on a `var` (non-literal)
-// scrutinee are covered.
+// Lower each tuple comparison to a branch that skips all remaining
+// elements on failure. A binding precedes the tests that follow it.
+// In Nested's second arm, the value returned as n must come from
+// the projection before either comparison of the nested tuple.
+// VarScrutinee also exercises a local tuple variable.
 
 fn Nested(p: (i32, (i32, i32))) -> i32 {
   match (p) {
@@ -61,29 +61,28 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !23
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.else.loc21:                            ; preds = %entry
+// CHECK:STDOUT:   %tuple.elem0.loc20_10.3.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !17
+// CHECK:STDOUT:   %tuple.elem0.loc20_10.3.tuple.elem.load = load i32, ptr %tuple.elem0.loc20_10.3.tuple.elem, align 4, !dbg !17
 // CHECK:STDOUT:   %tuple.elem1.loc20_10.3.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 8, !dbg !17
 // CHECK:STDOUT:   %tuple.elem1.loc20_10.3.tuple.elem.load = load ptr, ptr %tuple.elem1.loc20_10.3.tuple.elem, align 8, !dbg !17
-// CHECK:STDOUT:   %tuple.elem0.loc20_10.3.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc20_10.3.tuple.elem.load, i64 0, !dbg !17
-// CHECK:STDOUT:   %tuple.elem0.loc20_10.3.tuple.elem.load = load i32, ptr %tuple.elem0.loc20_10.3.tuple.elem, align 4, !dbg !17
-// CHECK:STDOUT:   %tuple.elem1.loc20_10.4.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc20_10.3.tuple.elem.load, i64 4, !dbg !17
-// CHECK:STDOUT:   %tuple.elem1.loc20_10.4.tuple.elem.load = load i32, ptr %tuple.elem1.loc20_10.4.tuple.elem, align 4, !dbg !17
-// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc22_27.1 = icmp eq i32 1, %tuple.elem0.loc20_10.3.tuple.elem.load, !dbg !24
-// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc22_27.2 = icmp eq i32 2, %tuple.elem1.loc20_10.4.tuple.elem.load, !dbg !24
-// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call.loc22_27.1, label %match.case.then.loc22_27.1, label %"match.<unexpected BranchWithArg>", !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.loc20_10.4.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc20_10.3.tuple.elem.load, i64 0, !dbg !17
+// CHECK:STDOUT:   %tuple.elem0.loc20_10.4.tuple.elem.load = load i32, ptr %tuple.elem0.loc20_10.4.tuple.elem, align 4, !dbg !17
+// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc22_27.1 = icmp eq i32 1, %tuple.elem0.loc20_10.4.tuple.elem.load, !dbg !24
+// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call.loc22_27.1, label %match.case.then.loc22_27.1, label %match.case.else.loc22, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc22_27.1:                       ; preds = %match.case.else.loc21
-// CHECK:STDOUT:   br label %"match.<unexpected BranchWithArg>", !dbg !24
+// CHECK:STDOUT:   %tuple.elem1.loc20_10.4.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc20_10.3.tuple.elem.load, i64 4, !dbg !17
+// CHECK:STDOUT:   %tuple.elem1.loc20_10.4.tuple.elem.load = load i32, ptr %tuple.elem1.loc20_10.4.tuple.elem, align 4, !dbg !17
+// CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc22_27.2 = icmp eq i32 2, %tuple.elem1.loc20_10.4.tuple.elem.load, !dbg !24
+// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call.loc22_27.2, label %match.case.then.loc22_27.2, label %0, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: "match.<unexpected BranchWithArg>":               ; preds = %match.case.then.loc22_27.1, %match.case.else.loc21
-// CHECK:STDOUT:   %0 = phi i1 [ false, %match.case.else.loc21 ], [ %T.as_type.as.EqWith.impl.Equal.call.loc22_27.2, %match.case.then.loc22_27.1 ]
-// CHECK:STDOUT:   br i1 %0, label %match.case.then.loc22_27.2, label %match.case.else.loc22, !dbg !24
+// CHECK:STDOUT: 0:                                                ; preds = %match.case.then.loc22_27.1
+// CHECK:STDOUT:   br label %match.case.else.loc22, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc22_27.2:                       ; preds = %"match.<unexpected BranchWithArg>"
-// CHECK:STDOUT:   %tuple.elem0.loc20_10.4.tuple.elem = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !17
-// CHECK:STDOUT:   %tuple.elem0.loc20_10.4.tuple.elem.load = load i32, ptr %tuple.elem0.loc20_10.4.tuple.elem, align 4, !dbg !17
-// CHECK:STDOUT:   ret i32 %tuple.elem0.loc20_10.4.tuple.elem.load, !dbg !27
+// CHECK:STDOUT: match.case.then.loc22_27.2:                       ; preds = %match.case.then.loc22_27.1
+// CHECK:STDOUT:   ret i32 %tuple.elem0.loc20_10.3.tuple.elem.load, !dbg !27
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.else.loc22:                            ; preds = %"match.<unexpected BranchWithArg>"
+// CHECK:STDOUT: match.case.else.loc22:                            ; preds = %0, %match.case.else.loc21
 // CHECK:STDOUT:   ret i32 -1, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

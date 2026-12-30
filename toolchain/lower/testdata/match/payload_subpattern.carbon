@@ -57,7 +57,7 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT:   %.loc26_23.4 = load i8, ptr %.loc26_23.3.discriminant, align 1, !dbg !24
 // CHECK:STDOUT:   %.loc26_23.41 = trunc i8 %.loc26_23.4 to i1, !dbg !24
 // CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call.loc26 = icmp eq i1 false, %.loc26_23.41, !dbg !24
-// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc26, label %match.case.then.loc26_23.1, label %"match.<unexpected BranchWithArg>", !dbg !24
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call.loc26, label %match.case.then.loc26_23.1, label %match.case.else.loc26, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: match.case.then.loc26_23.1:                       ; preds = %entry
 // CHECK:STDOUT:   %.loc26_23.7.payload = getelementptr inbounds nuw i8, ptr %r, i64 4, !dbg !24
@@ -65,16 +65,15 @@ fn Consume(r: IntResult) -> i32 {
 // CHECK:STDOUT:   %tuple.elem0.loc26.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc26_23.8.Success, i64 0, !dbg !24
 // CHECK:STDOUT:   %.loc26_23.9 = load i32, ptr %tuple.elem0.loc26.tuple.elem, align 4, !dbg !24
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call = icmp eq i32 42, %.loc26_23.9, !dbg !24
-// CHECK:STDOUT:   br label %"match.<unexpected BranchWithArg>", !dbg !24
+// CHECK:STDOUT:   br i1 %T.as_type.as.EqWith.impl.Equal.call, label %match.case.then.loc26_23.2, label %0, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: "match.<unexpected BranchWithArg>":               ; preds = %match.case.then.loc26_23.1, %entry
-// CHECK:STDOUT:   %0 = phi i1 [ false, %entry ], [ %T.as_type.as.EqWith.impl.Equal.call, %match.case.then.loc26_23.1 ]
-// CHECK:STDOUT:   br i1 %0, label %match.case.then.loc26_23.2, label %match.case.else.loc26, !dbg !24
+// CHECK:STDOUT: 0:                                                ; preds = %match.case.then.loc26_23.1
+// CHECK:STDOUT:   br label %match.case.else.loc26, !dbg !24
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.then.loc26_23.2:                       ; preds = %"match.<unexpected BranchWithArg>"
+// CHECK:STDOUT: match.case.then.loc26_23.2:                       ; preds = %match.case.then.loc26_23.1
 // CHECK:STDOUT:   ret i32 1, !dbg !25
 // CHECK:STDOUT:
-// CHECK:STDOUT: match.case.else.loc26:                            ; preds = %"match.<unexpected BranchWithArg>"
+// CHECK:STDOUT: match.case.else.loc26:                            ; preds = %0, %entry
 // CHECK:STDOUT:   %.loc27_31.3.discriminant = getelementptr inbounds nuw i8, ptr %r, i64 0, !dbg !26
 // CHECK:STDOUT:   %.loc27_31.4 = load i8, ptr %.loc27_31.3.discriminant, align 1, !dbg !26
 // CHECK:STDOUT:   %.loc27_31.42 = trunc i8 %.loc27_31.4 to i1, !dbg !26

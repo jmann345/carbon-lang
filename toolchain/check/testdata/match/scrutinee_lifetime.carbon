@@ -621,7 +621,16 @@ fn LetElse() {
 // CHECK:STDOUT:   %.loc11_30.6: bool = converted %UInt.as.EqWith.impl.Equal.call, %.loc11_30.5
 // CHECK:STDOUT:   if %.loc11_30.6 br !let.then else br !let.else
 // CHECK:STDOUT:
-// CHECK:STDOUT: !let.else:
+// CHECK:STDOUT: !let.then:
+// CHECK:STDOUT:   %.loc11_30.7: ref %.fa8 = class_element_access %.loc11_28.2, element1
+// CHECK:STDOUT:   %.loc11_30.8: ref %tuple.type.294 = class_element_access %.loc11_30.7, element0
+// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %.loc11_30.8, element0
+// CHECK:STDOUT:   %.loc11_30.9: %i32 = acquire_value %tuple.elem0
+// CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %n: %i32 = wrapper_binding n, %.loc11_30.9
+// CHECK:STDOUT:   %Use.ref: %Use.type = name_ref Use, file.%Use.decl [concrete = constants.%Use]
+// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:   %Use.call: init %empty_tuple.type = call %Use.ref(%n.ref)
 // CHECK:STDOUT:   %Destroy.facet.loc11_28.1: %Destroy.type = facet_value constants.%Item, (constants.%DestroyImpl.impl_witness.c7a, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_28.3: %Destroy.type = converted constants.%Item, %Destroy.facet.loc11_28.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc11_28.2: %Destroy.type = facet_value constants.%Item, (constants.%DestroyImpl.impl_witness.c7a, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
@@ -630,16 +639,7 @@ fn LetElse() {
 // CHECK:STDOUT:   %SelfDestruct.call.loc11_28.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc11_28.2)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT:
-// CHECK:STDOUT: !let.then:
-// CHECK:STDOUT:   %.loc11_3.1: ref %.fa8 = class_element_access %.loc11_28.2, element1
-// CHECK:STDOUT:   %.loc11_3.2: ref %tuple.type.294 = class_element_access %.loc11_3.1, element0
-// CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %.loc11_3.2, element0
-// CHECK:STDOUT:   %.loc11_3.3: %i32 = acquire_value %tuple.elem0
-// CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %n: %i32 = wrapper_binding n, %.loc11_3.3
-// CHECK:STDOUT:   %Use.ref: %Use.type = name_ref Use, file.%Use.decl [concrete = constants.%Use]
-// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
-// CHECK:STDOUT:   %Use.call: init %empty_tuple.type = call %Use.ref(%n.ref)
+// CHECK:STDOUT: !let.else:
 // CHECK:STDOUT:   %Destroy.facet.loc11_28.3: %Destroy.type = facet_value constants.%Item, (constants.%DestroyImpl.impl_witness.c7a, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_28.5: %Destroy.type = converted constants.%Item, %Destroy.facet.loc11_28.3 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc11_28.4: %Destroy.type = facet_value constants.%Item, (constants.%DestroyImpl.impl_witness.c7a, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]

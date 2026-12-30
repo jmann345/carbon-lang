@@ -7,6 +7,7 @@
 
 #include <optional>
 
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
@@ -103,25 +104,17 @@ auto LocalPatternMatch(Context& context, SemIR::LocId loc_id,
                        SemIR::InstId pattern_id, SemIR::InstId scrutinee_id)
     -> void;
 
-// Emits the refutable test IR for matching a `match` `case` pattern against
-// the given scrutinee into the current block, and returns a boolean condition
-// inst that is true when the arm matches. This is only the test pass of case
-// matching: it prunes at irrefutable subtrees (binding initialization is the
-// bind pass's job, via `LocalPatternMatch` or `MatchCaseBindPatternMatch`),
-// and the dispatch CFG (branches and convergence) stays with the caller. The
-// case-arm state pushed by `MatchCaseIntroducer` must be on
-// `Context::match_case_stack()`.
-//
-// A tuple-pattern root walks the SCRUTINEE's tuple type elementwise — the
-// pattern's own tuple type carries expression-element types such as
-// `Core.IntLiteral` and is never converted to — emitting each refutable
-// element's condition eagerly into the current block and folding the
-// collected conditions into one bool (observationally equivalent to the
-// design's short-circuit order because supported element reads are total and
-// case expressions are constants). An errored element makes the whole condition
-// `ErrorInst`. A `var` root wrapping a wholly irrefutable subtree contributes
-// no condition of its own: the walk descends through it so the same
-// scrutinee-typed shape checks run, and its bindings prune.
+// A refutable product branches at each test, continuing on success.
+// The bool reports an earlier binding that could run user code. A whole
+// `var` alternative saves its one binding operation until all tests pass.
+struct MatchCaseBranch {
+  llvm::function_ref<auto(SemIR::InstId, bool)->void> emit;
+  bool bind_in_order;
+};
+
+// Match a pattern against the scrutinee. For a refutable product return
+// its last test for error tracking. Otherwise return the single condition
+// for the caller to branch on. An errored test gives `ErrorInst`.
 //
 // `case_node_id` is the `MatchCase` parse node for an unguarded arm, or the
 // `MatchCaseGuardIntroducer` node for a guarded arm (whose test pass runs
@@ -131,18 +124,12 @@ auto LocalPatternMatch(Context& context, SemIR::LocId loc_id,
 // checking.
 auto MatchCasePatternMatch(Context& context, SemIR::InstId pattern_id,
                            SemIR::InstId scrutinee_id,
-                           Parse::NodeId case_node_id) -> SemIR::InstId;
+                           Parse::NodeId case_node_id,
+                           const MatchCaseBranch* branch) -> SemIR::InstId;
 
-// Emits the bind-pass IR for a `match` `case` arm whose pattern tree mixes
-// bindings with expression subpatterns, or contains `var` patterns: the
-// irrefutable `LocalPatternMatch` walk, except that subtrees without
-// bindings prune — the test pass owns expression-pattern regions (each is
-// spliced exactly once, by the test), and only bindings have work left in
-// the arm's body block — and `VarStorage` for `var` patterns is emitted on
-// demand in the arm's body block, giving each arm its own storage (the
-// arm's full-pattern frame is popped before this runs, so the `let`/`var`
-// frame-indexed storage lookup is unusable). Wholly-binding, `var`-free trees
-// take plain `LocalPatternMatch` instead, byte-for-byte.
+// Initialize the reached subtree once. Skip expression regions, which
+// belong to the tests. Create storage for `var` on demand in the block
+// that reached it, independently for each arm.
 auto MatchCaseBindPatternMatch(Context& context, SemIR::InstId pattern_id,
                                SemIR::InstId scrutinee_id) -> void;
 
@@ -326,21 +313,12 @@ auto EmitChoiceDiscriminantTest(Context& context, SemIR::LocId loc_id,
 // own; binding initialization is the bind pass's job against the extracted
 // payload tuple.
 //
-// A payload with expression subpatterns (`case .Some(42)`) additionally
-// tests the payload's values — strictly under the discriminant test, in a
-// payload block this function switches to explicitly BEFORE invoking the
-// refutable engine on the payload tree: the payload region of a non-active
-// alternative is uninitialized storage, so every payload read and compare
-// must be dominated by the discriminant test (the block dominance is
-// correctness, not style). The discriminant and payload conditions merge into
-// one bool through the failure edge's `false` block_arg. An errored payload
-// condition still closes that merge (the CFG stays well-formed) but the return
-// value is `ErrorInst::InstId`, so the caller records the error arm. Returns
-// `None` after a "semantics TODO" diagnostic on an unsupported payload shape,
-// which aborts checking.
+// The discriminant guards all payload accesses. On a match, test a
+// refutable payload in source order as in MatchCasePatternMatch.
 auto MatchCaseAlternativePatternMatch(Context& context,
                                       SemIR::InstId scrutinee_id,
-                                      Parse::NodeId case_node_id)
+                                      Parse::NodeId case_node_id,
+                                      const MatchCaseBranch& branch)
     -> SemIR::InstId;
 
 // Splices a `match` guard's captured condition region into the current

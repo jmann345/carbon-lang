@@ -42,7 +42,7 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
 // Returns whether `cond_value_id`, a `bool` value, is a template constant equal
 // to `true`. A symbolic constant is not one: the blocks of a generic are the
 // same for all of its specifics.
-static auto IsConstantTrue(Context& context, SemIR::InstId cond_value_id)
+auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
     -> bool {
   auto const_id = context.constant_values().Get(cond_value_id);
   if (!const_id.is_concrete()) {
@@ -53,13 +53,10 @@ static auto IsConstantTrue(Context& context, SemIR::InstId cond_value_id)
   return literal && literal->value == SemIR::BoolValue::True;
 }
 
-// Starts emitting the loop body for a `while`-like looping construct. Converts
-// `cond_value_id` to bool and branches to the loop body if it is `true` and to
-// the loop exit if it is `false`.
-static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
-                                   SemIR::InstBlockId loop_header_id,
-                                   ScopeStack::CleanupScopeDepth continue_depth,
-                                   SemIR::InstId cond_value_id) -> void {
+// Start the body of a loop with a single test. Return its exit block.
+static auto BranchOnLoopCondition(Context& context, Parse::NodeId node_id,
+                                  SemIR::InstId cond_value_id)
+    -> SemIR::InstBlockId {
   cond_value_id = ConvertToBoolValue(context, node_id, cond_value_id);
 
   // Destroy any temporaries created computing the loop condition.
@@ -70,7 +67,7 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
   // block is made by the first `break` that reaches it.
   SemIR::InstBlockId loop_body_id = SemIR::InstBlockId::None;
   SemIR::InstBlockId loop_exit_id = SemIR::InstBlockId::Unreachable;
-  if (IsConstantTrue(context, cond_value_id)) {
+  if (IsLoopConditionAlwaysTrue(context, cond_value_id)) {
     loop_body_id = AddDominatedBlockAndBranch(context, node_id);
   } else {
     loop_body_id =
@@ -82,13 +79,23 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
   // Start emitting the loop body.
   context.inst_block_stack().Push(loop_body_id);
   context.region_stack().AddToRegion(loop_body_id, node_id);
+  return loop_exit_id;
+}
 
-  // Allow `break` and `continue` in this scope. `continue` will destroy
-  // temporaries in the loop header, `break` will not, as the loop exit block
-  // also destroys those temporaries.
+static auto BranchAndStartLoopBody(
+    Context& context, Parse::NodeId node_id, SemIR::InstBlockId loop_header_id,
+    ScopeStack::CleanupScopeDepth continue_depth, SemIR::InstId cond_value_id,
+    SemIR::InstBlockId loop_exit_id = SemIR::InstBlockId::None) -> void {
+  // Failed product tests already clean up the header. Other loops share
+  // that cleanup with `break` in the common exit block.
+  auto break_depth = continue_depth;
+  if (!loop_exit_id.has_value()) {
+    loop_exit_id = BranchOnLoopCondition(context, node_id, cond_value_id);
+    break_depth = context.scope_stack().cleanup_scope_depth();
+  }
   context.break_continue_stack().push_back(
       {.break_target = loop_exit_id,
-       .break_depth = context.scope_stack().cleanup_scope_depth(),
+       .break_depth = break_depth,
        .continue_target = loop_header_id,
        .continue_depth = continue_depth,
        .return_scope_decl_id =
@@ -134,9 +141,7 @@ auto HandleParseNode(Context& context, Parse::WhileConditionId node_id)
 
   if (context.node_stack().PeekIs(
           Parse::NodeKind::PatternConditionInitializer)) {
-    // For `while (let ...)`, the loop header re-evaluates the initializer and
-    // re-tests the pattern each iteration; the bindings are rebound in the body
-    // block and end with the loop scope (`FinishLoopBody` pops it).
+    // Each iteration evaluates the initializer and matches a fresh pattern.
     auto result = CheckPatternConditionInitializer(context, node_id,
                                                    cond_node_id, cond_value_id);
     if (!result) {
@@ -150,14 +155,14 @@ auto HandleParseNode(Context& context, Parse::WhileConditionId node_id)
     auto loop_header_id =
         context.node_stack().Pop<Parse::NodeKind::WhileConditionStart>();
 
-    // Branch to either the loop body or the loop exit block on the pattern's
-    // condition, start emitting the loop body, and bind the pattern there.
     BranchAndStartLoopBody(
         context, node_id, loop_header_id,
         context.scope_stack().enclosing_cleanup_scope_depth(),
-        result->test.cond_id);
-    EmitRefutableBindingBind(context, node_id, result->pattern_id,
-                             result->scrutinee_id, result->test);
+        result->test.cond_id, result->test.failure_id);
+    if (!result->test.failure_id.has_value()) {
+      EmitRefutableBindingBind(context, node_id, result->pattern_id,
+                               result->scrutinee_id, result->test);
+    }
     context.full_pattern_stack().PopFullPattern();
     context.match_case_stack().pop_back();
     return true;

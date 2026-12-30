@@ -120,8 +120,8 @@ auto HandleParseNode(Context& context, Parse::VariableIntroducerId node_id)
 // binding whose else block must not complete normally, with the bindings
 // landing in the ENCLOSING scope. Checked on the `match` case-arm machinery
 // (refutable_binding.h): the pattern is checked first, with an unknown
-// scrutinee type; the initializer follows; `LetElse` tests and branches; the
-// else block is checked; and `LetElseDecl` binds on the success path.
+// scrutinee type. `LetElse` matches the initializer and enters the else
+// block. `LetElseDecl` resumes the successful path with its bindings.
 auto HandleParseNode(Context& context, Parse::LetElseIntroducerId node_id)
     -> bool {
   // The else block must `return`, `break` or `continue`, none of which exists
@@ -570,74 +570,69 @@ auto HandleParseNode(Context& context, Parse::LetElseId node_id) -> bool {
   context.node_stack()
       .PopAndDiscardSoloNodeId<Parse::NodeKind::LetElseIntroducer>();
 
-  // The scrutinee gate (its diagnostics point at the initializer
-  // expression), then the test pass (warning on an irrefutable pattern). The
-  // tombstones stay live through the else block: the bindings are never
-  // initialized on that path, so a use there diagnoses
-  // `UsedBeforeInitialization`; `LetElseDecl` ends the initializer.
+  // The scrutinee diagnostics point at the initializer expression.
   auto scrutinee_id = CheckRefutableScrutinee(context, init_node_id, init_id,
                                               RefutableBindingScrutineeTodo);
   if (!scrutinee_id.has_value()) {
     return false;
   }
-  auto test = EmitRefutableBindingTest(context, node_id, pattern_id,
-                                       scrutinee_id, /*warn_irrefutable=*/true);
+
+  // Make names available when binding, as for a pattern condition,
+  // then hide them again for the duration of the else block.
+  context.full_pattern_stack().EndPatternInitializer();
+  auto depth = context.scope_stack().cleanup_scope_depth();
+  auto test =
+      EmitRefutableBindingTest(context, node_id, pattern_id, scrutinee_id,
+                               /*warn_irrefutable=*/true, depth);
   if (!test) {
     return false;
   }
 
-  // The `?` desugar's shape: test, the diverging (else) block emitted
-  // first, the continuation (the success block) after it.
-  auto then_block_id =
-      AddDominatedBlockAndBranchIf(context, node_id, test->cond_id);
-  auto else_block_id = AddDominatedBlockAndBranch(context, node_id);
-  context.inst_block_stack().Pop();
+  auto else_block_id = test->failure_id;
+  if (!else_block_id.has_value()) {
+    BranchOnRefutableTest(context, node_id, node_id, test->cond_id, depth,
+                          else_block_id);
+    EmitRefutableBindingBind(context, node_id, pattern_id, scrutinee_id, *test);
+  }
+  // Failure unwound the prefix. Hide the successful bindings and their
+  // cleanups while checking the diverging else block.
+  context.full_pattern_stack().StartPatternInitializer();
+  auto cleanups_id =
+      context.inst_blocks().Add(context.scope_stack().GetCleanupsSince(depth));
+  context.scope_stack().DiscardCleanupsSince(depth);
+
+  // Keep the success block open underneath the diverging else block.
   context.inst_block_stack().Push(else_block_id);
   context.region_stack().AddToRegion(else_block_id, node_id);
 
-  // Park the pattern, the scrutinee and the test result in the case context,
-  // which stays pushed until `LetElseDecl` runs the bind pass.
-  auto& case_context = context.match_case_stack().back();
-  case_context.pattern_id = pattern_id;
-  case_context.scrutinee_id = scrutinee_id;
-  case_context.let_else_test = *test;
-
-  context.node_stack().Push(node_id, then_block_id);
+  context.node_stack().Push(node_id, cleanups_id);
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::LetElseDeclId node_id) -> bool {
-  auto [else_node_id, then_block_id] =
+  auto [else_node_id, cleanups_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::LetElse>();
 
   // Divergence is the reachability predicate: the end of the else block must be
   // unreachable — every path through it ends in `return`, `break` or `continue`
-  // (each of which ends its block and pushes an unreachable one). Diagnose and
-  // proceed; the branch keeps the CFG well-formed either way.
+  // (each of which ends its block and pushes an unreachable one).
   if (IsCurrentPositionReachable(context)) {
     CARBON_DIAGNOSTIC(LetElseBlockFallsThrough, Error,
                       "`else` block of a `let`-`else` declaration must not "
                       "complete normally; end it with `return`, `break`, or "
                       "`continue`");
     context.emitter().Emit(else_node_id, LetElseBlockFallsThrough);
+    // Error recovery cannot use the successful path's bindings.
+    AddInst<SemIR::Trap>(context, node_id, {});
   }
-  AddInst<SemIR::Branch>(context, node_id, {.target_id = then_block_id});
-
-  // Start emitting the success block: the only path that continues.
   context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(then_block_id);
-  context.region_stack().AddToRegion(then_block_id, node_id);
 
-  // The initializer is complete (the tombstones lift), and the bindings are
-  // initialized here, in the enclosing scope; their objects live until the
-  // end of that scope (`DeferCleanups` in the bind lanes, the `let` rule).
+  // Restore the successful path's bindings in the enclosing scope.
   context.full_pattern_stack().EndPatternInitializer();
-  {
-    const auto& case_context = context.match_case_stack().back();
-    EmitRefutableBindingBind(context, node_id, case_context.pattern_id,
-                             case_context.scrutinee_id,
-                             *case_context.let_else_test);
+  for (auto id : context.inst_blocks().Get(cleanups_id)) {
+    context.scope_stack().PushCleanupFor(id);
   }
+  context.scope_stack().DeferCleanups();
   context.full_pattern_stack().PopFullPattern();
   context.match_case_stack().pop_back();
 

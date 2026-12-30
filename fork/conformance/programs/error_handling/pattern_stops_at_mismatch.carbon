@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH the expressions after the element that did not match are evaluated
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   -50

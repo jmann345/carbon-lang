@@ -34,7 +34,9 @@
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/expr_info.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_kind.h"
@@ -123,13 +125,7 @@ struct ThunkState {
   llvm::ArrayRef<SemIR::InstId> outer_call_args;
 };
 
-// State for `match` `case` pattern matching: the refutable test pass, which
-// emits the arm's boolean condition into the current (test) block. It prunes
-// at irrefutable subtrees: bindings are irrefutable and belong to the bind
-// pass, which owns their `bind_name_map` entries. Each refutable leaf
-// appends its condition to the flat results array the caller pushed; the
-// caller folds them into the arm's single condition. See
-// `MatchCasePatternMatch`.
+// A refutable product branches after each test and binds in source order.
 struct MatchCaseState {
   // The `MatchCase` parse node for an unguarded arm, or the
   // `MatchCaseGuardIntroducer` node for a guarded arm, used as the
@@ -218,11 +214,9 @@ class MatchContext {
   // Performs pattern matching for the given work item, and returns the result.
   auto MatchWithResult(State state, WorkItem entry) -> SemIR::InstId;
 
-  // Performs pattern matching for the given work item, and returns the flat
-  // list of collected results — the `match` `case` test pass collects one
-  // condition per refutable leaf, in element order, for the caller to fold.
-  auto MatchWithConditions(State state, WorkItem entry)
-      -> llvm::SmallVector<SemIR::InstId>;
+  // Visit each field only on the success path of earlier tests.
+  auto MatchCase(MatchCaseState& state, SemIR::InstId scrutinee_id,
+                 const MatchCaseBranch* branch) -> SemIR::InstId;
 
  private:
   // Whether the result of the work item at the top of the stack is needed.
@@ -331,6 +325,37 @@ class MatchContext {
   // `SpecificConstant`.
   auto DoIndirectPreWorkImpl(State state, WorkItem entry) -> void;
 
+  // Point at an irrefutable field's own pattern even when a test binds it.
+  auto DiagnoseCaseShape(SemIR::InstId id, bool test) -> void {
+    auto pattern_loc_id = SemIR::LocId(id);
+    if (test && (!branch_ || !branch_->bind_in_order ||
+                 !IsIrrefutableMatchCasePattern(context_, id))) {
+      pattern_loc_id = context_.match_case_stack().back().introducer_node_id;
+    }
+    context_.TODO(pattern_loc_id,
+                  "match `case` pattern other than an integer literal, or "
+                  "a case guard");
+    if (test) {
+      results_stack_.AppendToTop(SemIR::InstId::None);
+    }
+  }
+
+  auto SkipCaseElement(SemIR::InstId id, bool test) const -> bool {
+    if (!test) {
+      return !MatchCasePatternHasBindings(context_, id);
+    }
+    return (!branch_ || !branch_->bind_in_order) &&
+           IsIrrefutableMatchCasePattern(context_, id);
+  }
+
+  // An ordered walk queues each projection for its field's turn.
+  template <typename Access>
+  auto AddCaseAccess(SemIR::LocId loc_id, Access access) const
+      -> SemIR::InstId {
+    return branch_ ? AddInstInNoBlock(context_, loc_id, access)
+                   : AddInst(context_, loc_id, access);
+  }
+
   // The tuple pre-work for both passes of a `match` `case` arm. Unlike the
   // shared tuple pre-work, this walks the SCRUTINEE's own tuple type: the
   // pattern's tuple type carries expression-element types such as
@@ -357,7 +382,7 @@ class MatchContext {
   // scrutinee's field table name-keyed and order-free (each field-pattern
   // matches "the same-named element", docs/design/pattern_matching.md,
   // "Struct patterns"), unknown and unmentioned-without-`_` fields
-  // diagnose, and each non-pruned field gets an eager `StructAccess` with
+  // diagnose, and each non-pruned field gets a `StructAccess` with
   // the scrutinee field's type and index, with sub-matches emitted in
   // pattern (lexical) order. Subtrees the pass prunes — irrefutable ones in
   // the test pass, binding-free ones in the bind pass — get no field
@@ -386,6 +411,8 @@ class MatchContext {
     results_stack_.PopArray();
     return value_id;
   }
+
+  const MatchCaseBranch* branch_ = nullptr;
 
   // The stack of work to be processed.
   llvm::SmallVector<WorkItem> stack_;
@@ -431,16 +458,6 @@ auto MatchContext::MatchWithResult(State state, WorkItem entry)
   results_stack_.PushArray();
   Match(state, entry);
   return PopResult();
-}
-
-auto MatchContext::MatchWithConditions(State state, WorkItem entry)
-    -> llvm::SmallVector<SemIR::InstId> {
-  results_stack_.PushArray();
-  Match(state, entry);
-  llvm::SmallVector<SemIR::InstId> conditions(
-      results_stack_.PeekArray().begin(), results_stack_.PeekArray().end());
-  results_stack_.PopArray();
-  return conditions;
 }
 
 // Inserts the given region into the current code block. If the region
@@ -641,7 +658,8 @@ auto EmitChoiceDiscriminantTest(Context& context, SemIR::LocId loc_id,
 
 auto MatchCaseAlternativePatternMatch(Context& context,
                                       SemIR::InstId scrutinee_id,
-                                      Parse::NodeId case_node_id)
+                                      Parse::NodeId case_node_id,
+                                      const MatchCaseBranch& branch)
     -> SemIR::InstId {
   CARBON_CHECK(context.match_case_stack().back().alternative,
                "Alternative pattern arm without resolved alternative");
@@ -656,86 +674,31 @@ auto MatchCaseAlternativePatternMatch(Context& context,
   bool payload_is_refutable = alternative.payload_pattern_id.has_value() &&
                               !alternative.payload_is_irrefutable;
 
-  if (!disc_type_id) {
-    // A single-alternative choice: its discriminant is the empty tuple
-    // (handle_choice.cpp), so there is nothing to test and any payload
-    // conditions are the arm's whole condition — the one alternative is always
-    // active, so its payload region reads are total without a dominating
-    // discriminant test. The binding extraction in the arm's bind pass
-    // (`EmitCaseArmTestAndBind`, handle_match.cpp) stays real. The scrutinee
-    // gate admits only choice shapes here.
+  if (disc_type_id) {
+    auto cond_id = EmitChoiceDiscriminantTest(
+        context, case_node_id, scrutinee_id, *disc_type_id, alternative.index);
+    if (!payload_is_refutable || cond_id == SemIR::ErrorInst::InstId) {
+      return cond_id;
+    }
+    // An inactive payload is uninitialized. Check the tag before even
+    // projecting the payload, and share its failure edge with its tests.
+    branch.emit(cond_id, /*may_run_code=*/false);
+  } else {
     CARBON_CHECK(IsMatchableChoiceType(context, scrutinee_type_id),
                  "Alternative pattern with non-choice scrutinee");
     if (!payload_is_refutable) {
       return MakeBoolLiteral(context, SemIR::LocId(case_node_id),
                              SemIR::BoolValue::True);
     }
-    auto field_ref_id = EmitChoicePayloadFieldAccess(
-        context, SemIR::LocId(case_node_id), scrutinee_id,
-        alternative.payload_field_index);
-    return MatchCasePatternMatch(context, alternative.payload_pattern_id,
-                                 field_ref_id, case_node_id);
   }
 
-  auto disc_cond_id = EmitChoiceDiscriminantTest(
-      context, case_node_id, scrutinee_id, *disc_type_id, alternative.index);
-  if (!payload_is_refutable) {
-    return disc_cond_id;
-  }
-
-  // The payload's conditions are emitted in a payload block switched to
-  // explicitly BEFORE the engine runs on the payload tree, so every
-  // payload-region read and compare is strictly dominated by the
-  // discriminant test: the payload region of a non-active alternative is
-  // uninitialized storage, and a hoisted load would feed poison to a branch
-  // (the dominance is correctness, not style). The discriminant's failure edge
-  // carries `false` to the merge block, so the arm's condition stays a single
-  // bool.
   CARBON_CHECK(alternative.payload_field_index >= 0,
                "Refutable payload without payload field");
-  auto false_id = MakeBoolLiteral(context, SemIR::LocId(case_node_id),
-                                  SemIR::BoolValue::False);
-  auto payload_block_id =
-      AddDominatedBlockAndBranchIf(context, case_node_id, disc_cond_id);
-  auto end_block_id =
-      AddDominatedBlockAndBranchWithArg(context, case_node_id, false_id);
-  context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(end_block_id);
-  context.inst_block_stack().Push(payload_block_id);
-  context.region_stack().AddToRegion(payload_block_id, case_node_id);
-
   auto field_ref_id = EmitChoicePayloadFieldAccess(
       context, SemIR::LocId(case_node_id), scrutinee_id,
       alternative.payload_field_index);
-  auto payload_cond_id = MatchCasePatternMatch(
-      context, alternative.payload_pattern_id, field_ref_id, case_node_id);
-  if (!payload_cond_id.has_value()) {
-    // An unsupported payload shape was diagnosed with a TODO; checking
-    // aborts, so the half-built block structure is abandoned with it.
-    return SemIR::InstId::None;
-  }
-  AddInst<SemIR::BranchWithArg>(
-      context, case_node_id,
-      {.target_id = end_block_id, .arg_id = payload_cond_id});
-  context.inst_block_stack().Pop();
-  context.region_stack().AddToRegion(end_block_id, case_node_id);
-  auto result_id = AddInst<SemIR::BlockArg>(
-      context, case_node_id,
-      {.type_id = context.insts().Get(false_id).type_id(),
-       .block_id = end_block_id});
-  SetBlockArgResultBeforeConstantUse(context, result_id, disc_cond_id,
-                                     payload_cond_id, false_id);
-  if (payload_cond_id == SemIR::ErrorInst::InstId) {
-    // An errored payload element (for example a NameNotFound subpattern).
-    // The merge above keeps the CFG well-formed — the errored value flows
-    // through the branch arg, the shape the short-circuit operators use —
-    // but the arm's condition must surface the error, not the merge's
-    // non-error `BlockArg`, so the arm's coverage recording
-    // (`EmitCaseArmTestAndBind`, handle_match.cpp) notes the error arm and
-    // the exhaustiveness analysis treats coverage as unknowable.
-    return SemIR::ErrorInst::InstId;
-  }
-  return result_id;
+  return MatchCasePatternMatch(context, alternative.payload_pattern_id,
+                               field_ref_id, case_node_id, &branch);
 }
 
 auto SpliceMatchCaseGuard(Context& context, SemIR::ExprRegionId region_id)
@@ -1169,66 +1132,6 @@ auto EmitChoicePayloadFieldAccess(Context& context, SemIR::LocId loc_id,
       {.type_id = payload_info->payload_tuple_type_id,
        .base_id = payload_ref_id,
        .index = SemIR::ElementIndex(payload_field_index)});
-}
-
-// Folds the per-leaf conditions the test pass collected into the arm's
-// single boolean condition. A `None` condition (an unsupported-shape TODO
-// was diagnosed) aborts the arm, and an errored condition poisons the whole
-// fold, so the arm's coverage recording (`EmitCaseArmTestAndBind`,
-// handle_match.cpp) still notes the error arm. Multiple conditions
-// fold as a flat `and` over already-computed bools — the short-circuit
-// `BranchIf`/`block_arg` shape of the `and` operator
-// (handle_operator.cpp), built after every condition was emitted eagerly
-// into the entry block. The element reads are total and the case expressions
-// are constants, so this differs from the design's left-to-right short-circuit
-// only in the temporaries of an expression after one that didn't match, which
-// are made and destroyed all the same.
-static auto FoldMatchCaseConditions(Context& context, Parse::NodeId node_id,
-                                    llvm::ArrayRef<SemIR::InstId> cond_ids)
-    -> SemIR::InstId {
-  bool has_error = false;
-  for (auto cond_id : cond_ids) {
-    if (!cond_id.has_value()) {
-      return SemIR::InstId::None;
-    }
-    has_error |= cond_id == SemIR::ErrorInst::InstId;
-  }
-  if (has_error) {
-    return SemIR::ErrorInst::InstId;
-  }
-  if (cond_ids.empty()) {
-    // A wholly-irrefutable tree: every subtree pruned, so the arm always
-    // matches — the same constant-true condition a binding arm contributes.
-    return MakeBoolLiteral(context, SemIR::LocId(node_id),
-                           SemIR::BoolValue::True);
-  }
-  auto result_id = cond_ids.front();
-  for (auto cond_id : cond_ids.drop_front()) {
-    auto bool_type_id = context.insts().Get(result_id).type_id();
-    auto short_circuit_result_id = AddInst<SemIR::BoolLiteral>(
-        context, node_id,
-        {.type_id = bool_type_id, .value = SemIR::BoolValue::False});
-    auto rhs_block_id =
-        AddDominatedBlockAndBranchIf(context, node_id, result_id);
-    auto end_block_id = AddDominatedBlockAndBranchWithArg(
-        context, node_id, short_circuit_result_id);
-    context.inst_block_stack().Pop();
-    context.inst_block_stack().Push(end_block_id);
-    context.inst_block_stack().Push(rhs_block_id);
-    context.region_stack().AddToRegion(rhs_block_id, node_id);
-    // The next condition is already computed in the entry block, so the
-    // rhs block only forwards it.
-    AddInst<SemIR::BranchWithArg>(
-        context, node_id, {.target_id = end_block_id, .arg_id = cond_id});
-    context.inst_block_stack().Pop();
-    context.region_stack().AddToRegion(end_block_id, node_id);
-    auto folded_id = AddInst<SemIR::BlockArg>(
-        context, node_id, {.type_id = bool_type_id, .block_id = end_block_id});
-    SetBlockArgResultBeforeConstantUse(context, folded_id, result_id, cond_id,
-                                       short_circuit_result_id);
-    result_id = folded_id;
-  }
-  return result_id;
 }
 
 // Returns the kind of conversion to perform on the scrutinee when matching the
@@ -1779,10 +1682,7 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
     // than descending (binding-free `var` patterns are gated earlier, in
     // handle_let_and_var.cpp).
     if (!IsIrrefutableMatchCasePattern(context_, entry.pattern_id)) {
-      context_.TODO(context_.match_case_stack().back().introducer_node_id,
-                    "match `case` pattern other than an integer literal, or "
-                    "a case guard");
-      results_stack_.AppendToTop(SemIR::InstId::None);
+      DiagnoseCaseShape(entry.pattern_id, /*test=*/true);
       return;
     }
     // A `var` wrapping a subtree that CONTAINS a struct pattern is gated
@@ -1794,10 +1694,7 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
     // (`.a = var n: i32`) are supported: their storage is the field's own
     // scalar type, no aggregate conversion.
     if (MatchCasePatternHasStructPattern(context_, entry.pattern_id)) {
-      context_.TODO(context_.match_case_stack().back().introducer_node_id,
-                    "match `case` pattern other than an integer literal, or "
-                    "a case guard");
-      results_stack_.AppendToTop(SemIR::InstId::None);
+      DiagnoseCaseShape(entry.pattern_id, /*test=*/true);
       return;
     }
     // An admitted `var` case pattern wraps a wholly irrefutable subtree, which
@@ -1814,18 +1711,7 @@ auto MatchContext::DoPreWork(State state, SemIR::VarPattern var_pattern,
   if (auto** local_state = std::get_if<LocalState*>(&state);
       local_state && (*local_state)->in_match_case_bind &&
       MatchCasePatternHasStructPattern(context_, entry.pattern_id)) {
-    // The match-bind entry's own `var`-wrapping-struct gate: a wholly
-    // irrefutable `var` ELEMENT is pruned by the TEST pass before its
-    // `DoPreWork` ever runs, so the `MatchCaseState` gate above is never
-    // reached for it, and without this gate `DoVarPreWorkImpl` below would
-    // build on-demand storage typed by the subset struct type and diagnose the
-    // wrong, design-contradicting unexpected-field conversion error. Same TODO
-    // string as the gate above; located at the offending subpattern, because an
-    // unguarded arm's case context is already popped when its bind pass runs
-    // (see `DoMatchCaseTuplePreWork`).
-    context_.TODO(entry.pattern_id,
-                  "match `case` pattern other than an integer literal, or "
-                  "a case guard");
+    DiagnoseCaseShape(entry.pattern_id, /*test=*/false);
     return;
   }
   auto expected_type_id = GetExpectedScrutineeTypeInSpecific(
@@ -2115,39 +2001,12 @@ auto MatchContext::DoMatchCaseTuplePreWork(SemIR::TuplePattern tuple_pattern,
   auto tuple_type =
       context_.types().TryGetAsIfValid<SemIR::TupleType>(scrutinee_type_id);
   if (!tuple_type) {
-    // A nested tuple pattern against a non-tuple element (the root shape is
-    // classified before the engine runs; see `EmitCaseArmTestAndBind` in
-    // handle_match.cpp). A real pattern-type error in the design; for now it
-    // stays behind the `case`-pattern TODO, like the same shape at the root.
-    // BOTH passes diagnose — here and at the arity mismatch below — and never
-    // both for one subtree: a failing shape the test pass reaches aborts
-    // checking (the `None` fold result) or errors the arm's condition, and the
-    // bind-dispatch guards (`EmitCaseArmTestAndBind`, handle_match.cpp) then
-    // skip the bind pass for that arm, so the bind pass reaches a failing shape
-    // only inside a subtree the test pass pruned as wholly irrefutable — which
-    // would otherwise silently bind nothing. The bind-pass diagnostic is
-    // located at the offending subpattern, not the arm's introducer: an
-    // unguarded arm's case context is already popped when its bind pass runs,
-    // and a guarded arm's — kept alive to carry the arm's else block — is never
-    // read by the bind pass.
-    if (is_test_pass) {
-      context_.TODO(
-          context_.match_case_stack().back().introducer_node_id,
-          "match `case` pattern other than an integer literal, or a case "
-          "guard");
-      results_stack_.AppendToTop(SemIR::InstId::None);
-    } else {
-      context_.TODO(entry.pattern_id,
-                    "match `case` pattern other than an integer literal, or "
-                    "a case guard");
-    }
+    DiagnoseCaseShape(entry.pattern_id, is_test_pass);
     return;
   }
   auto element_type_inst_ids =
       context_.inst_blocks().Get(tuple_type->type_elements_id);
   if (subpattern_ids.size() != element_type_inst_ids.size()) {
-    // Emitted by whichever pass reaches the mismatch; see the disjointness
-    // argument above.
     CARBON_DIAGNOSTIC(MatchCaseTuplePatternWrongArity, Error,
                       "tuple pattern expects {0} element{0:s}, but match "
                       "scrutinee has {1}",
@@ -2158,25 +2017,17 @@ auto MatchContext::DoMatchCaseTuplePreWork(SemIR::TuplePattern tuple_pattern,
     append_test_result(SemIR::ErrorInst::InstId);
     return;
   }
-  // Emit the element accesses eagerly, each with the SCRUTINEE's element
-  // type; the pruned subtrees — irrefutable ones in the test pass, which
-  // contribute no condition, and binding-free ones in the bind pass, whose
-  // regions the test pass already spliced — get none.
   llvm::SmallVector<std::pair<SemIR::InstId, SemIR::InstId>> element_work;
   for (auto [i, subpattern_id] : llvm::enumerate(subpattern_ids)) {
-    bool pruned = is_test_pass
-                      ? IsIrrefutableMatchCasePattern(context_, subpattern_id)
-                      : !MatchCasePatternHasBindings(context_, subpattern_id);
-    if (pruned) {
+    if (SkipCaseElement(subpattern_id, is_test_pass)) {
       continue;
     }
     auto element_type_id =
         context_.types().GetTypeIdForTypeInstId(element_type_inst_ids[i]);
-    auto subscrutinee_id =
-        AddInst<SemIR::TupleAccess>(context_, scrutinee.loc_id,
-                                    {.type_id = element_type_id,
-                                     .tuple_id = scrutinee_id,
-                                     .index = SemIR::ElementIndex(i)});
+    auto subscrutinee_id = AddCaseAccess<SemIR::TupleAccess>(
+        scrutinee.loc_id, {.type_id = element_type_id,
+                           .tuple_id = scrutinee_id,
+                           .index = SemIR::ElementIndex(i)});
     element_work.push_back({subpattern_id, subscrutinee_id});
   }
   // Add the work in reverse so the elements process left to right.
@@ -2211,36 +2062,14 @@ auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
   auto struct_type =
       context_.types().TryGetAsIfValid<SemIR::StructType>(scrutinee_type_id);
   if (!struct_type) {
-    // A nested struct pattern against a non-struct element (the root shape
-    // is classified before the engine runs; see `EmitCaseArmTestAndBind` in
-    // handle_match.cpp). A real pattern-type error in the design; for now it
-    // stays behind the `case`-pattern TODO, like the same shape at the root and
-    // like the tuple twin above, with the same emission-disjointness argument
-    // and the same per-pass locations: BOTH passes diagnose, never both for one
-    // subtree, and the bind-pass diagnostic sits at the offending subpattern
-    // because an unguarded arm's case context is popped before its bind pass
-    // runs.
-    if (is_test_pass) {
-      context_.TODO(
-          context_.match_case_stack().back().introducer_node_id,
-          "match `case` pattern other than an integer literal, or a case "
-          "guard");
-      results_stack_.AppendToTop(SemIR::InstId::None);
-    } else {
-      context_.TODO(entry.pattern_id,
-                    "match `case` pattern other than an integer literal, or "
-                    "a case guard");
-    }
+    DiagnoseCaseShape(entry.pattern_id, is_test_pass);
     return;
   }
 
   // The pattern's field names ride its own type, index-aligned with its
   // elements; resolve each against the SCRUTINEE's field table, name-keyed
   // and order-free — each field-pattern matches "the same-named element"
-  // (docs/design/pattern_matching.md, "Struct patterns"). These shape
-  // checks run BEFORE the per-field prune loop, so a wholly irrefutable
-  // pattern still gets them from whichever pass reaches the root, under
-  // the same disjointness as the non-struct gate above.
+  // (docs/design/pattern_matching.md, "Struct patterns").
   auto pattern_struct_type = context_.types().GetAs<SemIR::StructType>(
       ExtractExpectedScrutineeType(context_.sem_ir(), struct_pattern.type_id));
   auto pattern_fields =
@@ -2304,30 +2133,18 @@ auto MatchContext::DoMatchCaseStructPreWork(SemIR::StructPattern struct_pattern,
     return;
   }
 
-  // Emit the field accesses eagerly, in pattern (lexical) order, each with
-  // the SCRUTINEE field's type and index; the pruned subtrees — irrefutable
-  // ones in the test pass, which contribute no condition, and binding-free
-  // ones in the bind pass, whose regions the test pass already spliced —
-  // get no field access at all. Sub-match order is pattern order against
-  // each field's named scrutinee element; the flat-`and` fold's recorded
-  // observational-equivalence premise carries over unchanged, because
-  // `StructAccess` on a supported scrutinee is total.
   llvm::SmallVector<std::pair<SemIR::InstId, SemIR::InstId>> field_work;
   for (auto [subpattern_id, scrutinee_index] :
        llvm::zip_equal(subpattern_ids, element_scrutinee_indices)) {
-    bool pruned = is_test_pass
-                      ? IsIrrefutableMatchCasePattern(context_, subpattern_id)
-                      : !MatchCasePatternHasBindings(context_, subpattern_id);
-    if (pruned) {
+    if (SkipCaseElement(subpattern_id, is_test_pass)) {
       continue;
     }
     auto field_type_id = context_.types().GetTypeIdForTypeInstId(
         scrutinee_fields[scrutinee_index].type_inst_id);
-    auto subscrutinee_id = AddInst<SemIR::StructAccess>(
-        context_, scrutinee.loc_id,
-        {.type_id = field_type_id,
-         .struct_id = scrutinee_id,
-         .index = SemIR::ElementIndex(scrutinee_index)});
+    auto subscrutinee_id = AddCaseAccess<SemIR::StructAccess>(
+        scrutinee.loc_id, {.type_id = field_type_id,
+                           .struct_id = scrutinee_id,
+                           .index = SemIR::ElementIndex(scrutinee_index)});
     field_work.push_back({subpattern_id, subscrutinee_id});
   }
   // Add the work in reverse so the fields process left to right.
@@ -3063,16 +2880,92 @@ auto LocalPatternMatch(Context& context, SemIR::LocId loc_id,
   }
 }
 
+// Conversions and user-defined copies can write through another reference
+// to the scrutinee. Even the primitive copy builtin emits a Call, but that
+// call cannot invalidate coverage.
+static auto BindCasePrefix(Context& context, SemIR::InstId pattern_id,
+                           SemIR::InstId scrutinee_id) -> bool {
+  auto& blocks = context.inst_block_stack();
+  auto block_id = blocks.PeekOrAdd();
+  auto start = blocks.PeekCurrentBlockContents().size();
+  MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
+  context.scope_stack().DeferCleanups();
+  auto may_run_code = [&](SemIR::InstId id) {
+    auto inst = context.insts().Get(id);
+    if (auto call = inst.TryAs<SemIR::Call>()) {
+      auto callee = SemIR::GetCallee(context.sem_ir(), call->callee_id);
+      auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+      if (!fn) {
+        return true;
+      }
+      const auto& function = context.functions().Get(fn->function_id);
+      return function.GetBuiltinFunctionKind(context.sem_ir()) !=
+             SemIR::BuiltinFunctionKind::PrimitiveCopy;
+    }
+    return inst.IsOneOf<SemIR::SpliceBlock, SemIR::SpliceInst>();
+  };
+  auto contents = blocks.PeekCurrentBlockContents();
+  return blocks.PeekOrAdd() != block_id || contents.size() < start ||
+         llvm::any_of(contents.drop_front(start), may_run_code);
+}
+
+auto MatchContext::MatchCase(MatchCaseState& state, SemIR::InstId scrutinee_id,
+                             const MatchCaseBranch* branch) -> SemIR::InstId {
+  branch_ = branch;
+  AddWork({.pattern_id = state.root_pattern_id,
+           .work = PreWork{.scrutinee_id = scrutinee_id}});
+  results_stack_.PushArray();
+  auto cond_id = SemIR::InstId::None;
+  bool may_run_code = false;
+  while (!stack_.empty()) {
+    auto entry = stack_.pop_back_val();
+    if (branch_ && entry.pattern_id != state.root_pattern_id) {
+      auto input_id = std::get<PreWork>(entry.work).scrutinee_id;
+      context_.inst_block_stack().AddInstId(input_id);
+
+      auto id = entry.pattern_id;
+      auto pattern = context_.insts().Get(id);
+      if (branch_->bind_in_order &&
+          (pattern.Is<SemIR::ValueBindingPattern>() ||
+           pattern.Is<SemIR::RefBindingPattern>() ||
+           (pattern.Is<SemIR::VarPattern>() &&
+            IsIrrefutableMatchCasePattern(context_, id) &&
+            !MatchCasePatternHasStructPattern(context_, id)))) {
+        may_run_code |= BindCasePrefix(context_, id, input_id);
+        continue;
+      }
+    }
+
+    Dispatch(&state, entry);
+    if (results_stack_.PeekArray().empty()) {
+      continue;
+    }
+    cond_id = PopResult();
+    if (!branch_ || !cond_id.has_value()) {
+      return cond_id;
+    }
+    branch_->emit(cond_id, may_run_code);
+    if (cond_id == SemIR::ErrorInst::InstId) {
+      return cond_id;
+    }
+    results_stack_.PushArray();
+  }
+  results_stack_.PopArray();
+  // An irrefutable product contributes no tests.
+  return cond_id.has_value()
+             ? cond_id
+             : MakeBoolLiteral(context_, SemIR::LocId(state.case_node_id),
+                               SemIR::BoolValue::True);
+}
+
 auto MatchCasePatternMatch(Context& context, SemIR::InstId pattern_id,
                            SemIR::InstId scrutinee_id,
-                           Parse::NodeId case_node_id) -> SemIR::InstId {
+                           Parse::NodeId case_node_id,
+                           const MatchCaseBranch* branch) -> SemIR::InstId {
   MatchCaseState state = {.case_node_id = case_node_id,
                           .root_pattern_id = pattern_id};
   MatchContext match(context, SemIR::LocId(pattern_id));
-  auto cond_ids = match.MatchWithConditions(
-      &state, {.pattern_id = pattern_id,
-               .work = MatchContext::PreWork{.scrutinee_id = scrutinee_id}});
-  return FoldMatchCaseConditions(context, case_node_id, cond_ids);
+  return match.MatchCase(state, scrutinee_id, branch);
 }
 
 auto MatchCaseBindPatternMatch(Context& context, SemIR::InstId pattern_id,

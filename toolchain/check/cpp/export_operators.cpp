@@ -830,17 +830,6 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
-// Returns why C++ can't call the operator of an impl with a missing type.
-static auto GetDeletedMessage(const ImplWithMissingType& missing)
-    -> std::string {
-  std::string message = "C++ can't call this operator of a Carbon impl";
-  if (missing.is_callable != false && !missing.missing_name.empty()) {
-    message +=
-        ", because this file doesn't declare `" + missing.missing_name + "`";
-  }
-  return message;
-}
-
 // Returns the operator `op_kind` of an impl with a missing type as a member of
 // `record_decl` that C++ can't call. It has the same operands as in a file that
 // declares the type. So C++ finds the same operators in both files, and it is

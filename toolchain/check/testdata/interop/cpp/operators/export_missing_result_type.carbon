@@ -107,3 +107,37 @@ inline Cpp '''
 #include "num.h"
 inline int G(const Carbon::X& x) { return (x + true).n; }
 ''';
+
+// --- class_with_cpp_base.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "num.h";
+
+base class HasNumBase { extend base: Cpp.Num; }
+
+// --- fail_result_with_an_error.carbon
+library "[[@TEST_NAME]]";
+
+import library "class_with_cpp_base";
+import Cpp;
+
+class Y { var v: i32; }
+
+impl Y as Core.AddWith(Y) where .Result = i32 {
+  fn Op(unused self, unused other: Y) -> i32 { return 1; }
+}
+impl Y as Core.AddWith(i32) where .Result = HasNumBase* {
+  fn Op(unused self, unused other: i32) -> HasNumBase*;
+}
+
+// --- use_file_with_error.carbon
+library "[[@TEST_NAME]]";
+
+import library "result_with_an_error";
+import Cpp;
+
+// The class `HasNumBase` has an error in the file of the operators, so this file
+// can't have it either.
+inline Cpp '''
+inline int F(const Carbon::Y& y) { return y + y; }
+''';

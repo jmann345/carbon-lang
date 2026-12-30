@@ -1109,6 +1109,29 @@ fn F(ref a: partial Cpp.C, n: i32) {
   //@dump-sem-ir-end
 }
 
+// --- fail_partial_incomplete.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Incomplete;
+''';
+
+fn F(p: partial Cpp.Incomplete*, q: partial Cpp.Incomplete*) {
+  // CHECK:STDERR:        ╭─┤ fail_partial_incomplete.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ struct Incomplete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   *p = *q;
+  // CHECK:STDERR:        ·   ━━━┳━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: invalid use of incomplete type `Cpp.Incomplete`
+  // CHECK:STDERR:        ·         ┃        [IncompleteTypeInConversion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *p = *q;
+}
+
 // --- fail_partial_operands.carbon
 
 library "[[@TEST_NAME]]";

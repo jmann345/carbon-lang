@@ -294,28 +294,30 @@ Given `var x: T` and `y: U`:
 > the `operator=` that C++ overload resolution selects
 > ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
 > That includes an object of type `partial C` for such a class `C`: C++
-> constructed it, so it is complete. C++ decides which right operands that
-> assignment accepts, except as described below for a right operand that C++
-> accepts only as a value: a conversion to the class that only a Carbon
-> `ImplicitAs` impl provides is not applied, and `x = y as Cpp.C` applies it.
-> Such a class also implements `AssignWith(U)` through impl lookup, by the
-> `operator=` that C++ selects for a non-const lvalue of the class and a value
-> of type `U`, so a checked generic that requires `Assign` or `AssignWith(U)`
-> accepts it and calls that `operator=`, also for a temporary argument. A Carbon
-> value is a `const` object to C++, so for a class that declares the usual copy
-> and move assignments this is copy assignment, and a template `operator=` can
-> be selected instead. When C++ has no viable candidate for the operands as
-> written, the statement looks up `AssignWith(U)`, and that C++ impl is selected
-> ahead of a Carbon impl of `AssignWith(U)` for the C++ type: the Carbon impl is
-> called only when C++ has no viable `operator=` for a value either, and a
-> deleted, inaccessible or ambiguous selection for a value is an error. So an
-> `operator=` that takes only `const U&&` is called for a right operand that
-> names a variable, which C++ itself rejects. In a template, an assignment whose
-> left operand or the type of either operand depends on a template parameter is
-> decided when the template is instantiated, by these same rules applied to the
-> specific's operands. Every other assignment is performed directly: the right
-> operand, converted to the type of the left operand, initializes a temporary,
-> which is then moved to the left operand, with the two differences
+> constructed it, so it is complete. Only a Carbon impl of `AssignWith(U)` for
+> `partial C` itself is called ahead of `operator=`. C++ decides which right
+> operands that assignment accepts, except as described below for a right
+> operand that C++ accepts only as a value: a conversion to the class that only
+> a Carbon `ImplicitAs` impl provides is not applied, and `x = y as Cpp.C`
+> applies it. Such a class also implements `AssignWith(U)` through impl lookup,
+> by the `operator=` that C++ selects for a non-const lvalue of the class and a
+> value of type `U`, so a checked generic that requires `Assign` or
+> `AssignWith(U)` accepts it and calls that `operator=`, also for a temporary
+> argument. A Carbon value is a `const` object to C++, so for a class that
+> declares the usual copy and move assignments this is copy assignment, and a
+> template `operator=` can be selected instead. When C++ has no viable candidate
+> for the operands as written, the statement looks up `AssignWith(U)`, and that
+> C++ impl is selected ahead of a Carbon impl of `AssignWith(U)` for the C++
+> type: the Carbon impl is called only when C++ has no viable `operator=` for a
+> value either, and a deleted, inaccessible or ambiguous selection for a value
+> is an error. So an `operator=` that takes only `const U&&` is called for a
+> right operand that names a variable, which C++ itself rejects. In a template,
+> an assignment whose left operand or the type of either operand depends on a
+> template parameter is decided when the template is instantiated, by these same
+> rules applied to the specific's operands. Every other assignment is performed
+> directly: the right operand, converted to the type of the left operand,
+> initializes a temporary, which is then moved to the left operand, with the two
+> differences
 > [described above](#tuples-structs-choice-types-and-data-classes).
 > `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `Core.Char`, `bool` and every
 > pointer type implement `AssignWith(Self)`, with a `final` impl, and

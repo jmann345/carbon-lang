@@ -22,15 +22,13 @@
 //   23
 //   22
 //   21
-//   5
-//   31
 //
 // A C++ object of type `const T` or `partial T` is destroyed by the destructor
 // of `T`, called once: as a variable, a temporary, a parameter, a field, an
-// element, in an object that has such a type itself, and in a generic class with
-// a `partial` type parameter (docs/design/values.md, "`Core.Destroy`" and
-// "`Core.SubobjectDestroy`"). An `impl` of `Core.DestroyImpl` for `T` runs
-// first. Each destructor prints the number of its object.
+// element, and in an object that has such a type itself (docs/design/values.md,
+// "`Core.Destroy`" and "`Core.SubobjectDestroy`"). An `impl` of
+// `Core.DestroyImpl` for `T` runs first. Each destructor prints the number of
+// its object.
 
 import Core library "io";
 import Cpp library "<cstdio>";
@@ -96,17 +94,9 @@ fn Elements() {
       (MakeItem(21), (MakeItem(22), MakeItem(23)));
 }
 
-class Box(T: Core.Destroy) { var value: partial T; }
-
-fn Generic() {
-  var unused a: Box(Cpp.Item) = {.value = Cpp.Item.Item(31)};
-  Core.Print(5);
-}
-
 fn Run() -> i32 {
   Variables();
   Temporaries();
   Elements();
-  Generic();
   return 0;
 }

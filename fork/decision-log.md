@@ -657,18 +657,20 @@ deliberations are archived in git history at commit `cb7821735`.
 -   An impl that writes `NotEqual` exports `operator!=` beside `operator==`, so
     C++20 uses that `operator==` neither reversed nor rewritten, for C++ callers
     and for Carbon's own C++ operator lookups alike. That is also so for the
-    functions that other files get (F-035). With only `Equal` written,
-    C++ uses the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`)
-    and rewritten (`x != m`). Carbon's `x == m` and `x != m` then drop the
-    reversed winner, which needs no conversion, and Carbon's own lookup on
-    `Cpp.X` finds no impl; for `d == m` with `d` of a class derived from `X`,
-    the reversed winner needs a conversion and Carbon reports the TODO
-    `Rewriting operator== using operator== is not supported`. A reversed export
-    can also beat a C++ `operator==(const X&, const Meters&)` that Carbon called
-    before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as with F-035's
-    identity winners, Carbon then uses its own lookup, which is on the other
-    operand and can never find the export's impl. With equal conversions, the
-    C++ operator wins over the reversed export. Pinned in
+    functions that other files get (F-035). With only `Equal` written, C++ uses
+    the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`) and
+    rewritten (`x != m`). In a file that has neither class, this can win over
+    the function for `x == m`, because it is a member
+    (`interop/cpp_operator_in_third_file_equal_for_both`). Carbon's `x == m` and
+    `x != m` then drop the reversed winner, which needs no conversion, and
+    Carbon's own lookup on `Cpp.X` finds no impl; for `d == m` with `d` of a
+    class derived from `X`, the reversed winner needs a conversion and Carbon
+    reports the TODO `Rewriting operator== using operator== is not supported`. A
+    reversed export can also beat a C++ `operator==(const X&, const Meters&)`
+    that Carbon called before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as
+    with F-035's identity winners, Carbon then uses its own lookup, which is on
+    the other operand and can never find the export's impl. With equal
+    conversions, the C++ operator wins over the reversed export. Pinned in
     `export_comparison.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
 

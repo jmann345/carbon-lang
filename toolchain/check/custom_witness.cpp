@@ -2,8 +2,6 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include "toolchain/check/custom_witness.h"
-
 #include <array>
 #include <utility>
 
@@ -19,6 +17,7 @@
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/impl_lookup.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
@@ -2978,50 +2977,60 @@ static auto IsMovedByBytes(Context& context, SemIR::LocId loc_id,
                      role);
 }
 
-// Returns whether `MoveParts` can move an object of the concrete type.
+// Returns whether `MoveObjectByParts` can move an object of the concrete type.
 static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId type_id, TransferRole role) -> bool {
-  if (IsMovedByBytes(context, loc_id, type_id, role)) {
-    return true;
-  }
-  auto inst = context.types().GetAsInst(type_id);
-  if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
-    const auto& class_info = context.classes().Get(class_type->class_id);
-    if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-      // TODO: Support a C++ object that can be the base part of another one.
-      return role == TransferRole::Complete &&
-             LookupCppMoveConstructor(context, type_id) != nullptr;
+                         SemIR::TypeId self_type_id) -> bool {
+  llvm::SmallVector<TransferredPart> worklist = {
+      {.type_id = self_type_id, .role = TransferRole::Any}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    if (IsMovedByBytes(context, loc_id, part.type_id, part.role)) {
+      continue;
     }
-    // TODO: Support a `choice`, which moves the payload that it holds.
-    if (class_info.is_choice || class_info.is_union) {
+    auto inst = context.types().GetAsInst(part.type_id);
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      const auto& class_info = context.classes().Get(class_type->class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        // TODO: Support a C++ object that can be the base part of another one.
+        if (part.role != TransferRole::Complete ||
+            LookupCppMoveConstructor(context, part.type_id) == nullptr) {
+          return false;
+        }
+        continue;
+      }
+      // TODO: Support a `choice`, which moves the payload that it holds.
+      if (class_info.is_choice || class_info.is_union) {
+        return false;
+      }
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type->specific_id);
+          adapted_type_id.has_value()) {
+        worklist.push_back({.type_id = adapted_type_id, .role = part.role});
+        continue;
+      }
+      // The parts are pushed in reverse, to look at them in order.
+      for (const auto& field : llvm::reverse(
+               ClassFieldsForDestruction(class_info.GetStructTypeFields(
+                   context.sem_ir(), class_type->specific_id)))) {
+        worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
+                                field.type_inst_id),
+                            .role = field.name_id == SemIR::NameId::Base
+                                        ? TransferRole::Any
+                                        : TransferRole::Complete});
+      }
+      continue;
+    }
+    // TODO: Support an array, which needs a loop.
+    if (!inst.IsOneOf<SemIR::StructType, SemIR::TupleType>()) {
       return false;
     }
-    if (auto adapted_type_id = class_info.GetAdaptedType(
-            context.sem_ir(), class_type->specific_id);
-        adapted_type_id.has_value()) {
-      return CanMoveParts(context, loc_id, adapted_type_id, role);
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    AddPartsOfAggregate(context, part.type_id, type_ids);
+    for (auto type_id : llvm::reverse(type_ids)) {
+      worklist.push_back({.type_id = type_id, .role = TransferRole::Complete});
     }
-    // Copied, since a lookup can add types.
-    llvm::SmallVector<SemIR::StructTypeField> fields(
-        ClassFieldsForDestruction(class_info.GetStructTypeFields(
-            context.sem_ir(), class_type->specific_id)));
-    return llvm::all_of(fields, [&](const SemIR::StructTypeField& field) {
-      return CanMoveParts(
-          context, loc_id,
-          context.types().GetTypeIdForTypeInstId(field.type_inst_id),
-          field.name_id == SemIR::NameId::Base ? TransferRole::Any
-                                               : TransferRole::Complete);
-    });
   }
-  // TODO: Support an array, which needs a loop.
-  if (!inst.IsOneOf<SemIR::StructType, SemIR::TupleType>()) {
-    return false;
-  }
-  llvm::SmallVector<SemIR::TypeId> type_ids;
-  AddPartsOfAggregate(context, type_id, type_ids);
-  return llvm::all_of(type_ids, [&](SemIR::TypeId part_type_id) {
-    return CanMoveParts(context, loc_id, part_type_id, TransferRole::Complete);
-  });
+  return true;
 }
 
 auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
@@ -3030,7 +3039,7 @@ auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
       SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind !=
           SemIR::InitRepr::InPlace ||
       IsMovedByBytes(context, loc_id, type_id, TransferRole::Complete) ||
-      !CanMoveParts(context, loc_id, type_id, TransferRole::Any)) {
+      !CanMoveParts(context, loc_id, type_id)) {
     return false;
   }
   // The old value has to be destroyed.
@@ -3042,95 +3051,127 @@ auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
       });
 }
 
-// Moves the parts of `source_id` to `dest_id` in the order of their
-// declaration. Adds the C++ objects that a constructor moved from to
-// `moved_from`.
-static auto MoveParts(Context& context, SemIR::LocId loc_id,
-                      SemIR::InstId dest_id, SemIR::InstId source_id,
-                      TransferRole role,
-                      llvm::SmallVectorImpl<SemIR::InstId>& moved_from)
-    -> void {
-  auto type_id = context.insts().Get(dest_id).type_id();
-  if (IsMovedByBytes(context, loc_id, type_id, role)) {
-    if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
-      AddInst<SemIR::FinishAssign>(
-          context, loc_id, {.lhs_id = dest_id, .storage_id = source_id});
-    } else {
-      auto value_id = ConvertToValueExpr(context, source_id);
-      AddInst<SemIR::Assign>(context, loc_id,
-                             {.lhs_id = dest_id, .rhs_id = value_id});
-    }
-    return;
-  }
+namespace {
+// A part that `MoveObjectByParts` still has to move.
+struct MovedPart {
+  // The objects that hold the part, or the objects to move themselves if
+  // neither `field_name_id` nor `element_type_id` has a value.
+  SemIR::InstId dest_id;
+  SemIR::InstId source_id;
+  TransferRole role;
+  // The field of a class.
+  SemIR::NameId field_name_id = SemIR::NameId::None;
+  // The element of a struct or tuple.
+  SemIR::TypeId element_type_id = SemIR::TypeId::None;
+  int32_t element_index = 0;
+};
+}  // namespace
 
-  auto inst = context.types().GetAsInst(type_id);
-  if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
-    const auto& class_info = context.classes().Get(class_type->class_id);
-    if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-      auto call_id = PerformCall(
-          context, loc_id, ImportCppMoveConstructor(context, loc_id, type_id),
-          {source_id}, /*is_desugared=*/true);
-      auto init_id = InitializeExisting(context, loc_id, dest_id, call_id);
-      AddInst<SemIR::Assign>(context, loc_id,
-                             {.lhs_id = dest_id, .rhs_id = init_id});
-      moved_from.push_back(source_id);
-      return;
-    }
-    if (auto adapted_type_id = class_info.GetAdaptedType(
-            context.sem_ir(), class_type->specific_id);
-        adapted_type_id.has_value()) {
-      auto as_adapted = [&](SemIR::InstId id) {
-        return AddInst<SemIR::AsCompatible>(
-            context, loc_id, {.type_id = adapted_type_id, .source_id = id});
-      };
-      auto adapted_dest_id = as_adapted(dest_id);
-      MoveParts(context, loc_id, adapted_dest_id, as_adapted(source_id), role,
-                moved_from);
-      return;
-    }
-    auto access_context = llvm::SaveAndRestore(
-        context.access_context(), SemIR::NameScopeId::AllowHighestAccessLevel);
-    // The destination keeps its vptr, which is that of its dynamic type.
-    llvm::SmallVector<SemIR::StructTypeField> fields(
-        ClassFieldsForDestruction(class_info.GetStructTypeFields(
-            context.sem_ir(), class_type->specific_id)));
-    for (const auto& field : fields) {
-      auto part_id =
-          PerformMemberAccess(context, loc_id, dest_id, field.name_id);
-      MoveParts(context, loc_id, part_id,
-                PerformMemberAccess(context, loc_id, source_id, field.name_id),
-                field.name_id == SemIR::NameId::Base ? TransferRole::Any
-                                                     : TransferRole::Complete,
-                moved_from);
-    }
-    return;
+// Adds the access to `part` in `object_id`, which holds it.
+static auto AccessMovedPart(Context& context, SemIR::LocId loc_id,
+                            const MovedPart& part, SemIR::InstId object_id)
+    -> SemIR::InstId {
+  if (part.field_name_id.has_value()) {
+    return PerformMemberAccess(context, loc_id, object_id, part.field_name_id);
   }
-
-  bool is_tuple = inst.Is<SemIR::TupleType>();
-  llvm::SmallVector<SemIR::TypeId> type_ids;
-  AddPartsOfAggregate(context, type_id, type_ids);
-  for (auto [i, part_type_id] : llvm::enumerate(type_ids)) {
-    auto access_part = [&](SemIR::InstId id) -> SemIR::InstId {
-      auto index = SemIR::ElementIndex(i);
-      if (is_tuple) {
-        return AddInst<SemIR::TupleAccess>(
-            context, loc_id,
-            {.type_id = part_type_id, .tuple_id = id, .index = index});
-      }
-      return AddInst<SemIR::StructAccess>(
-          context, loc_id,
-          {.type_id = part_type_id, .struct_id = id, .index = index});
-    };
-    auto part_id = access_part(dest_id);
-    MoveParts(context, loc_id, part_id, access_part(source_id),
-              TransferRole::Complete, moved_from);
+  if (!part.element_type_id.has_value()) {
+    return object_id;
   }
+  auto index = SemIR::ElementIndex(part.element_index);
+  if (context.types().Is<SemIR::TupleType>(
+          context.insts().Get(object_id).type_id())) {
+    return AddInst<SemIR::TupleAccess>(context, loc_id,
+                                       {.type_id = part.element_type_id,
+                                        .tuple_id = object_id,
+                                        .index = index});
+  }
+  return AddInst<SemIR::StructAccess>(context, loc_id,
+                                      {.type_id = part.element_type_id,
+                                       .struct_id = object_id,
+                                       .index = index});
 }
 
 auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
                        SemIR::InstId dest_id, SemIR::InstId source_id) -> void {
+  auto access_context = llvm::SaveAndRestore(
+      context.access_context(), SemIR::NameScopeId::AllowHighestAccessLevel);
+  // The C++ objects that a constructor moved from.
   llvm::SmallVector<SemIR::InstId> moved_from;
-  MoveParts(context, loc_id, dest_id, source_id, TransferRole::Any, moved_from);
+  // The parts are pushed in reverse, to move them in the order of their
+  // declaration.
+  llvm::SmallVector<MovedPart> worklist = {
+      {.dest_id = dest_id, .source_id = source_id, .role = TransferRole::Any}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    auto part_dest_id = AccessMovedPart(context, loc_id, part, part.dest_id);
+    auto part_source_id =
+        AccessMovedPart(context, loc_id, part, part.source_id);
+    auto type_id = context.insts().Get(part_dest_id).type_id();
+    if (IsMovedByBytes(context, loc_id, type_id, part.role)) {
+      if (SemIR::IsAssignedThroughTemporary(context.sem_ir(), type_id)) {
+        AddInst<SemIR::FinishAssign>(
+            context, loc_id,
+            {.lhs_id = part_dest_id, .storage_id = part_source_id});
+      } else {
+        auto value_id = ConvertToValueExpr(context, part_source_id);
+        AddInst<SemIR::Assign>(context, loc_id,
+                               {.lhs_id = part_dest_id, .rhs_id = value_id});
+      }
+      continue;
+    }
+
+    auto inst = context.types().GetAsInst(type_id);
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      const auto& class_info = context.classes().Get(class_type->class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        auto call_id = PerformCall(
+            context, loc_id, ImportCppMoveConstructor(context, loc_id, type_id),
+            {part_source_id}, /*is_desugared=*/true);
+        auto init_id =
+            InitializeExisting(context, loc_id, part_dest_id, call_id);
+        AddInst<SemIR::Assign>(context, loc_id,
+                               {.lhs_id = part_dest_id, .rhs_id = init_id});
+        moved_from.push_back(part_source_id);
+        continue;
+      }
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type->specific_id);
+          adapted_type_id.has_value()) {
+        auto as_adapted = [&](SemIR::InstId id) {
+          return AddInst<SemIR::AsCompatible>(
+              context, loc_id, {.type_id = adapted_type_id, .source_id = id});
+        };
+        auto adapted_dest_id = as_adapted(part_dest_id);
+        worklist.push_back({.dest_id = adapted_dest_id,
+                            .source_id = as_adapted(part_source_id),
+                            .role = part.role});
+        continue;
+      }
+      // The destination keeps its vptr, which is that of its dynamic type.
+      for (const auto& field : llvm::reverse(
+               ClassFieldsForDestruction(class_info.GetStructTypeFields(
+                   context.sem_ir(), class_type->specific_id)))) {
+        worklist.push_back({.dest_id = part_dest_id,
+                            .source_id = part_source_id,
+                            .role = field.name_id == SemIR::NameId::Base
+                                        ? TransferRole::Any
+                                        : TransferRole::Complete,
+                            .field_name_id = field.name_id});
+      }
+      continue;
+    }
+
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    AddPartsOfAggregate(context, type_id, type_ids);
+    for (auto [i, element_type_id] : llvm::reverse(llvm::enumerate(type_ids))) {
+      worklist.push_back({.dest_id = part_dest_id,
+                          .source_id = part_source_id,
+                          .role = TransferRole::Complete,
+                          .element_type_id = element_type_id,
+                          .element_index = static_cast<int32_t>(i)});
+    }
+  }
+
   for (auto object_id : llvm::reverse(moved_from)) {
     BuildSelfDestructCall(context, object_id);
   }

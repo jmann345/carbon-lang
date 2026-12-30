@@ -861,7 +861,7 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:   %.1d9: type = type_of_inst @GetTemplate.%item [template]
 // CHECK:STDOUT:   %.1f3: %.1d9 = splice_inst @GetTemplate.%item [template]
 // CHECK:STDOUT:   %.ef0: %T.d9fe7a.2 = splice_inst @GetTemplate.%.loc9_16.3 [template]
-// CHECK:STDOUT:   %.d20: %empty_tuple.type = splice_inst @GetTemplate.%.loc9_16.5 [template]
+// CHECK:STDOUT:   %.06a: %empty_tuple.type = splice_inst @GetTemplate.%.loc9_16.5 [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -975,8 +975,8 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:   %.loc9_11.4: @GetTemplate.%.loc9_11.3 (%.1d9) = splice_inst %item [template = %.loc9_11.4 (constants.%.1f3)]
 // CHECK:STDOUT:   %.loc9_16.3: <instruction> = initialize_action %.loc9_11.2, %T.loc8_26.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc9_16.4: @GetTemplate.%T.loc8_26.1 (%T.d9fe7a.2) = splice_inst %.loc9_16.3 [template = %.loc9_16.4 (constants.%.ef0)]
-// CHECK:STDOUT:   %.loc9_16.5: <instruction> = destroy_temporaries_action (%.loc9_16.3, %item), invalid [template]
-// CHECK:STDOUT:   %.loc9_16.6: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.d20)]
+// CHECK:STDOUT:   %.loc9_16.5: <instruction> = destroy_temporaries_action (%.loc9_16.3, %item) [template]
+// CHECK:STDOUT:   %.loc9_16.6: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.06a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%h.param: @GetTemplate.%.loc8_45.5 (%.942bfe.1)) -> out %return.param: @GetTemplate.%T.loc8_26.1 (%T.d9fe7a.2) {
 // CHECK:STDOUT:   !entry:
@@ -984,7 +984,7 @@ fn Use(h: Holder(Undeclared)) {
 // CHECK:STDOUT:     %.loc9_11.1: type = type_of_inst %item [template = %.loc9_11.3 (constants.%.1d9)]
 // CHECK:STDOUT:     %.loc9_11.2: @GetTemplate.%.loc9_11.3 (%.1d9) = splice_inst %item [template = %.loc9_11.4 (constants.%.1f3)]
 // CHECK:STDOUT:     %.loc9_16.1: @GetTemplate.%T.loc8_26.1 (%T.d9fe7a.2) = splice_inst %.loc9_16.3 [template = %.loc9_16.4 (constants.%.ef0)]
-// CHECK:STDOUT:     %.loc9_16.2: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.d20)]
+// CHECK:STDOUT:     %.loc9_16.2: %empty_tuple.type = splice_inst %.loc9_16.5 [template = %.loc9_16.6 (constants.%.06a)]
 // CHECK:STDOUT:     return %.loc9_16.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

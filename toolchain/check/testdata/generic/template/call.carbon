@@ -124,7 +124,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %.923: %.6c2 = splice_inst @CallTake.%.loc11_11.5 [template]
 // CHECK:STDOUT:   %require_complete.52c: <witness> = require_complete_type %.6c2 [template]
 // CHECK:STDOUT:   %.b32: %.6c2 = splice_inst @CallTake.%.loc11_11.8 [template]
-// CHECK:STDOUT:   %.e3a: %empty_tuple.type = splice_inst @CallTake.%.loc11_11.10 [template]
+// CHECK:STDOUT:   %.5e4: %empty_tuple.type = splice_inst @CallTake.%.loc11_11.10 [template]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %V.20d: type = class_type @V, @V(%X) [concrete]
 // CHECK:STDOUT:   %pattern_type.503: type = pattern_type %V.20d [concrete]
@@ -170,8 +170,8 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %require_complete.loc11: <witness> = require_complete_type %.loc11_11.6 [template = %require_complete.loc11 (constants.%require_complete.52c)]
 // CHECK:STDOUT:   %.loc11_11.8: <instruction> = convert_to_category_action %.loc11_11.2, discarded [template]
 // CHECK:STDOUT:   %.loc11_11.9: @CallTake.%.loc11_11.6 (%.6c2) = splice_inst %.loc11_11.8 [template = %.loc11_11.9 (constants.%.b32)]
-// CHECK:STDOUT:   %.loc11_11.10: <instruction> = destroy_temporaries_action (%.loc11_11.8, %.loc11_11.5), invalid [template]
-// CHECK:STDOUT:   %.loc11_11.11: %empty_tuple.type = splice_inst %.loc11_11.10 [template = %.loc11_11.11 (constants.%.e3a)]
+// CHECK:STDOUT:   %.loc11_11.10: <instruction> = destroy_temporaries_action (%.loc11_11.8, %.loc11_11.5) [template]
+// CHECK:STDOUT:   %.loc11_11.11: %empty_tuple.type = splice_inst %.loc11_11.10 [template = %.loc11_11.11 (constants.%.5e4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%v.param: ref @CallTake.%V.loc9_50.1 (%V.7af), %x.param: @CallTake.%U.loc9_32.1 (%U)) {
 // CHECK:STDOUT:   !entry:
@@ -183,7 +183,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:     %.loc11_11.1: type = type_of_inst %.loc11_11.5 [template = %.loc11_11.6 (constants.%.6c2)]
 // CHECK:STDOUT:     %.loc11_11.2: @CallTake.%.loc11_11.6 (%.6c2) = splice_inst %.loc11_11.5 [template = %.loc11_11.7 (constants.%.923)]
 // CHECK:STDOUT:     %.loc11_11.3: @CallTake.%.loc11_11.6 (%.6c2) = splice_inst %.loc11_11.8 [template = %.loc11_11.9 (constants.%.b32)]
-// CHECK:STDOUT:     %.loc11_11.4: %empty_tuple.type = splice_inst %.loc11_11.10 [template = %.loc11_11.11 (constants.%.e3a)]
+// CHECK:STDOUT:     %.loc11_11.4: %empty_tuple.type = splice_inst %.loc11_11.10 [template = %.loc11_11.11 (constants.%.5e4)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -255,7 +255,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %.566: %.031 = splice_inst @CallTake.%.loc15_26.5 [template]
 // CHECK:STDOUT:   %require_complete.33b: <witness> = require_complete_type %.031 [template]
 // CHECK:STDOUT:   %.d92: %.031 = splice_inst @CallTake.%.loc15_26.8 [template]
-// CHECK:STDOUT:   %.ffd: %empty_tuple.type = splice_inst @CallTake.%.loc15_26.10 [template]
+// CHECK:STDOUT:   %.e07: %empty_tuple.type = splice_inst @CallTake.%.loc15_26.10 [template]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_14.2 [concrete]
@@ -297,8 +297,8 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %require_complete.loc15: <witness> = require_complete_type %.loc15_26.6 [template = %require_complete.loc15 (constants.%require_complete.33b)]
 // CHECK:STDOUT:   %.loc15_26.8: <instruction> = convert_to_category_action %.loc15_26.2, discarded [template]
 // CHECK:STDOUT:   %.loc15_26.9: @CallTake.%.loc15_26.6 (%.031) = splice_inst %.loc15_26.8 [template = %.loc15_26.9 (constants.%.d92)]
-// CHECK:STDOUT:   %.loc15_26.10: <instruction> = destroy_temporaries_action (%.loc15_26.8, %.loc15_26.5), invalid [template]
-// CHECK:STDOUT:   %.loc15_26.11: %empty_tuple.type = splice_inst %.loc15_26.10 [template = %.loc15_26.11 (constants.%.ffd)]
+// CHECK:STDOUT:   %.loc15_26.10: <instruction> = destroy_temporaries_action (%.loc15_26.8, %.loc15_26.5) [template]
+// CHECK:STDOUT:   %.loc15_26.11: %empty_tuple.type = splice_inst %.loc15_26.10 [template = %.loc15_26.11 (constants.%.e07)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @CallTake.%T.loc13_23.1 (%T.d9f)) {
 // CHECK:STDOUT:   !entry:
@@ -319,7 +319,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:     %.loc15_26.1: type = type_of_inst %.loc15_26.5 [template = %.loc15_26.6 (constants.%.031)]
 // CHECK:STDOUT:     %.loc15_26.2: @CallTake.%.loc15_26.6 (%.031) = splice_inst %.loc15_26.5 [template = %.loc15_26.7 (constants.%.566)]
 // CHECK:STDOUT:     %.loc15_26.3: @CallTake.%.loc15_26.6 (%.031) = splice_inst %.loc15_26.8 [template = %.loc15_26.9 (constants.%.d92)]
-// CHECK:STDOUT:     %.loc15_26.4: %empty_tuple.type = splice_inst %.loc15_26.10 [template = %.loc15_26.11 (constants.%.ffd)]
+// CHECK:STDOUT:     %.loc15_26.4: %empty_tuple.type = splice_inst %.loc15_26.10 [template = %.loc15_26.11 (constants.%.e07)]
 // CHECK:STDOUT:     %Destroy.facet.loc15_14.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.2) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:     %.loc15_14.3: %Destroy.type = converted constants.%C, %Destroy.facet.loc15_14.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:     %Destroy.facet.loc15_14.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.2) [concrete = constants.%Destroy.facet]

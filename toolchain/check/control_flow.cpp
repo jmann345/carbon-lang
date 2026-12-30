@@ -23,7 +23,6 @@
 #include "toolchain/check/scope_stack.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
-#include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -170,11 +169,11 @@ auto IsActionCleanup(Context& context, SemIR::InstId cleanup_id) -> bool {
 }
 
 // Adds a `DestroyTemporariesAction` for `action_ids`, which are in the order in
-// which their temporaries are destroyed. `value_type_inst_id` is as in the
-// action. Its location is `loc_id`, or that of the last action added if none.
+// which their temporaries are destroyed. Use `loc_id` if supplied, or the
+// location of the last action added.
 static auto AddDestroyTemporariesAction(
     Context& context, llvm::ArrayRef<SemIR::InstId> action_ids,
-    SemIR::TypeInstId value_type_inst_id, SemIR::LocId loc_id) -> void {
+    SemIR::LocId loc_id) -> void {
   if (!loc_id.has_value()) {
     loc_id = context.insts().GetLocIdForDesugaring(action_ids.front());
   }
@@ -185,8 +184,7 @@ static auto AddDestroyTemporariesAction(
           SemIR::DestroyTemporariesAction{
               .type_id = SemIR::InstType::TypeId,
               .actions_id = SemIR::AbsoluteInstBlockId(
-                  context.inst_blocks().Add(action_ids)),
-              .value_type_inst_id = value_type_inst_id}),
+                  context.inst_blocks().Add(action_ids))}),
       context.types().GetTypeInstId(GetTupleType(context, {})));
 }
 
@@ -304,58 +302,67 @@ auto SaveDelayedActionCleanups(Context& context,
   return block_id;
 }
 
+// Recover the object from the address captured on the taken path.
+static auto LoadConditionalObject(Context& context, SemIR::InstId object_id,
+                                  SemIR::InstId slot_id) -> SemIR::InstId {
+  auto loc = context.insts().GetLocIdForDesugaring(object_id);
+  auto pointer_id = AddInst<SemIR::AcquireValue>(
+      context, loc,
+      {.type_id = context.insts().Get(slot_id).type_id(), .value_id = slot_id});
+  return AddInst<SemIR::Deref>(
+      context, loc,
+      {.type_id = context.insts().Get(object_id).type_id(),
+       .pointer_id = pointer_id});
+}
+
 // Read the saved address only on the path where the object is live. A test
 // alone would not make a reference from one arm dominate its use here.
 static auto DestroyConditionalObject(Context& context, SemIR::InstId object_id,
                                      Context::ConditionalCleanup cleanup)
     -> void {
   auto node_id = cleanup.node_id;
-  auto load = [&](SemIR::InstId slot_id) {
-    return AddInst<SemIR::AcquireValue>(
-        context, node_id,
-        {.type_id = context.insts().Get(slot_id).type_id(),
-         .value_id = slot_id});
-  };
-  auto destroy_id =
-      AddDominatedBlockAndBranchIf(context, node_id, load(cleanup.live_id));
+  auto live_id = AddInst<SemIR::AcquireValue>(
+      context, node_id,
+      {.type_id = context.insts().Get(cleanup.live_id).type_id(),
+       .value_id = cleanup.live_id});
+  auto destroy_id = AddDominatedBlockAndBranchIf(context, node_id, live_id);
   auto done_id = AddDominatedBlockAndBranch(context, node_id);
   auto& blocks = context.inst_block_stack();
   blocks.Pop();
   blocks.Push(destroy_id);
   context.region_stack().AddToRegion(destroy_id, node_id);
 
-  auto pointer_id = load(cleanup.address_id);
-  auto ref_id = AddInst<SemIR::Deref>(
-      context, context.insts().GetLocIdForDesugaring(object_id),
-      {.type_id = context.insts().Get(object_id).type_id(),
-       .pointer_id = pointer_id});
-  BuildSelfDestructCall(context, ref_id);
+  if (IsActionCleanup(context, object_id)) {
+    // The branch belongs to the enclosing function. Only the loads and the
+    // calls are in the splice that executes when this action ran.
+    AddDestroyTemporariesAction(context, {object_id}, SemIR::LocId(node_id));
+  } else {
+    auto ref_id = LoadConditionalObject(context, object_id, cleanup.address_id);
+    BuildSelfDestructCall(context, ref_id);
+  }
   AddInst<SemIR::Branch>(context, node_id, {.target_id = done_id});
   blocks.Pop();
   blocks.Push(done_id);
   context.region_stack().AddToRegion(done_id, node_id);
 }
 
-// Adds cleanups in reverse order of initialization. For delayed actions,
-// emit `DestroyTemporariesAction`s with `value_type_inst_id` and, if given,
-// the location `loc_id`.
-static auto AddCleanupsFor(
-    Context& context, llvm::ArrayRef<OrderedCleanup> cleanups,
-    SemIR::TypeInstId value_type_inst_id = SemIR::TypeInstId::None,
-    SemIR::LocId loc_id = SemIR::LocId::None) -> void {
+// Adds cleanups in reverse order of initialization.
+static auto AddCleanupsFor(Context& context,
+                           llvm::ArrayRef<OrderedCleanup> cleanups,
+                           SemIR::LocId loc_id = SemIR::LocId::None) -> void {
   // The delayed actions met since the last instruction destroyed, in the order
   // in which their temporaries are destroyed. One `DestroyTemporariesAction`
   // destroys the temporaries of a run of actions.
   llvm::SmallVector<SemIR::InstId> action_ids;
   for (auto cleanup : llvm::reverse(cleanups)) {
     auto destroy_id = cleanup.id;
-    if (IsActionCleanup(context, destroy_id)) {
+    if (IsActionCleanup(context, destroy_id) &&
+        !context.conditional_cleanups().Contains(destroy_id)) {
       action_ids.push_back(destroy_id);
       continue;
     }
     if (!action_ids.empty()) {
-      AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
-                                  loc_id);
+      AddDestroyTemporariesAction(context, action_ids, loc_id);
       action_ids.clear();
     }
     if (auto guard = context.conditional_cleanups().Lookup(destroy_id)) {
@@ -370,8 +377,7 @@ static auto AddCleanupsFor(
     BuildSelfDestructCall(context, destroy_id);
   }
   if (!action_ids.empty()) {
-    AddDestroyTemporariesAction(context, action_ids, value_type_inst_id,
-                                loc_id);
+    AddDestroyTemporariesAction(context, action_ids, loc_id);
   }
 }
 
@@ -434,46 +440,149 @@ static auto IsValuePassedByCopy(Context& context, SemIR::TypeId type_id)
          value_repr.kind == SemIR::ValueRepr::None;
 }
 
-auto PerformAction(Context& context, SemIR::SpecificId specific_id,
-                   SemIR::LocId loc_id, SemIR::DestroyTemporariesAction action)
+// GetPointerType completes the pointer here. Its storage also needs a
+// complete type in each specific of a generic function.
+static auto GetCleanupPointerType(Context& context, SemIR::LocId loc_id,
+                                  SemIR::TypeId type_id) -> SemIR::TypeId {
+  auto ptr_id = GetPointerType(context, context.types().GetTypeInstId(type_id));
+  RequireCompleteType(context, ptr_id, loc_id, []() -> DiagnosticBuilder {
+    CARBON_FATAL("A pointer type is always complete");
+  });
+  return ptr_id;
+}
+
+// As with an ordinary arm, the pointer slot must dominate the split. The
+// setup splice runs there, even though it is checked after the action that
+// determines how many objects there are and what their types are.
+static auto MakeActionAddresses(Context& context,
+                                llvm::ArrayRef<SemIR::InstId> objects)
+    -> SemIR::InstBlockId {
+  llvm::SmallVector<SemIR::InstId> slots;
+  for (auto object_id : objects) {
+    auto loc = context.insts().GetLocIdForDesugaring(object_id);
+    auto type_id = context.insts().Get(object_id).type_id();
+    auto trivial = HasTrivialDestruction(context, loc, type_id);
+    if (!trivial || *trivial) {
+      slots.push_back(SemIR::InstId::None);
+      continue;
+    }
+    auto ptr_id = GetCleanupPointerType(context, loc, type_id);
+    slots.push_back(
+        AddInst<SemIR::TemporaryStorage>(context, loc, {.type_id = ptr_id}));
+  }
+  return context.inst_blocks().Add(slots);
+}
+
+// Only the selected operand may refer to its objects directly. Capture
+// their addresses before setting the live flag for the action.
+static auto CaptureActionAddresses(Context& context,
+                                   llvm::ArrayRef<SemIR::InstId> objects,
+                                   llvm::ArrayRef<SemIR::InstId> slots)
+    -> void {
+  for (auto [object_id, slot_id] : llvm::zip_equal(objects, slots)) {
+    if (slot_id.has_value()) {
+      auto loc = context.insts().GetLocIdForDesugaring(object_id);
+      auto ptr = AddInst<SemIR::AddrOf>(
+          context, loc,
+          {.type_id = context.insts().Get(slot_id).type_id(),
+           .lvalue_id = object_id});
+      AddInst<SemIR::Assign>(context, loc, {.lhs_id = slot_id, .rhs_id = ptr});
+    }
+  }
+}
+
+static auto CleanupUnitValue(Context& context) -> SemIR::InstId {
+  return context.constant_values().GetInstId(TryEvalInst(
+      context, SemIR::TupleValue{.type_id = GetTupleType(context, {}),
+                                 .elements_id = SemIR::InstBlockId::Empty}));
+}
+
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::CheckConditionalResultAction action)
     -> SemIR::InstId {
-  auto unit_value = [&] {
-    return context.constant_values().GetInstId(TryEvalInst(
-        context, SemIR::TupleValue{.type_id = GetTupleType(context, {}),
-                                   .elements_id = SemIR::InstBlockId::Empty}));
-  };
   auto* records = context.delayed_action_cleanups();
   if (!records) {
-    return unit_value();
+    return CleanupUnitValue(context);
+  }
+
+  // Even a trivially destructible object can be borrowed. Check the original
+  // objects, before filtering out those that need no address slot.
+  auto made_object = [&](SemIR::InstId producer_id) {
+    auto record = records->Lookup(producer_id);
+    return record && record.value().objects_id != SemIR::InstBlockId::Empty;
+  };
+  if (llvm::any_of(context.inst_blocks().Get(action.actions_id), made_object)) {
+    auto type_id =
+        context.types().GetTypeIdForTypeInstId(action.value_type_inst_id);
+    if (type_id != SemIR::ErrorInst::TypeId &&
+        !IsValuePassedByCopy(context, type_id)) {
+      context.TODO(loc_id,
+                   "destroying temporaries of a conditionally evaluated "
+                   "operand whose value is not passed by copy");
+    }
+  }
+  return CleanupUnitValue(context);
+}
+
+auto PerformAction(Context& context, SemIR::LocId /*loc_id*/,
+                   SemIR::GuardTemporariesAction action) -> SemIR::InstId {
+  auto* records = context.delayed_action_cleanups();
+  if (!records) {
+    return CleanupUnitValue(context);
+  }
+  SemIR::InstId producer_id = action.producer_id;
+  auto cleanups = records->Lookup(producer_id);
+  // A failed action has no record. An action with no objects needs no slots.
+  if (!cleanups || cleanups.value().objects_id == SemIR::InstBlockId::Empty) {
+    return CleanupUnitValue(context);
+  }
+  auto record = cleanups.value();
+  auto objects = context.inst_blocks().Get(record.objects_id);
+  if (action.is_capture.ToBool()) {
+    CARBON_CHECK(record.addresses_id.has_value());
+    CaptureActionAddresses(context, objects,
+                           context.inst_blocks().Get(record.addresses_id));
+  } else {
+    record.addresses_id = MakeActionAddresses(context, objects);
+    records->Update(producer_id, record);
+  }
+  return CleanupUnitValue(context);
+}
+
+auto PerformAction(Context& context, SemIR::LocId /*loc_id*/,
+                   SemIR::DestroyTemporariesAction action) -> SemIR::InstId {
+  auto* records = context.delayed_action_cleanups();
+  if (!records) {
+    return CleanupUnitValue(context);
   }
   llvm::SmallVector<SemIR::InstId> destroy_ids;
   for (auto action_id : context.inst_blocks().Get(action.actions_id)) {
-    // An action that failed, or made nothing to destroy, has no record.
+    // An action that failed has no record.
     auto cleanups = records->Lookup(action_id);
     if (!cleanups) {
       continue;
     }
-    for (auto destroy_id :
-         llvm::reverse(context.inst_blocks().Get(cleanups.value()))) {
-      destroy_ids.push_back(destroy_id);
+    auto record = cleanups.value();
+    auto objects = context.inst_blocks().Get(record.objects_id);
+    if (objects.empty()) {
+      continue;
+    }
+    // An early return checked before the arm completed predates its setup
+    // action. It can still use the original objects on that path.
+    if (!record.addresses_id.has_value()) {
+      llvm::append_range(destroy_ids, llvm::reverse(objects));
+      continue;
+    }
+    auto slots = context.inst_blocks().Get(record.addresses_id);
+    for (size_t i = objects.size(); i > 0; --i) {
+      if (slots[i - 1].has_value()) {
+        destroy_ids.push_back(
+            LoadConditionalObject(context, objects[i - 1], slots[i - 1]));
+      }
     }
   }
   if (destroy_ids.empty()) {
-    return unit_value();
-  }
-  if (action.value_type_inst_id.has_value()) {
-    auto type_const_id = SemIR::GetConstantValueInSpecific(
-        context.sem_ir(), specific_id, action.value_type_inst_id);
-    auto type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
-    if (type_id != SemIR::ErrorInst::TypeId &&
-        !IsValuePassedByCopy(context, type_id)) {
-      // As for concrete code (`EndConditionalExprOperand`). The temporaries
-      // are not destroyed.
-      context.TODO(loc_id,
-                   "destroying temporaries of a conditionally evaluated "
-                   "operand whose value is not passed by copy");
-      return unit_value();
-    }
+    return CleanupUnitValue(context);
   }
   // There is no call for a temporary whose type has trivial destruction.
   auto result_id = SemIR::InstId::None;
@@ -483,7 +592,7 @@ auto PerformAction(Context& context, SemIR::SpecificId specific_id,
       result_id = self_destruct_call;
     }
   }
-  return result_id.has_value() ? result_id : unit_value();
+  return result_id.has_value() ? result_id : CleanupUnitValue(context);
 }
 
 auto AddAndDiscardTemporaryCleanups(Context& context) -> void {
@@ -534,31 +643,49 @@ auto FinishConditionalExpr(Context& context) -> void {
 // A delayed action or captured region can run more than once. Its objects
 // need their own flags for each execution. An eval function has no mutable
 // runtime state.
-static auto CanGuardCleanups(Context& context,
-                             llvm::ArrayRef<OrderedCleanup> cleanups) -> bool {
+//
+// The statements of a pack have their own region. Every iteration runs the
+// setup there, and finishes the statement's cleanups before the next one.
+// Expression packs and captured regions do not have that boundary.
+static auto GetCleanupSetupFrame(Context& context,
+                                 llvm::ArrayRef<OrderedCleanup> cleanups)
+    -> std::optional<size_t> {
   auto& frames = context.conditional_exprs();
+  auto& packs = context.pack_expansion_stack();
+  int depth = 1;
+  if (!packs.empty()) {
+    if (packs.back().kind != Context::PackExpansionScope::Kind::Statement) {
+      return std::nullopt;
+    }
+    ++depth;
+  }
   if (frames.empty() || cleanups.empty() ||
       !context.scope_stack().IsCleanupScope() ||
-      context.region_stack().depth() != 1 ||
-      !context.pack_expansion_stack().empty() ||
+      context.region_stack().depth() != depth ||
       context.delayed_action_depth() || !IsCurrentPositionReachable(context) ||
       GetCurrentFunctionForReturn(context).evaluation_mode !=
           SemIR::Function::EvaluationMode::None) {
-    return false;
+    return std::nullopt;
   }
   auto region = context.region_stack().PeekRegion();
-  return llvm::is_contained(region, frames.front().split_id) &&
-         llvm::is_contained(region, frames.back().split_id) &&
-         llvm::none_of(cleanups, [&](OrderedCleanup cleanup) {
-           return IsActionCleanup(context, cleanup.id);
-         });
+  auto in_region = [&](const Context::ConditionalExpr& frame) {
+    return llvm::is_contained(region, frame.split_id);
+  };
+  if (!in_region(frames.back())) {
+    return std::nullopt;
+  }
+  // In `enabled and ...and F(if ...)` the outer `and` is outside the
+  // expansion. Initialize the inner guards at the first split that runs
+  // again for each element, even when the entire reduction can be skipped.
+  return static_cast<size_t>(llvm::find_if(frames, in_region) - frames.begin());
 }
 
 // Capture the address of the original object only once, in the block that
 // completed its initialization. A surrounding arm can carry this same entry
 // forward, but must not set its flag a second time.
 static auto SaveConditionalCleanup(Context& context, Parse::NodeId node_id,
-                                   SemIR::InstId object_id) -> void {
+                                   SemIR::InstId object_id, size_t setup_frame)
+    -> void {
   auto& frames = context.conditional_exprs();
   auto& guards = context.conditional_cleanups();
   if (guards.Contains(object_id)) {
@@ -566,41 +693,67 @@ static auto SaveConditionalCleanup(Context& context, Parse::NodeId node_id,
     return;
   }
   auto loc = context.insts().GetLocIdForDesugaring(object_id);
+  auto is_action = IsActionCleanup(context, object_id);
   auto type_id = context.insts().Get(object_id).type_id();
-  auto trivial = HasTrivialDestruction(context, loc, type_id);
-  if (!trivial || *trivial) {
-    return;
+  if (!is_action) {
+    auto trivial = HasTrivialDestruction(context, loc, type_id);
+    if (!trivial || *trivial) {
+      return;
+    }
   }
 
   auto bool_id = GetSingletonType(context, SemIR::BoolType::TypeInstId);
-  auto ptr_id = GetPointerType(context, context.types().GetTypeInstId(type_id));
-  // GetPointerType completes the pointer here. Its storage also needs a
-  // complete type in each specific of a generic function.
-  RequireCompleteType(context, ptr_id, loc, []() -> DiagnosticBuilder {
-    CARBON_FATAL("A pointer type is always complete");
-  });
   // These slots are internal to the checker. Do not look up assignment or
   // destruction on the pointer type.
   auto queue = [&](auto inst) {
     auto id = AddInstInNoBlock(context, loc, inst);
-    frames.front().setup.push_back(id);
+    frames[setup_frame].setup.push_back(id);
     return id;
   };
   auto live = queue(SemIR::TemporaryStorage{.type_id = bool_id});
-  auto address = queue(SemIR::TemporaryStorage{.type_id = ptr_id});
+  Context::ConditionalCleanup guard{.node_id = node_id, .live_id = live};
+  if (!is_action) {
+    auto ptr_id = GetCleanupPointerType(context, loc, type_id);
+    guard.address_id = queue(SemIR::TemporaryStorage{.type_id = ptr_id});
+  }
   auto off = queue(
       SemIR::BoolLiteral{.type_id = bool_id, .value = SemIR::BoolValue::False});
   queue(SemIR::Assign{.lhs_id = live, .rhs_id = off});
 
-  auto ptr = AddInst<SemIR::AddrOf>(
-      context, loc, {.type_id = ptr_id, .lvalue_id = object_id});
-  AddInst<SemIR::Assign>(context, loc, {.lhs_id = address, .rhs_id = ptr});
+  if (is_action) {
+    // Both actions follow the producer in the eval block. Only the setup
+    // splice belongs before the split.
+    auto add_step = [&](SemIR::BoolValue is_capture) {
+      SemIR::GuardTemporariesAction action{.type_id = SemIR::InstType::TypeId,
+                                           .producer_id = object_id,
+                                           .is_capture = is_capture};
+      return AddDependentActionInst(
+          context,
+          SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(), loc, action));
+    };
+    auto setup_id = add_step(SemIR::BoolValue::False);
+    if (setup_id == SemIR::ErrorInst::InstId) {
+      return;
+    }
+    auto capture_id = add_step(SemIR::BoolValue::True);
+    if (capture_id == SemIR::ErrorInst::InstId) {
+      return;
+    }
+    auto unit = GetTupleType(context, {});
+    queue(SemIR::SpliceInst{.type_id = unit, .inst_id = setup_id});
+    AddSpliceInst(context, capture_id, context.types().GetTypeInstId(unit));
+  } else {
+    auto ptr = AddInst<SemIR::AddrOf>(
+        context, loc,
+        {.type_id = context.insts().Get(guard.address_id).type_id(),
+         .lvalue_id = object_id});
+    AddInst<SemIR::Assign>(context, loc,
+                           {.lhs_id = guard.address_id, .rhs_id = ptr});
+  }
   auto on = AddInst<SemIR::BoolLiteral>(
       context, loc, {.type_id = bool_id, .value = SemIR::BoolValue::True});
   AddInst<SemIR::Assign>(context, loc, {.lhs_id = live, .rhs_id = on});
-  guards.Insert(object_id, Context::ConditionalCleanup{.node_id = node_id,
-                                                       .live_id = live,
-                                                       .address_id = address});
+  guards.Insert(object_id, guard);
   frames.back().cleanups.push_back(object_id);
 }
 
@@ -624,26 +777,16 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
   }
   auto depth = context.scope_stack().ambient_cleanup_scope_depth();
   auto cleanups = GetOrderedCleanups(context, depth);
-  // TODO: A value leaving an `if` arm can refer to a temporary even when
-  // passed by copy, for example a handle. Keep leaving delayed actions in
-  // these arms of a pack expansion untracked until the full expression can
-  // destroy their temporaries conditionally. The right operand of `and` and
-  // `or` yields a bool, which never refers to a temporary.
-  if (!context.pack_expansion_stack().empty()) {
-    auto kind = context.parse_tree().node_kind(node_id);
-    if (kind == Parse::NodeKind::IfExprThen ||
-        kind == Parse::NodeKind::IfExprElse) {
-      llvm::erase_if(cleanups, [&](OrderedCleanup cleanup) {
-        return IsActionCleanup(context, cleanup.id);
-      });
-    }
-  }
+  auto setup_frame = GetCleanupSetupFrame(context, cleanups);
+  bool only_actions = llvm::all_of(cleanups, [&](OrderedCleanup cleanup) {
+    return IsActionCleanup(context, cleanup.id);
+  });
+
   // While a borrowed result can refer to local storage through a block
   // argument, retain the existing refusal. A function with an owning
   // return finishes initializing its result before running any cleanups.
-  bool can_guard = CanGuardCleanups(context, cleanups);
   bool can_carry_reference = false;
-  if (can_guard) {
+  if (setup_frame) {
     const auto& function = GetCurrentFunctionForReturn(context);
     if (!function.has_pending_deduced_return_type()) {
       auto form_id = function.GetDeclaredReturnForm(context.sem_ir());
@@ -651,14 +794,11 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
           !form_id.has_value() || context.insts().Is<SemIR::InitForm>(form_id);
     }
   }
-  auto value_type_inst_id = SemIR::TypeInstId::None;
   if (!can_carry_reference && !cleanups.empty() &&
       value_id != SemIR::ErrorInst::InstId) {
     auto value_type_id = context.insts().Get(value_id).type_id();
     if (!IsValuePassedByCopy(context, value_type_id)) {
-      if (!llvm::all_of(cleanups, [&](OrderedCleanup cleanup) {
-            return IsActionCleanup(context, cleanup.id);
-          })) {
+      if (!only_actions) {
         // The scopes are left unbalanced: a `false` return ends checking of
         // this file before anything verifies them.
         return context.TODO(
@@ -666,19 +806,25 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
             "destroying temporaries of a conditionally evaluated operand "
             "whose value is not passed by copy");
       }
-      // The temporaries of delayed actions alone: whether the value is a copy
-      // is decided again in the specific, where a template-dependent type is
-      // known.
-      value_type_inst_id = context.types().GetTypeInstId(value_type_id);
+      // Check this arm in each specific, even if an inner arm already
+      // captured some of its objects. The check has no runtime splice.
+      auto actions_id = context.inst_blocks().Add(
+          context.scope_stack().GetCleanupsSince(depth));
+      AddDependentActionInst(
+          context, node_id,
+          SemIR::CheckConditionalResultAction{
+              .type_id = SemIR::InstType::TypeId,
+              .actions_id = actions_id,
+              .value_type_inst_id =
+                  context.types().GetTypeInstId(value_type_id)});
     }
   }
-  if (can_guard) {
+  if (setup_frame) {
     for (auto cleanup : cleanups) {
-      SaveConditionalCleanup(context, node_id, cleanup.id);
+      SaveConditionalCleanup(context, node_id, cleanup.id, *setup_frame);
     }
   } else {
-    AddCleanupsFor(context, cleanups, value_type_inst_id,
-                   SemIR::LocId(node_id));
+    AddCleanupsFor(context, cleanups, SemIR::LocId(node_id));
   }
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();

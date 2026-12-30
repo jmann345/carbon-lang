@@ -909,18 +909,18 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %.96e: %.a73 = splice_inst @F.%.loc9_11.5 [template]
 // CHECK:STDOUT:   %require_complete.cda: <witness> = require_complete_type %.a73 [template]
 // CHECK:STDOUT:   %.eab: %.a73 = splice_inst @F.%.loc9_11.8 [template]
-// CHECK:STDOUT:   %.4d6: %empty_tuple.type = splice_inst @F.%.loc9_11.10 [template]
+// CHECK:STDOUT:   %.4b7: %empty_tuple.type = splice_inst @F.%.loc9_11.10 [template]
 // CHECK:STDOUT:   %.b276ea.2: type = type_of_inst @F.%value.loc10 [template]
 // CHECK:STDOUT:   %.06fc86.2: %.b276ea.2 = splice_inst @F.%value.loc10 [template]
 // CHECK:STDOUT:   %.ef0: %T.d9f = splice_inst @F.%.loc10_17.3 [template]
-// CHECK:STDOUT:   %.2cc: %empty_tuple.type = splice_inst @F.%.loc10_17.5 [template]
+// CHECK:STDOUT:   %.946: %empty_tuple.type = splice_inst @F.%.loc10_17.5 [template]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %.504: type = type_of_inst @F.%.loc8_3.6 [template]
 // CHECK:STDOUT:   %.640: %.504 = splice_inst @F.%.loc8_3.6 [template]
-// CHECK:STDOUT:   %.e5f: %empty_tuple.type = splice_inst @F.%.loc8_19.11 [template]
+// CHECK:STDOUT:   %.0b7: %empty_tuple.type = splice_inst @F.%.loc8_19.11 [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -1152,20 +1152,20 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_11.6 [template = %require_complete.loc9 (constants.%require_complete.cda)]
 // CHECK:STDOUT:   %.loc9_11.8: <instruction> = convert_to_category_action %.loc9_11.2, discarded [template]
 // CHECK:STDOUT:   %.loc9_11.9: @F.%.loc9_11.6 (%.a73) = splice_inst %.loc9_11.8 [template = %.loc9_11.9 (constants.%.eab)]
-// CHECK:STDOUT:   %.loc9_11.10: <instruction> = destroy_temporaries_action (%.loc9_11.8, %value.loc9), invalid [template]
-// CHECK:STDOUT:   %.loc9_11.11: %empty_tuple.type = splice_inst %.loc9_11.10 [template = %.loc9_11.11 (constants.%.4d6)]
+// CHECK:STDOUT:   %.loc9_11.10: <instruction> = destroy_temporaries_action (%.loc9_11.8, %value.loc9) [template]
+// CHECK:STDOUT:   %.loc9_11.11: %empty_tuple.type = splice_inst %.loc9_11.10 [template = %.loc9_11.11 (constants.%.4b7)]
 // CHECK:STDOUT:   %value.loc10: <instruction> = access_member_action %b.ref.loc10, value [template]
 // CHECK:STDOUT:   %.loc10_11.3: type = type_of_inst %value.loc10 [template = %.loc10_11.3 (constants.%.b276ea.2)]
 // CHECK:STDOUT:   %.loc10_11.4: @F.%.loc10_11.3 (%.b276ea.2) = splice_inst %value.loc10 [template = %.loc10_11.4 (constants.%.06fc86.2)]
 // CHECK:STDOUT:   %.loc10_17.3: <instruction> = initialize_action %.loc10_11.2, %T.loc7_7.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc10_17.4: @F.%T.loc7_7.1 (%T.d9f) = splice_inst %.loc10_17.3 [template = %.loc10_17.4 (constants.%.ef0)]
-// CHECK:STDOUT:   %.loc10_17.5: <instruction> = destroy_temporaries_action (%.loc10_17.3, %value.loc10, %.loc8_3.4, %.loc8_20.8, %Op), invalid [template]
-// CHECK:STDOUT:   %.loc10_17.6: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.2cc)]
+// CHECK:STDOUT:   %.loc10_17.5: <instruction> = destroy_temporaries_action (%.loc10_17.3, %value.loc10, %.loc8_3.4, %.loc8_20.8, %Op) [template]
+// CHECK:STDOUT:   %.loc10_17.6: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.946)]
 // CHECK:STDOUT:   %.loc8_3.6: <instruction> = call_action (constants.%SelfDestruct, %b.var), true [template]
 // CHECK:STDOUT:   %.loc8_3.7: type = type_of_inst %.loc8_3.6 [template = %.loc8_3.7 (constants.%.504)]
 // CHECK:STDOUT:   %.loc8_3.8: @F.%.loc8_3.7 (%.504) = splice_inst %.loc8_3.6 [template = %.loc8_3.8 (constants.%.640)]
-// CHECK:STDOUT:   %.loc8_19.11: <instruction> = destroy_temporaries_action (%.loc8_19.6), invalid [template]
-// CHECK:STDOUT:   %.loc8_19.12: %empty_tuple.type = splice_inst %.loc8_19.11 [template = %.loc8_19.12 (constants.%.e5f)]
+// CHECK:STDOUT:   %.loc8_19.11: <instruction> = destroy_temporaries_action (%.loc8_19.6) [template]
+// CHECK:STDOUT:   %.loc8_19.12: %empty_tuple.type = splice_inst %.loc8_19.11 [template = %.loc8_19.12 (constants.%.0b7)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%v.param: @F.%T.loc7_7.1 (%T.d9f)) -> out %return.param: @F.%T.loc7_7.1 (%T.d9f) {
 // CHECK:STDOUT:   !entry:
@@ -1199,15 +1199,15 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:     %.loc9_11.1: type = type_of_inst %.loc9_11.5 [template = %.loc9_11.6 (constants.%.a73)]
 // CHECK:STDOUT:     %.loc9_11.2: @F.%.loc9_11.6 (%.a73) = splice_inst %.loc9_11.5 [template = %.loc9_11.7 (constants.%.96e)]
 // CHECK:STDOUT:     %.loc9_11.3: @F.%.loc9_11.6 (%.a73) = splice_inst %.loc9_11.8 [template = %.loc9_11.9 (constants.%.eab)]
-// CHECK:STDOUT:     %.loc9_11.4: %empty_tuple.type = splice_inst %.loc9_11.10 [template = %.loc9_11.11 (constants.%.4d6)]
+// CHECK:STDOUT:     %.loc9_11.4: %empty_tuple.type = splice_inst %.loc9_11.10 [template = %.loc9_11.11 (constants.%.4b7)]
 // CHECK:STDOUT:     %b.ref.loc10: ref @F.%.loc8_19.10 (%.942) = name_ref b, %b
 // CHECK:STDOUT:     %.loc10_11.1: type = type_of_inst %value.loc10 [template = %.loc10_11.3 (constants.%.b276ea.2)]
 // CHECK:STDOUT:     %.loc10_11.2: @F.%.loc10_11.3 (%.b276ea.2) = splice_inst %value.loc10 [template = %.loc10_11.4 (constants.%.06fc86.2)]
 // CHECK:STDOUT:     %.loc10_17.1: @F.%T.loc7_7.1 (%T.d9f) = splice_inst %.loc10_17.3 [template = %.loc10_17.4 (constants.%.ef0)]
-// CHECK:STDOUT:     %.loc10_17.2: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.2cc)]
+// CHECK:STDOUT:     %.loc10_17.2: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.946)]
 // CHECK:STDOUT:     %.loc8_3.2: type = type_of_inst %.loc8_3.6 [template = %.loc8_3.7 (constants.%.504)]
 // CHECK:STDOUT:     %.loc8_3.3: @F.%.loc8_3.7 (%.504) = splice_inst %.loc8_3.6 [template = %.loc8_3.8 (constants.%.640)]
-// CHECK:STDOUT:     %.loc8_19.2: %empty_tuple.type = splice_inst %.loc8_19.11 [template = %.loc8_19.12 (constants.%.e5f)]
+// CHECK:STDOUT:     %.loc8_19.2: %empty_tuple.type = splice_inst %.loc8_19.11 [template = %.loc8_19.12 (constants.%.0b7)]
 // CHECK:STDOUT:     return %.loc10_17.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1303,7 +1303,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %.99c: type = type_of_inst @F.%.loc8_21.3 [template]
 // CHECK:STDOUT:   %.8f3: %.99c = splice_inst @F.%.loc8_21.3 [template]
 // CHECK:STDOUT:   %.ef0: %T.d9f = splice_inst @F.%.loc8_22.3 [template]
-// CHECK:STDOUT:   %.e9b: %empty_tuple.type = splice_inst @F.%.loc8_22.5 [template]
+// CHECK:STDOUT:   %.b10: %empty_tuple.type = splice_inst @F.%.loc8_22.5 [template]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
@@ -1384,8 +1384,8 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:   %.loc8_21.5: @F.%.loc8_21.4 (%.99c) = splice_inst %.loc8_21.3 [template = %.loc8_21.5 (constants.%.8f3)]
 // CHECK:STDOUT:   %.loc8_22.3: <instruction> = initialize_action %.loc8_21.2, %T.loc7_7.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc8_22.4: @F.%T.loc7_7.1 (%T.d9f) = splice_inst %.loc8_22.3 [template = %.loc8_22.4 (constants.%.ef0)]
-// CHECK:STDOUT:   %.loc8_22.5: <instruction> = destroy_temporaries_action (%.loc8_22.3, %.loc8_21.3), invalid [template]
-// CHECK:STDOUT:   %.loc8_22.6: %empty_tuple.type = splice_inst %.loc8_22.5 [template = %.loc8_22.6 (constants.%.e9b)]
+// CHECK:STDOUT:   %.loc8_22.5: <instruction> = destroy_temporaries_action (%.loc8_22.3, %.loc8_21.3) [template]
+// CHECK:STDOUT:   %.loc8_22.6: %empty_tuple.type = splice_inst %.loc8_22.5 [template = %.loc8_22.6 (constants.%.b10)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%v.param: @F.%T.loc7_7.1 (%T.d9f)) -> out %return.param: @F.%T.loc7_7.1 (%T.d9f) {
 // CHECK:STDOUT:   !entry:
@@ -1395,7 +1395,7 @@ fn F(... each x: i32) -> i32 {
 // CHECK:STDOUT:     %.loc8_21.1: type = type_of_inst %.loc8_21.3 [template = %.loc8_21.4 (constants.%.99c)]
 // CHECK:STDOUT:     %.loc8_21.2: @F.%.loc8_21.4 (%.99c) = splice_inst %.loc8_21.3 [template = %.loc8_21.5 (constants.%.8f3)]
 // CHECK:STDOUT:     %.loc8_22.1: @F.%T.loc7_7.1 (%T.d9f) = splice_inst %.loc8_22.3 [template = %.loc8_22.4 (constants.%.ef0)]
-// CHECK:STDOUT:     %.loc8_22.2: %empty_tuple.type = splice_inst %.loc8_22.5 [template = %.loc8_22.6 (constants.%.e9b)]
+// CHECK:STDOUT:     %.loc8_22.2: %empty_tuple.type = splice_inst %.loc8_22.5 [template = %.loc8_22.6 (constants.%.b10)]
 // CHECK:STDOUT:     return %.loc8_22.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

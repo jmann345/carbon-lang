@@ -174,7 +174,7 @@ fn G() {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.54f: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
-// CHECK:STDOUT:   %.a31: %empty_tuple.type = splice_inst @F.%.loc6_17.9 [template]
+// CHECK:STDOUT:   %.003: %empty_tuple.type = splice_inst @F.%.loc6_17.9 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.n: type = struct_type {.n: %i32} [concrete]
@@ -258,8 +258,8 @@ fn G() {
 // CHECK:STDOUT:   %.loc6_17.6: @F.%.loc6_17.5 (%.237) = splice_inst %n.loc6_17 [template = %.loc6_17.6 (constants.%.f96)]
 // CHECK:STDOUT:   %.loc6_17.7: <instruction> = convert_to_value_action %.loc6_17.2, constants.%i32 [template]
 // CHECK:STDOUT:   %.loc6_17.8: %i32 = splice_inst %.loc6_17.7 [template = %.loc6_17.8 (constants.%.232)]
-// CHECK:STDOUT:   %.loc6_17.9: <instruction> = destroy_temporaries_action (%.loc6_17.7, %n.loc6_17), invalid [template]
-// CHECK:STDOUT:   %.loc6_17.10: %empty_tuple.type = splice_inst %.loc6_17.9 [template = %.loc6_17.10 (constants.%.a31)]
+// CHECK:STDOUT:   %.loc6_17.9: <instruction> = destroy_temporaries_action (%.loc6_17.7, %n.loc6_17) [template]
+// CHECK:STDOUT:   %.loc6_17.10: %empty_tuple.type = splice_inst %.loc6_17.9 [template = %.loc6_17.10 (constants.%.003)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc5_16.1 (%T.d9fe7a.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -278,7 +278,7 @@ fn G() {
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc7_10.2: <bound method> = bound_method %n.ref, %specific_fn
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc7_10.2(%n.ref)
-// CHECK:STDOUT:     %.loc6_17.4: %empty_tuple.type = splice_inst %.loc6_17.9 [template = %.loc6_17.10 (constants.%.a31)]
+// CHECK:STDOUT:     %.loc6_17.4: %empty_tuple.type = splice_inst %.loc6_17.9 [template = %.loc6_17.10 (constants.%.003)]
 // CHECK:STDOUT:     return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -354,7 +354,7 @@ fn G() {
 // CHECK:STDOUT:   %.8cb: type = type_of_inst @F.%.loc10_11.3 [template]
 // CHECK:STDOUT:   %.c23: %.8cb = splice_inst @F.%.loc10_11.3 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @F.%.loc10_17.3 [template]
-// CHECK:STDOUT:   %.848: %empty_tuple.type = splice_inst @F.%.loc10_17.5 [template]
+// CHECK:STDOUT:   %.603: %empty_tuple.type = splice_inst @F.%.loc10_17.5 [template]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %struct_type.base.085: type = struct_type {.base: %C} [concrete]
 // CHECK:STDOUT:   %complete_type.756: <witness> = complete_type_witness %struct_type.base.085 [concrete]
@@ -437,8 +437,8 @@ fn G() {
 // CHECK:STDOUT:   %.loc10_11.5: @F.%.loc10_11.4 (%.8cb) = splice_inst %.loc10_11.3 [template = %.loc10_11.5 (constants.%.c23)]
 // CHECK:STDOUT:   %.loc10_17.3: <instruction> = convert_action %.loc10_11.2, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc10_17.4: %i32 = splice_inst %.loc10_17.3 [template = %.loc10_17.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc10_17.5: <instruction> = destroy_temporaries_action (%.loc10_17.3, %.loc10_11.3), invalid [template]
-// CHECK:STDOUT:   %.loc10_17.6: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.848)]
+// CHECK:STDOUT:   %.loc10_17.5: <instruction> = destroy_temporaries_action (%.loc10_17.3, %.loc10_11.3) [template]
+// CHECK:STDOUT:   %.loc10_17.6: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.603)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc9_16.1 (%T.d9fe7a.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -448,7 +448,7 @@ fn G() {
 // CHECK:STDOUT:     %.loc10_11.1: type = type_of_inst %.loc10_11.3 [template = %.loc10_11.4 (constants.%.8cb)]
 // CHECK:STDOUT:     %.loc10_11.2: @F.%.loc10_11.4 (%.8cb) = splice_inst %.loc10_11.3 [template = %.loc10_11.5 (constants.%.c23)]
 // CHECK:STDOUT:     %.loc10_17.1: %i32 = splice_inst %.loc10_17.3 [template = %.loc10_17.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc10_17.2: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.848)]
+// CHECK:STDOUT:     %.loc10_17.2: %empty_tuple.type = splice_inst %.loc10_17.5 [template = %.loc10_17.6 (constants.%.603)]
 // CHECK:STDOUT:     return %.loc10_17.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

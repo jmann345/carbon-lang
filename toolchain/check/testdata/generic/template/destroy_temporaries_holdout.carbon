@@ -85,7 +85,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.816: type = type_of_inst @Template.%.loc27_25.17 [template]
 // CHECK:STDOUT:   %.597: %.816 = splice_inst @Template.%.loc27_25.17 [template]
 // CHECK:STDOUT:   %.25d: %i32 = splice_inst @Template.%.loc27_45.3 [template]
-// CHECK:STDOUT:   %.029: %empty_tuple.type = splice_inst @Template.%.loc27_45.5 [template]
+// CHECK:STDOUT:   %.bdf: %empty_tuple.type = splice_inst @Template.%.loc27_45.5 [template]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type.bbc: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
@@ -231,8 +231,8 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %.loc27_25.19: @Template.%.loc27_25.18 (%.816) = splice_inst %.loc27_25.17 [template = %.loc27_25.19 (constants.%.597)]
 // CHECK:STDOUT:   %.loc27_45.3: <instruction> = convert_action %.loc27_25.8, constants.%i32, initializing [template]
 // CHECK:STDOUT:   %.loc27_45.4: %i32 = splice_inst %.loc27_45.3 [template = %.loc27_45.4 (constants.%.25d)]
-// CHECK:STDOUT:   %.loc27_45.5: <instruction> = destroy_temporaries_action (%.loc27_45.3, %.loc27_25.17, %.loc27_25.14, %Op, %.loc27_25.9, %.loc27_44.3, %Missing, %.loc27_34.3, %Make.loc27_28, %.loc27_23.3, %Get, %.loc27_17.3, %Make.loc27_11), invalid [template]
-// CHECK:STDOUT:   %.loc27_45.6: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.029)]
+// CHECK:STDOUT:   %.loc27_45.5: <instruction> = destroy_temporaries_action (%.loc27_45.3, %.loc27_25.17, %.loc27_25.14, %Op, %.loc27_25.9, %.loc27_44.3, %Missing, %.loc27_34.3, %Make.loc27_28, %.loc27_23.3, %Get, %.loc27_17.3, %Make.loc27_11) [template]
+// CHECK:STDOUT:   %.loc27_45.6: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.bdf)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%a.param: ref @Template.%T.loc13_23.1 (%T.d9f)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
@@ -263,7 +263,7 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:     %.loc27_25.7: type = type_of_inst %.loc27_25.17 [template = %.loc27_25.18 (constants.%.816)]
 // CHECK:STDOUT:     %.loc27_25.8: @Template.%.loc27_25.18 (%.816) = splice_inst %.loc27_25.17 [template = %.loc27_25.19 (constants.%.597)]
 // CHECK:STDOUT:     %.loc27_45.1: %i32 = splice_inst %.loc27_45.3 [template = %.loc27_45.4 (constants.%.25d)]
-// CHECK:STDOUT:     %.loc27_45.2: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.029)]
+// CHECK:STDOUT:     %.loc27_45.2: %empty_tuple.type = splice_inst %.loc27_45.5 [template = %.loc27_45.6 (constants.%.bdf)]
 // CHECK:STDOUT:     return %.loc27_45.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

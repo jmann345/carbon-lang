@@ -1093,6 +1093,12 @@ class Stringifier {
     step_stack_->PushInstId(sem_ir_->bundles().Get(inst.args_id).arg_id);
   }
 
+  // This check has no source expression of its own.
+  auto StringifyInst(InstId /*inst_id*/, CheckConditionalResultAction /*inst*/)
+      -> void {
+    *out_ << "<check conditional result>";
+  }
+
   auto PushAggregateFieldAccess(InstId base_id, ElementIndex index) -> void {
     auto base_type_id = sem_ir_->insts().Get(base_id).type_id();
     auto repr_id = sem_ir_->types().GetObjectRepr(base_type_id);
@@ -1235,6 +1241,11 @@ class Stringifier {
   auto StringifyInst(InstId /*inst_id*/, DestroyTemporariesAction /*inst*/)
       -> void {
     *out_ << "<destroy temporaries>";
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, GuardTemporariesAction inst) -> void {
+    *out_ << (inst.is_capture.ToBool() ? "<save temporary addresses>"
+                                       : "<reserve temporary addresses>");
   }
 
   auto StringifyInst(InstId /*inst_id*/, FacetAccessType inst) -> void {

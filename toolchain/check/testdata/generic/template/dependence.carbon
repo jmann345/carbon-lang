@@ -68,7 +68,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %.57c: type = type_of_inst @F.%.loc6_10.10 [template]
 // CHECK:STDOUT:   %.e63: %.57c = splice_inst @F.%.loc6_10.10 [template]
 // CHECK:STDOUT:   %.254: %.57c = splice_inst @F.%.loc6_12.3 [template]
-// CHECK:STDOUT:   %.d0f: %empty_tuple.type = splice_inst @F.%.loc6_12.5 [template]
+// CHECK:STDOUT:   %.8bd: %empty_tuple.type = splice_inst @F.%.loc6_12.5 [template]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %ptr.843: type = ptr_type %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %ptr.74f: type = ptr_type %ptr.843 [concrete]
@@ -195,8 +195,8 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %.loc6_10.12: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_10.10 [template = %.loc6_10.12 (constants.%.e63)]
 // CHECK:STDOUT:   %.loc6_12.3: <instruction> = convert_to_category_action %.loc6_10.6, initializing [template]
 // CHECK:STDOUT:   %.loc6_12.4: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_12.3 [template = %.loc6_12.4 (constants.%.254)]
-// CHECK:STDOUT:   %.loc6_12.5: <instruction> = destroy_temporaries_action (%.loc6_12.3, %.loc6_10.10, %.loc6_10.7), invalid [template]
-// CHECK:STDOUT:   %.loc6_12.6: %empty_tuple.type = splice_inst %.loc6_12.5 [template = %.loc6_12.6 (constants.%.d0f)]
+// CHECK:STDOUT:   %.loc6_12.5: <instruction> = destroy_temporaries_action (%.loc6_12.3, %.loc6_10.10, %.loc6_10.7) [template]
+// CHECK:STDOUT:   %.loc6_12.6: %empty_tuple.type = splice_inst %.loc6_12.5 [template = %.loc6_12.6 (constants.%.8bd)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%ptr.loc5_29.1 (%ptr.3f2)) -> out %return.param: @F.%ptr.loc5_28.1 (%ptr.4f0b5c.1) {
 // CHECK:STDOUT:   !entry:
@@ -208,7 +208,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:     %.loc6_10.5: type = type_of_inst %.loc6_10.10 [template = %.loc6_10.11 (constants.%.57c)]
 // CHECK:STDOUT:     %.loc6_10.6: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_10.10 [template = %.loc6_10.12 (constants.%.e63)]
 // CHECK:STDOUT:     %.loc6_12.1: @F.%.loc6_10.11 (%.57c) = splice_inst %.loc6_12.3 [template = %.loc6_12.4 (constants.%.254)]
-// CHECK:STDOUT:     %.loc6_12.2: %empty_tuple.type = splice_inst %.loc6_12.5 [template = %.loc6_12.6 (constants.%.d0f)]
+// CHECK:STDOUT:     %.loc6_12.2: %empty_tuple.type = splice_inst %.loc6_12.5 [template = %.loc6_12.6 (constants.%.8bd)]
 // CHECK:STDOUT:     return %.loc6_12.1
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -288,7 +288,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %.2f8: type = type_of_inst @F.%.loc6_16.3 [template]
 // CHECK:STDOUT:   %.844: %.2f8 = splice_inst @F.%.loc6_16.3 [template]
 // CHECK:STDOUT:   %.e8a: %tuple.type.d18 = splice_inst @F.%.loc6_17.3 [template]
-// CHECK:STDOUT:   %.f91: %empty_tuple.type = splice_inst @F.%.loc6_17.5 [template]
+// CHECK:STDOUT:   %.1a0: %empty_tuple.type = splice_inst @F.%.loc6_17.5 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -337,8 +337,8 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %.loc6_16.5: @F.%.loc6_16.4 (%.2f8) = splice_inst %.loc6_16.3 [template = %.loc6_16.5 (constants.%.844)]
 // CHECK:STDOUT:   %.loc6_17.3: <instruction> = initialize_action %.loc6_16.2, %tuple.type, %return.param, none, false [template]
 // CHECK:STDOUT:   %.loc6_17.4: @F.%tuple.type (%tuple.type.d18) = splice_inst %.loc6_17.3 [template = %.loc6_17.4 (constants.%.e8a)]
-// CHECK:STDOUT:   %.loc6_17.5: <instruction> = destroy_temporaries_action (%.loc6_17.3, %.loc6_16.3), invalid [template]
-// CHECK:STDOUT:   %.loc6_17.6: %empty_tuple.type = splice_inst %.loc6_17.5 [template = %.loc6_17.6 (constants.%.f91)]
+// CHECK:STDOUT:   %.loc6_17.5: <instruction> = destroy_temporaries_action (%.loc6_17.3, %.loc6_16.3) [template]
+// CHECK:STDOUT:   %.loc6_17.6: %empty_tuple.type = splice_inst %.loc6_17.5 [template = %.loc6_17.6 (constants.%.1a0)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @F.%tuple.type (%tuple.type.d18) {
 // CHECK:STDOUT:   !entry:
@@ -348,7 +348,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:     %.loc6_16.1: type = type_of_inst %.loc6_16.3 [template = %.loc6_16.4 (constants.%.2f8)]
 // CHECK:STDOUT:     %.loc6_16.2: @F.%.loc6_16.4 (%.2f8) = splice_inst %.loc6_16.3 [template = %.loc6_16.5 (constants.%.844)]
 // CHECK:STDOUT:     %.loc6_17.1: @F.%tuple.type (%tuple.type.d18) = splice_inst %.loc6_17.3 [template = %.loc6_17.4 (constants.%.e8a)]
-// CHECK:STDOUT:     %.loc6_17.2: %empty_tuple.type = splice_inst %.loc6_17.5 [template = %.loc6_17.6 (constants.%.f91)]
+// CHECK:STDOUT:     %.loc6_17.2: %empty_tuple.type = splice_inst %.loc6_17.5 [template = %.loc6_17.6 (constants.%.1a0)]
 // CHECK:STDOUT:     return %.loc6_17.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

@@ -225,7 +225,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %v.var_patt.69d: %pattern_type.017 = var_pattern %v.patt.fad [template]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %.055: %F.call = splice_inst @UseFGenerically.%.loc11_3.5 [template]
-// CHECK:STDOUT:   %.88b: %empty_tuple.type = splice_inst @UseFGenerically.%.loc11_3.7 [template]
+// CHECK:STDOUT:   %.0c4: %empty_tuple.type = splice_inst @UseFGenerically.%.loc11_3.7 [template]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
@@ -298,8 +298,8 @@ fn H() -> i32 {
 // CHECK:STDOUT:   %v.var_patt.loc11_3.2: @UseFGenerically.%pattern_type (%pattern_type.017) = var_pattern %v.patt.loc11_15.2 [template = %v.var_patt.loc11_3.2 (constants.%v.var_patt.69d)]
 // CHECK:STDOUT:   %.loc11_3.5: <instruction> = initialize_action %.loc11_25, %F.call.loc11_20.2, %v.var, none, false [template]
 // CHECK:STDOUT:   %.loc11_3.6: @UseFGenerically.%F.call.loc11_20.2 (%F.call) = splice_inst %.loc11_3.5 [template = %.loc11_3.6 (constants.%.055)]
-// CHECK:STDOUT:   %.loc11_3.7: <instruction> = destroy_temporaries_action (%.loc11_3.5), invalid [template]
-// CHECK:STDOUT:   %.loc11_3.8: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.88b)]
+// CHECK:STDOUT:   %.loc11_3.7: <instruction> = destroy_temporaries_action (%.loc11_3.5) [template]
+// CHECK:STDOUT:   %.loc11_3.8: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.0c4)]
 // CHECK:STDOUT:   %.loc11_3.9: <instruction> = call_action (constants.%SelfDestruct, %v.var), true [template]
 // CHECK:STDOUT:   %.loc11_3.10: type = type_of_inst %.loc11_3.9 [template = %.loc11_3.10 (constants.%.77c)]
 // CHECK:STDOUT:   %.loc11_3.11: @UseFGenerically.%.loc11_3.10 (%.77c) = splice_inst %.loc11_3.9 [template = %.loc11_3.11 (constants.%.6cf)]
@@ -322,7 +322,7 @@ fn H() -> i32 {
 // CHECK:STDOUT:       %v.patt.loc11_15.1: @UseFGenerically.%pattern_type (%pattern_type.017) = ref_binding_pattern v [template = %v.patt.loc11_15.2 (constants.%v.patt.fad)]
 // CHECK:STDOUT:       %v.var_patt.loc11_3.1: @UseFGenerically.%pattern_type (%pattern_type.017) = var_pattern %v.patt.loc11_15.1 [template = %v.var_patt.loc11_3.2 (constants.%v.var_patt.69d)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc11_3.2: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.88b)]
+// CHECK:STDOUT:     %.loc11_3.2: %empty_tuple.type = splice_inst %.loc11_3.7 [template = %.loc11_3.8 (constants.%.0c4)]
 // CHECK:STDOUT:     %.loc11_3.3: type = type_of_inst %.loc11_3.9 [template = %.loc11_3.10 (constants.%.77c)]
 // CHECK:STDOUT:     %.loc11_3.4: @UseFGenerically.%.loc11_3.10 (%.77c) = splice_inst %.loc11_3.9 [template = %.loc11_3.11 (constants.%.6cf)]
 // CHECK:STDOUT:     return

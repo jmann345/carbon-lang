@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH a delayed action in an arm of an expanded if expression leaves its temporary alive after the statement
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   12

@@ -222,7 +222,6 @@ class MissingCppTypeFinder {
       return;
     }
     // What this doesn't look into, the import has to decide.
-    //
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
         impl_->interface,
@@ -506,7 +505,8 @@ static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
 // `nullopt` if one has no C++ type.
 //
 // TODO: Importing the type of an operand is an error if this is the missing
-// type. No object has it here, but a list in braces can.
+// type. No object has it here, but some operands can convert to it: a list in
+// braces, a class with a conversion function template, and a function template.
 static auto MapMissingOperandsToCpp(Context& context,
                                     const ImplWithMissingType& missing)
     -> std::optional<ExportedOperatorOperands> {

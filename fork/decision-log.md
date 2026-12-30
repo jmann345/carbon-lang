@@ -546,8 +546,9 @@ deliberations are archived in git history at commit `cb7821735`.
     error if the type is that of the operand, because C++ can't know here what
     converts to it. That needs one C++ syntax tree (`cpp-ast-per-file` in
     `fork/causes.toml`). The same is so if the type is in the interface of a
-    constraint, in a field of type `T.(J.A)*`, in a class around the impl, or in
-    a virtual function of an operand that is a class by value. If C++ can't call
+    constraint, in a field of type `T.(J.A)*`, in a class around the impl, in a
+    method of a generic class that the result points to, or in a virtual
+    function of an operand that is a class by value. If C++ can't call
     the impl in any file, a use with an operand that converts is only an error
     in the file without the type.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When

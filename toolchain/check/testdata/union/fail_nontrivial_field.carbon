@@ -155,18 +155,29 @@ union U {
   var w: i32;
 }
 
-// --- todo_fail_copy_impl_after_union.carbon
+// --- fail_copy_impl_after_union.carbon
 library "[[@TEST_NAME]]";
 
 class C { var n: i32; }
 
+// CHECK:STDERR:        ╭─┤ fail_copy_impl_after_union.carbon:[[@LINE+13]]:18
+// CHECK:STDERR: ->     │ union HasC { var c: C; }
+// CHECK:STDERR:        ·                  ┳━━━
+// CHECK:STDERR:        ·                  ┗━━┫ error: found `impl` that would change the result of an
+// CHECK:STDERR:        ·                     ┃        earlier use of `C as Copy`, which found no `impl`
+// CHECK:STDERR:        ·                     ┃        [PoisonedImplLookupEmptyResult]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ impl C as Core.Copy { fn Op(self) -> Self { return {.n = self.n + 1}; } }
+// CHECK:STDERR:        · ──────────┬──────────
+// CHECK:STDERR:        ·           ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·              │ [PoisonedImplLookupEmptyResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 union HasC { var c: C; }
 
-// TODO: Diagnose this impl. The union requires a trivially copyable field,
-// just as it would if the impl preceded the union.
 impl C as Core.Copy { fn Op(self) -> Self { return {.n = self.n + 1}; } }
 
-// --- todo_fail_copy_of_specific_after_union.carbon
+// --- fail_copy_of_specific_after_union.carbon
 library "[[@TEST_NAME]]";
 
 class Box(T: type) { var n: T; }
@@ -175,11 +186,102 @@ impl Box(i64) as Core.Copy {
   fn Op(self) -> Self { return {.n = self.n + 1}; }
 }
 
+// CHECK:STDERR:        ╭─┤ fail_copy_of_specific_after_union.carbon:[[@LINE+14]]:20
+// CHECK:STDERR: ->     │ union HasBox { var c: Box(i32); }
+// CHECK:STDERR:        ·                    ┳━━━━━━━━━━
+// CHECK:STDERR:        ·                    ┗━━┫ error: found `impl` that would change the result of an
+// CHECK:STDERR:        ·                       ┃        earlier use of `Box(i32) as Copy`, which found no
+// CHECK:STDERR:        ·                       ┃        `impl`
+// CHECK:STDERR:        ·                       ┃        [PoisonedImplLookupEmptyResult]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ impl Box(i32) as Core.Copy {
+// CHECK:STDERR:        · ──────────────┬─────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupEmptyResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 union HasBox { var c: Box(i32); }
 
-// TODO: Diagnose the impl for the specific used by HasBox.
 impl Box(i32) as Core.Copy {
   fn Op(self) -> Self { return {.n = self.n + 1}; }
+}
+
+// --- fail_copy_after_union_tuple.carbon
+library "[[@TEST_NAME]]";
+
+class Absent { var n: i32; }
+class Live { var n: i32; }
+
+// Only Live has an object in the tuple.
+// CHECK:STDERR:        ╭─┤ fail_copy_after_union_tuple.carbon:[[@LINE+13]]:15
+// CHECK:STDERR: ->     │ union U { var pair: (array(Absent, 0), Live); }
+// CHECK:STDERR:        ·               ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: found `impl` that would change the result of an
+// CHECK:STDERR:        ·                  ┃        earlier use of `Live as Copy`, which found no `impl`
+// CHECK:STDERR:        ·                  ┃        [PoisonedImplLookupEmptyResult]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl Live as Core.Copy {
+// CHECK:STDERR:        · ────────────┬───────────
+// CHECK:STDERR:        ·             ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                │ [PoisonedImplLookupEmptyResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+union U { var pair: (array(Absent, 0), Live); }
+
+impl Absent as Core.Copy {
+  fn Op(self) -> Self { return {.n = self.n + 1}; }
+}
+impl Live as Core.Copy {
+  fn Op(self) -> Self { return {.n = self.n + 1}; }
+}
+
+// --- fail_copy_of_empty_array_after_union.carbon
+library "[[@TEST_NAME]]";
+
+class Cell { var n: i32; }
+alias Row = array(Cell, 0);
+
+union Before {
+  var first: Row;
+  var second: Row;
+}
+
+impl Row as Core.Copy {
+  fn Op(unused self) -> Self { return (); }
+}
+
+union After {
+  // CHECK:STDERR:        ╭─┤ fail_copy_of_empty_array_after_union.carbon:[[@LINE+8]]:7
+  // CHECK:STDERR: ->     │   var first: Row;
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `first` has type `array(Cell, 0)`, which is not
+  // CHECK:STDERR:        ·          ┃        trivially copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var first: Row;
+  // CHECK:STDERR:        ╭─┤ fail_copy_of_empty_array_after_union.carbon:[[@LINE+21]]:7
+  // CHECK:STDERR: ->     │   var second: Row;
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: union field `second` has type `array(Cell, 0)`, which is not
+  // CHECK:STDERR:        ·          ┃        trivially copyable and destructible
+  // CHECK:STDERR:        ·          ┃        [UnionFieldNotTriviallyCopyable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_copy_of_empty_array_after_union.carbon:[[@LINE-26]]:7
+  // CHECK:STDERR: ->     │   var first: Row;
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: found `impl` that would change the result of an earlier use of
+  // CHECK:STDERR:        ·          ┃        `array(Cell, 0) as Copy`, which found no `impl`
+  // CHECK:STDERR:        ·          ┃        [PoisonedImplLookupEmptyResult]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ impl Row as Core.Copy {
+  // CHECK:STDERR:        · ───────────┬───────────
+  // CHECK:STDERR:        ·            ╰──┤ the use would select the `impl` here but it was not found yet
+  // CHECK:STDERR:        ·               │ [PoisonedImplLookupEmptyResultNoteBadImpl]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var second: Row;
 }
 
 // --- fail_two_bad_fields.carbon
@@ -253,4 +355,35 @@ union U {
   // CHECK:STDERR:
   var u: Cpp.CppU;
   var w: i32;
+}
+
+// --- todo_fail_tuple_copy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+impl (C, C) as Core.Copy {
+  fn Op(self) -> Self {
+    return ({.n = self.0.n + 1}, {.n = self.1.n + 1});
+  }
+}
+
+// TODO: Reject t. Copying U as bytes skips the tuple's Copy.
+union U {
+  var t: (C, C);
+  var n: i32;
+}
+
+// --- todo_fail_struct_copy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+alias Record = {.a: C};
+impl Record as Core.Copy {
+  fn Op(self) -> Self { return {.a = {.n = self.a.n + 1}}; }
+}
+
+// TODO: Reject s. Copying U as bytes skips the struct's Copy.
+union U {
+  var s: {.a: C};
+  var n: i32;
 }

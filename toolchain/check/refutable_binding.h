@@ -9,6 +9,7 @@
 
 #include "llvm/ADT/StringRef.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/scope_stack.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/ids.h"
@@ -19,10 +20,7 @@ namespace Carbon::Check {
 // pattern condition (`if (let P = e)`, `while (let P = e)`), and a `let`-`else`
 // declaration. Every context checks its pattern under
 // `FullPatternStack::Kind::MatchCaseArm` with a `Context::MatchCaseContext`
-// pushed, runs the refutable test pass against the scrutinee
-// (`EmitRefutableBindingTest`), owns its own control flow, and runs the bind
-// pass in its success block (`EmitRefutableBindingBind`). The `match`-only
-// usefulness and exhaustiveness work stays in handle_match.cpp.
+// pushed. Each caller owns its control flow. Only `match` checks coverage.
 //
 // The pattern-before-scrutinee order of the new forms (the parse tree visits
 // `let P` before `= e`) is what `MatchCaseContext::pending_alternative`
@@ -132,18 +130,29 @@ auto PerformAlternativeAccess(Context& context, Parse::NodeId node_id,
                               SemIR::TypeId scrutinee_type_id,
                               SemIR::NameId name_id) -> SemIR::InstId;
 
+// A symbolic condition cannot decide the loop edges for every specific.
+auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
+    -> bool;
+
+// Continue on success. On failure, unwind to `depth` and branch to the
+// shared target. Return whether cleanup emitted code.
+auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
+                           SemIR::LocId loc_id, SemIR::InstId cond_id,
+                           ScopeStack::CleanupScopeDepth depth,
+                           SemIR::InstBlockId& failure_id) -> bool;
+
 // Test pass. `pattern_id` is the finished root; resolves a pending
 // alternative against the scrutinee's type, attaches the pattern block to a
 // `NameBindingDecl` in the current block, classifies the root exactly as the
 // `match` case arm does, and emits the arm's condition. Emits
 // `IrrefutablePatternAlwaysMatches` (a warning at the introducer) when
 // `warn_irrefutable` and the pattern cannot fail. Returns `nullopt` after an
-// aborting TODO. Pops NOTHING: the full-pattern frame and the case context
-// stay pushed; the CALLER pops them (`match` before its branches, the new
-// forms after the bind pass).
+// aborting TODO. The caller pops the frame and case context. A failure
+// target means the driver emitted all branches and bindings.
 auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
                               SemIR::InstId pattern_id,
-                              SemIR::InstId scrutinee_id, bool warn_irrefutable)
+                              SemIR::InstId scrutinee_id, bool warn_irrefutable,
+                              ScopeStack::CleanupScopeDepth failure_depth)
     -> std::optional<RefutableBindingTest>;
 
 // Bind pass, in the current (success) block: the lane selection keyed on

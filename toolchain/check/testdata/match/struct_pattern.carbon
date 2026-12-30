@@ -10,13 +10,13 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/match/struct_pattern.carbon
 
-// Struct case patterns over struct scrutinees (W-077): fields are
-// designated (`.a = 1`, `.b = b: i32`) or shorthand (`b: i32` means
-// `.b = b: i32`), resolved name-keyed and order-free against the
-// scrutinee's own struct type, with a trailing `_` discarding unmentioned
-// scrutinee fields. The test pass compares refutable fields against the
-// scrutinee's field types in pattern order and folds the conditions into
-// one bool; bindings initialize in the bind pass, in the arm's body block.
+// Resolve fields by name. A shorthand field such as `b: i32` means
+// `.b = b: i32`. A trailing `_` discards unmentioned fields.
+//
+// Visit fields in pattern order even if the scrutinee's fields have
+// a different order. Each binding initializes when its field is
+// reached. A failed comparison skips the remaining fields and
+// destroys the bindings already initialized.
 
 // --- literal_scrutinee.carbon
 library "[[@TEST_NAME]]";
@@ -368,25 +368,19 @@ fn F(x: i32) -> i32 {
 // --- fail_todo_nested_non_struct.carbon
 library "[[@TEST_NAME]]";
 
-// A nested struct pattern against a non-struct element hits the same gate
-// from inside the engine's walk. The all-binding subtree is pruned by the
-// TEST pass (irrefutable), so the BIND pass emits the gate's diagnostic at
-// the offending subpattern.
+// The first tuple element is an integer. Check the nested struct
+// pattern against that element even though the pattern only binds
+// a name. Its field cannot be extracted, so the compiler should
+// diagnose the shape mismatch before it tests the second element.
 fn F(p: (i32, i32)) -> i32 {
   match (p) {
-    // CHECK:STDERR:        ╭─┤ fail_todo_nested_non_struct.carbon:[[@LINE+15]]:11
+    // CHECK:STDERR:        ╭─┤ fail_todo_nested_non_struct.carbon:[[@LINE+9]]:11
     // CHECK:STDERR: ->     │     case ({x: i32}, 1) => { return 1; }
     // CHECK:STDERR:        ·           ━━━━┳━━━
     // CHECK:STDERR:        · ┏━━━━━━━━━━━━━┛
     // CHECK:STDERR:        · ┃ error: semantics TODO:
     // CHECK:STDERR:        · ┃        `match `case` pattern other than an integer literal, or a case guard`
     // CHECK:STDERR:        · ┃        [SemanticsTodo]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
-    // CHECK:STDERR:        ╭─┤ fail_todo_nested_non_struct.carbon:[[@LINE+6]]:12
-    // CHECK:STDERR: ->     │     case ({x: i32}, 1) => { return 1; }
-    // CHECK:STDERR:        ·            ━━━┳━━
-    // CHECK:STDERR:        ·               ┗━━┫ warning: binding `x` unused [UnusedBinding]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case ({x: i32}, 1) => { return 1; }
@@ -458,25 +452,19 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // --- fail_todo_nested_var_struct.carbon
 library "[[@TEST_NAME]]";
 
-// A NESTED irrefutable `var`-wrapping-struct element: the TEST pass prunes
-// the whole element as irrefutable before any `VarPattern` pre-work runs,
-// so only the match-bind `var` entry's gate (W-077 §1.5) stands between
-// this arm and the wrong subset-typed storage conversion.
+// Reject a nested `var` wrapping a struct pattern. The pattern's
+// type omits the fields discarded by `_`. Trying to initialize the
+// binding's storage by converting the full scrutinee to that subset
+// would give a misleading unexpected-field diagnostic.
 fn F(p: ({.a: i32, .b: i32}, i32)) -> i32 {
   match (p) {
-    // CHECK:STDERR:        ╭─┤ fail_todo_nested_var_struct.carbon:[[@LINE+15]]:11
+    // CHECK:STDERR:        ╭─┤ fail_todo_nested_var_struct.carbon:[[@LINE+9]]:11
     // CHECK:STDERR: ->     │     case (var {a: i32, _}, 1) => { return 1; }
     // CHECK:STDERR:        ·           ━━━━━━━┳━━━━━━━
     // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
     // CHECK:STDERR:        · ┃ error: semantics TODO:
     // CHECK:STDERR:        · ┃        `match `case` pattern other than an integer literal, or a case guard`
     // CHECK:STDERR:        · ┃        [SemanticsTodo]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
-    // CHECK:STDERR:        ╭─┤ fail_todo_nested_var_struct.carbon:[[@LINE+6]]:16
-    // CHECK:STDERR: ->     │     case (var {a: i32, _}, 1) => { return 1; }
-    // CHECK:STDERR:        ·                ━━━┳━━
-    // CHECK:STDERR:        ·                   ┗━━┫ warning: binding `a` unused [UnusedBinding]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     case (var {a: i32, _}, 1) => { return 1; }
@@ -641,7 +629,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.EqWith.impl.Equal.bound.60f: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.EqWith.impl.Equal [concrete]
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.EqWith.impl.Equal.bound.761: <bound method> = bound_method %int_2, %Core.IntLiteral.as.EqWith.impl.Equal [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%To) [symbolic]
@@ -699,28 +686,23 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:     %.loc6_25: %pattern_type.39a = struct_pattern (%expr_patt.loc6_16, %expr_patt.loc6_24), false [concrete = constants.%.93a]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc5_25.3: Core.IntLiteral = struct_access %.loc5_25.2, element0 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc5_25.4: Core.IntLiteral = struct_access %.loc5_25.2, element1 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %int_1.loc6_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc6_27.1: %.4c0 = impl_witness_access constants.%EqWith.impl_witness.f10, element0 [concrete = constants.%Core.IntLiteral.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc6_27.1: <bound method> = bound_method %int_1.loc6_16, %impl.elem0.loc6_27.1 [concrete = constants.%Core.IntLiteral.as.EqWith.impl.Equal.bound.60f]
 // CHECK:STDOUT:   %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.1: init bool = call %bound_method.loc6_27.1(%int_1.loc6_16, %.loc5_25.3) [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc6_27.1: bool = value_of_initializer %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.1 [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc6_27.2: bool = converted %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.1, %.loc6_27.1 [concrete = constants.%true]
+// CHECK:STDOUT:   if %.loc6_27.2 br !match.case.then.loc6_27.1 else br !match.case.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc6_27.1:
+// CHECK:STDOUT:   %.loc5_25.4: Core.IntLiteral = struct_access %.loc5_25.2, element1 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %int_2.loc6: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %impl.elem0.loc6_27.2: %.4c0 = impl_witness_access constants.%EqWith.impl_witness.f10, element0 [concrete = constants.%Core.IntLiteral.as.EqWith.impl.Equal]
 // CHECK:STDOUT:   %bound_method.loc6_27.2: <bound method> = bound_method %int_2.loc6, %impl.elem0.loc6_27.2 [concrete = constants.%Core.IntLiteral.as.EqWith.impl.Equal.bound.761]
 // CHECK:STDOUT:   %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.2: init bool = call %bound_method.loc6_27.2(%int_2.loc6, %.loc5_25.4) [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc6_27.3: bool = value_of_initializer %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.2 [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc6_27.4: bool = converted %Core.IntLiteral.as.EqWith.impl.Equal.call.loc6_27.2, %.loc6_27.3 [concrete = constants.%true]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc6_27.2 br !match.case.then.loc6_27.1 else br !match.<unexpected BranchWithArg>(%false)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc6_27.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc6_27.4)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc6_27.5: bool = block_arg !match.<unexpected BranchWithArg> [concrete = constants.%true]
-// CHECK:STDOUT:   if %.loc6_27.5 br !match.case.then.loc6_27.2 else br !match.case.else
+// CHECK:STDOUT:   if %.loc6_27.4 br !match.case.then.loc6_27.2 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc6_27.2:
 // CHECK:STDOUT:   %int_1.loc6_39: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -809,7 +791,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.121: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.c5f: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.98b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
@@ -859,7 +840,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:     %.loc10_25: %pattern_type.50c = struct_pattern (%expr_patt.loc10_16, %expr_patt.loc10_24), false [concrete = constants.%.2bc]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc9_10.1: %i32 = struct_access %p.ref, element1
-// CHECK:STDOUT:   %.loc9_10.2: %i32 = struct_access %p.ref, element0
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc10_27.1: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc10_27.1: <bound method> = bound_method %int_2, %impl.elem0.loc10_27.1 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.a8e650.1]
@@ -880,6 +860,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc10_27.1: init bool = call %bound_method.loc10_27.3(%.loc10_16.2, %.loc9_10.1)
 // CHECK:STDOUT:   %.loc10_27.2: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc10_27.1
 // CHECK:STDOUT:   %.loc10_27.3: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc10_27.1, %.loc10_27.2
+// CHECK:STDOUT:   if %.loc10_27.3 br !match.case.then.loc10_27.1 else br !match.case.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc10_27.1:
+// CHECK:STDOUT:   %.loc9_10.2: %i32 = struct_access %p.ref, element0
 // CHECK:STDOUT:   %int_1.loc10_24: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc10_27.2: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc10_27.4: <bound method> = bound_method %int_1.loc10_24, %impl.elem0.loc10_27.2 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.bb735d.1]
@@ -900,15 +884,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc10_27.2: init bool = call %bound_method.loc10_27.6(%.loc10_24.2, %.loc9_10.2)
 // CHECK:STDOUT:   %.loc10_27.5: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc10_27.2
 // CHECK:STDOUT:   %.loc10_27.6: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc10_27.2, %.loc10_27.5
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc10_27.3 br !match.case.then.loc10_27.1 else br !match.<unexpected BranchWithArg>(%false)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc10_27.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc10_27.6)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc10_27.7: bool = block_arg !match.<unexpected BranchWithArg>
-// CHECK:STDOUT:   if %.loc10_27.7 br !match.case.then.loc10_27.2 else br !match.case.else
+// CHECK:STDOUT:   if %.loc10_27.6 br !match.case.then.loc10_27.2 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc10_27.2:
 // CHECK:STDOUT:   %int_1.loc10_39: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -1261,7 +1237,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.7df: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
 // CHECK:STDOUT:   %int_0.5c6: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.c5f: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.98b: <bound method> = bound_method %int_0.5c6, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
@@ -1311,7 +1286,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:     %.loc8_28: %pattern_type.39a = struct_pattern (%expr_patt.loc8_16, %expr_patt.loc8_24), true [concrete = constants.%.68d]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc7_10.1: %i32 = struct_access %p.ref, element0
-// CHECK:STDOUT:   %.loc7_10.2: %i32 = struct_access %p.ref, element1
 // CHECK:STDOUT:   %int_1.loc8_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc8_30.1: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc8_30.1: <bound method> = bound_method %int_1.loc8_16, %impl.elem0.loc8_30.1 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.bb735d.1]
@@ -1332,6 +1306,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc8_30.1: init bool = call %bound_method.loc8_30.3(%.loc8_16.2, %.loc7_10.1)
 // CHECK:STDOUT:   %.loc8_30.2: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc8_30.1
 // CHECK:STDOUT:   %.loc8_30.3: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc8_30.1, %.loc8_30.2
+// CHECK:STDOUT:   if %.loc8_30.3 br !match.case.then.loc8_30.1 else br !match.case.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !match.case.then.loc8_30.1:
+// CHECK:STDOUT:   %.loc7_10.2: %i32 = struct_access %p.ref, element1
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc8_30.2: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
 // CHECK:STDOUT:   %bound_method.loc8_30.4: <bound method> = bound_method %int_2, %impl.elem0.loc8_30.2 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.bound.a8e650.1]
@@ -1352,15 +1330,7 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   %T.as_type.as.EqWith.impl.Equal.call.loc8_30.2: init bool = call %bound_method.loc8_30.6(%.loc8_24.2, %.loc7_10.2)
 // CHECK:STDOUT:   %.loc8_30.5: bool = value_of_initializer %T.as_type.as.EqWith.impl.Equal.call.loc8_30.2
 // CHECK:STDOUT:   %.loc8_30.6: bool = converted %T.as_type.as.EqWith.impl.Equal.call.loc8_30.2, %.loc8_30.5
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   if %.loc8_30.3 br !match.case.then.loc8_30.1 else br !match.<unexpected BranchWithArg>(%false)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.case.then.loc8_30.1:
-// CHECK:STDOUT:   br !match.<unexpected BranchWithArg>(%.loc8_30.6)
-// CHECK:STDOUT:
-// CHECK:STDOUT: !match.<unexpected BranchWithArg>:
-// CHECK:STDOUT:   %.loc8_30.7: bool = block_arg !match.<unexpected BranchWithArg>
-// CHECK:STDOUT:   if %.loc8_30.7 br !match.case.then.loc8_30.2 else br !match.case.else
+// CHECK:STDOUT:   if %.loc8_30.6 br !match.case.then.loc8_30.2 else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then.loc8_30.2:
 // CHECK:STDOUT:   %int_1.loc8_42: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -1821,6 +1791,10 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc21_25: %pattern_type.28a = tuple_pattern (%.loc21_21, %expr_patt) [concrete = constants.%.1d3]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %tuple.elem0: %struct_type.x.y.d8c = tuple_access %p.ref, element0
+// CHECK:STDOUT:   %.loc20: %i32 = struct_access %tuple.elem0, element0
+// CHECK:STDOUT:   %i32.loc21: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %x: %i32 = wrapper_binding x, %.loc20
 // CHECK:STDOUT:   %tuple.elem1: %i32 = tuple_access %p.ref, element1
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
 // CHECK:STDOUT:   %impl.elem0.loc21_27: %.2bd = impl_witness_access constants.%EqWith.impl_witness.f0b, element0 [concrete = constants.%T.as_type.as.EqWith.impl.Equal.3e1d9b.2]
@@ -1845,10 +1819,6 @@ fn F(p: {.a: i32, .b: i32}) -> i32 {
 // CHECK:STDOUT:   if %.loc21_27.3 br !match.case.then else br !match.case.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !match.case.then:
-// CHECK:STDOUT:   %tuple.elem0: %struct_type.x.y.d8c = tuple_access %p.ref, element0
-// CHECK:STDOUT:   %.loc20: %i32 = struct_access %tuple.elem0, element0
-// CHECK:STDOUT:   %i32.loc21: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %x: %i32 = wrapper_binding x, %.loc20
 // CHECK:STDOUT:   %x.ref: %i32 = name_ref x, %x
 // CHECK:STDOUT:   %impl.elem0.loc21_39: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:   %bound_method.loc21_39.1: <bound method> = bound_method %x.ref, %impl.elem0.loc21_39

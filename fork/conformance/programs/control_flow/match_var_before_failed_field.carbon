@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: OUTPUT-MISMATCH a later field mismatch skips the earlier var binding's copy and destruction
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

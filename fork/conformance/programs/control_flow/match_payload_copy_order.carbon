@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: OUTPUT-MISMATCH a successful arm copies the first field after testing the second
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   11

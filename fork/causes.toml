@@ -195,14 +195,15 @@ programs = [
 ]
 
 [match-binding-order]
-what = "A match arm tests later subpatterns before making earlier bindings"
-where = "check/pattern_match.cpp MatchCasePatternMatch; check/handle_match.cpp"
+what = "Pattern matching postpones bindings until all tests pass and evaluates later expressions after a mismatch"
+where = "check/pattern_match.cpp MatchContext::MatchCase, check/refutable_binding.cpp EmitRefutableBindingTest"
 needs = []
 programs = [
     "control_flow/match_failed_payload_copy.carbon",
     "control_flow/match_payload_copy_order.carbon",
     "control_flow/match_var_before_failed_element.carbon",
     "control_flow/match_var_before_failed_field.carbon",
+    "error_handling/pattern_stops_at_mismatch.carbon",
 ]
 
 [pattern-import]

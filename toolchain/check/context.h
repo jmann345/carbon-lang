@@ -334,12 +334,15 @@ class Context {
     // The refutable-binding driver's contract between its test pass and its
     // bind pass (refutable_binding.h): the arm's condition and the
     // classification of the checked pattern root. `match` reads the flags
-    // for its usefulness and coverage recording; a `let`-`else` parks one
-    // here (`let_else_test`) between its `else` and its close node.
+    // for its usefulness and coverage recording.
     struct RefutableBindingTest {
       // The arm's bool condition (`ErrorInst` for an errored pattern). The
       // bind lanes gate on `cond_id != SemIR::ErrorInst::InstId`.
       SemIR::InstId cond_id;
+      // All tests of a refutable product share one failure target. User
+      // code on the failure path can invalidate a match's coverage proof.
+      SemIR::InstBlockId failure_id = SemIR::InstBlockId::None;
+      bool failure_may_run_code = false;
       // The classification, exactly the flags the `match` case arm computes.
       // `match` feeds `is_binding_arm`, `is_irrefutable_var_arm`,
       // `is_irrefutable_tuple_arm` and `is_irrefutable_struct_arm` into
@@ -431,11 +434,6 @@ class Context {
     // A root alternative pattern awaiting its scrutinee's type; see
     // `scrutinee_type_id`. Consumed by the test pass.
     std::optional<PendingAlternative> pending_alternative;
-    // The converted scrutinee and the test-pass result of a `let`-`else`,
-    // parked by `LetElse` for the bind pass at `LetElseDecl` (the else block
-    // is checked in between; the context stays pushed until then).
-    SemIR::InstId scrutinee_id = SemIR::InstId::None;
-    std::optional<RefutableBindingTest> let_else_test;
   };
   auto match_case_stack() -> llvm::SmallVector<MatchCaseContext>& {
     return match_case_stack_;
@@ -567,8 +565,9 @@ class Context {
     bool may_invalidate_coverage_erroneously = false;
     // A real path reaches the end of at least one arm.
     bool has_fallthrough_arm = false;
-    // Entry before binding the last case's pattern, if static coverage can
-    // justify entering it unconditionally.
+    // Entry before binding the last case, if static coverage permits
+    // entering it unconditionally. Unreachable means its failure cannot
+    // rejoin the body because a prefix has already been unwound.
     SemIR::InstBlockId last_case_body_id = SemIR::InstBlockId::None;
     // Whether the last case's pattern is irrefutable, so that its test can't
     // fail and its bindings read whatever the scrutinee holds.

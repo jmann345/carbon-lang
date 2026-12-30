@@ -187,7 +187,9 @@ class MissingCppTypeFinder {
 
   // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
-    VisitType(impl_->self_id);
+    if (IsNeededForOperands()) {
+      return true;
+    }
     // `Op` has the result type, which is an associated constant of the impl.
     // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
@@ -200,6 +202,13 @@ class MissingCppTypeFinder {
         }
       }
     }
+    return IsMissing();
+  }
+
+  // Returns whether the import of the types of the operands needs one.
+  auto IsNeededForOperands() -> bool {
+    // This also visits the arguments of the interface.
+    VisitType(impl_->self_id);
     return IsMissing();
   }
 

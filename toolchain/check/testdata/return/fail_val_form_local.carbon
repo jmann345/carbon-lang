@@ -65,27 +65,58 @@ fn F() -> val C {
   return MakeD().c;
 }
 
-// --- todo_fail_let_alias.carbon
+// --- fail_let_alias.carbon
 library "[[@TEST_NAME]]";
 
 class C { var a: i32; }
 
-// TODO: Reject this. The value binding `v` refers to the local `c`.
+// The value binding `v` refers to the local `c`.
 fn F() -> val C {
   var c: C = {.a = 1};
   let v: C = c;
+  // CHECK:STDERR:        ╭─┤ fail_let_alias.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return v;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return v;
 }
 
-// --- todo_fail_if_local.carbon
+// --- fail_if_local.carbon
 library "[[@TEST_NAME]]";
 
 class C { var a: i32; }
 
-// TODO: Reject this. Both arms refer to the local `c`.
-fn F(b: bool) -> val C {
+// An arm refers to the local `c`.
+fn F(b: bool, d: C) -> val C {
   var c: C = {.a = 1};
-  return if b then c else c;
+  // CHECK:STDERR:        ╭─┤ fail_if_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return if b then d else c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return if b then d else c;
+}
+
+// A `let` binding of a temporary, and nested `if` expressions.
+fn MakeC() -> C { return {.a = 2}; }
+fn G(b: bool, e: bool, d: C) -> val C {
+  let t: C = MakeC();
+  // CHECK:STDERR:        ╭─┤ fail_if_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return if b then d else if e then d else t;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return if b then d else if e then d else t;
 }
 
 // --- todo_fail_symbolic_type.carbon
@@ -112,6 +143,8 @@ fn Global() -> val C { return g; }
 fn Deref(p: C*) -> val C { return *p; }
 fn Param(c: C) -> val C { return c; }
 fn RefParam(ref d: D) -> val C { return d.c; }
+fn LetOfParam(c: C) -> val C { let v: C = c; return v; }
+fn IfOfParams(b: bool, c: C, d: C) -> val C { return if b then c else d; }
 
 // --- copied_value.carbon
 library "[[@TEST_NAME]]";

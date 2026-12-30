@@ -157,21 +157,60 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   }
 }
 
-// Diagnoses a `-> val` return of a type whose value representation is a
-// pointer, where the value is acquired directly from a local variable or a
-// temporary, so it would dangle once the function returns. Other shapes, such
-// as a `let` binding of such a value, aren't checked yet.
-static auto DiagnoseDanglingValueReturn(Context& context, SemIR::LocId loc_id,
-                                        SemIR::InstId value_id) -> bool {
-  auto acquire = context.insts().TryGetAs<SemIR::AcquireValue>(value_id);
-  if (!acquire) {
+// Returns whether the value `value_id` is acquired from a local variable or a
+// temporary: directly, through `let` bindings, or in an arm of an `if`
+// expression in the current function.
+static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id,
+                                  int depth = 0) -> bool {
+  // Bounds the walk through nested `if` expressions.
+  if (depth > 16) {
     return false;
   }
+  while (true) {
+    CARBON_KIND_SWITCH(context.insts().Get(value_id)) {
+      case CARBON_KIND(SemIR::NameRef name_ref): {
+        value_id = name_ref.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::WrapperBinding binding): {
+        value_id = binding.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::AcquireValue acquire): {
+        return IsLocalStorage(context, acquire.value_id);
+      }
+      case CARBON_KIND(SemIR::BlockArg block_arg): {
+        // Each arm branches to the result block with its value.
+        for (auto block_id : context.region_stack().PeekRegion()) {
+          auto block = context.inst_blocks().Get(block_id);
+          if (block.empty()) {
+            continue;
+          }
+          auto branch =
+              context.insts().TryGetAs<SemIR::BranchWithArg>(block.back());
+          if (branch && branch->target_id == block_arg.block_id &&
+              IsValueOfLocalStorage(context, branch->arg_id, depth + 1)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      default:
+        return false;
+    }
+  }
+}
+
+// Diagnoses a `-> val` return of a type whose value representation is a
+// pointer, where the value refers to a local variable or a temporary, so it
+// would dangle once the function returns.
+static auto DiagnoseDanglingValueReturn(Context& context, SemIR::LocId loc_id,
+                                        SemIR::InstId value_id) -> bool {
   auto type_id = context.insts().Get(value_id).type_id();
   if (context.types().GetConstantId(type_id).is_symbolic() ||
       SemIR::ValueRepr::ForType(context.sem_ir(), type_id).kind !=
           SemIR::ValueRepr::Pointer ||
-      !IsLocalStorage(context, acquire->value_id)) {
+      !IsValueOfLocalStorage(context, value_id)) {
     return false;
   }
   CARBON_DIAGNOSTIC(ReturnValueOfLocal, Error,

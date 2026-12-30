@@ -306,7 +306,7 @@ programs = [
 
 [names-across-files]
 what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
-where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl)"
+where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl); sem_ir/mangler.cpp MangleImpl"
 needs = []
 programs = [
     "code_org/impl_arg_default_function_type/main.carbon",
@@ -314,6 +314,7 @@ programs = [
     "generics/impl_for_class_with_constraint_across_libraries/main.carbon",
     "generics/impl_for_facet_of_library/main.carbon",
     "interop/cpp_private_variable_two_libraries/main.carbon",
+    "stdlib/optional_imported_nested_alias/main.carbon",
 ]
 
 [cpp-classes-without-linkage]

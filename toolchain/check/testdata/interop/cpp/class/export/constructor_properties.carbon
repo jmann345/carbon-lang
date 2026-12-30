@@ -88,9 +88,17 @@ class GenericParam {
   fn GenericParam[T: type](unused a: T) -> Self { return {.a = 1}; }
 }
 
-class Deduced(T: Core.Copy) {
-  var a: T;
-  fn Deduced(a: T) -> auto { return {.a = a} as Self; }
+class Deduced {
+  var a: i32;
+  fn Deduced(a: i32) -> auto { return {.a = a} as Self; }
+}
+class SameArguments(T: type, U: type) {
+  var a: i32;
+  fn SameArguments() -> package.SameArguments(T, T) { return {.a = 1}; }
+}
+class OneArgument(T: type) {
+  var a: i32;
+  fn OneArgument() -> package.OneArgument(i32) { return {.a = 1}; }
 }
 
 // These are no constructors.
@@ -119,6 +127,16 @@ class AliasOfOverloads {
   overload fn Make(unused a: bool) -> Self { return {.a = 1}; }
   alias AliasOfOverloads = Make;
 }
+class AliasOfType {
+  var a: i32;
+  alias AliasOfType = i32;
+}
+// The result can only be deduced with a complete class, so C++ doesn't know this
+// constructor before it looks for one.
+class DeducedInGeneric(T: Core.Copy) {
+  var a: T;
+  fn DeducedInGeneric(a: T) -> auto { return {.a = a} as Self; }
+}
 class Method {
   var a: i32;
   fn Method(self) -> Self { return {.a = self.a}; }
@@ -134,23 +152,32 @@ static_assert(!__is_aggregate(Carbon::Generic<int>));
 static_assert(!__is_aggregate(Carbon::Private));
 static_assert(!__is_aggregate(Carbon::TupleParam));
 static_assert(!__is_aggregate(Carbon::GenericParam));
-static_assert(!__is_aggregate(Carbon::Deduced<int>));
+static_assert(!__is_aggregate(Carbon::Deduced));
+static_assert(!__is_aggregate(Carbon::SameArguments<int, int>));
+static_assert(__is_aggregate(Carbon::SameArguments<int, bool>));
+static_assert(!__is_aggregate(Carbon::OneArgument<int>));
+static_assert(__is_aggregate(Carbon::OneArgument<bool>));
 static_assert(__is_aggregate(Carbon::DeducedOther<int>));
 static_assert(sizeof(Carbon::DeducedOther<int>) == 4);
 static_assert(__is_aggregate(Carbon::Reference));
 static_assert(__is_aggregate(Carbon::GenericReference));
 static_assert(__is_aggregate(Carbon::Alias));
 static_assert(__is_aggregate(Carbon::AliasOfOverloads));
+static_assert(__is_aggregate(Carbon::AliasOfType));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));
 void Use() {
-  Carbon::Deduced<int> deduced{1};
+  Carbon::Deduced deduced{1};
+  Carbon::DeducedInGeneric<int> deduced_in_generic(1);
+  Carbon::SameArguments<int, int> same;
+  Carbon::OneArgument<int> one;
   Carbon::GenericReference reference{1};
   Carbon::Alias alias{1};
   Carbon::Alias no_value;
   Carbon::Alias copy = alias;
   Carbon::AliasOfOverloads overloads{1};
   Carbon::AliasOfOverloads no_value_either;
+  Carbon::AliasOfType type;
 }
 ''';
 

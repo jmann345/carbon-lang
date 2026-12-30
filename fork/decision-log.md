@@ -1538,7 +1538,11 @@ literals.
     no value until the assignment.
 -   Exported constructors stay `explicit`, as upstream has them. So
     `return {1};` is an error for a function that returns a `Carbon::Pair`.
--   Limit: C++ still learns of a copy constructor only when it looks for a
-    constructor
-    (`interop/cpp_asks_before_carbon_copy_constructor.carbon`).
+-   Limits: C++ still learns of some constructors only when it looks for one,
+    and the class is an aggregate before that. This is so for a copy constructor
+    (`interop/cpp_asks_before_carbon_copy_constructor.carbon`), and for a
+    constructor with the result `auto`, if the class is generic
+    (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
+    uses the class before the function is defined
+    (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.

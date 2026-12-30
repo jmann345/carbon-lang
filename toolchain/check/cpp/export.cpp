@@ -36,6 +36,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
+#include "toolchain/check/subst.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -1383,21 +1384,6 @@ static auto MapToCppThunkParamType(Context& context, SemIR::TypeId type_id,
       context.ast_context().getConstType(cpp_type));
 }
 
-// Returns whether `function`, a member of the class `class_id` with the name of
-// that class, is a constructor for C++. `specific_id` is the specific of the
-// function, and `class_specific_id` that of the class.
-static auto IsCppConstructor(Context& context, SemIR::ClassId class_id,
-                             const SemIR::Function& function,
-                             SemIR::SpecificId specific_id,
-                             SemIR::SpecificId class_specific_id) -> bool {
-  // TODO figure out how to deal with explicit generic parameters.
-  return !function.self_param_id.has_value() &&
-         context.insts().TryGetAsIfValid<SemIR::InitForm>(
-             function.GetDeclaredReturnForm(context.sem_ir(), specific_id)) &&
-         function.GetDeclaredReturnType(context.sem_ir(), specific_id) ==
-             GetClassType(context, class_id, class_specific_id);
-}
-
 // Build FunctionInfo for an export of the given Carbon function. Exports the
 // name scope if necessary. Returns `nullopt` if an error was diagnosed.
 static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
@@ -1432,10 +1418,22 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       // TODO: some impl functions should also be exported as constructors
       // (e.g. `Core.Copy.Op`). Figure out how to avoid colliding with those
       // here.
-      if (!IsCppConstructor(context, class_decl->class_id, callee,
-                            callee_specific_id, scope_specific_id)) {
+      if (callee.self_param_id != SemIR::InstId::None) {
         return std::nullopt;
       }
+      if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
+              callee.GetDeclaredReturnForm(context.sem_ir(),
+                                           callee_specific_id))) {
+        return std::nullopt;
+      }
+      auto class_type_id =
+          GetClassType(context, class_decl->class_id, scope_specific_id);
+      auto return_type_id =
+          callee.GetDeclaredReturnType(context.sem_ir(), callee_specific_id);
+      if (class_type_id != return_type_id) {
+        return std::nullopt;
+      }
+      // TODO figure out how to deal with explicit generic parameters.
       export_as_constructor = true;
     }
   }
@@ -2724,6 +2722,53 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
 }
 
+// Returns whether `function`, a member of the class, returns a new object of
+// the class.
+//
+// This makes no specific of the function. Clang asks while the class is being
+// completed, so code that uses the class in C++ can't be checked yet, and C++
+// may never call the function.
+static auto ReturnsObjectOfClass(Context& context,
+                                 const SemIR::ClassType& class_type,
+                                 const SemIR::Function& function) -> bool {
+  // TODO: Find a deduced result when the function is defined after the class is
+  // completed, or when only the definition of its specific has the result.
+  if (function.has_pending_deduced_return_type() ||
+      (function.has_deduced_return_type() &&
+       class_type.specific_id.has_value())) {
+    return false;
+  }
+  if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
+          function.GetDeclaredReturnForm(context.sem_ir()))) {
+    return false;
+  }
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto type_id = function.GetDeclaredReturnType(context.sem_ir());
+  if (context.types().AreEqualAcrossDeclarations(type_id,
+                                                 class_info.self_type_id)) {
+    return true;
+  }
+  auto type_const_id = context.types().GetConstantId(type_id);
+  if (!class_type.specific_id.has_value() ||
+      context.constant_values().GetDependence(type_const_id) ==
+          SemIR::ConstantDependence::Template) {
+    return false;
+  }
+
+  // The type can still be the class for these arguments, such as `C(T, T)`.
+  llvm::SmallVector<Substitution> substitutions;
+  auto args_id = context.specifics().Get(class_type.specific_id).args_id;
+  for (auto [i, arg_id] : llvm::enumerate(context.inst_blocks().Get(args_id))) {
+    substitutions.push_back(
+        {.bind_id = SemIR::CompileTimeBindIndex(i),
+         .replacement_id = context.constant_values().Get(arg_id)});
+  }
+  return SubstConstant(context, SemIR::LocId(class_info.definition_id),
+                       type_const_id, substitutions) ==
+         context.types().GetConstantId(GetClassType(
+             context, class_type.class_id, class_type.specific_id));
+}
+
 // Returns whether the class has a function that is a constructor for C++, also
 // if C++ can't call it.
 static auto HasCppConstructor(Context& context,
@@ -2755,33 +2800,10 @@ static auto HasCppConstructor(Context& context,
   return llvm::any_of(function_ids, [&](SemIR::FunctionId function_id) {
     const auto& function = context.functions().Get(function_id);
     // The name can also be that of an alias.
-    if (function.parent_scope_id != scope_id ||
-        function.name_id != class_info.name_id ||
-        function.has_pending_deduced_return_type()) {
-      return false;
-    }
-    if (DoesFunctionRequireTemplate(context, function,
-                                    class_type.specific_id)) {
-      // C++ can't call it, and it has no specific for this class alone.
-      return !function.self_param_id.has_value() &&
-             context.insts().TryGetAsIfValid<SemIR::InitForm>(
-                 function.GetDeclaredReturnForm(context.sem_ir())) &&
-             context.types().AreEqualAcrossDeclarations(
-                 function.GetDeclaredReturnType(context.sem_ir()),
-                 class_info.self_type_id);
-    }
-    auto specific_id = SemIR::SpecificId::None;
-    if (function.generic_id.has_value()) {
-      SemIR::LocId loc_id(class_info.definition_id);
-      specific_id = CopySpecificToGeneric(
-          context, loc_id, class_type.specific_id, function.generic_id);
-      if (!ResolveReturnTypeInSpecific(context, loc_id, function,
-                                       specific_id)) {
-        return false;
-      }
-    }
-    return IsCppConstructor(context, class_type.class_id, function, specific_id,
-                            class_type.specific_id);
+    return function.parent_scope_id == scope_id &&
+           function.name_id == class_info.name_id &&
+           !function.self_param_id.has_value() &&
+           ReturnsObjectOfClass(context, class_type, function);
   });
 }
 

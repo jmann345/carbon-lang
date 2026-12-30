@@ -811,13 +811,12 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   auto mapped = MapInstIdToClangDeclOrType(result, decl_context,
                                            clang_decl->inst_id, identifier);
   if (decl_name.getNameKind() == clang::DeclarationName::CXXConstructorName) {
-    // An alias can have the name of the class, but its function isn't a
-    // constructor. In C++, that has a name of its own.
-    if (auto* decl = std::get_if<clang::NamedDecl*>(&mapped);
-        decl && *decl && (*decl)->getDeclName() != decl_name) {
-      *decl = nullptr;
-    } else if (auto* decls = std::get_if<NamedDeclList>(&mapped);
-               decls && decls->front()->getDeclName() != decl_name) {
+    // An alias can have the name of the class, but what it names isn't a
+    // constructor. In C++, that is a type, or has a name of its own.
+    auto* decl = std::get_if<clang::NamedDecl*>(&mapped);
+    auto* decls = std::get_if<NamedDeclList>(&mapped);
+    auto* first_decl = decl ? *decl : decls ? decls->front() : nullptr;
+    if (!first_decl || first_decl->getDeclName() != decl_name) {
       mapped = static_cast<clang::NamedDecl*>(nullptr);
     }
   }

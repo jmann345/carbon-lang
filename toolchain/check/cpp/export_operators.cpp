@@ -129,6 +129,14 @@ static auto TryGetCppImport(const SemIR::File& file, SemIR::InstId decl_id)
   return std::pair(cpp_file, cpp_decl_id);
 }
 
+static auto GetFunctionPointerType(const SemIR::File& file,
+                                   SemIR::ClangFunctionPointerTypeId type_id)
+    -> clang::QualType {
+  return clang::QualType(
+      file.clang_function_pointer_types().Get(type_id).clang_type,
+      /*Quals=*/0);
+}
+
 namespace {
 // Looks for a type that C++ declares in another file, and that this file's C++
 // code doesn't declare. Importing it from there is an error.
@@ -214,13 +222,18 @@ class MissingCppTypeFinder {
       return;
     }
     // What this doesn't look into, the import has to decide.
-    //
-    // TODO: Look for the types that a C++ function pointer type names.
     VisitNamesInTypeStructure(
         *file_, file_->constant_values().GetConstantInstId(type_inst_id),
-        impl_->interface, [&](const SemIR::EntityWithParamsBase* entity) {
+        impl_->interface,
+        [&](const SemIR::EntityWithParamsBase* entity,
+            SemIR::ClangFunctionPointerTypeId function_pointer_type_id) {
           if (entity) {
             VisitEntity(*entity);
+            return;
+          }
+          auto type = GetFunctionPointerType(*file_, function_pointer_type_id);
+          if (FindCorrespondingCppType(*context_, *file_, type).isNull()) {
+            missing_name_ = type.getAsString();
           }
         });
   }
@@ -269,7 +282,7 @@ struct ImplWithMissingType {
 // are found, so the result does not depend on which other impls happen to be
 // imported. Those in the class's own IR are imported here, so they are found
 // however the class reached this IR. Those of them with a type that this file's
-// C++ code doesn't declare go to `missing`. If this IR has one, it is in both.
+// C++ code doesn't declare go to `missing` instead.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
@@ -309,9 +322,21 @@ static auto FindClassImpls(
         !is_wanted(context.sem_ir(), impl)) {
       continue;
     }
-    auto impl_ir =
-        GetCanonicalImportIRInst(context, impl.latest_decl_id()).ir_id();
-    if (impl_ir != SemIR::ImportIRId::Local && impl_ir != class_ir) {
+    auto impl_decl = GetCanonicalImportIRInst(context, impl.latest_decl_id());
+    if (impl_decl.ir_id() != SemIR::ImportIRId::Local &&
+        impl_decl.ir_id() != class_ir) {
+      continue;
+    }
+    // Something else can have imported an impl with a missing type, such as
+    // Carbon code. C++ has the deleted operator for it all the same.
+    if (llvm::any_of(missing, [&](const ImplWithMissingType& item) {
+          return item.ir_id == impl_decl.ir_id() &&
+                 context.import_irs()
+                         .Get(item.ir_id)
+                         .sem_ir->impls()
+                         .Get(item.impl_id)
+                         .latest_decl_id() == impl_decl.inst_id();
+        })) {
       continue;
     }
     if (GetCanonicalFacet(context.sem_ir(),
@@ -480,7 +505,8 @@ static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
 // `nullopt` if one has no C++ type.
 //
 // TODO: Importing the type of an operand is an error if this is the missing
-// type. No object has it here, but a list in braces can.
+// type. No object has it here, but some operands can convert to it: a list in
+// braces, a class with a conversion function template, and a function template.
 static auto MapMissingOperandsToCpp(Context& context,
                                     const ImplWithMissingType& missing)
     -> std::optional<ExportedOperatorOperands> {

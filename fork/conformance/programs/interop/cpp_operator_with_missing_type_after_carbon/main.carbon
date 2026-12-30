@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — exporting Carbon operator overloads into C++
-// KNOWN-FAIL: COMPILE-FAIL the file imported the operator with the missing type for the Carbon code above the C++ code
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   20

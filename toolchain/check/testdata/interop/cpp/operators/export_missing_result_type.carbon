@@ -15,6 +15,8 @@
 
 struct Num { int n; };
 inline Num MakeNum() { return {1}; }
+using NumFn = int (*)(Num);
+typedef void (*NoReturnFn)() __attribute__((noreturn));
 
 // --- x.carbon
 library "[[@TEST_NAME]]";
@@ -33,6 +35,38 @@ impl X as Core.AddWith(bool) where .Result = Cpp.Num {
   fn Op(unused self, unused other: bool) -> Cpp.Num { return Cpp.MakeNum(); }
 }
 
+// --- function_pointers.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "num.h";
+
+class Y { var v: i32; }
+
+impl Y as Core.AddWith(Y) where .Result = i32 {
+  fn Op(unused self, unused other: Y) -> i32 { return 1; }
+}
+impl Y as Core.AddWith(i32) where .Result = Cpp.NumFn {
+  fn Op(self, other: i32) -> Cpp.NumFn;
+}
+impl Y as Core.AddWith(bool) where .Result = Cpp.NoReturnFn {
+  fn Op(self, other: bool) -> Cpp.NoReturnFn;
+}
+
+// --- without_the_function_pointers.carbon
+library "[[@TEST_NAME]]";
+
+import library "function_pointers";
+import Cpp;
+
+inline Cpp '''
+inline int F(const Carbon::Y& y) { return y + y; }
+
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(!CanAdd<Carbon::Y, int>);
+static_assert(!CanAdd<Carbon::Y, bool>);
+''';
+
 // --- without_the_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -47,6 +81,23 @@ template <class T, class U>
 concept CanAdd = requires(const T& t, const U& u) { t + u; };
 static_assert(CanAdd<Carbon::X, int>);
 // The operator for `bool` gives a `Num`. There is no conversion to `int`.
+static_assert(!CanAdd<Carbon::X, bool>);
+''';
+
+// --- without_the_type_after_carbon_use.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp;
+
+// This imports all operators of `X`, also the one with the missing type.
+fn InCarbon(x: X) -> i32 { return x + x; }
+
+inline Cpp '''
+inline int F(const Carbon::X& x) { return x + x + (x + 1); }
+
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
 static_assert(!CanAdd<Carbon::X, bool>);
 ''';
 

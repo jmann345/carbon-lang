@@ -558,7 +558,9 @@ deliberations are archived in git history at commit `cb7821735`.
     of the operator is an error
     (`interop/cpp_operator_with_missing_type_and_same_signature`). That is also
     so if C++ could call both, and would convert the operand for a third impl
-    (`interop/cpp_operator_with_missing_result_and_same_signature`). Both need
+    (`interop/cpp_operator_with_missing_result_and_same_signature`). In a
+    `requires` or a concept, the answer is false instead, with no message
+    (`interop/cpp_operator_with_missing_result_in_requires`). All of these need
     one C++ syntax tree, too. So does a result such as `Core.Optional(Cpp.Num)`,
     a generic class with a constraint. Its import is an error also in a file
     that declares `Num`

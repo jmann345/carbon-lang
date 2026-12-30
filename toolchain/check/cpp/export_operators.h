@@ -10,6 +10,7 @@
 
 #include "clang/Basic/OperatorKinds.h"
 #include "common/map.h"
+#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -19,6 +20,7 @@
 namespace clang {
 class CXXRecordDecl;
 class FunctionDecl;
+class FunctionTemplateDecl;
 class NamedDecl;
 }  // namespace clang
 
@@ -40,6 +42,11 @@ struct ExportedOperators {
   };
   llvm::SmallVector<Undefined> undefined;
 
+  // The operators that C++ can't call, and have a deleted function.
+  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
+      deleted_functions;
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+
   // What the last answer depends on, when C++ asked for an operator of a class.
   struct Answer {
     // How many impls the file knew.
@@ -57,10 +64,21 @@ struct ExportedOperators {
 // as C++ member operator methods on `record_decl`. Returns those of all `impl`s
 // that are complete by now, so this has to be asked again after others follow.
 // Returns `nullopt` if nothing can have changed since the last time.
+//
+// If C++ can't call an operator, but has the types of the operands, it gets a
+// deleted function that is only for operands of exactly these types. So it is
+// an error to use this operator, and C++ doesn't convert an operand for another
+// one.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
     -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
+
+// Returns the `impl` whose operator C++ can't call if `function_decl` is the
+// deleted function for it. Otherwise, or if it is null, returns `None`.
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId;
 
 // Defines the exported operators that are used by now, and returns whether
 // there are any. An operator that nothing uses stays undefined, so what its

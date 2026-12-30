@@ -370,11 +370,11 @@ some cases where this is done in C++ but would be done differently in Carbon:
 
 -   For implementation reuse without subtyping, Carbon code should use mixins or
     composition. Carbon won't support private inheritance.
--   Upstream allows data members of size zero. In this fork an ordinary
-    field of an [empty Carbon class](#empty-carbon-classes) takes space.
-    On Linux x86-64, such a field followed by an `i32` takes 8 bytes.
-    Using the empty class as a base instead can keep the size at 4 with
-    the [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo).
+-   Upstream allows data members of size zero. In this fork an ordinary field of
+    an [empty Carbon class](#empty-carbon-classes) takes space. On Linux x86-64,
+    such a field followed by an `i32` takes 8 bytes. Using the empty class as a
+    base instead can keep the size at 4 with the
+    [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo).
 -   For cases where the derived type does not add any data members, in Carbon
     you can potentially use adapter types instead of inheritance.
 

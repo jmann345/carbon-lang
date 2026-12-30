@@ -63,16 +63,16 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN9ConstexprD2Ev = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Trivial.val.loc16_3 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Nontrivial.val.loc17_3.1 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Constexpr.val.loc18_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Trivial.val.loc16_3 = internal constant [1 x i8] zeroinitializer
+// CHECK:STDOUT: @Nontrivial.val.loc17_3.1 = internal constant [1 x i8] zeroinitializer
+// CHECK:STDOUT: @Constexpr.val.loc18_3.1 = internal constant [1 x i8] zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CDestroy.Main() #0 !dbg !44 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var.loc16 = alloca {}, align 1, !dbg !45
-// CHECK:STDOUT:   %_.var.loc17 = alloca {}, align 1, !dbg !47
-// CHECK:STDOUT:   %_.var.loc18 = alloca {}, align 1, !dbg !49
+// CHECK:STDOUT:   %_.var.loc16 = alloca [1 x i8], align 1, !dbg !45
+// CHECK:STDOUT:   %_.var.loc17 = alloca [1 x i8], align 1, !dbg !47
+// CHECK:STDOUT:   %_.var.loc18 = alloca [1 x i8], align 1, !dbg !49
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !45
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.loc16, ptr align 1 @Trivial.val.loc16_3, i64 0, i1 false), !dbg !45
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc17), !dbg !47
@@ -104,7 +104,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: declare void @_ZN10NontrivialD1Ev(ptr noundef nonnull align 1 dereferenceable(1)) unnamed_addr #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !57 {
+// CHECK:STDOUT: define void @"_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main"(ptr sret([1 x i8]) %return) #0 !dbg !57 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN7TrivialC1Ev.carbon_thunk.(ptr %return), !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !61
@@ -120,7 +120,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !62 {
+// CHECK:STDOUT: define void @"_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main"(ptr sret([1 x i8]) %return) #0 !dbg !62 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN10NontrivialC1Ev.carbon_thunk.(ptr %return), !dbg !65
 // CHECK:STDOUT:   ret void, !dbg !66
@@ -136,7 +136,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main"(ptr sret({}) %return) #0 !dbg !67 {
+// CHECK:STDOUT: define void @"_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main"(ptr sret([1 x i8]) %return) #0 !dbg !67 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN9ConstexprC1Ev.carbon_thunk.(ptr %return), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !71
@@ -181,7 +181,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CDestroyIndirectly.Main.2ac5c8b495cd5a18() #0 !dbg !91 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !92
+// CHECK:STDOUT:   %a.var = alloca [1 x i8], align 1, !dbg !92
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !92
 // CHECK:STDOUT:   call void @"_CMake.Trivial.95dd88d66a63f61c.Cpp:Make.Main"(ptr %a.var), !dbg !93
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.0322cfefd354b42a(ptr %a.var), !dbg !92
@@ -191,7 +191,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CDestroyIndirectly.Main.0fc07e47aa023a1c() #0 !dbg !96 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !97
+// CHECK:STDOUT:   %a.var = alloca [1 x i8], align 1, !dbg !97
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !97
 // CHECK:STDOUT:   call void @"_CMake.Nontrivial.adce4e23a794fbd4.Cpp:Make.Main"(ptr %a.var), !dbg !98
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.93058031da184f4c(ptr %a.var), !dbg !97
@@ -201,7 +201,7 @@ fn DestroyAIndirectly() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CDestroyIndirectly.Main.a2de86d7c97a0d09() #0 !dbg !101 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !102
+// CHECK:STDOUT:   %a.var = alloca [1 x i8], align 1, !dbg !102
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !102
 // CHECK:STDOUT:   call void @"_CMake.Constexpr.9d0f475cf5b0efc5.Cpp:Make.Main"(ptr %a.var), !dbg !103
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.80c69cbf747e3df9(ptr %a.var), !dbg !102

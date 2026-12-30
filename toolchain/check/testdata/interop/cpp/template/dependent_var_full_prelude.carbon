@@ -152,8 +152,10 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %pattern_type.981: type = pattern_type %S [concrete]
 // CHECK:STDOUT:   %return.param_patt.c2b: %pattern_type.981 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.36a: %pattern_type.981 = return_slot_pattern %return.param_patt.c2b, %S [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.26519c.1: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.1: <witness> = complete_type_witness %.26519c.1 [concrete]
+// CHECK:STDOUT:   %.26519c.2: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.2: <witness> = complete_type_witness %.26519c.2 [concrete]
 // CHECK:STDOUT:   %pattern_type.fa7: type = pattern_type %X [concrete]
 // CHECK:STDOUT:   %x.param_patt.468: %pattern_type.fa7 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.af8: %pattern_type.fa7 = wrapper_binding_pattern x, %x.param_patt.468 [concrete]
@@ -437,14 +439,14 @@ fn G() -> Cpp.S(Cpp.X) {
 // CHECK:STDOUT:   %return.patt.loc9_28.2 => constants.%return.patt.36a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc9_23 => constants.%complete_type
-// CHECK:STDOUT:   %require_complete.loc9_28 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc9_23 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc9_28 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %.loc10_17.6 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc10_17.7 => type
 // CHECK:STDOUT:   %.loc10_17.8 => constants.%S
 // CHECK:STDOUT:   %.loc10_17.9 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc10_17.10 => constants.%S
-// CHECK:STDOUT:   %require_complete.loc10 => constants.%complete_type
+// CHECK:STDOUT:   %require_complete.loc10 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %pattern_type.loc10 => constants.%pattern_type.981
 // CHECK:STDOUT:   %v.patt.loc10_8.2 => constants.%v.patt.5fa
 // CHECK:STDOUT:   %v.var_patt.loc10_3.2 => constants.%v.var_patt.e69

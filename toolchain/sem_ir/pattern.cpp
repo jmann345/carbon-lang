@@ -71,6 +71,11 @@ auto GetFirstBindingNameFromPatternId(const File& sem_ir, InstId pattern_id)
       continue;
     }
 
+    if (auto default_patt = inst.TryAs<DefaultValuePattern>()) {
+      work_list.push_back(default_patt->subpattern_id);
+      continue;
+    }
+
     if (auto ref_pattern = inst.TryAs<RefParamPattern>()) {
       // TODO: This introduces a name, but we don't model it as a binding.
       return EntityNameId::None;

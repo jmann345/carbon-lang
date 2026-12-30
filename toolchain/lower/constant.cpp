@@ -251,9 +251,16 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::FacetValue /*inst*/)
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::StructValue inst)
     -> llvm::Constant* {
+  auto* llvm_type = context.GetType(inst.type_id);
+  if (auto* bytes = dyn_cast<llvm::ArrayType>(llvm_type)) {
+    // An empty C++ aggregate has no fields to initialize but occupies its
+    // full native size. A designated union member never folds here.
+    CARBON_CHECK(bytes->getElementType()->isIntegerTy(8) &&
+                 context.sem_ir().inst_blocks().Get(inst.elements_id).empty());
+    return llvm::Constant::getNullValue(bytes);
+  }
   return EmitAggregateConstant<llvm::ConstantStruct>(
-      context, inst.elements_id,
-      cast<llvm::StructType>(context.GetType(inst.type_id)));
+      context, inst.elements_id, cast<llvm::StructType>(llvm_type));
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::TupleValue inst)

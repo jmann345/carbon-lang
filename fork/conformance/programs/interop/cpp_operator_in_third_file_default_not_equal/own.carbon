@@ -9,6 +9,10 @@ import Cpp;
 
 class Own { var n: i32; }
 
+// C++ has the operator without `const`.
+impl X as Core.EqWith(const Own) {
+  fn Equal(unused self, unused other: const Own) -> bool { return true; }
+}
 impl X as Core.EqWith(Own) {
   fn Equal(self, other: Own) -> bool { return self.v == other.n; }
 }

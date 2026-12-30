@@ -1120,6 +1120,17 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   auto is_exported = [&](const Candidate* candidate) {
     return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
   };
+  auto export_template = [&](const Candidate& candidate,
+                             clang::CXXMethodDecl* callee) {
+    if (candidate.op) {
+      ExportOperatorTemplate(context, candidate.impl_id, op_kind, callee);
+    } else {
+      ExportOperatorTemplate(
+          context, GetMissingImplLocation(context, *candidate.missing),
+          candidate.type_ids, op_kind, callee,
+          GetDeletedMessage(*candidate.missing));
+    }
+  };
   for (const auto& candidate : candidates) {
     llvm::SmallVector<const Candidate*> same;
     for (const auto& other : candidates) {
@@ -1129,33 +1140,24 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       }
     }
     const auto* chosen = ChooseOperator(same, is_exported);
-    if (!chosen ||
-        (candidate.is_exact && (candidate.missing || chosen != &candidate))) {
-      // C++ can't call this, or can't tell which of these Carbon would call. A
-      // function that is not a member has to know the types of each impl.
-      if (candidate.op) {
-        ExportOperatorTemplate(context, candidate.impl_id, op_kind);
-      } else {
-        ExportOperatorTemplate(
-            context, GetMissingImplLocation(context, *candidate.missing),
-            candidate.type_ids, op_kind, /*callee=*/nullptr,
-            GetDeletedMessage(*candidate.missing));
-      }
+    if (!chosen || (candidate.is_exact && chosen->missing)) {
+      // C++ can't call these, or can't tell which of them Carbon would call.
+      export_template(candidate, /*callee=*/nullptr);
       continue;
     }
     if (chosen != &candidate) {
       continue;
     }
-    if (auto* function_decl =
-            GetOrExportOperator(context, candidate, record_decl, op_kind,
-                                llvm::any_of(same, is_exported))) {
-      if (candidate.is_exact) {
-        // Only the template can call this.
-        ExportOperatorTemplate(context, candidate.impl_id, op_kind,
-                               cast<clang::CXXMethodDecl>(function_decl));
-      } else {
-        exported.push_back(function_decl);
+    auto* function_decl =
+        GetOrExportOperator(context, candidate, record_decl, op_kind,
+                            llvm::any_of(same, is_exported));
+    if (function_decl && candidate.is_exact) {
+      // Only the template can call this. It has to know the types of each impl.
+      for (const auto* other : same) {
+        export_template(*other, cast<clang::CXXMethodDecl>(function_decl));
       }
+    } else if (function_decl) {
+      exported.push_back(function_decl);
     }
   }
   state.answers.Update(

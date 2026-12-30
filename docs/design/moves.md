@@ -23,7 +23,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The proposed constraint `Core.Movable` is not available yet.
+part of it. The constraint `Core.Movable` is available. No assignment needs it
+yet, and it only accepts a type whose bytes move its value.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).

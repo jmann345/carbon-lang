@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Expressions: Function calls
+// CONFORMANCE-BULLET: Error handling: dedicated control flow constructs
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   22

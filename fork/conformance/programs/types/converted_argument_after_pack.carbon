@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Expressions: Function calls
+// CONFORMANCE-BULLET: Type system: User-defined types (classes)
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

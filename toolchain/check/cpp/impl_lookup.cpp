@@ -939,8 +939,9 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
       // for a C++ enum.
       return SemIR::InstId::None;
 
+    case SemIR::CoreInterface::CompleteMovableImpl:
     case SemIR::CoreInterface::MovableImpl:
-      // LookupMovableWitness asks Clang about a C++ class wherever it occurs in
+      // The custom witnesses ask Clang about a C++ class wherever it occurs in
       // a type.
       return SemIR::InstId::None;
 

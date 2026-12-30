@@ -2816,11 +2816,16 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %Holder.elem: type = unbound_element_type %Holder, %C [concrete]
 // CHECK:STDOUT:   %struct_type.c.9c9: type = struct_type {.c: %C} [concrete]
+// CHECK:STDOUT:   %pattern_type.1c9: type = pattern_type %struct_type.c.9c9 [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %tuple.type.d91: type = tuple_type (%C, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.c3e: type = pattern_type %tuple.type.d91 [concrete]
+// CHECK:STDOUT:   %pattern_type.4e9: type = pattern_type %Holder [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
+// CHECK:STDOUT:   %self.param_patt.3e4: %pattern_type.1c9 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt.a12: %pattern_type.1c9 = wrapper_binding_pattern self, %self.param_patt.3e4 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %C.C.type: type = fn_type @C.C [concrete]
 // CHECK:STDOUT:   %C.C: %C.C.type = struct_value () [concrete]
@@ -2835,8 +2840,16 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %Copy.facet.16c: %Copy.type = facet_value %C, (%custom_witness.2e0) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.93f: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.16c) [concrete]
 // CHECK:STDOUT:   %.4af: type = fn_type_with_self_type %Copy.WithSelf.Op.type.93f, %Copy.facet.16c [concrete]
+// CHECK:STDOUT:   %_.param_patt.8ec: %pattern_type.1c9 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %_.patt.729: %pattern_type.1c9 = wrapper_binding_pattern _, %_.param_patt.8ec [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.type.b773c4.1: type = fn_type @MovableImpl.WithSelf.MoveTo.loc20 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.76183c.1: %MovableImpl.WithSelf.MoveTo.type.b773c4.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.type.c61ae9.1: type = fn_type @MovableImpl.WithSelf.EndSource.loc20 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.b792c0.1: %MovableImpl.WithSelf.EndSource.type.c61ae9.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %tuple.type.f85: type = tuple_type (%C, Core.IntLiteral) [concrete]
+// CHECK:STDOUT:   %self.param_patt.6a5: %pattern_type.c3e = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt.a32: %pattern_type.c3e = wrapper_binding_pattern self, %self.param_patt.6a5 [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%To) [symbolic]
@@ -2851,6 +2864,20 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %_.param_patt.fd6: %pattern_type.c3e = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %_.patt.fde: %pattern_type.c3e = wrapper_binding_pattern _, %_.param_patt.fd6 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.type.b773c4.2: type = fn_type @MovableImpl.WithSelf.MoveTo.loc21 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.76183c.2: %MovableImpl.WithSelf.MoveTo.type.b773c4.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.type.c61ae9.2: type = fn_type @MovableImpl.WithSelf.EndSource.loc21 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.b792c0.2: %MovableImpl.WithSelf.EndSource.type.c61ae9.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %self.param_patt.f17: %pattern_type.4e9 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt.a38: %pattern_type.4e9 = wrapper_binding_pattern self, %self.param_patt.f17 [concrete]
+// CHECK:STDOUT:   %_.param_patt.324: %pattern_type.4e9 = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %_.patt.0fa: %pattern_type.4e9 = wrapper_binding_pattern _, %_.param_patt.324 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.type.b773c4.3: type = fn_type @MovableImpl.WithSelf.MoveTo.loc22 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.76183c.3: %MovableImpl.WithSelf.MoveTo.type.b773c4.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.type.c61ae9.3: type = fn_type @MovableImpl.WithSelf.EndSource.loc22 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.b792c0.3: %MovableImpl.WithSelf.EndSource.type.c61ae9.3 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2868,6 +2895,63 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5a), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generated {
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.decl.a20dae.1: %MovableImpl.WithSelf.MoveTo.type.b773c4.1 = fn_decl @MovableImpl.WithSelf.MoveTo.loc20 [concrete = constants.%MovableImpl.WithSelf.MoveTo.76183c.1] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.1c9 = ref_param_pattern [concrete = constants.%self.param_patt.3e4]
+// CHECK:STDOUT:     %self.patt: %pattern_type.1c9 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a12]
+// CHECK:STDOUT:     %_.param_patt: %pattern_type.1c9 = ref_param_pattern [concrete = constants.%_.param_patt.8ec]
+// CHECK:STDOUT:     %_.patt: %pattern_type.1c9 = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.729]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %struct_type.c.9c9 = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %struct_type.c.9c9 = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %_.param: ref %struct_type.c.9c9 = ref_param call_param1
+// CHECK:STDOUT:     %_: ref %struct_type.c.9c9 = wrapper_binding _, %_.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.decl.c1f404.1: %MovableImpl.WithSelf.EndSource.type.c61ae9.1 = fn_decl @MovableImpl.WithSelf.EndSource.loc20 [concrete = constants.%MovableImpl.WithSelf.EndSource.b792c0.1] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.1c9 = ref_param_pattern [concrete = constants.%self.param_patt.3e4]
+// CHECK:STDOUT:     %self.patt: %pattern_type.1c9 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a12]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %struct_type.c.9c9 = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %struct_type.c.9c9 = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.decl.a20dae.2: %MovableImpl.WithSelf.MoveTo.type.b773c4.2 = fn_decl @MovableImpl.WithSelf.MoveTo.loc21 [concrete = constants.%MovableImpl.WithSelf.MoveTo.76183c.2] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.c3e = ref_param_pattern [concrete = constants.%self.param_patt.6a5]
+// CHECK:STDOUT:     %self.patt: %pattern_type.c3e = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a32]
+// CHECK:STDOUT:     %_.param_patt: %pattern_type.c3e = ref_param_pattern [concrete = constants.%_.param_patt.fd6]
+// CHECK:STDOUT:     %_.patt: %pattern_type.c3e = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.fde]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %tuple.type.d91 = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %tuple.type.d91 = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %_.param: ref %tuple.type.d91 = ref_param call_param1
+// CHECK:STDOUT:     %_: ref %tuple.type.d91 = wrapper_binding _, %_.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.decl.c1f404.2: %MovableImpl.WithSelf.EndSource.type.c61ae9.2 = fn_decl @MovableImpl.WithSelf.EndSource.loc21 [concrete = constants.%MovableImpl.WithSelf.EndSource.b792c0.2] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.c3e = ref_param_pattern [concrete = constants.%self.param_patt.6a5]
+// CHECK:STDOUT:     %self.patt: %pattern_type.c3e = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a32]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %tuple.type.d91 = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %tuple.type.d91 = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.decl.a20dae.3: %MovableImpl.WithSelf.MoveTo.type.b773c4.3 = fn_decl @MovableImpl.WithSelf.MoveTo.loc22 [concrete = constants.%MovableImpl.WithSelf.MoveTo.76183c.3] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.4e9 = ref_param_pattern [concrete = constants.%self.param_patt.f17]
+// CHECK:STDOUT:     %self.patt: %pattern_type.4e9 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a38]
+// CHECK:STDOUT:     %_.param_patt: %pattern_type.4e9 = ref_param_pattern [concrete = constants.%_.param_patt.324]
+// CHECK:STDOUT:     %_.patt: %pattern_type.4e9 = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.0fa]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %Holder = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %Holder = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %_.param: ref %Holder = ref_param call_param1
+// CHECK:STDOUT:     %_: ref %Holder = wrapper_binding _, %_.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.decl.c1f404.3: %MovableImpl.WithSelf.EndSource.type.c61ae9.3 = fn_decl @MovableImpl.WithSelf.EndSource.loc22 [concrete = constants.%MovableImpl.WithSelf.EndSource.b792c0.3] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.4e9 = ref_param_pattern [concrete = constants.%self.param_patt.f17]
+// CHECK:STDOUT:     %self.patt: %pattern_type.4e9 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.a38]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %Holder = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %Holder = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%s.param: ref %struct_type.c.9c9, %t.param: ref %tuple.type.d91, %h.param: ref %Holder, %c.param: %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: ref %struct_type.c.9c9 = name_ref s, %s
@@ -2879,31 +2963,23 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc20_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc20: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
 // CHECK:STDOUT:   %.loc20_14.2: ref %C = splice_block %.loc20_14.4 {
-// CHECK:STDOUT:     %.loc20_5.10: ref %struct_type.c.9c9 = temporary_storage
-// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.10, element0
+// CHECK:STDOUT:     %.loc20_5.2: ref %struct_type.c.9c9 = temporary_storage
+// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.2, element0
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc20_13.2: ref %C = value_as_ref %c.ref.loc20
 // CHECK:STDOUT:   %addr.loc20_13.1: %ptr.0a2 = addr_of %.loc20_13.2
 // CHECK:STDOUT:   %.loc20_13.3: %ptr.0d3 = as_compatible %addr.loc20_13.1
 // CHECK:STDOUT:   %.loc20_13.4: %ptr.0d3 = converted %addr.loc20_13.1, %.loc20_13.3
 // CHECK:STDOUT:   %addr.loc20_13.2: %ptr.0a2 = addr_of %.loc20_14.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc20_13: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
-// CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20_13
-// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.10 = struct_init (%.loc20_13.5)
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc20: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
+// CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20
+// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.2 = struct_init (%.loc20_13.5)
 // CHECK:STDOUT:   %.loc20_5.1: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
-// CHECK:STDOUT:   assign %.loc20_5.10, %.loc20_5.1
-// CHECK:STDOUT:   %.loc20_5.2: ref %C = struct_access %s.ref, element0
-// CHECK:STDOUT:   %.loc20_5.3: ref %C = struct_access %.loc20_5.10, element0
-// CHECK:STDOUT:   %.loc20_5.4: ref %C = splice_block %.loc20_5.2 {}
-// CHECK:STDOUT:   %.loc20_5.5: %C = acquire_value %.loc20_5.3
-// CHECK:STDOUT:   %.loc20_5.6: ref %C = value_as_ref %.loc20_5.5
-// CHECK:STDOUT:   %addr.loc20_5.1: %ptr.0a2 = addr_of %.loc20_5.6
-// CHECK:STDOUT:   %.loc20_5.7: %ptr.0d3 = as_compatible %addr.loc20_5.1
-// CHECK:STDOUT:   %.loc20_5.8: %ptr.0d3 = converted %addr.loc20_5.1, %.loc20_5.7
-// CHECK:STDOUT:   %addr.loc20_5.2: %ptr.0a2 = addr_of %.loc20_5.4
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc20_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_5.8, %addr.loc20_5.2)
-// CHECK:STDOUT:   %.loc20_5.9: init %C to %.loc20_5.4 = mark_in_place_init %C__carbon_thunk.call.loc20_5
-// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.9
+// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.1
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.bound.loc20: <bound method> = bound_method %.loc20_5.2, generated.%MovableImpl.WithSelf.MoveTo.decl.a20dae.1
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.call.loc20: init %empty_tuple.type = call %MovableImpl.WithSelf.MoveTo.bound.loc20(%.loc20_5.2, %s.ref)
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.bound.loc20: <bound method> = bound_method %.loc20_5.2, generated.%MovableImpl.WithSelf.EndSource.decl.c1f404.1
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.call.loc20: init %empty_tuple.type = call %MovableImpl.WithSelf.EndSource.bound.loc20(%.loc20_5.2)
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -2912,79 +2988,57 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %bound_method.loc21_8: <bound method> = bound_method %c.ref.loc21, %impl.elem0.loc21_8
 // CHECK:STDOUT:   %.loc21_8.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc21: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0.loc21_12 {
-// CHECK:STDOUT:     %.loc21_5.9: ref %tuple.type.d91 = temporary_storage
-// CHECK:STDOUT:     %tuple.elem0.loc21_12: ref %C = tuple_access %.loc21_5.9, element0
+// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0 {
+// CHECK:STDOUT:     %.loc21_5.2: ref %tuple.type.d91 = temporary_storage
+// CHECK:STDOUT:     %tuple.elem0: ref %C = tuple_access %.loc21_5.2, element0
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21_8.2: ref %C = value_as_ref %c.ref.loc21
 // CHECK:STDOUT:   %addr.loc21_8.1: %ptr.0a2 = addr_of %.loc21_8.2
 // CHECK:STDOUT:   %.loc21_8.3: %ptr.0d3 = as_compatible %addr.loc21_8.1
 // CHECK:STDOUT:   %.loc21_8.4: %ptr.0d3 = converted %addr.loc21_8.1, %.loc21_8.3
 // CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %.loc21_12.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_8: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
-// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21_8
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc21: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
+// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21
 // CHECK:STDOUT:   %impl.elem0.loc21_12: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc21_12.1: <bound method> = bound_method %int_1, %impl.elem0.loc21_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc21_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc21_12.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc21_12.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc21_12.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %tuple.elem1.loc21_12: ref %i32 = tuple_access %.loc21_5.9, element1
-// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1.loc21_12 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.9 = tuple_init (%.loc21_8.5, %.loc21_12.4)
+// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc21_5.2, element1
+// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.2 = tuple_init (%.loc21_8.5, %.loc21_12.4)
 // CHECK:STDOUT:   %.loc21_5.1: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.5
-// CHECK:STDOUT:   assign %.loc21_5.9, %.loc21_5.1
-// CHECK:STDOUT:   %tuple.elem0.loc21_5.1: ref %C = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem0.loc21_5.2: ref %C = tuple_access %.loc21_5.9, element0
-// CHECK:STDOUT:   %.loc21_5.2: ref %C = splice_block %tuple.elem0.loc21_5.1 {}
-// CHECK:STDOUT:   %.loc21_5.3: %C = acquire_value %tuple.elem0.loc21_5.2
-// CHECK:STDOUT:   %.loc21_5.4: ref %C = value_as_ref %.loc21_5.3
-// CHECK:STDOUT:   %addr.loc21_5.1: %ptr.0a2 = addr_of %.loc21_5.4
-// CHECK:STDOUT:   %.loc21_5.5: %ptr.0d3 = as_compatible %addr.loc21_5.1
-// CHECK:STDOUT:   %.loc21_5.6: %ptr.0d3 = converted %addr.loc21_5.1, %.loc21_5.5
-// CHECK:STDOUT:   %addr.loc21_5.2: %ptr.0a2 = addr_of %.loc21_5.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_5.6, %addr.loc21_5.2)
-// CHECK:STDOUT:   %.loc21_5.7: init %C to %.loc21_5.2 = mark_in_place_init %C__carbon_thunk.call.loc21_5
-// CHECK:STDOUT:   assign %tuple.elem0.loc21_5.1, %.loc21_5.7
-// CHECK:STDOUT:   %tuple.elem1.loc21_5.1: ref %i32 = tuple_access %t.ref, element1
-// CHECK:STDOUT:   %tuple.elem1.loc21_5.2: ref %i32 = tuple_access %.loc21_5.9, element1
-// CHECK:STDOUT:   %.loc21_5.8: %i32 = acquire_value %tuple.elem1.loc21_5.2
-// CHECK:STDOUT:   assign %tuple.elem1.loc21_5.1, %.loc21_5.8
+// CHECK:STDOUT:   assign %.loc21_5.2, %.loc21_5.1
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.bound.loc21: <bound method> = bound_method %.loc21_5.2, generated.%MovableImpl.WithSelf.MoveTo.decl.a20dae.2
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.call.loc21: init %empty_tuple.type = call %MovableImpl.WithSelf.MoveTo.bound.loc21(%.loc21_5.2, %t.ref)
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.bound.loc21: <bound method> = bound_method %.loc21_5.2, generated.%MovableImpl.WithSelf.EndSource.decl.c1f404.2
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.call.loc21: init %empty_tuple.type = call %MovableImpl.WithSelf.EndSource.bound.loc21(%.loc21_5.2)
 // CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
-// CHECK:STDOUT:   %c.ref.loc22_13: %C = name_ref c, %c
-// CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22_13)
+// CHECK:STDOUT:   %c.ref.loc22: %C = name_ref c, %c
+// CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22)
 // CHECK:STDOUT:   %impl.elem0.loc22: %.4af = impl_witness_access constants.%custom_witness.2e0, element0 [concrete = constants.%C.Op]
-// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22_13, %impl.elem0.loc22
+// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22, %impl.elem0.loc22
 // CHECK:STDOUT:   %.loc22_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc22: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
 // CHECK:STDOUT:   %.loc22_14.2: ref %C = splice_block %.loc22_14.4 {
-// CHECK:STDOUT:     %.loc22_5.10: ref %Holder = temporary_storage
-// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.10, element0
+// CHECK:STDOUT:     %.loc22_5.2: ref %Holder = temporary_storage
+// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.2, element0
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22_13
+// CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22
 // CHECK:STDOUT:   %addr.loc22_13.1: %ptr.0a2 = addr_of %.loc22_13.2
 // CHECK:STDOUT:   %.loc22_13.3: %ptr.0d3 = as_compatible %addr.loc22_13.1
 // CHECK:STDOUT:   %.loc22_13.4: %ptr.0d3 = converted %addr.loc22_13.1, %.loc22_13.3
 // CHECK:STDOUT:   %addr.loc22_13.2: %ptr.0a2 = addr_of %.loc22_14.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc22_13: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
-// CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22_13
-// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.10 = class_init (%.loc22_13.5)
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc22: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
+// CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22
+// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.2 = class_init (%.loc22_13.5)
 // CHECK:STDOUT:   %.loc22_5.1: init %Holder = converted %.loc22_14.1, %.loc22_14.3
-// CHECK:STDOUT:   assign %.loc22_5.10, %.loc22_5.1
-// CHECK:STDOUT:   %c.ref.loc22_5.1: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
-// CHECK:STDOUT:   %.loc22_5.2: ref %C = class_element_access %h.ref, element0
-// CHECK:STDOUT:   %c.ref.loc22_5.2: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
-// CHECK:STDOUT:   %.loc22_5.3: ref %C = class_element_access %.loc22_5.10, element0
-// CHECK:STDOUT:   %.loc22_5.4: ref %C = splice_block %.loc22_5.2 {}
-// CHECK:STDOUT:   %.loc22_5.5: %C = acquire_value %.loc22_5.3
-// CHECK:STDOUT:   %.loc22_5.6: ref %C = value_as_ref %.loc22_5.5
-// CHECK:STDOUT:   %addr.loc22_5.1: %ptr.0a2 = addr_of %.loc22_5.6
-// CHECK:STDOUT:   %.loc22_5.7: %ptr.0d3 = as_compatible %addr.loc22_5.1
-// CHECK:STDOUT:   %.loc22_5.8: %ptr.0d3 = converted %addr.loc22_5.1, %.loc22_5.7
-// CHECK:STDOUT:   %addr.loc22_5.2: %ptr.0a2 = addr_of %.loc22_5.4
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc22_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_5.8, %addr.loc22_5.2)
-// CHECK:STDOUT:   %.loc22_5.9: init %C to %.loc22_5.4 = mark_in_place_init %C__carbon_thunk.call.loc22_5
-// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.9
+// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.1
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.bound.loc22: <bound method> = bound_method %.loc22_5.2, generated.%MovableImpl.WithSelf.MoveTo.decl.a20dae.3
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.call.loc22: init %empty_tuple.type = call %MovableImpl.WithSelf.MoveTo.bound.loc22(%.loc22_5.2, %h.ref)
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.bound.loc22: <bound method> = bound_method %.loc22_5.2, generated.%MovableImpl.WithSelf.EndSource.decl.c1f404.3
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.call.loc22: init %empty_tuple.type = call %MovableImpl.WithSelf.EndSource.bound.loc22(%.loc22_5.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2993,6 +3047,29 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref %struct_type.c.9c9) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc20_5.2(%self.param: ref %struct_type.c.9c9) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.MoveTo.loc20(%self.param: ref %struct_type.c.9c9, %_.param: ref %struct_type.c.9c9) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc20_5.1: ref %C = struct_access %_.param, element0
+// CHECK:STDOUT:   %.loc20_5.2: ref %C = struct_access %self.param, element0
+// CHECK:STDOUT:   %.loc20_5.3: ref %C = splice_block %.loc20_5.1 {}
+// CHECK:STDOUT:   %.loc20_5.4: %C = acquire_value %.loc20_5.2
+// CHECK:STDOUT:   %.loc20_5.5: ref %C = value_as_ref %.loc20_5.4
+// CHECK:STDOUT:   %addr.loc20_5.1: %ptr.0a2 = addr_of %.loc20_5.5
+// CHECK:STDOUT:   %.loc20_5.6: %ptr.0d3 = as_compatible %addr.loc20_5.1
+// CHECK:STDOUT:   %.loc20_5.7: %ptr.0d3 = converted %addr.loc20_5.1, %.loc20_5.6
+// CHECK:STDOUT:   %addr.loc20_5.2: %ptr.0a2 = addr_of %.loc20_5.3
+// CHECK:STDOUT:   %C__carbon_thunk.call: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_5.7, %addr.loc20_5.2)
+// CHECK:STDOUT:   %.loc20_5.8: init %C to %.loc20_5.3 = mark_in_place_init %C__carbon_thunk.call
+// CHECK:STDOUT:   assign %.loc20_5.1, %.loc20_5.8
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.EndSource.loc20(%self.param: ref %struct_type.c.9c9) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc20: ref %C = struct_access %self.param, element0
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_5.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
@@ -3006,9 +3083,63 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_5.3(%self.param: ref %tuple.type.d91) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.MoveTo.loc21(%self.param: ref %tuple.type.d91, %_.param: ref %tuple.type.d91) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %tuple.elem0.loc21_5.1: ref %C = tuple_access %_.param, element0
+// CHECK:STDOUT:   %tuple.elem0.loc21_5.2: ref %C = tuple_access %self.param, element0
+// CHECK:STDOUT:   %.loc21_5.1: ref %C = splice_block %tuple.elem0.loc21_5.1 {}
+// CHECK:STDOUT:   %.loc21_5.2: %C = acquire_value %tuple.elem0.loc21_5.2
+// CHECK:STDOUT:   %.loc21_5.3: ref %C = value_as_ref %.loc21_5.2
+// CHECK:STDOUT:   %addr.loc21_5.1: %ptr.0a2 = addr_of %.loc21_5.3
+// CHECK:STDOUT:   %.loc21_5.4: %ptr.0d3 = as_compatible %addr.loc21_5.1
+// CHECK:STDOUT:   %.loc21_5.5: %ptr.0d3 = converted %addr.loc21_5.1, %.loc21_5.4
+// CHECK:STDOUT:   %addr.loc21_5.2: %ptr.0a2 = addr_of %.loc21_5.1
+// CHECK:STDOUT:   %C__carbon_thunk.call: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_5.5, %addr.loc21_5.2)
+// CHECK:STDOUT:   %.loc21_5.6: init %C to %.loc21_5.1 = mark_in_place_init %C__carbon_thunk.call
+// CHECK:STDOUT:   assign %tuple.elem0.loc21_5.1, %.loc21_5.6
+// CHECK:STDOUT:   %tuple.elem1.loc21_5.1: ref %i32 = tuple_access %_.param, element1
+// CHECK:STDOUT:   %tuple.elem1.loc21_5.2: ref %i32 = tuple_access %self.param, element1
+// CHECK:STDOUT:   %.loc21_5.7: %i32 = acquire_value %tuple.elem1.loc21_5.2
+// CHECK:STDOUT:   assign %tuple.elem1.loc21_5.1, %.loc21_5.7
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.EndSource.loc21(%self.param: ref %tuple.type.d91) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %tuple.elem0: ref %C = tuple_access %self.param, element0
+// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %self.param, element1
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22(%self.param: ref %Holder) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc22(%self.param: ref %Holder) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.MoveTo.loc22(%self.param: ref %Holder, %_.param: ref %Holder) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %c.ref.loc22_5.1: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:   %.loc22_5.1: ref %C = class_element_access %_.param, element0
+// CHECK:STDOUT:   %c.ref.loc22_5.2: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:   %.loc22_5.2: ref %C = class_element_access %self.param, element0
+// CHECK:STDOUT:   %.loc22_5.3: ref %C = splice_block %.loc22_5.1 {}
+// CHECK:STDOUT:   %.loc22_5.4: %C = acquire_value %.loc22_5.2
+// CHECK:STDOUT:   %.loc22_5.5: ref %C = value_as_ref %.loc22_5.4
+// CHECK:STDOUT:   %addr.loc22_5.1: %ptr.0a2 = addr_of %.loc22_5.5
+// CHECK:STDOUT:   %.loc22_5.6: %ptr.0d3 = as_compatible %addr.loc22_5.1
+// CHECK:STDOUT:   %.loc22_5.7: %ptr.0d3 = converted %addr.loc22_5.1, %.loc22_5.6
+// CHECK:STDOUT:   %addr.loc22_5.2: %ptr.0a2 = addr_of %.loc22_5.3
+// CHECK:STDOUT:   %C__carbon_thunk.call: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_5.7, %addr.loc22_5.2)
+// CHECK:STDOUT:   %.loc22_5.8: init %C to %.loc22_5.3 = mark_in_place_init %C__carbon_thunk.call
+// CHECK:STDOUT:   assign %.loc22_5.1, %.loc22_5.8
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.EndSource.loc22(%self.param: ref %Holder) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %c.ref: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:   %.loc22: ref %C = class_element_access %self.param, element0
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- carbon_class_seen_by_cpp_is_assigned_directly.carbon = $carbon_class_seen_by_cpp_is_assigned_directly
 // CHECK:STDOUT:

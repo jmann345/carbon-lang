@@ -36,8 +36,7 @@ auto RecordOperandEnd(Context& context, SemIR::InstId operand_id) -> void {
                  .cleanup_depth = context.scope_stack().cleanup_scope_depth()});
 }
 
-// The last operand needs no end, even when it has a trailing comma. Remove
-// all the ends, including any that an incomplete list can't use.
+// Take all the ends. Even with a trailing comma, the last end is unused.
 static auto TakeRecordedEnds(Context& context,
                              llvm::ArrayRef<SemIR::InstId> operand_ids)
     -> llvm::SmallVector<OperandEnd> {
@@ -47,6 +46,18 @@ static auto TakeRecordedEnds(Context& context,
     if (auto end = context.operand_ends().Lookup(operand_id)) {
       ends.push_back(end.value());
       context.operand_ends().Erase(operand_id);
+    }
+  }
+  // A missing end, for example before `?`, delays the whole list. A nested
+  // literal must not convert early and write to storage that isn't ready.
+  if (ends.size() + 1 != operand_ids.size()) {
+    auto work = llvm::to_vector(operand_ids);
+    while (!work.empty()) {
+      auto id = work.pop_back_val();
+      if (context.literal_operands().Erase(id)) {
+        auto lit = context.insts().GetAs<SemIR::AnyCompoundLiteral>(id);
+        llvm::append_range(work, context.inst_blocks().Get(lit.elements_id));
+      }
     }
   }
   return ends;
@@ -107,7 +118,6 @@ static auto TakeEnds(Context& context,
   return ends;
 }
 
-// Calls `convert` and takes out what it added.
 static auto TakeConversion(Context& context, OperandEnd end,
                            llvm::function_ref<auto()->void> convert)
     -> OperandConversion {

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `CHECK` if an `override fn` has a struct pattern as a parameter
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   12

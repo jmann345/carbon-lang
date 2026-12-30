@@ -888,13 +888,17 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   clang::OverloadCandidateSet::iterator best_viable_fn;
   auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
   if (result == clang::OverloadingResult::OR_Deleted ||
-      result == clang::OverloadingResult::OR_Ambiguous) {
-    // Only C++ can't call the operator of a Carbon impl. If one of the impls of
-    // the function is for exactly these operands, Carbon finds it itself.
+      result == clang::OverloadingResult::OR_Ambiguous ||
+      (result == clang::OverloadingResult::OR_Success &&
+       !GetOperandsOfOperatorTemplate(context, best_viable_fn->Function)
+            .empty())) {
+    // This can be the operator of Carbon impls for exactly these C++ types. If
+    // one of them is also for these Carbon types, Carbon finds it itself.
     // Otherwise, ignore the function.
-    bool has_uncallable = false;
+    bool has_template = false;
     for (auto& candidate : candidate_set) {
-      auto operands = GetOperandsOfDeletedOperator(context, candidate.Function);
+      auto operands =
+          GetOperandsOfOperatorTemplate(context, candidate.Function);
       if (candidate.Viable && !operands.empty()) {
         // If the function lost against another one, C++ decides as without it.
         if (candidate.Best && llvm::is_contained(operands, arg_type_ids)) {
@@ -903,10 +907,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
         candidate.Viable = false;
         // Any reason that has no message of its own will do.
         candidate.FailureKind = clang::ovl_non_default_multiversion_function;
-        has_uncallable = true;
+        has_template = true;
       }
     }
-    if (has_uncallable) {
+    if (has_template) {
       result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
     }
   }

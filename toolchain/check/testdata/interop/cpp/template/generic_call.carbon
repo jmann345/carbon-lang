@@ -73,7 +73,6 @@ fn G() {
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %.ca8: type = type_of_inst @F.%.loc8_3.9 [template]
 // CHECK:STDOUT:   %.942a: %.ca8 = splice_inst @F.%.loc8_3.9 [template]
 // CHECK:STDOUT:   %.be5: %empty_tuple.type = splice_inst @F.%.loc8_24.11 [template]
@@ -83,9 +82,6 @@ fn G() {
 // CHECK:STDOUT:   %pattern_type.fa7: type = pattern_type %X [concrete]
 // CHECK:STDOUT:   %x.param_patt.468: %pattern_type.fa7 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.af8: %pattern_type.fa7 = wrapper_binding_pattern x, %x.param_patt.468 [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
 // CHECK:STDOUT:   %S: type = class_type @S [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.788: type = splice_block imports.%S.decl [concrete = %S] {}
@@ -139,18 +135,19 @@ fn G() {
 // CHECK:STDOUT:   %S.cpp_destructor.type: type = fn_type @S.cpp_destructor [concrete]
 // CHECK:STDOUT:   %S.cpp_destructor: %S.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.27c: <witness> = custom_witness (%S.cpp_destructor), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.0b3: %SubobjectDestroy.type = facet_value %S, (%custom_witness.27c) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.456: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.0b3) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.0e67e6.1: %Destroy.type = facet_value %S, (%DestroyImpl.impl_witness.456, %custom_witness.27c) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.2: type = fn_type @DestroyImpl.WithSelf.Op.loc8 [concrete]
+// CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.2: %DestroyImpl.WithSelf.Op.type.dc99b6.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.07e1bc.2: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.2), @DestroyImpl [concrete]
+// CHECK:STDOUT:   %Destroy.facet.cde343.1: %Destroy.type = facet_value %S, (%custom_witness.07e1bc.2, %custom_witness.27c) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.f06: init %empty_tuple.type = splice_block %SelfDestruct.call {
+// CHECK:STDOUT:     %.83e: init %empty_tuple.type = splice_block %SelfDestruct.call {
 // CHECK:STDOUT:       %.4a29b0.1: ref %S = specific_inst @F.%v.var, @F(%X)
-// CHECK:STDOUT:       %Destroy.facet.0e67e6.2: %Destroy.type = facet_value %S, (%DestroyImpl.impl_witness.456, %custom_witness.27c) [concrete = %Destroy.facet.0e67e6.1]
-// CHECK:STDOUT:       %.b58661.1: %Destroy.type = converted %S, %Destroy.facet.0e67e6.2 [concrete = %Destroy.facet.0e67e6.1]
-// CHECK:STDOUT:       %Destroy.facet.0e67e6.3: %Destroy.type = facet_value %S, (%DestroyImpl.impl_witness.456, %custom_witness.27c) [concrete = %Destroy.facet.0e67e6.1]
-// CHECK:STDOUT:       %.b58661.2: %Destroy.type = converted %S, %Destroy.facet.0e67e6.3 [concrete = %Destroy.facet.0e67e6.1]
+// CHECK:STDOUT:       %Destroy.facet.cde343.2: %Destroy.type = facet_value %S, (%custom_witness.07e1bc.2, %custom_witness.27c) [concrete = %Destroy.facet.cde343.1]
+// CHECK:STDOUT:       %.aa7332.1: %Destroy.type = converted %S, %Destroy.facet.cde343.2 [concrete = %Destroy.facet.cde343.1]
+// CHECK:STDOUT:       %Destroy.facet.cde343.3: %Destroy.type = facet_value %S, (%custom_witness.07e1bc.2, %custom_witness.27c) [concrete = %Destroy.facet.cde343.1]
+// CHECK:STDOUT:       %.aa7332.2: %Destroy.type = converted %S, %Destroy.facet.cde343.3 [concrete = %Destroy.facet.cde343.1]
 // CHECK:STDOUT:       <elided>
-// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.427d53.2(%.4a29b0.1)
+// CHECK:STDOUT:       %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn.35d6dc.2(%.4a29b0.1)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
@@ -168,8 +165,6 @@ fn G() {
 // CHECK:STDOUT:   %Core.import_ref.c4b: %DefaultOrUnformed.assoc_type = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.7e3]
 // CHECK:STDOUT:   %Core.Op.c0d: @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op.type (%DefaultOrUnformed.WithSelf.Op.type.e0c) = import_ref Core//prelude/parts/default, Op, loaded [symbolic = @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op (constants.%DefaultOrUnformed.WithSelf.Op.dc3)]
 // CHECK:STDOUT:   %X.decl: type = class_decl @X [concrete = constants.%X] {} {}
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
 // CHECK:STDOUT:   %Core.import_ref.4e6: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.73a) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.4d8)]
 // CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.1ae = impl_witness_table (%Core.import_ref.4e6), @T.as_type.as.DefaultOrUnformed.impl [concrete]
@@ -261,6 +256,8 @@ fn G() {
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.d9f) {
 // CHECK:STDOUT:   %T.patt.loc7_7.2 => constants.%T.patt.f66

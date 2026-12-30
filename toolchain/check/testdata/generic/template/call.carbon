@@ -257,7 +257,6 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:   %.d92: %.031 = splice_inst @CallTake.%.loc15_26.8 [template]
 // CHECK:STDOUT:   %.ffd: %empty_tuple.type = splice_inst @CallTake.%.loc15_26.10 [template]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc15_14.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.2: %SubobjectDestroy.WithSelf.Op.type.2cb159.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.2), @SubobjectDestroy [concrete]
@@ -278,6 +277,7 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT:       %C.Take.call: init %empty_tuple.type = call %bound_method.1a4(@CallTake.%.loc15_14.2, %.f72)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %complete_type.782: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.927: init %empty_tuple.type = splice_block %.381 {}
 // CHECK:STDOUT:   }
@@ -331,6 +331,8 @@ fn GoodCall(x: X) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.1(%self.param: ref %empty_tuple.type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc15(%self.param: ref %empty_tuple.type) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_14.2(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:

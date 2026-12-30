@@ -499,6 +499,8 @@ class X {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31(%self.param: ref %Point) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc31(%self.param: ref %Point) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.100) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self.100

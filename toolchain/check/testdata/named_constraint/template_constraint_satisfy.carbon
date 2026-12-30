@@ -597,6 +597,8 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19(%self.param: ref %Box.c60) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19(%self.param: ref %Box.c60) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- as_facet.carbon = $as_facet
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

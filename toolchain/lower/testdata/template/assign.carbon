@@ -335,7 +335,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !106
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %_.var), !dbg !107
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc39 = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %.loc39_5.x, ptr %_.var), !dbg !105
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %_.var), !dbg !106
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.731b9e0975cd85a9(ptr %_.var), !dbg !106
 // CHECK:STDOUT:   %.loc40_5.x = getelementptr inbounds nuw i8, ptr %bk, i64 0, !dbg !108
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc40_8.assign.temp), !dbg !108
 // CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %.loc40_8.assign.temp, ptr %k), !dbg !109
@@ -507,7 +507,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !128
 // CHECK:STDOUT:   call void @_ZN1C4MakeEv.carbon_thunk.(ptr %_.var), !dbg !127
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.713 = call ptr @_ZN1CaSEOS_.carbon_thunk.rv(ptr %.748.x, ptr %_.var), !dbg !126
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.3e318125d40a816e(ptr %_.var), !dbg !128
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.731b9e0975cd85a9(ptr %_.var), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -537,7 +537,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.3e318125d40a816e(ptr %t) #0 !dbg !148 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.731b9e0975cd85a9(ptr %t) #0 !dbg !148 {
 // CHECK:STDOUT:   call void @_ZN1CD1Ev(ptr %t), !dbg !152
 // CHECK:STDOUT:   ret void, !dbg !153
 // CHECK:STDOUT: }
@@ -569,7 +569,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 4, 3, 2 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.3e318125d40a816e, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.731b9e0975cd85a9, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 2, 3, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 2, 1, 0 }
@@ -666,10 +666,10 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: !145 = !DILocation(line: 25, column: 3, scope: !140)
 // CHECK:STDOUT: !146 = !{!141}
 // CHECK:STDOUT: !147 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !148 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.3e318125d40a816e", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !58, retainedNodes: !154)
+// CHECK:STDOUT: !148 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.731b9e0975cd85a9", scope: null, file: !147, line: 29, type: !37, spFlags: DISPFlagDefinition, unit: !58, retainedNodes: !154)
 // CHECK:STDOUT: !149 = !DILocalVariable(arg: 1, scope: !148, type: !7)
-// CHECK:STDOUT: !152 = !DILocation(line: 34, column: 5, scope: !148)
-// CHECK:STDOUT: !153 = !DILocation(line: 32, column: 1, scope: !148)
+// CHECK:STDOUT: !152 = !DILocation(line: 31, column: 5, scope: !148)
+// CHECK:STDOUT: !153 = !DILocation(line: 29, column: 1, scope: !148)
 // CHECK:STDOUT: !154 = !{!149}
 // CHECK:STDOUT: !155 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !156 = !{!"omnipotent char", !155, i64 0}
@@ -914,7 +914,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !222
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.loc30_23.1.temp, ptr %_.var), !dbg !222
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.loc30_4.v, ptr %_.var), !dbg !220
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.2416e4db579c7518(ptr %_.var), !dbg !222
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0c1538b42b6fe515(ptr %_.var), !dbg !222
 // CHECK:STDOUT:   ret void, !dbg !223
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1046,7 +1046,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.17a769.1.temp, ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.743 = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.e14.v, ptr %_.var.6e239d.2), !dbg !228
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.2416e4db579c7518(ptr %_.var.6e239d.2), !dbg !230
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0c1538b42b6fe515(ptr %_.var.6e239d.2), !dbg !230
 // CHECK:STDOUT:   ret void, !dbg !231
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1061,7 +1061,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   call void @_ZN1VC1E4Part.carbon_thunk._(ptr %.17a769.2.temp, ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.19a = call ptr @_ZN1VaSES_.carbon_thunk.rv(ptr %.b99.v, ptr %_.var.6e239d.1), !dbg !236
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.2416e4db579c7518(ptr %_.var.6e239d.1), !dbg !238
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0c1538b42b6fe515(ptr %_.var.6e239d.1), !dbg !238
 // CHECK:STDOUT:   ret void, !dbg !239
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1069,7 +1069,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.2416e4db579c7518(ptr %t) #1 !dbg !241 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0c1538b42b6fe515(ptr %t) #1 !dbg !241 {
 // CHECK:STDOUT:   call void @_ZN1VD1Ev(ptr %t), !dbg !245
 // CHECK:STDOUT:   ret void, !dbg !246
 // CHECK:STDOUT: }
@@ -1106,7 +1106,7 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN1VD1Ev, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.2416e4db579c7518, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.0c1538b42b6fe515, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__gxx_personality_v0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_begin_catch, { 2, 3, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @write, { 2, 1, 0 }
@@ -1175,10 +1175,10 @@ fn UseConcrete(ref a: HolderA) {
 // CHECK:STDOUT: !238 = !DILocation(line: 12, column: 19, scope: !233)
 // CHECK:STDOUT: !239 = !DILocation(line: 20, column: 1, scope: !233)
 // CHECK:STDOUT: !240 = !{!234}
-// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.2416e4db579c7518", scope: null, file: !147, line: 32, type: !37, spFlags: DISPFlagDefinition, unit: !203, retainedNodes: !247)
+// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.0c1538b42b6fe515", scope: null, file: !147, line: 29, type: !37, spFlags: DISPFlagDefinition, unit: !203, retainedNodes: !247)
 // CHECK:STDOUT: !242 = !DILocalVariable(arg: 1, scope: !241, type: !7)
-// CHECK:STDOUT: !245 = !DILocation(line: 34, column: 5, scope: !241)
-// CHECK:STDOUT: !246 = !DILocation(line: 32, column: 1, scope: !241)
+// CHECK:STDOUT: !245 = !DILocation(line: 31, column: 5, scope: !241)
+// CHECK:STDOUT: !246 = !DILocation(line: 29, column: 1, scope: !241)
 // CHECK:STDOUT: !247 = !{!242}
 // CHECK:STDOUT: !248 = !{!"p1 _ZTS4Part", !157, i64 0}
 // CHECK:STDOUT: !249 = !{!248, !248, i64 0}

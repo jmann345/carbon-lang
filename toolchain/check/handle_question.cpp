@@ -16,7 +16,6 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
-#include "toolchain/check/operand_end.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/return.h"
@@ -264,10 +263,9 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
           GetCleanupIndex(context, early_return.pending.front().init_id);
     }
     llvm::for_each(operand_ids, set_last);
-    // This exit destroys what the operands have made now, and not what their
-    // conversions will make. So these stay after the exit.
+    // This exit destroys only what exists now, so convert these after it.
     for (auto operand_id : operand_ids) {
-      DiscardOperandEnd(context, operand_id);
+      context.operand_ends().Erase(operand_id);
     }
     // Only a durable reference can be assigned to.
     if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {

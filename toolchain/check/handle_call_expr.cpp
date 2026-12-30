@@ -31,11 +31,7 @@ auto HandleParseNode(Context& context, Parse::CallExprId node_id) -> bool {
   auto callee_id = context.node_stack().Pop<Parse::NodeKind::CallExprStart>();
 
   auto arg_ids = context.param_and_arg_refs_stack().PeekCurrentBlockContents();
-  auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
-      context.sem_ir(), callee_id, SemIR::SpecificId::None);
-  SetCallOperands(context,
-                  bound_method ? bound_method->object_id : SemIR::InstId::None,
-                  arg_ids);
+  SetCallOperands(context, callee_id, arg_ids);
   auto call_id = PerformCall(context, node_id, callee_id, arg_ids);
   // Some callees don't convert their arguments.
   context.call_operands() = CallOperands();

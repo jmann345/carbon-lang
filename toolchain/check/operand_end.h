@@ -33,9 +33,6 @@ struct OperandEnd {
 // Records the end of `operand_id`, which was evaluated last.
 auto RecordOperandEnd(Context& context, SemIR::InstId operand_id) -> void;
 
-// Forgets the end of `operand_id`, if it has one.
-auto DiscardOperandEnd(Context& context, SemIR::InstId operand_id) -> void;
-
 // The operands of the call that is being built, in the order of evaluation, and
 // the ends of all but the last one, which nothing follows.
 //
@@ -47,52 +44,25 @@ struct CallOperands {
   llvm::SmallVector<OperandEnd> ends;
 };
 
-// Moves the recorded ends of `object_id`, which can be `None`, and `arg_ids` to
-// `context.call_operands()`. If an operand that others follow has no end, all
-// of them are dropped. Either way, no end stays recorded.
-auto SetCallOperands(Context& context, SemIR::InstId object_id,
+// Moves the recorded ends of the object of a method call and of `arg_ids` to
+// `context.call_operands()`, unless one that others follow has no end. No end
+// stays recorded.
+auto SetCallOperands(Context& context, SemIR::InstId callee_id,
                      llvm::ArrayRef<SemIR::InstId> arg_ids) -> void;
 
-// The conversions of a list of operands: each at the end of its operand, or all
-// after the last operand. A mix of both would convert an operand before an
-// earlier one.
-class OperandConversions {
- public:
-  // Takes the ends from `context->call_operands()` if `operand_ids` are these
-  // operands, or all but the first ones: a call doesn't convert the arguments
-  // of a C++ template, or an object that a function without `self` is called
-  // through. For any other list, such as one with a pack in place of its
-  // elements, all operands are converted after the last one.
-  explicit OperandConversions(Context* context,
-                              llvm::ArrayRef<SemIR::InstId> operand_ids);
-
-  // Converts the next operand by calling `convert`. Must be called for each
-  // operand, in the order of evaluation.
-  auto Convert(llvm::function_ref<auto()->void> convert) -> void;
-
-  // Moves each conversion to the end of its operand.
-  auto Finish() -> void;
-
- private:
-  struct Conversion {
-    OperandEnd end;
-    // The instructions that follow `end.last_inst_id`.
-    llvm::SmallVector<SemIR::InstId> inst_ids;
-    // If the conversion branches, the other blocks. The last one is where its
-    // paths converge, and is not finished. It has `last_block_inst_ids`.
-    llvm::SmallVector<SemIR::InstBlockId> block_ids;
-    llvm::SmallVector<SemIR::InstId> last_block_inst_ids;
-    llvm::SmallVector<SemIR::InstId> cleanup_ids;
-  };
-
-  auto Insert(const Conversion& conversion) -> void;
-
-  Context* context_;
-  // The ends of the first operands. Empty if all are converted late.
-  llvm::SmallVector<OperandEnd> ends_;
-  size_t next_index_ = 0;
-  llvm::SmallVector<Conversion, 0> conversions_;
-};
+// Converts a list of operands by calling `convert` with the index of each, in
+// the order of evaluation. Each is converted at its end, or all of them after
+// the last operand. A mix of both would convert an operand before an earlier
+// one.
+//
+// The ends are those of `context.call_operands()`, if `operand_ids` are these
+// operands or all but the first ones: a call doesn't convert the arguments of a
+// C++ template, or an object that a function without `self` is called through.
+// For any other list, such as one with a pack in place of its elements, all
+// operands are converted after the last one.
+auto ConvertOperands(Context& context,
+                     llvm::ArrayRef<SemIR::InstId> operand_ids,
+                     llvm::function_ref<auto(size_t)->void> convert) -> void;
 
 }  // namespace Carbon::Check
 

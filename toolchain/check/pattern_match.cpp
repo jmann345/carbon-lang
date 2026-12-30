@@ -3013,31 +3013,22 @@ auto CallerPatternMatch(
     CARBON_CHECK(self_pattern_id.has_value());
   }
 
-  // `arg_refs` may have a smaller arity than `param_patterns_id` due to the
-  // possible presence of default values for some parameters. We use
-  // `zip_longest` here to allow for that size disparity. But we presume we
-  // always have a parameter pattern, so test that presumption here.
-  CARBON_CHECK(self_arg_refs.size() + arg_refs.size() <=
-               context.inst_blocks().GetOrEmpty(param_patterns_id).size());
   auto operand_ids = llvm::to_vector(
       llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs));
-  OperandConversions conversions(&context, operand_ids);
-  for (const auto& [maybe_arg_id, maybe_param_pattern_id] : llvm::zip_longest(
-           llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs),
-           context.inst_blocks().GetOrEmpty(param_patterns_id))) {
-    CARBON_CHECK(maybe_param_pattern_id.has_value());
-    const auto& param_pattern_id = *maybe_param_pattern_id;
-    const auto& arg_id =
-        maybe_arg_id.has_value() ? *maybe_arg_id : SemIR::InstId::None;
-    conversions.Convert([&] {
-      match.Match(
-          &state,
-          {.pattern_id = param_pattern_id,
-           .work = MatchContext::PreWork{.scrutinee_id = arg_id},
-           .allow_unmarked_ref = arg_id == self_arg_id || is_desugared});
-    });
+  auto param_pattern_ids = context.inst_blocks().GetOrEmpty(param_patterns_id);
+  CARBON_CHECK(operand_ids.size() <= param_pattern_ids.size());
+  auto match_param = [&](size_t i) {
+    auto arg_id = i < operand_ids.size() ? operand_ids[i] : SemIR::InstId::None;
+    match.Match(&state,
+                {.pattern_id = param_pattern_ids[i],
+                 .work = MatchContext::PreWork{.scrutinee_id = arg_id},
+                 .allow_unmarked_ref = arg_id == self_arg_id || is_desugared});
+  };
+  ConvertOperands(context, operand_ids, match_param);
+  // The last parameters may have no argument, but a default value.
+  for (size_t i : llvm::seq(operand_ids.size(), param_pattern_ids.size())) {
+    match_param(i);
   }
-  conversions.Finish();
 
   // Track the return storage, if present.
   if (return_pattern_id.has_value()) {

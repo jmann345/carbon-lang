@@ -2902,50 +2902,48 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.9
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
-// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc21_12.1: %tuple.type.f85 = tuple_literal (%c.ref.loc21, %int_1)
+// CHECK:STDOUT:   %.loc21_5.1: ref %tuple.type.d91 = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc21_8: %.4af = impl_witness_access constants.%custom_witness.2e0, element0 [concrete = constants.%C.Op]
 // CHECK:STDOUT:   %bound_method.loc21_8: <bound method> = bound_method %c.ref.loc21, %impl.elem0.loc21_8
 // CHECK:STDOUT:   %.loc21_8.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc21: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0.loc21_12 {
-// CHECK:STDOUT:     %.loc21_5.9: ref %tuple.type.d91 = temporary_storage
-// CHECK:STDOUT:     %tuple.elem0.loc21_12: ref %C = tuple_access %.loc21_5.9, element0
-// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %tuple.elem0.loc21_12: ref %C = tuple_access %.loc21_5.1, element0
 // CHECK:STDOUT:   %.loc21_8.2: ref %C = value_as_ref %c.ref.loc21
 // CHECK:STDOUT:   %addr.loc21_8.1: %ptr.0a2 = addr_of %.loc21_8.2
 // CHECK:STDOUT:   %.loc21_8.3: %ptr.0d3 = as_compatible %addr.loc21_8.1
 // CHECK:STDOUT:   %.loc21_8.4: %ptr.0d3 = converted %addr.loc21_8.1, %.loc21_8.3
-// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %.loc21_12.2
+// CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %tuple.elem0.loc21_12
 // CHECK:STDOUT:   %C__carbon_thunk.call.loc21_8: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
-// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21_8
+// CHECK:STDOUT:   %.loc21_8.5: init %C to %tuple.elem0.loc21_12 = mark_in_place_init %C__carbon_thunk.call.loc21_8
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %.loc21_12.1: %tuple.type.f85 = tuple_literal (%c.ref.loc21, %int_1)
 // CHECK:STDOUT:   %impl.elem0.loc21_12: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc21_12.1: <bound method> = bound_method %int_1, %impl.elem0.loc21_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc21_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc21_12.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc21_12.2(%int_1) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %tuple.elem1.loc21_12: ref %i32 = tuple_access %.loc21_5.9, element1
-// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1.loc21_12 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.9 = tuple_init (%.loc21_8.5, %.loc21_12.4)
-// CHECK:STDOUT:   %.loc21_5.1: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.5
-// CHECK:STDOUT:   assign %.loc21_5.9, %.loc21_5.1
+// CHECK:STDOUT:   %.loc21_12.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %tuple.elem1.loc21_12: ref %i32 = tuple_access %.loc21_5.1, element1
+// CHECK:STDOUT:   %.loc21_12.3: init %i32 to %tuple.elem1.loc21_12 = in_place_init %.loc21_12.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc21_12.4: init %tuple.type.d91 to %.loc21_5.1 = tuple_init (%.loc21_8.5, %.loc21_12.3)
+// CHECK:STDOUT:   %.loc21_5.2: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.4
+// CHECK:STDOUT:   assign %.loc21_5.1, %.loc21_5.2
 // CHECK:STDOUT:   %tuple.elem0.loc21_5.1: ref %C = tuple_access %t.ref, element0
-// CHECK:STDOUT:   %tuple.elem0.loc21_5.2: ref %C = tuple_access %.loc21_5.9, element0
-// CHECK:STDOUT:   %.loc21_5.2: ref %C = splice_block %tuple.elem0.loc21_5.1 {}
-// CHECK:STDOUT:   %.loc21_5.3: %C = acquire_value %tuple.elem0.loc21_5.2
-// CHECK:STDOUT:   %.loc21_5.4: ref %C = value_as_ref %.loc21_5.3
-// CHECK:STDOUT:   %addr.loc21_5.1: %ptr.0a2 = addr_of %.loc21_5.4
-// CHECK:STDOUT:   %.loc21_5.5: %ptr.0d3 = as_compatible %addr.loc21_5.1
-// CHECK:STDOUT:   %.loc21_5.6: %ptr.0d3 = converted %addr.loc21_5.1, %.loc21_5.5
-// CHECK:STDOUT:   %addr.loc21_5.2: %ptr.0a2 = addr_of %.loc21_5.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_5.6, %addr.loc21_5.2)
-// CHECK:STDOUT:   %.loc21_5.7: init %C to %.loc21_5.2 = mark_in_place_init %C__carbon_thunk.call.loc21_5
-// CHECK:STDOUT:   assign %tuple.elem0.loc21_5.1, %.loc21_5.7
+// CHECK:STDOUT:   %tuple.elem0.loc21_5.2: ref %C = tuple_access %.loc21_5.1, element0
+// CHECK:STDOUT:   %.loc21_5.3: ref %C = splice_block %tuple.elem0.loc21_5.1 {}
+// CHECK:STDOUT:   %.loc21_5.4: %C = acquire_value %tuple.elem0.loc21_5.2
+// CHECK:STDOUT:   %.loc21_5.5: ref %C = value_as_ref %.loc21_5.4
+// CHECK:STDOUT:   %addr.loc21_5.1: %ptr.0a2 = addr_of %.loc21_5.5
+// CHECK:STDOUT:   %.loc21_5.6: %ptr.0d3 = as_compatible %addr.loc21_5.1
+// CHECK:STDOUT:   %.loc21_5.7: %ptr.0d3 = converted %addr.loc21_5.1, %.loc21_5.6
+// CHECK:STDOUT:   %addr.loc21_5.2: %ptr.0a2 = addr_of %.loc21_5.3
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_5.7, %addr.loc21_5.2)
+// CHECK:STDOUT:   %.loc21_5.8: init %C to %.loc21_5.3 = mark_in_place_init %C__carbon_thunk.call.loc21_5
+// CHECK:STDOUT:   assign %tuple.elem0.loc21_5.1, %.loc21_5.8
 // CHECK:STDOUT:   %tuple.elem1.loc21_5.1: ref %i32 = tuple_access %t.ref, element1
-// CHECK:STDOUT:   %tuple.elem1.loc21_5.2: ref %i32 = tuple_access %.loc21_5.9, element1
-// CHECK:STDOUT:   %.loc21_5.8: %i32 = acquire_value %tuple.elem1.loc21_5.2
-// CHECK:STDOUT:   assign %tuple.elem1.loc21_5.1, %.loc21_5.8
+// CHECK:STDOUT:   %tuple.elem1.loc21_5.2: ref %i32 = tuple_access %.loc21_5.1, element1
+// CHECK:STDOUT:   %.loc21_5.9: %i32 = acquire_value %tuple.elem1.loc21_5.2
+// CHECK:STDOUT:   assign %tuple.elem1.loc21_5.1, %.loc21_5.9
 // CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
 // CHECK:STDOUT:   %c.ref.loc22_13: %C = name_ref c, %c
 // CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22_13)
@@ -3046,17 +3044,17 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %p.ref: ref %Point = name_ref p, %p
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc19_22.1: %struct_type.x.y.4cf = struct_literal (%int_1, %int_2) [concrete = constants.%struct.004]
+// CHECK:STDOUT:   %.loc19_5.1: ref %Point = assign_storage %p.ref
 // CHECK:STDOUT:   %impl.elem0.loc19_22.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc19_22.1: <bound method> = bound_method %int_1, %impl.elem0.loc19_22.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc19_22.1: <specific function> = specific_function %impl.elem0.loc19_22.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc19_22.2: <bound method> = bound_method %int_1, %specific_fn.loc19_22.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1: init %i32 = call %bound_method.loc19_22.2(%int_1) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc19_22.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc19_5.1: ref %Point = assign_storage %p.ref
-// CHECK:STDOUT:   %.loc19_22.3: ref %i32 = class_element_access %.loc19_5.1, element0
-// CHECK:STDOUT:   %.loc19_22.4: init %i32 to %.loc19_22.3 = in_place_init %.loc19_22.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc19_22.1: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc19_22.2: ref %i32 = class_element_access %.loc19_5.1, element0
+// CHECK:STDOUT:   %.loc19_22.3: init %i32 to %.loc19_22.2 = in_place_init %.loc19_22.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc19_22.4: %struct_type.x.y.4cf = struct_literal (%int_1, %int_2) [concrete = constants.%struct.004]
 // CHECK:STDOUT:   %impl.elem0.loc19_22.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc19_22.3: <bound method> = bound_method %int_2, %impl.elem0.loc19_22.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc19_22.2: <specific function> = specific_function %impl.elem0.loc19_22.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -3065,25 +3063,25 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc19_22.5: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc19_22.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc19_22.6: ref %i32 = class_element_access %.loc19_5.1, element1
 // CHECK:STDOUT:   %.loc19_22.7: init %i32 to %.loc19_22.6 = in_place_init %.loc19_22.5 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc19_22.8: init %Point to %.loc19_5.1 = class_init (%.loc19_22.4, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
-// CHECK:STDOUT:   %.loc19_5.2: init %Point = converted %.loc19_22.1, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   %.loc19_22.8: init %Point to %.loc19_5.1 = class_init (%.loc19_22.3, %.loc19_22.7) [concrete = constants.%Point.val.fc5]
+// CHECK:STDOUT:   %.loc19_5.2: init %Point = converted %.loc19_22.4, %.loc19_22.8 [concrete = constants.%Point.val.fc5]
 // CHECK:STDOUT:   assign %.loc19_5.1, %.loc19_5.2
 // CHECK:STDOUT:   finish_assign %p.ref, %.loc19_5.1
 // CHECK:STDOUT:   %b.ref: ref %Box = name_ref b, %b
 // CHECK:STDOUT:   %value.ref: %Box.elem = name_ref value, @Box.%field_decl [concrete = @Box.%field_decl]
 // CHECK:STDOUT:   %.loc20_4: ref %Point = class_element_access %b.ref, element0
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
-// CHECK:STDOUT:   %.loc20_28.1: %struct_type.x.y.4cf = struct_literal (%int_3, %int_4) [concrete = constants.%struct.a0d]
+// CHECK:STDOUT:   %.loc20_11.1: ref %Point = assign_storage %.loc20_4
 // CHECK:STDOUT:   %impl.elem0.loc20_28.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc20_28.1: <bound method> = bound_method %int_3, %impl.elem0.loc20_28.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.345]
 // CHECK:STDOUT:   %specific_fn.loc20_28.1: <specific function> = specific_function %impl.elem0.loc20_28.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc20_28.2: <bound method> = bound_method %int_3, %specific_fn.loc20_28.1 [concrete = constants.%bound_method.09c]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1: init %i32 = call %bound_method.loc20_28.2(%int_3) [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc20_28.2: init %i32 = converted %int_3, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc20_11.1: ref %Point = assign_storage %.loc20_4
-// CHECK:STDOUT:   %.loc20_28.3: ref %i32 = class_element_access %.loc20_11.1, element0
-// CHECK:STDOUT:   %.loc20_28.4: init %i32 to %.loc20_28.3 = in_place_init %.loc20_28.2 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %.loc20_28.1: init %i32 = converted %int_3, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.1 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %.loc20_28.2: ref %i32 = class_element_access %.loc20_11.1, element0
+// CHECK:STDOUT:   %.loc20_28.3: init %i32 to %.loc20_28.2 = in_place_init %.loc20_28.1 [concrete = constants.%int_3.9f3]
+// CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4.0c1]
+// CHECK:STDOUT:   %.loc20_28.4: %struct_type.x.y.4cf = struct_literal (%int_3, %int_4) [concrete = constants.%struct.a0d]
 // CHECK:STDOUT:   %impl.elem0.loc20_28.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc20_28.3: <bound method> = bound_method %int_4, %impl.elem0.loc20_28.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.98a]
 // CHECK:STDOUT:   %specific_fn.loc20_28.2: <specific function> = specific_function %impl.elem0.loc20_28.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -3092,8 +3090,8 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc20_28.5: init %i32 = converted %int_4, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_28.2 [concrete = constants.%int_4.6bf]
 // CHECK:STDOUT:   %.loc20_28.6: ref %i32 = class_element_access %.loc20_11.1, element1
 // CHECK:STDOUT:   %.loc20_28.7: init %i32 to %.loc20_28.6 = in_place_init %.loc20_28.5 [concrete = constants.%int_4.6bf]
-// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_11.1 = class_init (%.loc20_28.4, %.loc20_28.7) [concrete = constants.%Point.val.860]
-// CHECK:STDOUT:   %.loc20_11.2: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   %.loc20_28.8: init %Point to %.loc20_11.1 = class_init (%.loc20_28.3, %.loc20_28.7) [concrete = constants.%Point.val.860]
+// CHECK:STDOUT:   %.loc20_11.2: init %Point = converted %.loc20_28.4, %.loc20_28.8 [concrete = constants.%Point.val.860]
 // CHECK:STDOUT:   assign %.loc20_11.1, %.loc20_11.2
 // CHECK:STDOUT:   finish_assign %.loc20_4, %.loc20_11.1
 // CHECK:STDOUT:   <elided>

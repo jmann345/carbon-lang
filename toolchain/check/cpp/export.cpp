@@ -1268,30 +1268,49 @@ struct FunctionInfo {
       ++param_start;
     }
 
-    auto param_patterns =
-        context.inst_blocks().GetOrEmpty(function.param_patterns_id);
-    // A tuple or struct pattern has a call parameter for each of its elements.
-    // TODO: Export the default values of the other parameters, and those in
-    // such a pattern.
-    bool patterns_match_call_params =
-        llvm::none_of(param_patterns, [&](SemIR::InstId pattern_id) {
-          return GetAggregatePatternElements(
-                     context, LookThroughDefaultValue(context, pattern_id))
-              .has_value();
-        });
+    auto default_value_const_ids = GetDefaultValuesOfExplicitCallParams(
+        context, function, ranges.explicit_end().index - explicit_begin);
     // The remaining explicit parameters are the caller-provided arguments.
     for (auto i = param_start; i != ranges.explicit_end().index; ++i) {
       // We only calculated default values for the explicit parameters, so
-      // we need to adjust the index within `parameter_defaults` by any elements
-      // in `function_params` that may have preceded them.
-      auto default_value_const_id =
-          patterns_match_call_params
-              ? ExtractParameterDefault(context,
-                                        param_patterns[i - explicit_begin])
-              : SemIR::ConstantId::None;
-      explicit_params.push_back(Param(context, function_params[i], specific_id,
-                                      default_value_const_id));
+      // we need to adjust the index within `default_value_const_ids` by any
+      // elements in `function_params` that may have preceded them.
+      explicit_params.push_back(
+          Param(context, function_params[i], specific_id,
+                default_value_const_ids[i - explicit_begin]));
     }
+  }
+
+  // Returns the default value of each explicit call parameter, or `None` for
+  // one without.
+  static auto GetDefaultValuesOfExplicitCallParams(
+      Context& context, const SemIR::Function& function, int num_call_params)
+      -> llvm::SmallVector<SemIR::ConstantId> {
+    llvm::SmallVector<SemIR::ConstantId> default_value_const_ids;
+    for (auto param_pattern_id :
+         context.inst_blocks().GetOrEmpty(function.param_patterns_id)) {
+      // A tuple or struct pattern has a call parameter for each of its leaves.
+      // TODO: Export the default value of such a pattern.
+      llvm::SmallVector<SemIR::InstId> worklist = {param_pattern_id};
+      while (!worklist.empty()) {
+        auto pattern_id = worklist.pop_back_val();
+        auto elements_id = GetAggregatePatternElements(
+            context, LookThroughDefaultValue(context, pattern_id));
+        if (elements_id.has_value()) {
+          llvm::append_range(worklist, context.inst_blocks().Get(elements_id));
+        } else {
+          default_value_const_ids.push_back(
+              pattern_id == param_pattern_id
+                  ? ExtractParameterDefault(context, pattern_id)
+                  : SemIR::ConstantId::None);
+        }
+      }
+    }
+    // It isn't known how many call parameters a pattern with an error has.
+    if (static_cast<int>(default_value_const_ids.size()) != num_call_params) {
+      default_value_const_ids.assign(num_call_params, SemIR::ConstantId::None);
+    }
+    return default_value_const_ids;
   }
 
   // Get the `StorageClass` to use for `CXXMethodDecl`s.

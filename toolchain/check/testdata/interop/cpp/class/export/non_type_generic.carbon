@@ -575,8 +575,8 @@ inline int SizeInCpp() { return sizeof(Carbon::Buf<-1>); }
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.19ac: @U.as_type.as.ImplicitAs.impl.1f3.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.737) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.1f3.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.644)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.ee9 = impl_witness_table (%Core.import_ref.19ac), @U.as_type.as.ImplicitAs.impl.1f3 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.19a: @U.as_type.as.ImplicitAs.impl.1f3.%U.as_type.as.ImplicitAs.impl.Convert.type (%U.as_type.as.ImplicitAs.impl.Convert.type.737) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.ImplicitAs.impl.1f3.%U.as_type.as.ImplicitAs.impl.Convert (constants.%U.as_type.as.ImplicitAs.impl.Convert.644)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.ee9 = impl_witness_table (%Core.import_ref.19a), @U.as_type.as.ImplicitAs.impl.1f3 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.f4aa: @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert.type (%U.as_type.as.OptionalAs.impl.Convert.type.2a3) = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @U.as_type.as.OptionalAs.impl.%U.as_type.as.OptionalAs.impl.Convert (constants.%U.as_type.as.OptionalAs.impl.Convert.1ca)]
 // CHECK:STDOUT:   %OptionalAs.impl_witness_table.c7f = impl_witness_table (%Core.import_ref.f4aa), @U.as_type.as.OptionalAs.impl [concrete]
 // CHECK:STDOUT: }

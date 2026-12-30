@@ -500,8 +500,9 @@ static auto AppendChoiceParts(Context& context, SemIR::ClassType class_type,
 //       `Core.SubobjectDestroy`);
 //   -   Otherwise, `DestroyFormat::NoDestroy`, in the following cases:
 //       -   The class is abstract and non-partial; or
-//       -   the class is a C++ type; or
+//       -   the class is a C++ type and non-partial; or
 //       -   any of the class's subobjects cannot be destroyed;
+//   -   Otherwise, the destroy format of the class itself, if it is a C++ type;
 //   -   Otherwise, `DestroyFormat::NonTrivial`, if the class is a `choice` and
 //       `query_is_symbolic`;
 //   -   Otherwise, `DestroyFormat::Trivial`, if the class type's
@@ -526,9 +527,16 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
 
   auto class_info = context.classes().Get(class_type.class_id);
 
-  // `LookupCppImpl` handles C++ types.
+  // `LookupCppImpl` handles C++ types, but not qualified ones. A `partial` C++
+  // object is destroyed as one of the class itself.
   if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-    return DestroyFormat::NoDestroy;
+    if (!is_partial) {
+      return DestroyFormat::NoDestroy;
+    }
+    return witness_context.GetDestroyFormatForOneType(
+        context, loc_id,
+        context.types().GetTypeInstId(GetClassType(context, class_type.class_id,
+                                                   class_type.specific_id)));
   }
 
   if (class_info.is_choice) {
@@ -706,12 +714,18 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
     case CARBON_KIND(SemIR::PartialType partial_type): {
       // In contrast with something like `const`, need to treat the inner
       // class differently based on the `partial` modifier.
-      auto class_type =
-          context.insts().GetAs<SemIR::ClassType>(partial_type.inner_id);
-      return GetClassDestroyFormat(
-          context, loc_id, class_type,
-          context.types().GetCompleteTypeInfo(type_id), *witness_prep,
-          /*is_partial=*/true, query_self_const_id.is_symbolic());
+      if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
+              partial_type.inner_id)) {
+        return GetClassDestroyFormat(
+            context, loc_id, *class_type,
+            context.types().GetCompleteTypeInfo(type_id), *witness_prep,
+            /*is_partial=*/true, query_self_const_id.is_symbolic());
+      }
+      // The inner type is a type parameter, or any type that a specific gives
+      // it. A type that `partial` can't be applied to is still used after the
+      // error.
+      return witness_prep->GetDestroyFormatForOneType(context, loc_id,
+                                                      partial_type.inner_id);
     }
     case CARBON_KIND(SemIR::StructType struct_type): {
       return GetStructDestroyFormat(
@@ -1345,13 +1359,16 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
-    if (AddPartsOfAggregate(context, current_id, worklist)) {
+    auto inst = context.types().GetAsInst(current_id);
+    // Keep the array's own operations. No element exists at a known zero bound.
+    auto array = inst.TryAs<SemIR::ArrayType>();
+    if ((array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) ||
+        AddPartsOfAggregate(context, current_id, worklist)) {
       if (unchecked) {
         unchecked->push_back(current_id);
       }
       continue;
     }
-    auto inst = context.types().GetAsInst(current_id);
     auto class_type = inst.TryAs<SemIR::ClassType>();
     if (!class_type) {
       if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {
@@ -2971,12 +2988,17 @@ static auto LookupMovableWitness(
     return std::nullopt;
   }
 
+  // The transfer is checked first, so that an assignment to a type that can't
+  // be transferred doesn't look for a destructor, which can fail for a class
+  // that points to itself.
   auto self_type_id = GetFacetAccessType(
       context, context.constant_values().GetInstId(query_self_const_id));
+  if (!CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+    return std::nullopt;
+  }
   auto destroy_format = witness_prep->GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(self_type_id));
-  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy ||
-      !CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy) {
     return std::nullopt;
   }
 

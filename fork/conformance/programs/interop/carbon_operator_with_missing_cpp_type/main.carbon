@@ -1,0 +1,20 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// CONFORMANCE-BULLET: Type system: Operator overloading
+// KNOWN-FAIL: COMPILE-FAIL an operator lookup imports each impl of the file of the class, also one with a C++ type that this file doesn't declare
+// EXPECT-EXIT: 0
+// EXPECT-STDOUT:
+//   20
+//
+// The library "without_num" only adds two objects of X.
+
+import Core library "io";
+import library "x";
+import library "without_num";
+
+fn Run() {
+  let x: X = {.v = 10};
+  Core.Print(AddX(x));
+}

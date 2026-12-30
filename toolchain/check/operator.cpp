@@ -263,10 +263,11 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
 }
 
 // Find the selected implementation only if its declaration is in Core.
-static auto LookupCoreOperatorImpl(Context& context, SemIR::LocId loc_id,
-                                   CoreIdentifier interface_name,
-                                   SemIR::TypeId self_type_id,
-                                   SemIR::TypeId arg_type_id) -> SemIR::ImplId {
+static auto TryLookupCoreOperatorImpl(Context& context, SemIR::LocId loc_id,
+                                      CoreIdentifier interface_name,
+                                      SemIR::TypeId self_type_id,
+                                      SemIR::TypeId arg_type_id)
+    -> SemIR::ImplId {
   auto result = LookupOperatorImplWitnesses(context, loc_id, interface_name,
                                             self_type_id, arg_type_id);
   if (!result || !result->has_value() || result->has_error_value()) {
@@ -300,8 +301,8 @@ auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId self_type_id,
                                SemIR::TypeId arg_type_id, bool const_self)
     -> bool {
-  auto impl_id = LookupCoreOperatorImpl(context, loc_id, interface_name,
-                                        self_type_id, arg_type_id);
+  auto impl_id = TryLookupCoreOperatorImpl(context, loc_id, interface_name,
+                                           self_type_id, arg_type_id);
   if (!impl_id.has_value()) {
     return false;
   }

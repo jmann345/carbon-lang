@@ -137,8 +137,9 @@ auto PerformAlternativeAccess(Context& context, Parse::NodeId node_id,
 auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
     -> bool;
 
-// Continue on success. On failure, unwind to `depth` and branch to the
-// shared target. Create the target if the caller didn't supply one.
+// Leave the success block current. On failure, unwind to `depth` and branch
+// to the shared target. Use `loc_id` for an existing target and `node_id` for
+// all instructions when creating the target.
 auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
                            SemIR::LocId loc_id, SemIR::InstId cond_id,
                            ScopeStack::CleanupScopeDepth depth,

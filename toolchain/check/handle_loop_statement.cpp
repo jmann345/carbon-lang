@@ -39,7 +39,8 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
   return loop_header_id;
 }
 
-// Start the body of a loop with a single test. Return its exit block.
+// Convert the condition to bool, destroy its temporaries, start the loop
+// body, and return its exit block.
 static auto BranchOnLoopCondition(Context& context, Parse::NodeId node_id,
                                   SemIR::InstId cond_value_id)
     -> SemIR::InstBlockId {
@@ -68,6 +69,7 @@ static auto BranchOnLoopCondition(Context& context, Parse::NodeId node_id,
   return loop_exit_id;
 }
 
+// Start the loop body and register the targets for break and continue.
 static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
                                    SemIR::InstBlockId loop_header_id,
                                    ScopeStack::CleanupScopeDepth continue_depth,

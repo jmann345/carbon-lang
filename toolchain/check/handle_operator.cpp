@@ -9,7 +9,9 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pending_block.h"
@@ -98,6 +100,22 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
+// C++ has no `partial`: an object whose type is `partial` for an imported C++
+// class was constructed by C++, so it is complete, and it is assigned as an
+// object of the class. Returns the type without `partial` for such a type, and
+// `type_id` for any other.
+static auto GetCppAssignmentType(Context& context, SemIR::TypeId type_id)
+    -> SemIR::TypeId {
+  auto [unqual_type_id, quals] =
+      context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+  if (!quals.HasAnyOf(SemIR::TypeQualifiers::Partial) ||
+      !IsImportedCppRecord(context, unqual_type_id)) {
+    return type_id;
+  }
+  quals.Remove(SemIR::TypeQualifiers::Partial);
+  return GetQualifiedType(context, unqual_type_id, quals);
+}
+
 // Returns whether the simple assignment `lhs_id = rhs_id` is performed by
 // `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
 // "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
@@ -143,7 +161,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
     return false;
   }
   if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
-      IsImportedCppRecord(context, lhs_type_id)) {
+      IsImportedCppRecord(context,
+                          GetCppAssignmentType(context, lhs_type_id))) {
     return true;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
@@ -177,6 +196,31 @@ static auto CheckAssignable(Context& context, SemIR::LocId lhs_loc_id,
 static auto BuildAssignWithCall(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> SemIR::InstId {
+  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
+  auto cpp_lhs_type_id = GetCppAssignmentType(context, lhs_type_id);
+  auto cpp_rhs_type_id = GetCppAssignmentType(context, rhs_type_id);
+  bool is_partial =
+      cpp_lhs_type_id != lhs_type_id || cpp_rhs_type_id != rhs_type_id;
+  // An `impl` that names the `partial` type is called with it.
+  if (is_partial &&
+      (IsImportedCppRecord(context, lhs_type_id) ||
+       ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
+                               lhs_type_id,
+                               rhs_type_id) != OperatorImplProbe::Found)) {
+    auto convert = [&](SemIR::InstId operand_id, SemIR::TypeId type_id) {
+      return context.insts().Get(operand_id).type_id() == type_id
+                 ? operand_id
+                 : Convert(context, loc_id, operand_id,
+                           {.kind = ConversionTarget::Kind::ExplicitUnsafeAs,
+                            .type_id = type_id});
+    };
+    lhs_id = convert(lhs_id, cpp_lhs_type_id);
+    if (lhs_id == SemIR::ErrorInst::InstId) {
+      return lhs_id;
+    }
+    rhs_id = convert(rhs_id, cpp_rhs_type_id);
+  }
   SemIR::InstId args[] = {
       context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
   return BuildBinaryOperator(context, loc_id,
@@ -231,14 +275,38 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
 // left operand: after the right operand is evaluated and while the old value is
 // still there.
 enum class DestroyOldValue : int8_t {
-  // The layout depends on a specific or the right operand initializes the
-  // left operand in place.
+  // The definition does not prove that the object can be transferred, or the
+  // right operand initializes the left operand in place.
   Never,
-  // Before the `Assign`, for a by-copy initializer or an empty value.
+  // Before the `Assign`, for a by-copy initializer or an empty value. Also for
+  // an initializer that is one of these only in some specifics: in the others,
+  // the right operand has initialized the `AssignStorage` by then.
   BeforeAssign,
   // Before the `FinishAssign`, which moves the object from a temporary.
   BeforeFinishAssign,
 };
+
+// Returns whether `type_id` is known to implement `Core.Movable`: a completed
+// value of it can be transferred into the place of a live object
+// (docs/design/moves.md). For a symbolic type, that is known for each specific.
+static auto IsMovable(Context& context, SemIR::LocId loc_id,
+                      SemIR::TypeId type_id) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::MovableImpl)
+           .has_value()) {
+    return false;
+  }
+  auto interface_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::MovableImpl);
+  if (!interface_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  return witnesses_id.has_value() && !witnesses_id.has_error_value();
+}
 
 // Returns where an assignment to an object of `type_id` destroys the old value.
 // This is called after the right operand is converted, so the type is complete
@@ -246,9 +314,14 @@ enum class DestroyOldValue : int8_t {
 static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> DestroyOldValue {
   // A symbolic type can already have a fixed layout, for example a class
-  // containing a T*. An unknown layout cannot tell us how the object moves.
+  // containing a T*. An unknown layout cannot tell us how the object moves, so
+  // the constraints have to.
+  // TODO: Diagnose a type that is not known to be movable, once C++ objects
+  // that a constructor has to move and `Core.Optional` can be. Until then the
+  // old value is not destroyed.
   if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {
-    return DestroyOldValue::Never;
+    return IsMovable(context, loc_id, type_id) ? DestroyOldValue::BeforeAssign
+                                               : DestroyOldValue::Never;
   }
   auto kind = SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind;
   // An empty adapter can have a destructor even though it has no value
@@ -301,9 +374,9 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Handle a dependent layout or a move that cannot copy the bytes.
-  // Before handling dependent layouts, `Core.Buf(T).Make` has to initialize
-  // its elements rather than assign to uninitialized memory.
+  // TODO: Handle a move that cannot copy the bytes. Before every dependent
+  // layout is handled, `Core.Buf(T).Make` has to initialize its elements rather
+  // than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
   auto destroy = IsRawStorage(context, lhs_id)

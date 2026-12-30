@@ -101,6 +101,17 @@ programs = [
     "error_handling/cpp_parameter_initialization_unwinds.carbon",
 ]
 
+[empty-cpp-record-layout]
+what = "An empty imported C++ record loses the size and alignment that Clang assigned to it"
+where = "check/cpp/import.cpp ImportClassObjectRepr"
+needs = []
+programs = [
+    "interop/cpp_empty_class_as_last_field.carbon",
+    "interop/cpp_empty_import_braces.carbon",
+    "interop/cpp_empty_import_field.carbon",
+    "interop/cpp_empty_import_union.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
@@ -187,6 +198,26 @@ programs = [
     "types/struct_field_before_write.carbon",
     "types/tuple_element_before_write.carbon",
     "types/var_argument_before_write.carbon",
+]
+
+[match-binding-order]
+what = "A match arm tests later subpatterns before making earlier bindings"
+where = "check/pattern_match.cpp MatchCasePatternMatch; check/handle_match.cpp"
+needs = []
+programs = [
+    "control_flow/match_failed_payload_copy.carbon",
+    "control_flow/match_payload_copy_order.carbon",
+    "control_flow/match_var_before_failed_element.carbon",
+    "control_flow/match_var_before_failed_field.carbon",
+]
+
+[pattern-import]
+what = "Import cannot load all the pattern instructions of a function defined in another file"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = ["match-binding-order"]
+programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "control_flow/expr_import_literal/main.carbon",
 ]
 
 [temporary-cleanup]
@@ -316,7 +347,7 @@ programs = [
 
 [names-across-files]
 what = "The symbol of an entity is computed from the copy in the importing file, which can differ from the original"
-where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl)"
+where = "sem_ir/inst_fingerprinter.cpp; check/import_ref.cpp TryResolveTypedInst(ImplDecl); sem_ir/mangler.cpp MangleImpl"
 needs = []
 programs = [
     "code_org/impl_arg_default_function_type/main.carbon",
@@ -324,6 +355,7 @@ programs = [
     "generics/impl_for_class_with_constraint_across_libraries/main.carbon",
     "generics/impl_for_facet_of_library/main.carbon",
     "interop/cpp_private_variable_two_libraries/main.carbon",
+    "stdlib/optional_imported_nested_alias/main.carbon",
 ]
 
 [cpp-classes-without-linkage]
@@ -425,7 +457,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
@@ -439,6 +470,7 @@ programs = [
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
+    "types/adapter_of_partial_class_completed_in_two_steps.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_completed_in_checked_generic.carbon",
     "types/partial_object_destroyed.carbon",

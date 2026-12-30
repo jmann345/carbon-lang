@@ -1049,9 +1049,13 @@ deliberations are archived in git history at commit `cb7821735`.
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
-    no complete object, and nothing is stored.
+    no complete object, and nothing is stored. The explicit conversion from an
+    adapter of `partial C` to `C` completes the object, and stores the pointer.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
+    -   an adapter of `partial C`, if the step from `partial C` to `C` is an
+        implicit conversion, as in `var c: C = a as (partial C);`
+        (`types/adapter_of_partial_class_completed_in_two_steps`);
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
@@ -1063,8 +1067,6 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a checked generic in which only a specific tells at which class the
         chain ends (`types/partial_completed_in_checked_generic`). That needs a
         store in each specific;
-    -   a conversion from an adapter of `partial C` to `C`
-        (`types/adapter_of_partial_class_completed`);
     -   a constant, if the class inherits its pointer
         (`types/constant_object_of_derived_adapter_dispatches`). With the
         pointer, a virtual call would get the constant for the object of the
@@ -1532,9 +1534,11 @@ literals.
     enforcing the proof for types with an untagged slot, including today's
     Optional, only with that switch. An empty Optional is a live object.
     Keep the nullable pointer ABI.
--   This is a design decision. The toolchain still has
-    [known assignment failures](/fork/causes.toml), and the constraint is
-    not yet implemented. No syntax for a move expression is added.
+-   The toolchain follows this in checked definitions that prove the
+    constraint. It does not enforce the proof yet, because C++ objects that a
+    constructor has to move and today's Optional cannot have it, and it still
+    has [known assignment failures](/fork/causes.toml). No syntax for a move
+    expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
 

@@ -1606,13 +1606,3 @@ literals.
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
-
-### F-084: Static member variables of generic classes (2026-12-30)
-
-The [rule for static variables](/docs/design/classes.md#initializers) uses
-the declaration and the concrete enclosing class type, including arguments of
-enclosing functions. A reference requires storage. This decision covers only
-constant initialization and unformed storage. Keep the existing behavior for
-run-time initializers, including the import order of F-079, pending a decision
-that also covers calls through other files. Run-time class-scope `let` bindings
-remain open. Replace the rule when upstream settles the question.

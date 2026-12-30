@@ -765,44 +765,6 @@ for it. That could occur for any specific of the class we monomorphize? Or only
 specifics of the static member variable that are referenced? Answering this is
 left as future work.
 
-**Fork rule for constant and unformed initialization (F-084).** A static
-member variable belongs to its concrete enclosing class type. If `G(T)`
-declares `static var n: i32;`, then `G(i32).n` and `G(i64).n` have different
-addresses. All files that name `G(i32).n` refer
-to the same object, including through aliases and re-exports. The type
-includes arguments of enclosing classes and functions. A class declared in
-`F(generic T: type)` can have no parameters of its own and still have a
-different static variable for each `T`.
-
-This decision covers initial values that the compiler can supply as constants
-and initialization that just leaves the storage unformed. The distinction
-depends on the selected initialization, including any default or implicit
-conversion. A declaration without an explicit initializer can still call
-user code.
-
-A read, write or use of the address in a concrete body or initializer requires
-storage even in an untaken run-time branch. Merely naming the class type,
-inspecting the variable in `typeof` or checking a generic body before
-instantiation requires no storage. Supply a constant initial value before any
-run-time initializer can use it. Taking the address in a second file must
-neither allocate another object nor reset its value.
-
-**Current toolchain.** The compiler can share storage between class types
-or try to lower an unused variable whose type still depends on an argument.
-The examples under `generic-static-storage` in
-[the list of shared causes](/fork/causes.toml) record these failures.
-
-**Run-time initializers remain open.** Keep their existing storage and
-startup behavior until a separate rule covers them. In particular, keep the
-order of ordinary global initializers and the library ordering of
-[F-079](/fork/decision-log.md#f-079-global-variables-of-an-imported-library-come-first-2026-12-28).
-When a global initializer calls a function, it can read a static in an
-imported library even if only an implementation file names it. A change to
-constant initialization must preserve the value that call sees. The current
-toolchain can still run an unused run-time initializer and can still share
-its result between class types. Run-time class-scope `let` bindings in a
-generic class remain unsupported.
-
 #### Syntax
 
 The pattern in a field declaration must be a run-time binding pattern, so the

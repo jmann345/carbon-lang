@@ -170,6 +170,57 @@ inline Cpp '''
 inline int G(const Carbon::X& x) { return (x + true).n; }
 ''';
 
+// --- same_signature.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "num.h";
+
+base class A { var v: i32; }
+class B { extend base: A; }
+class Z { var v: i32; }
+
+// C++ has one type for `A*` and `Core.Optional(A*)`. It can only call the second
+// operator, because it has no tuples.
+impl Z as Core.AddWith(A*) where .Result = (Cpp.Num, i32) {
+  fn Op(self, other: A*) -> (Cpp.Num, i32);
+}
+impl Z as Core.AddWith(Core.Optional(A*)) where .Result = i32 {
+  fn Op(unused self, unused other: Core.Optional(A*)) -> i32 { return 1; }
+}
+impl Z as Core.AddWith(bool) where .Result = i32 {
+  fn Op(unused self, unused other: bool) -> i32 { return 1; }
+}
+
+// Of these, C++ has the first one, whether it can call the second one or not.
+impl Z as Core.SubWith(A) where .Result = i32 {
+  fn Op(unused self, unused other: A) -> i32 { return 1; }
+}
+impl Z as Core.SubWith(const A) where .Result = Cpp.Num {
+  fn Op(self, other: const A) -> Cpp.Num;
+}
+
+inline Cpp '''
+inline int F(const Carbon::Z& z, Carbon::B& b) { return (z + &b) + (z - b); }
+''';
+
+// --- same_signature_without_the_type.carbon
+library "[[@TEST_NAME]]";
+
+import library "same_signature";
+import Cpp;
+
+// This file can't tell that C++ has no type for a result. So these are errors,
+// and C++ doesn't convert the pointer to `bool`.
+inline Cpp '''
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(!CanAdd<Carbon::Z, Carbon::A*>);
+static_assert(!CanAdd<Carbon::Z, Carbon::B*>);
+static_assert(CanAdd<Carbon::Z, bool>);
+
+inline int F(const Carbon::Z& z, Carbon::B& b) { return (z + true) + (z - b); }
+''';
+
 // --- class_with_cpp_base.carbon
 library "[[@TEST_NAME]]";
 

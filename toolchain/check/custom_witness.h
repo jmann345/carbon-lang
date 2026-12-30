@@ -5,6 +5,10 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_
 #define CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_
 
+#include <optional>
+#include <utility>
+
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/class.h"
@@ -152,6 +156,14 @@ auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
 // of a `choice`, and no type in it has an `impl` that the TODO above names.
 auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type) -> bool;
+
+// For structs with the same field names, append corresponding field types
+// in left-hand order and return the matching right-hand indices. Otherwise
+// return nullopt without appending anything.
+auto AppendStructFieldTypes(
+    Context& context, SemIR::TypeId lhs, SemIR::TypeId rhs,
+    llvm::SmallVectorImpl<std::pair<SemIR::TypeId, SemIR::TypeId>>& pairs)
+    -> std::optional<llvm::SmallVector<int>>;
 
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.

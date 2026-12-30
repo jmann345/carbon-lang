@@ -6,6 +6,7 @@
 # `needs` names the causes that have to be fixed first (fork/process.md, step 2).
 # A cause is open while one of its programs has a `// KNOWN-FAIL:` line. A fix
 # does not have to edit this file: programs that pass can stay in the list.
+# `runner.py --self-test` checks that each program exists and is listed once.
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
@@ -448,6 +449,7 @@ where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClas
 needs = []
 programs = [
     "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/cpp_default_value_of_class_with_virtual_function.carbon",
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
@@ -458,6 +460,15 @@ needs = []
 programs = [
     "types/constant_object_of_derived_adapter_dispatches.carbon",
     "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
+]
+
+[import-address-of]
+what = "The importer has no case for the address of a variable (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = []
+programs = [
+    "code_org/default_value_is_address_in_library/main.carbon",
+    "code_org/import_pointer_alias/main.carbon",
 ]
 
 [cpp-late-constructors]
@@ -492,6 +503,8 @@ programs = [
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_constructor_takes_object_by_value.carbon",
+    "interop/cpp_default_value_depends_on_parameter.carbon",
+    "interop/cpp_default_value_of_move_only_class.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",

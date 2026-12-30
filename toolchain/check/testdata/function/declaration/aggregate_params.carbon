@@ -244,6 +244,10 @@ fn InVarInStruct(var {.a = {.b = (unused a: i32 = 1, unused b: i32)}}) {}
 
 fn Valid({.a = (unused a: i32, unused b: i32 = 1), .b = unused c: i32}) {}
 
+// Fields are matched by name, so their order says nothing.
+fn FieldWithoutDefault({unused a: i32 = 1, unused b: i32}) {}
+fn FieldInTuple((unused a: i32, {unused b: i32 = 1, unused c: i32})) {}
+
 // --- fail_unused_without_definition.carbon
 
 library "[[@TEST_NAME]]";

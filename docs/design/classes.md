@@ -2395,10 +2395,6 @@ two `Tag` parameters by value. Each result initializes its parameter directly.
 The two parameters have distinct addresses and the call runs exactly two
 destructors. The same holds when Carbon calls the C++ function.
 
-The toolchain still gives a complete `Tag` size zero. The
-[known failures](/fork/causes.toml) under `empty-class-layout` cover the
-parameter addresses and the three array cases.
-
 ### No `static` variables
 
 At the moment, there is no proposal to support

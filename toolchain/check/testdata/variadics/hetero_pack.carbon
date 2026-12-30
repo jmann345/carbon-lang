@@ -195,13 +195,13 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Code.assoc_type: type = assoc_entity_type @Code [concrete]
 // CHECK:STDOUT:   %assoc0.37d: %Code.assoc_type = assoc_entity element0, @Code.WithSelf.%Code.WithSelf.Get.decl [concrete]
 // CHECK:STDOUT:   %A: type = class_type @A [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %Code.impl_witness.a79: <witness> = impl_witness @A.as.Code.impl.%Code.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Code.facet.127: %Code.type = facet_value %A, (%Code.impl_witness.a79) [concrete]
-// CHECK:STDOUT:   %ptr.c28: type = ptr_type %empty_struct_type [concrete]
+// CHECK:STDOUT:   %ptr.d43: type = ptr_type %A [concrete]
 // CHECK:STDOUT:   %B: type = class_type @B [concrete]
 // CHECK:STDOUT:   %Code.impl_witness.da9: <witness> = impl_witness @B.as.Code.impl.%Code.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Code.facet.3cd: %Code.type = facet_value %B, (%Code.impl_witness.da9) [concrete]
+// CHECK:STDOUT:   %ptr.432: type = ptr_type %B [concrete]
 // CHECK:STDOUT:   %Consume.type: type = fn_type @Consume [concrete]
 // CHECK:STDOUT:   %Consume: %Consume.type = struct_value () [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
@@ -246,7 +246,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %x.patt.2eb: %pattern_type.5b1 = wrapper_binding_pattern x, %x.param_patt.196 [concrete]
 // CHECK:STDOUT:   %.af1: %pattern_type.5b1 = pack_expansion_pattern %x.patt.2eb, invalid [concrete]
 // CHECK:STDOUT:   %ForEach.specific_fn.a14: <specific function> = specific_function %ForEach, @ForEach(%int_3, %.d8c) [concrete]
-// CHECK:STDOUT:   %.b22: %pack_type.dba = pack_value (%ptr.c28, %ptr.c28, %ptr.c28) [concrete]
+// CHECK:STDOUT:   %.339: %pack_type.dba = pack_value (%ptr.d43, %ptr.432, %ptr.d43) [concrete]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
 // CHECK:STDOUT:   %pack_type.258: type = pack_type type, %int_0 [concrete]
 // CHECK:STDOUT:   %.942: %pack_type.258 = pack_value () [concrete]
@@ -378,7 +378,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc27_18.6: %pack_type.65a = pack_value (%.loc27_18.3, %.loc27_18.4, %.loc27_18.5) [concrete = constants.%.d8c]
 // CHECK:STDOUT:   %.loc27_18.7: %pack_type.65a = converted constants.%.f17, %.loc27_18.6 [concrete = constants.%.d8c]
 // CHECK:STDOUT:   %ForEach.specific_fn.loc27: <specific function> = specific_function %ForEach.ref.loc27, @ForEach(constants.%int_3, constants.%.d8c) [concrete = constants.%ForEach.specific_fn.a14]
-// CHECK:STDOUT:   %.loc27_11.2: %pack_type.dba = pack_value (constants.%ptr.c28, constants.%ptr.c28, constants.%ptr.c28) [concrete = constants.%.b22]
+// CHECK:STDOUT:   %.loc27_11.2: %pack_type.dba = pack_value (constants.%ptr.d43, constants.%ptr.432, constants.%ptr.d43) [concrete = constants.%.339]
 // CHECK:STDOUT:   %.loc27_11.3: %pack_type.8d4 = pack_value (%a.ref.loc27_11, %b.ref, %a.ref.loc27_17)
 // CHECK:STDOUT:   %.loc27_11.4: %pack_type.8d4 = converted %.loc27_11.1, %.loc27_11.3
 // CHECK:STDOUT:   %ForEach.call.loc27: init %empty_tuple.type = call %ForEach.specific_fn.loc27(%.loc27_11.4)
@@ -813,10 +813,9 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %Code.type: type = facet_type <@Code> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %A: type = class_type @A [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %Code.impl_witness: <witness> = impl_witness @A.as.Code.impl.%Code.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Code.facet: %Code.type = facet_value %A, (%Code.impl_witness) [concrete]
-// CHECK:STDOUT:   %ptr.c28: type = ptr_type %empty_struct_type [concrete]
+// CHECK:STDOUT:   %ptr.d43: type = ptr_type %A [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %C.F.type: type = fn_type @C.F [concrete]
 // CHECK:STDOUT:   %C.F: %C.F.type = struct_value () [concrete]
@@ -828,7 +827,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.99e: %pack_type.ef8 = pack_value (%Code.facet, %Code.facet) [concrete]
 // CHECK:STDOUT:   %pack_type.ad9: type = pack_type %.99e, %int_2 [concrete]
 // CHECK:STDOUT:   %C.F.specific_fn: <specific function> = specific_function %C.F, @C.F(%int_2, %.99e) [concrete]
-// CHECK:STDOUT:   %.bf9: %pack_type.b7f = pack_value (%ptr.c28, %ptr.c28) [concrete]
+// CHECK:STDOUT:   %.f07: %pack_type.b7f = pack_value (%ptr.d43, %ptr.d43) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Call(%c.param: %C, %a.param: %A) {
@@ -851,7 +850,7 @@ fn Caller[T: Code, U: Code](x: T, y: U) {
 // CHECK:STDOUT:   %.loc18_11.6: %pack_type.ef8 = converted constants.%.682, %.loc18_11.5 [concrete = constants.%.99e]
 // CHECK:STDOUT:   %C.F.specific_fn: <specific function> = specific_function %F.ref, @C.F(constants.%int_2, constants.%.99e) [concrete = constants.%C.F.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %c.ref, %C.F.specific_fn
-// CHECK:STDOUT:   %.loc18_7.2: %pack_type.b7f = pack_value (constants.%ptr.c28, constants.%ptr.c28) [concrete = constants.%.bf9]
+// CHECK:STDOUT:   %.loc18_7.2: %pack_type.b7f = pack_value (constants.%ptr.d43, constants.%ptr.d43) [concrete = constants.%.f07]
 // CHECK:STDOUT:   %.loc18_7.3: %pack_type.ad9 = pack_value (%a.ref.loc18_7, %a.ref.loc18_10)
 // CHECK:STDOUT:   %.loc18_7.4: %pack_type.ad9 = converted %.loc18_7.1, %.loc18_7.3
 // CHECK:STDOUT:   %C.F.call: init %empty_tuple.type = call %bound_method(%c.ref, %.loc18_7.4)

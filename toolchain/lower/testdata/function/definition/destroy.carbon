@@ -74,8 +74,8 @@ fn InitLet() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc12_6.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc12_6.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main(ptr %_) #0 !dbg !21 {
@@ -88,7 +88,7 @@ fn InitLet() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallF.Main() #0 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc12_6.2.temp = alloca {}, align 1, !dbg !27
+// CHECK:STDOUT:   %.loc12_6.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !27
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc12_6.2.temp), !dbg !27
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc12_6.2.temp, ptr align 1 @C.val.loc12_6.4, i64 0, i1 false), !dbg !27
 // CHECK:STDOUT:   call void @_CF.Main(ptr @C.val.loc12_6.4), !dbg !28
@@ -133,7 +133,7 @@ fn InitLet() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc6 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc6 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main(ptr %_) #0 !dbg !33 {
@@ -146,7 +146,7 @@ fn InitLet() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallF.Main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca {}, align 1, !dbg !40
+// CHECK:STDOUT:   %_.var = alloca <{ [1 x i8] }>, align 1, !dbg !40
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !40
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var, ptr align 1 @C.val.loc6, i64 0, i1 false), !dbg !40
 // CHECK:STDOUT:   call void @_CF.Main(ptr %_.var), !dbg !41
@@ -191,10 +191,10 @@ fn InitLet() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc7_12 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc7_12 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main(ptr sret({}) %return) #0 !dbg !48 {
+// CHECK:STDOUT: define void @_CF.Main(ptr sret(<{ [1 x i8] }>) %return) #0 !dbg !48 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.loc7_12, i64 0, i1 false), !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !51
@@ -203,7 +203,7 @@ fn InitLet() {
 // CHECK:STDOUT: declare void @_CG.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CForward.Main(ptr sret({}) %return) #0 !dbg !52 {
+// CHECK:STDOUT: define void @_CForward.Main(ptr sret(<{ [1 x i8] }>) %return) #0 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main(ptr %return), !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !56
@@ -212,7 +212,7 @@ fn InitLet() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CInitVar.Main() #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca {}, align 1, !dbg !58
+// CHECK:STDOUT:   %_.var = alloca <{ [1 x i8] }>, align 1, !dbg !58
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !58
 // CHECK:STDOUT:   call void @_CF.Main(ptr %_.var), !dbg !59
 // CHECK:STDOUT:   call void @_CG.Main(), !dbg !61
@@ -222,7 +222,7 @@ fn InitLet() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CInitLet.Main() #0 !dbg !63 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc22_16.1.temp = alloca {}, align 1, !dbg !64
+// CHECK:STDOUT:   %.loc22_16.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !64
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_16.1.temp), !dbg !64
 // CHECK:STDOUT:   call void @_CF.Main(ptr %.loc22_16.1.temp), !dbg !64
 // CHECK:STDOUT:   call void @_CG.Main(), !dbg !67

@@ -79,8 +79,8 @@ fn Run() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::A" = type {}
-// CHECK:STDOUT: %"class.Carbon::Main::B" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::A" = type { i8 }
+// CHECK:STDOUT: %"class.Carbon::Main::B" = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
@@ -109,7 +109,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4Main1FINS0_1AEEEvRKT_() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::A", align 1
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.631fcd2139fb718d"(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.631fcd2139fb718d"(ptr noundef nonnull align 1 dereferenceable(1) %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -117,7 +117,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4Main1FINS0_1BEEEvRKT_() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::B", align 1
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.b85e3695f1265b95"(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.b85e3695f1265b95"(ptr noundef nonnull align 1 dereferenceable(1) %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -137,14 +137,14 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.631fcd2139fb718d"(ptr noundef nonnull align 1 %_) #4 !dbg !34 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.631fcd2139fb718d"(ptr noundef nonnull align 1 dereferenceable(1) %_) #4 !dbg !34 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main.631fcd2139fb718d(ptr %_), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.b85e3695f1265b95"(ptr noundef nonnull align 1 %_) #4 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.b85e3695f1265b95"(ptr noundef nonnull align 1 dereferenceable(1) %_) #4 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main.b85e3695f1265b95(ptr %_), !dbg !40
 // CHECK:STDOUT:   ret void, !dbg !40

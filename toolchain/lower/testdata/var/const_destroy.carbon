@@ -106,12 +106,12 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret({}))
+// CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret(<{ [1 x i8] }>))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !23 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_13.1.temp = alloca {}, align 1, !dbg !24
+// CHECK:STDOUT:   %.loc8_13.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !24
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_13.1.temp), !dbg !24
 // CHECK:STDOUT:   call void @_CMakeConst.Main(ptr %.loc8_13.1.temp), !dbg !24
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.02a6b2256080d979(ptr %.loc8_13.1.temp), !dbg !24
@@ -185,12 +185,12 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Outer.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret({ {} }))
+// CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret({ <{ [1 x i8] }> }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !47 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_13.1.temp = alloca { {} }, align 1, !dbg !48
+// CHECK:STDOUT:   %.loc16_13.1.temp = alloca { <{ [1 x i8] }> }, align 1, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_13.1.temp), !dbg !48
 // CHECK:STDOUT:   call void @_CMakeConst.Main(ptr %.loc16_13.1.temp), !dbg !48
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.67f6c23cec58e037(ptr %.loc16_13.1.temp), !dbg !48

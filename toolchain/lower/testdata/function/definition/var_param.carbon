@@ -36,8 +36,8 @@ fn Call() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @X.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @X.val.loc16 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @X.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @X.val.loc16 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_COneVar_i32.Main(ptr %_) #0 !dbg !32 {
@@ -73,12 +73,12 @@ fn Call() {
 // CHECK:STDOUT: define void @_CCall.Main() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var.loc15 = alloca i32, align 4, !dbg !70
-// CHECK:STDOUT:   %_.var.loc16 = alloca {}, align 1, !dbg !72
+// CHECK:STDOUT:   %_.var.loc16 = alloca <{ [1 x i8] }>, align 1, !dbg !72
 // CHECK:STDOUT:   %_.var.loc18_12 = alloca i32, align 4, !dbg !74
-// CHECK:STDOUT:   %_.var.loc18_24 = alloca {}, align 1, !dbg !75
+// CHECK:STDOUT:   %_.var.loc18_24 = alloca <{ [1 x i8] }>, align 1, !dbg !75
 // CHECK:STDOUT:   %_.var.loc20 = alloca i32, align 4, !dbg !77
-// CHECK:STDOUT:   %.loc29_18.2.temp = alloca {}, align 1, !dbg !78
-// CHECK:STDOUT:   %_.var.loc21 = alloca {}, align 1, !dbg !80
+// CHECK:STDOUT:   %.loc29_18.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !78
+// CHECK:STDOUT:   %_.var.loc21 = alloca <{ [1 x i8] }>, align 1, !dbg !80
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc15), !dbg !70
 // CHECK:STDOUT:   store i32 1, ptr %_.var.loc15, align 4, !dbg !70
 // CHECK:STDOUT:   call void @_COneVar_i32.Main(ptr %_.var.loc15), !dbg !71

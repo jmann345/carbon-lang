@@ -19,8 +19,8 @@ var a: A = {};
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_Ca.Main = global {} zeroinitializer
-// CHECK:STDOUT: @A.val.loc14_1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @_Ca.Main = global <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @A.val.loc14_1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind

@@ -960,7 +960,7 @@ deliberations are archived in git history at commit `cb7821735`.
     must preserve. An ordinary field reserves its full size because C++ can
     write that many bytes. Exporting it as `[[no_unique_address]]` would lose
     that guarantee. On Linux x86-64 an empty field before an `i32` costs
-    4 bytes including padding. The toolchain still gives the class size zero.
+    4 bytes including padding.
 -   Not covered: C++ takes some adapters for empty classes, and can place a
     member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We

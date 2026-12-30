@@ -178,8 +178,8 @@ fn CallGetE() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.c84 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.c84.anon = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.c84 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.c84.anon = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CI.Main() #0 !dbg !28 {
@@ -190,8 +190,8 @@ fn CallGetE() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Main.e43630e9a6c38c3f() #0 !dbg !31 {
-// CHECK:STDOUT:   %temp = alloca {}, align 1, !dbg !33
-// CHECK:STDOUT:   %temp1 = alloca {}, align 1, !dbg !40
+// CHECK:STDOUT:   %temp = alloca <{ [1 x i8] }>, align 1, !dbg !33
+// CHECK:STDOUT:   %temp1 = alloca <{ [1 x i8] }>, align 1, !dbg !40
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !33
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %temp, ptr align 1 @C.val.c84.anon, i64 0, i1 false), !dbg !33
 // CHECK:STDOUT:   %1 = call i123 @_CF.C.Main.e43630e9a6c38c3f(), !dbg !34
@@ -367,15 +367,15 @@ fn CallGetE() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.d1d = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.d1d = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @"_CC.Main.$vtable.9522ff908e97e267" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.C.Main.9522ff908e97e267 to i64), i64 ptrtoint (ptr @"_CC.Main.$vtable.9522ff908e97e267" to i64)) to i32)]
-// CHECK:STDOUT: @C.val.d1d.loc9_11.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.d1d.loc9_11.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @C.val.8b7.anon = internal constant { ptr } { ptr @"_CC.Main.$vtable.9522ff908e97e267" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallF.Main() #0 !dbg !96 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_9.2.temp = alloca {}, align 1, !dbg !97
+// CHECK:STDOUT:   %.loc9_9.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !97
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_9.2.temp), !dbg !97
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc9_9.2.temp, ptr align 1 @C.val.d1d.loc9_11.1, i64 0, i1 false), !dbg !97
 // CHECK:STDOUT:   call void @_CF.Main.9522ff908e97e267(ptr @C.val.d1d.loc9_11.1), !dbg !98

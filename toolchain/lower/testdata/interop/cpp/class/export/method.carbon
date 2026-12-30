@@ -69,14 +69,14 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::A" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::A" = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define dso_local void @_Z5CallFv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ref.tmp = alloca %"class.Carbon::Main::A", align 1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
-// CHECK:STDOUT:   call void @_ZNK6Carbon4Main1A1FEv(ptr noundef nonnull align 1 %ref.tmp)
+// CHECK:STDOUT:   call void @_ZNK6Carbon4Main1A1FEv(ptr noundef nonnull align 1 dereferenceable(1) %ref.tmp)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -85,12 +85,12 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZNK6Carbon4Main1A1FEv(ptr noundef nonnull align 1 %this) #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZNK6Carbon4Main1A1FEv(ptr noundef nonnull align 1 dereferenceable(1) %this) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !41
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 dereferenceable(1) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -104,7 +104,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 %self) #4 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 dereferenceable(1) %self) #4 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.A.Main(ptr %self), !dbg !35
 // CHECK:STDOUT:   ret void, !dbg !35
@@ -154,14 +154,14 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::ArgsA" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::ArgsA" = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define dso_local noundef i32 @_Z9CallArgsFv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ref.tmp = alloca %"class.Carbon::Main::ArgsA", align 1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
-// CHECK:STDOUT:   %call = call noundef i32 @_ZNK6Carbon4Main5ArgsA1FEi(ptr noundef nonnull align 1 %ref.tmp, i32 noundef 123)
+// CHECK:STDOUT:   %call = call noundef i32 @_ZNK6Carbon4Main5ArgsA1FEi(ptr noundef nonnull align 1 dereferenceable(1) %ref.tmp, i32 noundef 123)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
@@ -170,7 +170,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main5ArgsA1FEi(ptr noundef nonnull align 1 %this, i32 noundef %0) #2 align 2 {
+// CHECK:STDOUT: define internal noundef i32 @_ZNK6Carbon4Main5ArgsA1FEi(ptr noundef nonnull align 1 dereferenceable(1) %this, i32 noundef %0) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -179,7 +179,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !82
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !82
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 dereferenceable(1) %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -194,7 +194,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 !dbg !69 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 dereferenceable(1) %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 !dbg !69 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ArgsA.F.call = call i32 @_CF.ArgsA.Main(ptr %self, i32 %_), !dbg !73
 // CHECK:STDOUT:   store i32 %ArgsA.F.call, ptr %_1, align 4, !dbg !73

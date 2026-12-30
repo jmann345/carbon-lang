@@ -41,11 +41,11 @@ fn Run() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @B.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @B.val.loc6_16 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @B.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @B.val.loc6_16 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_COp.B.Main:Copy.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !22 {
+// CHECK:STDOUT: define void @"_COp.B.Main:Copy.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !22 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc6_16, i64 0, i1 false), !dbg !27
 // CHECK:STDOUT:   ret void, !dbg !27
@@ -54,8 +54,8 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc22_15.1.temp = alloca { {} }, align 1, !dbg !30
-// CHECK:STDOUT:   %.loc22_14.2.temp = alloca {}, align 1, !dbg !31
+// CHECK:STDOUT:   %.loc22_15.1.temp = alloca { <{ [1 x i8] }> }, align 1, !dbg !30
+// CHECK:STDOUT:   %.loc22_14.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_15.1.temp), !dbg !30
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_14.2.temp), !dbg !31
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc22_14.2.temp, ptr align 1 @B.val.loc6_16, i64 0, i1 false), !dbg !31
@@ -70,7 +70,7 @@ fn Run() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMake.A.Main.a6a60dfee2d7d273(ptr sret({ {} }) %return, ptr %v) #0 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @_CMake.A.Main.a6a60dfee2d7d273(ptr sret({ <{ [1 x i8] }> }) %return, ptr %v) #0 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.86c.field = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !39
 // CHECK:STDOUT:   call void @"_COp.B.Main:Copy.Core"(ptr %.86c.field, ptr %v), !dbg !38

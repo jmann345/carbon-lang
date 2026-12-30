@@ -688,23 +688,23 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp.Copyable.Main:Copy.Core"(ptr sret({}), ptr)
+// CHECK:STDOUT: declare void @"_COp.Copyable.Main:Copy.Core"(ptr sret(<{ [1 x i8] }>), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main(ptr sret({ {}, i1 }) %return, ptr %c) #0 !dbg !405 {
+// CHECK:STDOUT: define void @_CF.Main(ptr sret({ <{ [1 x i8] }>, i1 }) %return, ptr %c) #0 !dbg !405 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.Optional.2953579d69372e20.Core:Copy.Core.d861ca71caa9010b"(ptr %return, ptr %c), !dbg !410
 // CHECK:STDOUT:   ret void, !dbg !411
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.Optional.2953579d69372e20.Core:Copy.Core.d861ca71caa9010b"(ptr sret({ {}, i1 }) %return, ptr %self) #0 !dbg !413 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.Optional.2953579d69372e20.Core:Copy.Core.d861ca71caa9010b"(ptr sret({ <{ [1 x i8] }>, i1 }) %return, ptr %self) #0 !dbg !413 {
 // CHECK:STDOUT:   call void @"_CCopy.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr %return, ptr %self), !dbg !419
 // CHECK:STDOUT:   ret void, !dbg !420
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CCopy.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ {}, i1 }) %return, ptr %value) #0 !dbg !422 {
+// CHECK:STDOUT: define linkonce_odr void @"_CCopy.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ <{ [1 x i8] }>, i1 }) %return, ptr %value) #0 !dbg !422 {
 // CHECK:STDOUT:   %1 = call i1 @"_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr %value), !dbg !428
 // CHECK:STDOUT:   br i1 %1, label %2, label %3, !dbg !429
 // CHECK:STDOUT:
@@ -720,27 +720,27 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i1 @"_CHas.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr %value) #0 !dbg !436 {
-// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %value, i64 0, !dbg !441
+// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %value, i64 1, !dbg !441
 // CHECK:STDOUT:   %1 = load i8, ptr %has_value, align 1, !dbg !441
 // CHECK:STDOUT:   %2 = trunc i8 %1 to i1, !dbg !441
 // CHECK:STDOUT:   ret i1 %2, !dbg !442
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ {}, i1 }) %return, ptr %self) #0 !dbg !444 {
-// CHECK:STDOUT:   %assign.temp = alloca {}, align 1, !dbg !453
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ <{ [1 x i8] }>, i1 }) %return, ptr %self) #0 !dbg !444 {
+// CHECK:STDOUT:   %assign.temp = alloca <{ [1 x i8] }>, align 1, !dbg !453
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !453
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !453
 // CHECK:STDOUT:   call void @"_COp.Copyable.Main:Copy.Core"(ptr %assign.temp, ptr %self), !dbg !454
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %value, ptr align 1 %assign.temp, i64 0, i1 false), !dbg !453
-// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !455
+// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 1, !dbg !455
 // CHECK:STDOUT:   store i8 1, ptr %has_value, align 1, !dbg !455
 // CHECK:STDOUT:   ret void, !dbg !456
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ {}, i1 }) %return) #0 !dbg !458 {
-// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !465
+// CHECK:STDOUT: define linkonce_odr void @"_CNone.69f65e75c1515c75:OptionalStorage.c656064457a306c5.Core.ec54a913e874ed31"(ptr sret({ <{ [1 x i8] }>, i1 }) %return) #0 !dbg !458 {
+// CHECK:STDOUT:   %has_value = getelementptr inbounds nuw i8, ptr %return, i64 1, !dbg !465
 // CHECK:STDOUT:   store i8 0, ptr %has_value, align 1, !dbg !465
 // CHECK:STDOUT:   ret void, !dbg !466
 // CHECK:STDOUT: }

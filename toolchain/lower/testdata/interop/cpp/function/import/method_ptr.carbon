@@ -271,7 +271,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 %self) #1 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 dereferenceable(1) %self) #1 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMethod.C.Main(ptr %self), !dbg !36
 // CHECK:STDOUT:   ret void, !dbg !36
@@ -338,7 +338,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 %self) #1 !dbg !44 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 dereferenceable(1) %self) #1 !dbg !44 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMethod.C.Main(ptr %self), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !46

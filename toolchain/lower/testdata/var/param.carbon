@@ -53,14 +53,14 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.C.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CMake.C.Main(ptr sret({}))
+// CHECK:STDOUT: declare void @_CMake.C.Main(ptr sret(<{ [1 x i8] }>))
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !21 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !22
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !22
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !22
 // CHECK:STDOUT:   call void @_CMake.C.Main(ptr %c.var), !dbg !23
 // CHECK:STDOUT:   call void @_CF.Main(ptr %c.var), !dbg !24
@@ -110,7 +110,7 @@ fn G() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc11_6.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc11_6.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.C.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -119,7 +119,7 @@ fn G() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !36
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !36
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @C.val.loc11_6.1, i64 0, i1 false), !dbg !36
 // CHECK:STDOUT:   call void @_CF.Main(ptr %c.var), !dbg !37

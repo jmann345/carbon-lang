@@ -165,13 +165,13 @@ fn Run(n: i32) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Other.val.loc15_33.5 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Other.val.loc15_33.5 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !52 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %o.var = alloca {}, align 1, !dbg !53
-// CHECK:STDOUT:   %_.var = alloca { ptr, {} }, align 8, !dbg !55
+// CHECK:STDOUT:   %o.var = alloca <{ [1 x i8] }>, align 1, !dbg !53
+// CHECK:STDOUT:   %_.var = alloca { ptr, <{ [1 x i8] }> }, align 8, !dbg !55
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !53
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !55
 // CHECK:STDOUT:   %.loc15_33.2.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58

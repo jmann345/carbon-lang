@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: DIFF-MISMATCH C++ skips the destructors of heap array elements with zero stride
 // EXPECT-EXIT: 0
 //
 // The native C++ oracle checks both a zero bound and a runtime positive

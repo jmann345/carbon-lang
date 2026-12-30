@@ -975,6 +975,12 @@ struct Worklist {
       // value is not a part of the identity of the instruction.
       if (auto impl_witness_table = inst.TryAs<SemIR::ImplWitnessTable>()) {
         Add(impl_witness_table->impl_id);
+      } else if (auto type = inst.TryAs<StructType>()) {
+        // Preserve the existing fingerprint of ordinary struct types.
+        Add(type->fields_id);
+        if (type->base_index.has_value()) {
+          Add(type->base_index);
+        }
       } else if (auto storage = inst.TryAs<SemIR::VarStorage>();
                  storage && storage->pattern_id.has_value()) {
         // A pointer argument must identify the same variable in every file.

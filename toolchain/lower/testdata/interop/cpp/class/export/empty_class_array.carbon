@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/export/empty_class_array.carbon
 
-// --- todo_local.carbon
+// --- local.carbon
 library "[[@TEST_NAME]]";
 
 
@@ -25,17 +25,12 @@ class D {
 
 
 inline Cpp '''
-// TODO: This should destroy two objects. The loop below stops after one,
-// because the address of the element it destroyed equals the address of the
-// start of the array. Carbon exports empty classes as having zero size,
-// and C++ walks an array by comparing element addresses, and all elements
-// of an array of an exported Carbon empty class have the same address, so
-// C++ code visits the wrong number of elements.
+// Start two bytes past the first element and step back one byte per call.
 void F() { Carbon::D a[2]; }
 ''';
 
 
-// --- todo_delete.carbon
+// --- delete.carbon
 library "[[@TEST_NAME]]";
 
 
@@ -50,22 +45,17 @@ class D {
 
 
 inline Cpp '''
-// TODO: `delete[]` should destroy every element. It destroys none: the end
-// of the array equals its start, so the array is treated as empty. Carbon
-// exports empty classes as having zero size, and C++ walks an array by
-// comparing element addresses, and all elements of an array of an exported
-// Carbon empty class have the same address, so C++ code visits the wrong
-// number of elements.
+// Use the stored element count to find the end, then destroy each element.
 void F(Carbon::D* p) { delete[] p; }
 ''';
 
 // CHECK:STDOUT: ; ---
-// CHECK:STDOUT: ; ModuleID = 'todo_local.carbon'
-// CHECK:STDOUT: source_filename = "todo_local.carbon"
+// CHECK:STDOUT: ; ModuleID = 'local.carbon'
+// CHECK:STDOUT: source_filename = "local.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::D" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::D" = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main1DD2Ev = comdat any
 // CHECK:STDOUT:
@@ -75,13 +65,13 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT:   %a = alloca [2 x %"class.Carbon::Main::D"], align 1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
 // CHECK:STDOUT:   %array.begin = getelementptr inbounds i8, ptr %a, i64 0
-// CHECK:STDOUT:   %0 = getelementptr inbounds i8, ptr %array.begin, i64 0
+// CHECK:STDOUT:   %0 = getelementptr inbounds i8, ptr %array.begin, i64 2
 // CHECK:STDOUT:   br label %arraydestroy.body
 // CHECK:STDOUT:
 // CHECK:STDOUT: arraydestroy.body:                                ; preds = %arraydestroy.body, %entry
 // CHECK:STDOUT:   %arraydestroy.elementPast = phi ptr [ %0, %entry ], [ %arraydestroy.element, %arraydestroy.body ]
-// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 0
-// CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %arraydestroy.element) #4
+// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 -1
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 dead_on_return(1) dereferenceable(1) %arraydestroy.element) #4
 // CHECK:STDOUT:   %arraydestroy.done = icmp eq ptr %arraydestroy.element, %array.begin
 // CHECK:STDOUT:   br i1 %arraydestroy.done, label %arraydestroy.done1, label %arraydestroy.body
 // CHECK:STDOUT:
@@ -97,12 +87,12 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #2 comdat align 2 {
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 dead_on_return(1) dereferenceable(1) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !4
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.D.Main"(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.D.Main"(ptr noundef nonnull align 1 dereferenceable(1) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -135,7 +125,7 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: !4 = !{!3, !3, i64 0}
 // CHECK:STDOUT: !7 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !8 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !17 = !DIFile(filename: "todo_local.carbon", directory: "")
+// CHECK:STDOUT: !17 = !DIFile(filename: "local.carbon", directory: "")
 // CHECK:STDOUT: !18 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !17, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !19 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !20 = !{null, !19}
@@ -153,8 +143,8 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: !33 = !{!32, !31, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
-// CHECK:STDOUT: ; ModuleID = 'todo_delete.carbon'
-// CHECK:STDOUT: source_filename = "todo_delete.carbon"
+// CHECK:STDOUT: ; ModuleID = 'delete.carbon'
+// CHECK:STDOUT: source_filename = "delete.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
@@ -172,19 +162,19 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: delete.notnull:                                   ; preds = %entry
 // CHECK:STDOUT:   %1 = getelementptr inbounds i8, ptr %0, i64 -8
 // CHECK:STDOUT:   %2 = load i64, ptr %1, align 1
-// CHECK:STDOUT:   %delete.end = getelementptr inbounds [0 x i8], ptr %0, i64 %2
+// CHECK:STDOUT:   %delete.end = getelementptr inbounds i8, ptr %0, i64 %2
 // CHECK:STDOUT:   %arraydestroy.isempty = icmp eq ptr %0, %delete.end
 // CHECK:STDOUT:   br i1 %arraydestroy.isempty, label %arraydestroy.done1, label %arraydestroy.body
 // CHECK:STDOUT:
 // CHECK:STDOUT: arraydestroy.body:                                ; preds = %arraydestroy.body, %delete.notnull
 // CHECK:STDOUT:   %arraydestroy.elementPast = phi ptr [ %delete.end, %delete.notnull ], [ %arraydestroy.element, %arraydestroy.body ]
-// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 0
-// CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %arraydestroy.element) #4
+// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 -1
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 dead_on_return(1) dereferenceable(1) %arraydestroy.element) #4
 // CHECK:STDOUT:   %arraydestroy.done = icmp eq ptr %arraydestroy.element, %0
 // CHECK:STDOUT:   br i1 %arraydestroy.done, label %arraydestroy.done1, label %arraydestroy.body
 // CHECK:STDOUT:
 // CHECK:STDOUT: arraydestroy.done1:                               ; preds = %arraydestroy.body, %delete.notnull
-// CHECK:STDOUT:   %3 = mul i64 0, %2
+// CHECK:STDOUT:   %3 = mul i64 1, %2
 // CHECK:STDOUT:   %4 = add i64 %3, 8
 // CHECK:STDOUT:   call void @_ZdaPvm(ptr allocptr noundef %1, i64 noundef %4) #5
 // CHECK:STDOUT:   br label %delete.end2
@@ -197,12 +187,12 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #1 comdat align 2 {
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 dead_on_return(1) dereferenceable(1) %this) unnamed_addr #1 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !4
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.D.Main"(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.D.Main"(ptr noundef nonnull align 1 dereferenceable(1) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -246,7 +236,7 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: !31 = !{!"int", !1, i64 0}
 // CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
 // CHECK:STDOUT: !33 = !{!32, !31, i64 0}
-// CHECK:STDOUT: !34 = !DIFile(filename: "todo_delete.carbon", directory: "")
+// CHECK:STDOUT: !34 = !DIFile(filename: "delete.carbon", directory: "")
 // CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !36 = distinct !DISubprogram(name: "__destroy_thunk", linkageName: "_C__destroy_thunk:thunk.D.Main", scope: null, file: !34, line: 7, type: !21, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !39)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !19)

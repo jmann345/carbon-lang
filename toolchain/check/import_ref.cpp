@@ -5492,7 +5492,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   return ResolveResult::Deduplicated<SemIR::StructType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
                  .fields_id = GetLocalCanonicalStructTypeFieldsId(
-                     resolver, inst.fields_id, field_type_inst_ids)});
+                     resolver, inst.fields_id, field_type_inst_ids),
+                 .base_index = inst.base_index});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,

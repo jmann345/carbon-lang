@@ -37,14 +37,14 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: %type.28 = type {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc20_3 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @D.val.loc21_3 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc20_3 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @D.val.loc21_3 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !40
-// CHECK:STDOUT:   %d.var = alloca {}, align 1, !dbg !42
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !40
+// CHECK:STDOUT:   %d.var = alloca <{ [1 x i8] }>, align 1, !dbg !42
 // CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !44
 // CHECK:STDOUT:   %m.var = alloca double, align 8, !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !40

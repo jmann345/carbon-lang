@@ -60,7 +60,7 @@ fn M() {
 // CHECK:STDOUT:   %ptr_i8.var = alloca ptr, align 8, !dbg !51
 // CHECK:STDOUT:   %var_i32.var = alloca i32, align 4, !dbg !55
 // CHECK:STDOUT:   %var_f64.var = alloca double, align 8, !dbg !61
-// CHECK:STDOUT:   %_.var = alloca {}, align 1, !dbg !65
+// CHECK:STDOUT:   %_.var = alloca <{ [1 x i8] }>, align 1, !dbg !65
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_i32.var), !dbg !40
 // CHECK:STDOUT:   store ptr poison, ptr %ptr_i32.var, align 8, !dbg !40
 // CHECK:STDOUT:   %.loc34_5 = load ptr, ptr %ptr_i32.var, align 8, !dbg !42
@@ -120,7 +120,7 @@ fn M() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr ptr @_CG.Main.bc715589268e786c(ptr %x) #0 !dbg !123 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !128
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !128
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !128
 // CHECK:STDOUT:   %C.Cfn.call = call ptr @_CCfn.C.Main.bc715589268e786c(ptr %c.var, ptr %x), !dbg !130
 // CHECK:STDOUT:   ret ptr %C.Cfn.call, !dbg !134
@@ -129,7 +129,7 @@ fn M() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.4c62b41e2276f61e(i32 %x) #0 !dbg !158 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !163
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !163
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !163
 // CHECK:STDOUT:   %C.Cfn.call = call i32 @_CCfn.C.Main.4c62b41e2276f61e(ptr %c.var, i32 %x), !dbg !165
 // CHECK:STDOUT:   ret i32 %C.Cfn.call, !dbg !169
@@ -138,7 +138,7 @@ fn M() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr double @_CG.Main.5f1385d9b3849f3d(double %x) #0 !dbg !171 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !176
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !176
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !176
 // CHECK:STDOUT:   %C.Cfn.call = call double @_CCfn.C.Main.5f1385d9b3849f3d(ptr %c.var, double %x), !dbg !178
 // CHECK:STDOUT:   ret double %C.Cfn.call, !dbg !180
@@ -147,7 +147,7 @@ fn M() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr %type.28 @_CG.Main.ac01e7344bed727c(%type.28 %x) #0 !dbg !182 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !187
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !187
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !187
 // CHECK:STDOUT:   %C.Cfn.call = call %type.28 @_CCfn.C.Main.ac01e7344bed727c(ptr %c.var, %type.28 %x), !dbg !189
 // CHECK:STDOUT:   ret %type.28 %C.Cfn.call, !dbg !191

@@ -1141,13 +1141,16 @@ auto ExportTailPaddingToCpp(Context& context,
   // Find the end of the data before rounding the class size.
   auto layout = SemIR::ObjectLayout::Empty();
   int64_t data_size = 0;
-  for (const auto& struct_field : class_info.GetStructTypeFields(
-           context.sem_ir(), class_type.specific_id)) {
+  auto fields = class_info.GetStructTypeFields(context.sem_ir(),
+                                               class_type.specific_id);
+  auto base_index = class_info.GetBaseIndex(context.sem_ir());
+  for (auto [i, struct_field] : llvm::enumerate(fields)) {
     auto field_type_id =
         context.types().GetTypeIdForTypeInstId(struct_field.type_inst_id);
     auto field_layout =
         context.types().GetCompleteTypeInfo(field_type_id).object_layout;
-    auto placement = layout.AppendField(field_layout, struct_field.name_id);
+    auto placement = layout.AppendField(context.sem_ir(), field_layout,
+                                        base_index == SemIR::ElementIndex(i));
     data_size = placement.data_end_bytes;
   }
   layout.AddTailPadding();

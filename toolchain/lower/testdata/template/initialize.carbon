@@ -3615,8 +3615,8 @@ fn Use() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Holder.val = internal constant { i32, {} } { i32 3, {} zeroinitializer }
-// CHECK:STDOUT: @Holder.val.89e = internal constant { i32, {} } { i32 3, {} zeroinitializer }
+// CHECK:STDOUT: @Holder.val = internal constant { i32, <{ [1 x i8] }> } { i32 3, <{ [1 x i8] }> zeroinitializer }
+// CHECK:STDOUT: @Holder.val.89e = internal constant { i32, <{ [1 x i8] }> } { i32 3, <{ [1 x i8] }> zeroinitializer }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Item.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -3643,18 +3643,18 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCall.Main.e5213e63d0e37a17() #0 !dbg !1068 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.7b2.temp = alloca { i32, {} }, align 4, !dbg !1069
-// CHECK:STDOUT:   %h.var = alloca { i32, {} }, align 4, !dbg !1071
+// CHECK:STDOUT:   %.7b2.temp = alloca { i32, <{ [1 x i8] }> }, align 4, !dbg !1069
+// CHECK:STDOUT:   %h.var = alloca { i32, <{ [1 x i8] }> }, align 4, !dbg !1071
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.7b2.temp), !dbg !1069
 // CHECK:STDOUT:   %.705.n = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 0, !dbg !1069
 // CHECK:STDOUT:   %.aa5.item = getelementptr inbounds nuw i8, ptr %.7b2.temp, i64 4, !dbg !1069
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1069
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.7b2.temp, ptr align 4 @Holder.val.89e, i64 8, i1 false), !dbg !1069
 // CHECK:STDOUT:   call void @_CTake.Main(ptr @Holder.val.89e), !dbg !1070
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %.7b2.temp), !dbg !1069
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %h.var), !dbg !1071
 // CHECK:STDOUT:   %.32a.n = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !1072
 // CHECK:STDOUT:   %.0c9.item = getelementptr inbounds nuw i8, ptr %h.var, i64 4, !dbg !1072
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 4, i1 false), !dbg !1071
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %h.var, ptr align 4 @Holder.val.89e, i64 8, i1 false), !dbg !1071
 // CHECK:STDOUT:   call void @_CTakeVar.Main(ptr %h.var), !dbg !1073
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.c3c6c9e480d48785(ptr %h.var), !dbg !1071
 // CHECK:STDOUT:   ret void, !dbg !1074

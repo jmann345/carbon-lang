@@ -238,13 +238,13 @@ fn F() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_15.2.temp = alloca {}, align 1, !dbg !36
+// CHECK:STDOUT:   %.loc10_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !36
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_15.2.temp), !dbg !36
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_15.2.temp, ptr align 1 @C.val.loc10_15.4, i64 0, i1 false), !dbg !36
 // CHECK:STDOUT:   call void @_CCallMethod.Main.1ec59717f5f2af3d(ptr @C.val.loc10_15.4), !dbg !40
@@ -317,8 +317,8 @@ fn F() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc9_23.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc9_23.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CClone.C.Main(ptr %other) #0 !dbg !65 {
@@ -329,7 +329,7 @@ fn F() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_CF.C.Main:DefaultFn.Main"() #0 !dbg !70 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_23.2.temp = alloca {}, align 1, !dbg !71
+// CHECK:STDOUT:   %.loc9_23.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !71
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_23.2.temp), !dbg !71
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc9_23.2.temp, ptr align 1 @C.val.loc9_23.4, i64 0, i1 false), !dbg !71
 // CHECK:STDOUT:   call void @_CClone.C.Main(ptr @C.val.loc9_23.4), !dbg !72
@@ -394,8 +394,8 @@ fn F() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc14_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc14_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCopy.C.Main(ptr %self) #0 !dbg !82 {
@@ -413,7 +413,7 @@ fn F() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !93 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14_15.2.temp = alloca {}, align 1, !dbg !94
+// CHECK:STDOUT:   %.loc14_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !94
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_15.2.temp), !dbg !94
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc14_15.2.temp, ptr align 1 @C.val.loc14_15.4, i64 0, i1 false), !dbg !94
 // CHECK:STDOUT:   call void @_CCallMethod.Main.1ec59717f5f2af3d(ptr @C.val.loc14_15.4), !dbg !98
@@ -520,13 +520,13 @@ fn F() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc10_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_15.2.temp = alloca {}, align 1, !dbg !119
+// CHECK:STDOUT:   %.loc10_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !119
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_15.2.temp), !dbg !119
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_15.2.temp, ptr align 1 @C.val.loc10_15.4, i64 0, i1 false), !dbg !119
 // CHECK:STDOUT:   call void @_CCallMethod.Main.7e7b1e794f555328(ptr @C.val.loc10_15.4), !dbg !123

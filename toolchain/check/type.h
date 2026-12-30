@@ -190,8 +190,9 @@ auto GetPackElementType(Context& context, SemIR::LocId loc_id,
 auto GetPackElementTypeId(Context& context, SemIR::PackType pack_type,
                           uint64_t index) -> SemIR::TypeId;
 
-// Returns a struct type with the given fields.
-auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
+// Returns a struct type. A class representation specifies its base index.
+auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id,
+                   SemIR::ElementIndex base_index = SemIR::ElementIndex::None)
     -> SemIR::TypeId;
 
 // Returns a tuple type with the given element types.

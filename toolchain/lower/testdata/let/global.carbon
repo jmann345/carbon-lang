@@ -93,10 +93,10 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @_Cc.Main = constant ptr @C.val.c
-// CHECK:STDOUT: @C.val.c = internal constant {} zeroinitializer
-// CHECK:STDOUT: @global_init.loc5_13.2.temp = internal global {} zeroinitializer, align 1
+// CHECK:STDOUT: @C.val.c = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @global_init.loc5_13.2.temp = internal global <{ [1 x i8] }> zeroinitializer, align 1
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CSink.Main(ptr)

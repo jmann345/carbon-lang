@@ -9,6 +9,7 @@
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/DeclContextInternals.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 
 namespace Carbon::SemIR {
@@ -89,20 +90,21 @@ static auto CalculateCppSubobjectOffsets(
   // alignment come from `GetCompleteTypeInfo` in `layoutRecordType`, which
   // for a union reads the `CustomLayoutType` block.
   auto class_layout = SemIR::ObjectLayout::Empty();
-  for (const auto& struct_field :
-       class_info.GetStructTypeFields(sem_ir, class_type.specific_id)) {
+  auto fields = class_info.GetStructTypeFields(sem_ir, class_type.specific_id);
+  auto base_index = class_info.GetBaseIndex(sem_ir);
+  for (auto [i, struct_field] : llvm::enumerate(fields)) {
     auto field_type_id =
         sem_ir.types().GetTypeIdForTypeInstId(struct_field.type_inst_id);
     auto field_layout =
         sem_ir.types().GetCompleteTypeInfo(field_type_id).object_layout;
     auto offset = ObjectSize::Zero();
+    bool is_base = base_index == ElementIndex(i);
     if (!class_info.is_union) {
-      auto placement =
-          class_layout.AppendField(field_layout, struct_field.name_id);
+      auto placement = class_layout.AppendField(sem_ir, field_layout, is_base);
       offset = placement.offset;
     }
 
-    if (struct_field.name_id == NameId::Base) {
+    if (is_base) {
       // This isn't zero if the class adds the pointer to the vtable.
       base_offset = clang::CharUnits::fromQuantity(offset.bytes());
     }

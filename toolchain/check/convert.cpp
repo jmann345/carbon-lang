@@ -1765,7 +1765,8 @@ static auto ConvertStructToStructOrClass(
     // TODO: Skip this if the source field is an initializing expression of the
     // non-partial type in order to produce smaller IR.
     auto dest_field_type_inst_id = dest_field.type_inst_id;
-    if (ToClass && dest_field.name_id == SemIR::NameId::Base) {
+    if (ToClass &&
+        dest_type.base_index == SemIR::ElementIndex(dest_field_index)) {
       auto partial_type_id = GetQualifiedType(
           context,
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id),

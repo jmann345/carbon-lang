@@ -9,6 +9,7 @@
 
 #include "common/concepts.h"
 #include "common/increment_scope.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/cpp/import.h"
@@ -339,7 +340,7 @@ class TypeCompleter {
   auto BuildInfoForInst(SemIR::TypeId type_id, SemIR::PackType pack_type) const
       -> SemIR::CompleteTypeInfo;
 
-  auto BuildInfoForInst(SemIR::TypeId /*type_id*/, SemIR::ClassType inst) const
+  auto BuildInfoForInst(SemIR::TypeId type_id, SemIR::ClassType inst) const
       -> SemIR::CompleteTypeInfo;
 
   template <typename InstT>
@@ -699,7 +700,8 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   bool same_as_object_rep = true;
   SemIR::ClassId abstract_class_id = SemIR::ClassId::None;
   SemIR::ObjectLayout layout = SemIR::ObjectLayout::Empty();
-  for (auto field : fields) {
+  for (auto i : llvm::seq(fields.size())) {
+    auto field = fields[i];
     auto field_type_id =
         context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
     auto field_info = GetNestedInfo(field_type_id);
@@ -722,7 +724,8 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
       abstract_class_id = field_info.abstract_class_id;
     }
     // Accumulate layout.
-    layout.TryAppendField(field_info.object_layout, field.name_id);
+    layout.TryAppendField(context_->sem_ir(), field_info.object_layout,
+                          struct_type.base_index == SemIR::ElementIndex(i));
   }
   layout.AddTailPadding();
 
@@ -784,7 +787,8 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
       abstract_class_id = element_info.abstract_class_id;
     }
     // Accumulate layout.
-    layout.TryAppendField(element_info.object_layout);
+    layout.TryAppendField(context_->sem_ir(), element_info.object_layout,
+                          /*is_base=*/false);
   }
   layout.AddTailPadding();
 
@@ -845,7 +849,8 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
             context_->sem_ir(), element_type_id);
         value_rep_type_ids.push_back(
             context_->types().GetTypeInstId(element_info.value_repr.type_id));
-        layout.TryAppendField(element_info.object_layout);
+        layout.TryAppendField(context_->sem_ir(), element_info.object_layout,
+                              /*is_base=*/false);
       }
       layout.AddTailPadding();
     }
@@ -948,7 +953,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   return {.value_repr = MakeCopyValueRepr(type_id), .object_layout = layout};
 }
 
-auto TypeCompleter::BuildInfoForInst(SemIR::TypeId /*type_id*/,
+auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
                                      SemIR::ClassType inst) const
     -> SemIR::CompleteTypeInfo {
   auto& class_info = context_->classes().Get(inst.class_id);
@@ -963,6 +968,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId /*type_id*/,
           class_info.GetAdaptedType(context_->sem_ir(), inst.specific_id);
       adapted_type_id.has_value()) {
     auto info = GetNestedInfo(adapted_type_id);
+    info.object_layout.is_empty_carbon_class = false;
     info.abstract_class_id = abstract_class_id;
     return info;
   }
@@ -973,8 +979,22 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId /*type_id*/,
   // TODO: Support customized value representations for classes.
   // TODO: Pick a better value representation when possible.
   auto layout = GetNestedInfo(object_repr_type_id).object_layout;
-  AddImportedCppRecordLayout(*context_, class_info, layout);
-  return {.value_repr = MakePointerValueRepr(object_repr_type_id,
+  auto pointee_id = object_repr_type_id;
+  if (class_info.IsEmptyCarbonClass(context_->sem_ir(), inst.specific_id)) {
+    if (!class_info.base_id.has_value()) {
+      // The field list is the same as for the empty struct. A pointer to
+      // this class must instead point at storage for a complete object.
+      layout.size = layout.alignment;
+      layout.empty_roots_id = context_->inst_blocks().AddCanonical(
+          {context_->types().GetTypeInstId(type_id)});
+      pointee_id = type_id;
+    }
+    layout.is_empty_carbon_class = true;
+    layout.tail_padding = layout.size;
+  } else {
+    AddImportedCppRecordLayout(*context_, class_info, layout);
+  }
+  return {.value_repr = MakePointerValueRepr(pointee_id,
                                              SemIR::ValueRepr::ObjectAggregate),
           .object_layout = layout,
           .abstract_class_id = abstract_class_id};
@@ -1000,11 +1020,16 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   if (layout.has_value()) {
     // Overlapping fields have explicit offsets. Any of them may be live,
     // so each contributes its movement restriction to the region.
-    for (auto field : context_->struct_type_fields().Get(inst.fields_id)) {
+    auto fields = context_->struct_type_fields().Get(inst.fields_id);
+    for (auto [i, field] : llvm::enumerate(fields)) {
       auto field_type_id =
           context_->types().GetTypeIdForTypeInstId(field.type_inst_id);
-      layout.has_nontrivial_move |=
-          GetNestedInfo(field_type_id).object_layout.has_nontrivial_move;
+      auto field_layout = GetNestedInfo(field_type_id).object_layout;
+      layout.has_nontrivial_move |= field_layout.has_nontrivial_move;
+      if (custom[SemIR::CustomLayoutId::FirstFieldIndex + i] ==
+          SemIR::ObjectSize::Zero()) {
+        layout.IncludeEmptyRoots(context_->sem_ir(), field_layout);
+      }
     }
   }
   return {.value_repr = MakePointerValueRepr(type_id), .object_layout = layout};

@@ -734,7 +734,8 @@ static auto CheckCompleteClassType(
   }
 
   auto struct_type_id = GetStructType(
-      context, AddStructTypeFields(context, struct_type_fields, field_decls));
+      context, AddStructTypeFields(context, struct_type_fields, field_decls),
+      class_info.GetBaseIndex(context.sem_ir()));
 
   auto complete_type_witness_id = AddInst<SemIR::CompleteTypeWitness>(
       context, node_id,

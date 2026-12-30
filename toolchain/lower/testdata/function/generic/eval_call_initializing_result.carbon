@@ -35,12 +35,12 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Three.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Five.val = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Three.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @Five.val = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @tuple.859 = internal constant { i32, i32 } { i32 3, i32 4 }
 // CHECK:STDOUT: @tuple.da0 = internal constant { i32, i32 } { i32 5, i32 6 }
-// CHECK:STDOUT: @Three.val.loc27_23.4 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Five.val.loc28_21.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Three.val.loc27_23.4 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @Five.val.loc28_21.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @tuple.859.Pair.call.loc24_67.1 = internal constant { i32, i32 } { i32 3, i32 4 }
 // CHECK:STDOUT: @tuple.da0.Pair.call.loc24_67.1 = internal constant { i32, i32 } { i32 5, i32 6 }
 // CHECK:STDOUT:
@@ -58,8 +58,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !22 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc27_23.2.temp = alloca {}, align 1, !dbg !25
-// CHECK:STDOUT:   %.loc28_21.2.temp = alloca {}, align 1, !dbg !28
+// CHECK:STDOUT:   %.loc27_23.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !25
+// CHECK:STDOUT:   %.loc28_21.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !28
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc27_23.2.temp), !dbg !25
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc27_23.2.temp, ptr align 1 @Three.val.loc27_23.4, i64 0, i1 false), !dbg !25
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_21.2.temp), !dbg !28

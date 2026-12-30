@@ -159,17 +159,31 @@ struct ObjectLayout {
   // an empty type.
   ObjectSize alignment = ObjectSize::Zero();
 
-  // The part of `size`, at its end, that is tail padding of a C++ class. C++
-  // can place a member of a derived class there, so a copy of the object must
-  // not write to it. This is zero for a type of Carbon, unless it consists of
-  // an empty C++ class: C++ takes the padding of a Carbon class for data (see
-  // `ExportTailPaddingToCpp`).
+  // The bytes at the end of the object that a copy must leave untouched.
+  // A derived class can place a member in the padding of a C++ base or over
+  // an empty class. C++ takes any other padding of a Carbon class for data
+  // (see `ExportTailPaddingToCpp`).
   ObjectSize tail_padding = ObjectSize::Zero();
 
   // Whether the object representation holds a C++ object that is not trivially
   // relocatable, so that copying its bytes to other storage does not move the
   // object there.
   bool has_nontrivial_move = false;
+
+  // Only a fieldless Carbon class with at most an empty Carbon base.
+  // An ordinary field of that type still takes space in its enclosing class.
+  bool is_empty_carbon_class = false;
+
+  // The first element is a base projected into zero bytes. While computing
+  // the layout it can share its address until a field occupies those bytes.
+  bool has_overlapping_base = false;
+  bool can_overlap_base = false;
+
+  // At offset zero, the root types of empty Carbon inheritance chains. Two
+  // such chains have a subobject of the same type exactly when they have the
+  // same root (Carbon has single inheritance). The type instruction includes
+  // the specific, so distinct specializations can share an address.
+  InstBlockId empty_roots_id = InstBlockId::Empty;
 
   // Returns the object layout to use for an empty type.
   [[nodiscard]] static auto Empty() -> ObjectLayout {
@@ -182,10 +196,12 @@ struct ObjectLayout {
   // An empty array keeps the element alignment but has no objects to move.
   static auto ForArray(ObjectLayout element_layout, int64_t count)
       -> ObjectLayout {
-    return {.size = element_layout.size * count,
-            .alignment = element_layout.alignment,
-            .has_nontrivial_move =
-                count != 0 && element_layout.has_nontrivial_move};
+    return {
+        .size = element_layout.size * count,
+        .alignment = element_layout.alignment,
+        .has_nontrivial_move = count != 0 && element_layout.has_nontrivial_move,
+        .empty_roots_id =
+            count == 0 ? InstBlockId::Empty : element_layout.empty_roots_id};
   }
 
   // The placement of a field in an aggregate.
@@ -198,48 +214,30 @@ struct ObjectLayout {
     int64_t data_end_bytes;
   };
 
-  // Append a field with a valid layout and return its placement. Use
-  // `NameId::None` for unnamed elements such as those of a tuple. Call
-  // `AddTailPadding` after the last field.
-  auto AppendField(ObjectLayout field, NameId name_id = NameId::None)
-      -> FieldPlacement {
-    CARBON_CHECK(field.has_value());
-    auto offset = size.AlignedTo(field.alignment);
-    size = offset + field.size;
-    alignment = std::max(alignment, field.alignment);
-    tail_padding = field.tail_padding;
-    has_nontrivial_move |= field.has_nontrivial_move;
+  // Append a field with a valid layout and return its placement. Only a
+  // base subobject can overlap a later field. Call `AddTailPadding` after
+  // the last field.
+  auto AppendField(const File& file, ObjectLayout field, bool is_base)
+      -> FieldPlacement;
 
-    auto data_end_bytes = size.bytes();
-    if (name_id == NameId::Base) {
-      data_end_bytes -= tail_padding.bytes();
-    }
-    return {.offset = offset, .data_end_bytes = data_end_bytes};
-  }
-
-  // Updates this aggregate layout by concatenating naturally-aligned space for
-  // the given field layout, if the field has a valid layout. If any field with
-  // an invalid layout is appended, the layout of the aggregate becomes invalid.
+  // During type completion, record the empty subobjects at the start of the
+  // aggregate as we place the fields. Any field with an invalid layout makes
+  // the layout of the aggregate invalid.
   //
   // An invalid layout for a field with a complete type indicates that its
   // layout is dependent on a generic parameter; this causes the layout of the
   // enclosing aggregate to also be dependent on that parameter.
-  auto TryAppendField(ObjectLayout field, NameId name_id = NameId::None)
-      -> void {
-    if (has_value()) {
-      if (field.has_value()) {
-        AppendField(field, name_id);
-      } else {
-        *this = ObjectLayout();
-      }
-    }
-  }
+  auto TryAppendField(File& file, ObjectLayout field, bool is_base) -> void;
+
+  // Record the empty subobjects at the start of a field at offset zero.
+  auto IncludeEmptyRoots(File& file, ObjectLayout field) -> void;
 
   // Completes this aggregate layout after its last field, if it is valid. The
   // size becomes a multiple of the alignment, and nothing can be placed in the
   // padding, also not in that of the last field, unless the object is empty.
   auto AddTailPadding() -> void {
     if (has_value()) {
+      can_overlap_base = false;
       if (tail_padding != size) {
         tail_padding = ObjectSize::Zero();
       }

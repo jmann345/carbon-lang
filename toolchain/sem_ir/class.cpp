@@ -36,6 +36,13 @@ auto Class::GetBaseType(const File& file, SpecificId specific_id) const
   return GetFoundationType(file, specific_id, base_id);
 }
 
+auto Class::GetBaseIndex(const File& file) const -> ElementIndex {
+  if (!base_id.has_value() || base_id == ErrorInst::InstId) {
+    return ElementIndex::None;
+  }
+  return file.insts().GetAs<BaseDecl>(base_id).index;
+}
+
 auto Class::GetObjectRepr(const File& file, SpecificId specific_id) const
     -> TypeId {
   if (!complete_type_witness_id.has_value()) {
@@ -50,6 +57,25 @@ auto Class::GetObjectRepr(const File& file, SpecificId specific_id) const
       file.constant_values()
           .GetInstAs<CompleteTypeWitness>(witness_id)
           .object_repr_type_inst_id);
+}
+
+auto Class::IsEmptyCarbonClass(const File& file, SpecificId specific_id) const
+    -> bool {
+  if (is_choice || is_union || is_dynamic || adapt_id.has_value() ||
+      !scope_id.has_value() ||
+      file.name_scopes().Get(scope_id).is_cpp_scope()) {
+    return false;
+  }
+  auto repr_id = GetObjectRepr(file, specific_id);
+  if (!repr_id.has_value() || !file.types().Is<StructType>(repr_id)) {
+    return false;
+  }
+  auto fields = GetStructTypeFields(file, specific_id);
+  if (!base_id.has_value()) {
+    return fields.empty();
+  }
+  auto layout = file.types().GetCompleteTypeInfo(repr_id).object_layout;
+  return fields.size() == 1 && layout.has_overlapping_base;
 }
 
 auto Class::GetStructTypeFields(const File& sem_ir,

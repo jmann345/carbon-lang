@@ -421,8 +421,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @StructuralOnly.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @StructuralOnly.val.loc14_28.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @StructuralOnly.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @StructuralOnly.val.loc14_28.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.StructuralOnly.Main(ptr %self) #0 !dbg !12 {
@@ -433,7 +433,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !19 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14_28.2.temp = alloca {}, align 1, !dbg !22
+// CHECK:STDOUT:   %.loc14_28.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !22
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_28.2.temp), !dbg !22
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc14_28.2.temp, ptr align 1 @StructuralOnly.val.loc14_28.4, i64 0, i1 false), !dbg !22
 // CHECK:STDOUT:   %CallGet.call = call i32 @_CCallGet.Main.acc762887205d10d(ptr @StructuralOnly.val.loc14_28.4), !dbg !26
@@ -489,8 +489,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc15_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc15_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !38 {
@@ -501,7 +501,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_15.2.temp = alloca {}, align 1, !dbg !48
+// CHECK:STDOUT:   %.loc15_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_15.2.temp), !dbg !48
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc15_15.2.temp, ptr align 1 @C.val.loc15_15.4, i64 0, i1 false), !dbg !48
 // CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc15_15.4), !dbg !51
@@ -545,8 +545,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc26_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc26_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CGet.C.Main(ptr %self) #0 !dbg !55 {
@@ -557,7 +557,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !62 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc26_15.2.temp = alloca {}, align 1, !dbg !65
+// CHECK:STDOUT:   %.loc26_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !65
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_15.2.temp), !dbg !65
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc26_15.2.temp, ptr align 1 @C.val.loc26_15.4, i64 0, i1 false), !dbg !65
 // CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr @C.val.loc26_15.4), !dbg !68
@@ -601,8 +601,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc21_15.4 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc21_15.4 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CN.C.Main() #0 !dbg !72 {
@@ -613,7 +613,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !76 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc21_15.2.temp = alloca {}, align 1, !dbg !79
+// CHECK:STDOUT:   %.loc21_15.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !79
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc21_15.2.temp), !dbg !79
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc21_15.2.temp, ptr align 1 @C.val.loc21_15.4, i64 0, i1 false), !dbg !79
 // CHECK:STDOUT:   %Take.call.loc22_25 = call i32 @_CTake.Main.0746d5ee0eebd3ea(), !dbg !82

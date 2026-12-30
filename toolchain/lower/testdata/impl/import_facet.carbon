@@ -100,12 +100,12 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.e1f.anon = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.e1f.anon = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CF.Main(ptr %d) #0 !dbg !15 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_21.1.temp = alloca {}, align 1, !dbg !20
+// CHECK:STDOUT:   %.loc5_21.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc5_21.1.temp), !dbg !20
 // CHECK:STDOUT:   call void @"_CGetI.D.b1503e02d616a614.Main:I.Main.55456748a8a2eb70"(ptr %.loc5_21.1.temp, ptr %d), !dbg !20
 // CHECK:STDOUT:   %C.GetC.call = call ptr @_CGetC.C.Main.5e23e0f02d0fdb77(ptr %.loc5_21.1.temp), !dbg !20
@@ -116,7 +116,7 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CGetI.D.b1503e02d616a614.Main:I.Main.55456748a8a2eb70"(ptr sret({}) %return, ptr %self) #0 !dbg !23 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGetI.D.b1503e02d616a614.Main:I.Main.55456748a8a2eb70"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !23 {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.e1f.anon, i64 0, i1 false), !dbg !28
 // CHECK:STDOUT:   ret void, !dbg !28
 // CHECK:STDOUT: }

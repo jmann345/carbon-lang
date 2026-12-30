@@ -198,7 +198,7 @@ fn Run() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::C.1" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::C.1" = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
@@ -209,7 +209,7 @@ fn Run() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c = alloca %"class.Carbon::Main::C.1", align 1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c)
-// CHECK:STDOUT:   call void @_ZNR6Carbon4Main1CINS0_1AEE1FEv(ptr noundef nonnull align 1 %c)
+// CHECK:STDOUT:   call void @_ZNR6Carbon4Main1CINS0_1AEE1FEv(ptr noundef nonnull align 1 dereferenceable(1) %c)
 // CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %c)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -218,12 +218,12 @@ fn Run() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
-// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main1CINS0_1AEE1FEv(ptr noundef nonnull align 1 %this) #2 align 2 {
+// CHECK:STDOUT: define internal void @_ZNR6Carbon4Main1CINS0_1AEE1FEv(ptr noundef nonnull align 1 dereferenceable(1) %this) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 dereferenceable(1) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -231,7 +231,7 @@ fn Run() {
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 %self) #3 !dbg !52 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 dereferenceable(1) %self) #3 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.C.Main.bd4fb75a414fe858(ptr %self), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54

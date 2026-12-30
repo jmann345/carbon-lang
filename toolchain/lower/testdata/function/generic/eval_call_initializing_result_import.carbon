@@ -78,13 +78,13 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Seven.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Seven.val.loc8_36.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Seven.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @Seven.val.loc8_36.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !24 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_34.2.temp = alloca {}, align 1, !dbg !27
+// CHECK:STDOUT:   %.loc8_34.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !27
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_34.2.temp), !dbg !27
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc8_34.2.temp, ptr align 1 @Seven.val.loc8_36.1, i64 0, i1 false), !dbg !27
 // CHECK:STDOUT:   %Second.call = call i32 @_CSecond.Main.90527f6646cd3416(ptr @Seven.val.loc8_36.1), !dbg !28

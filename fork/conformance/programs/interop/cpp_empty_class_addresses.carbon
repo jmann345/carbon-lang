@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ gives a complete empty Carbon class size zero, and its live parameters can share an address
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

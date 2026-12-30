@@ -274,30 +274,30 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant [1 x i32]
-// CHECK:STDOUT: @Base.val.loc7_3 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @Intermediate.val.a3d.loc8_3 = internal constant { ptr, {} } { ptr @"_CIntermediate.Classes.$vtable", {} zeroinitializer }
-// CHECK:STDOUT: @Derived.val.loc9_49.5 = internal constant { { ptr, {} } } zeroinitializer
+// CHECK:STDOUT: @Base.val.loc7_3 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @Intermediate.val.a3d.loc8_3 = internal constant { ptr, <{ [1 x i8] }> } { ptr @"_CIntermediate.Classes.$vtable", <{ [1 x i8] }> zeroinitializer }
+// CHECK:STDOUT: @Derived.val.loc9_49.5 = internal constant { { ptr, <{ [1 x i8] }> } } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCreate.Create() #0 !dbg !44 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var.loc7 = alloca {}, align 1, !dbg !45
-// CHECK:STDOUT:   %_.var.loc8 = alloca { ptr, {} }, align 8, !dbg !47
-// CHECK:STDOUT:   %_.var.loc9 = alloca { { ptr, {} } }, align 8, !dbg !50
-// CHECK:STDOUT:   %_.var.loc12 = alloca { { ptr, {} } }, align 8, !dbg !54
+// CHECK:STDOUT:   %_.var.loc7 = alloca <{ [1 x i8] }>, align 1, !dbg !45
+// CHECK:STDOUT:   %_.var.loc8 = alloca { ptr, <{ [1 x i8] }> }, align 8, !dbg !47
+// CHECK:STDOUT:   %_.var.loc9 = alloca { { ptr, <{ [1 x i8] }> } }, align 8, !dbg !50
+// CHECK:STDOUT:   %_.var.loc12 = alloca { { ptr, <{ [1 x i8] }> } }, align 8, !dbg !54
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc7), !dbg !45
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.loc7, ptr align 1 @Base.val.loc7_3, i64 0, i1 false), !dbg !45
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc8), !dbg !47
 // CHECK:STDOUT:   %.loc8_44.2.vptr = getelementptr inbounds nuw i8, ptr %_.var.loc8, i64 0, !dbg !48
 // CHECK:STDOUT:   %.loc8_44.4.base = getelementptr inbounds nuw i8, ptr %_.var.loc8, i64 8, !dbg !48
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc8, ptr align 8 @Intermediate.val.a3d.loc8_3, i64 8, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc8, ptr align 8 @Intermediate.val.a3d.loc8_3, i64 16, i1 false), !dbg !47
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc9), !dbg !50
 // CHECK:STDOUT:   %.loc9_49.2.base = getelementptr inbounds nuw i8, ptr %_.var.loc9, i64 0, !dbg !51
 // CHECK:STDOUT:   %.loc9_48.2.vptr = getelementptr inbounds nuw i8, ptr %.loc9_49.2.base, i64 0, !dbg !52
 // CHECK:STDOUT:   %.loc9_48.4.base = getelementptr inbounds nuw i8, ptr %.loc9_49.2.base, i64 8, !dbg !52
 // CHECK:STDOUT:   %.loc9_49.6.base = getelementptr inbounds nuw i8, ptr %_.var.loc9, i64 0, !dbg !51
 // CHECK:STDOUT:   %.loc9_49.7.vptr = getelementptr inbounds nuw i8, ptr %.loc9_49.6.base, i64 0, !dbg !51
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc9, ptr align 8 @Derived.val.loc9_49.5, i64 8, i1 false), !dbg !51
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc9, ptr align 8 @Derived.val.loc9_49.5, i64 16, i1 false), !dbg !51
 // CHECK:STDOUT:   store ptr @"_CDerived.Classes.$vtable", ptr %.loc9_49.7.vptr, align 8, !dbg !51
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc12), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !56
@@ -366,17 +366,17 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CIntermediate.Classes.$vtable" = external unnamed_addr constant [1 x i32]
 // CHECK:STDOUT: @"_CDerived.Classes.$vtable" = external unnamed_addr constant [1 x i32]
-// CHECK:STDOUT: @empty_struct.ac8.loc7_12 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @empty_struct.ac8.loc7_12 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakePartialBase.Main(ptr sret({}) %return) #0 !dbg !67 {
+// CHECK:STDOUT: define void @_CMakePartialBase.Main(ptr sret(<{ [1 x i8] }>) %return) #0 !dbg !67 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @empty_struct.ac8.loc7_12, i64 0, i1 false), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakePartialIntermediate.Main(ptr sret({ ptr, {} }) %return) #0 !dbg !71 {
+// CHECK:STDOUT: define void @_CMakePartialIntermediate.Main(ptr sret({ ptr, <{ [1 x i8] }> }) %return) #0 !dbg !71 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc11_36.1.base = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !74
 // CHECK:STDOUT:   call void @_CMakePartialBase.Main(ptr %.loc11_36.1.base), !dbg !75
@@ -386,14 +386,14 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakeBase.Main(ptr sret({}) %return) #0 !dbg !77 {
+// CHECK:STDOUT: define void @_CMakeBase.Main(ptr sret(<{ [1 x i8] }>) %return) #0 !dbg !77 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMakePartialBase.Main(ptr %return), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !81
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakeIntermediate.Main(ptr sret({ ptr, {} }) %return) #0 !dbg !82 {
+// CHECK:STDOUT: define void @_CMakeIntermediate.Main(ptr sret({ ptr, <{ [1 x i8] }> }) %return) #0 !dbg !82 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMakePartialIntermediate.Main(ptr %return), !dbg !85
 // CHECK:STDOUT:   %.loc19_34.1.vptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !85
@@ -402,7 +402,7 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakeDerivedFromPartial.Main(ptr sret({ { ptr, {} } }) %return) #0 !dbg !87 {
+// CHECK:STDOUT: define void @_CMakeDerivedFromPartial.Main(ptr sret({ { ptr, <{ [1 x i8] }> } }) %return) #0 !dbg !87 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_44.1.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !90
 // CHECK:STDOUT:   call void @_CMakePartialIntermediate.Main(ptr %.loc23_44.1.base), !dbg !91
@@ -413,7 +413,7 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMakeDerivedFromNonPartial.Main(ptr sret({ { ptr, {} } }) %return) #0 !dbg !93 {
+// CHECK:STDOUT: define void @_CMakeDerivedFromNonPartial.Main(ptr sret({ { ptr, <{ [1 x i8] }> } }) %return) #0 !dbg !93 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc27_37.1.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !96
 // CHECK:STDOUT:   call void @_CMakeIntermediate.Main(ptr %.loc27_37.1.base), !dbg !97
@@ -746,7 +746,7 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Base.Main.f1b977778cdafecc(ptr %self) #0 !dbg !161 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca {}, align 1, !dbg !164
+// CHECK:STDOUT:   %_.var = alloca <{ [1 x i8] }>, align 1, !dbg !164
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !164
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.f1b977778cdafecc(ptr %_.var), !dbg !164
 // CHECK:STDOUT:   ret void, !dbg !166
@@ -755,7 +755,7 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Base.Main.f19ca67254c59f36(ptr %self) #0 !dbg !168 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var = alloca { {} }, align 1, !dbg !171
+// CHECK:STDOUT:   %_.var = alloca { <{ [1 x i8] }> }, align 1, !dbg !171
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !171
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.f19ca67254c59f36(ptr %_.var), !dbg !171
 // CHECK:STDOUT:   ret void, !dbg !173
@@ -878,26 +878,26 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @From.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @From.val.loc18_14 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @From.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @From.val.loc18_14 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @Derived.val.loc23_31.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_CConvert.From.Main:ImplicitAs.a3bb440f6426a7d6.Core"(ptr sret({}), ptr)
+// CHECK:STDOUT: declare void @"_CConvert.From.Main:ImplicitAs.a3bb440f6426a7d6.Core"(ptr sret(<{ [1 x i8] }>), ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_CF.Base.Main(ptr sret({}), ptr, ptr)
+// CHECK:STDOUT: declare void @_CF.Base.Main(ptr sret(<{ [1 x i8] }>), ptr, ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Derived.Main(ptr sret({}) %return, ptr %self, ptr %n) #0 !dbg !206 {
+// CHECK:STDOUT: define void @_CF.Derived.Main(ptr sret(<{ [1 x i8] }>) %return, ptr %self, ptr %n) #0 !dbg !206 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @From.val.loc18_14, i64 0, i1 false), !dbg !213
 // CHECK:STDOUT:   ret void, !dbg !213
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:Base.Main:Derived.Main"(ptr sret({}) %return, ptr %self, ptr %n) #1 !dbg !215 {
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:Base.Main:Derived.Main"(ptr sret(<{ [1 x i8] }>) %return, ptr %self, ptr %n) #1 !dbg !215 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc17_52.2.temp = alloca {}, align 1, !dbg !219
-// CHECK:STDOUT:   %.loc17_52.4.temp = alloca {}, align 1, !dbg !219
+// CHECK:STDOUT:   %.loc17_52.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !219
+// CHECK:STDOUT:   %.loc17_52.4.temp = alloca <{ [1 x i8] }>, align 1, !dbg !219
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc17_52.2.temp), !dbg !219
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc17_52.4.temp), !dbg !219
 // CHECK:STDOUT:   call void @"_CConvert.From.Main:ImplicitAs.a3bb440f6426a7d6.Core"(ptr %.loc17_52.4.temp, ptr %n), !dbg !219
@@ -910,8 +910,8 @@ fn Use() {
 // CHECK:STDOUT: define void @_CUse.Main() #0 !dbg !221 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %d.var = alloca { { ptr } }, align 8, !dbg !222
-// CHECK:STDOUT:   %.loc25_10.1.temp = alloca {}, align 1, !dbg !230
-// CHECK:STDOUT:   %.loc25_9.2.temp = alloca {}, align 1, !dbg !231
+// CHECK:STDOUT:   %.loc25_10.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !230
+// CHECK:STDOUT:   %.loc25_9.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !231
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !222
 // CHECK:STDOUT:   %.loc23_31.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !223
 // CHECK:STDOUT:   %.loc23_30.2.vptr = getelementptr inbounds nuw i8, ptr %.loc23_31.2.base, i64 0, !dbg !224
@@ -925,7 +925,7 @@ fn Use() {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc25_9.2.temp, ptr align 1 @From.val.loc18_14, i64 0, i1 false), !dbg !231
 // CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr %.loc24_18.2.base, align 8, !dbg !230
 // CHECK:STDOUT:   %Base.F.call = call ptr @llvm.load.relative.i32(ptr %Base.F.call.vtable, i32 0), !dbg !230
-// CHECK:STDOUT:   call void %Base.F.call(ptr sret({}) %.loc25_10.1.temp, ptr %.loc24_18.2.base, ptr @From.val.loc18_14), !dbg !230
+// CHECK:STDOUT:   call void %Base.F.call(ptr sret(<{ [1 x i8] }>) %.loc25_10.1.temp, ptr %.loc24_18.2.base, ptr @From.val.loc18_14), !dbg !230
 // CHECK:STDOUT:   ret void, !dbg !232
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

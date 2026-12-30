@@ -46,10 +46,10 @@ fn M() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc15_43 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc15_43 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_COp.C.Main:Copy.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !12 {
+// CHECK:STDOUT: define void @"_COp.C.Main:Copy.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !12 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.loc15_43, i64 0, i1 false), !dbg !17
 // CHECK:STDOUT:   ret void, !dbg !17
@@ -62,8 +62,8 @@ fn M() {
 // CHECK:STDOUT:   %m.var = alloca double, align 8, !dbg !22
 // CHECK:STDOUT:   %ptr_i32.var = alloca ptr, align 8, !dbg !24
 // CHECK:STDOUT:   %ptr_f64.var = alloca ptr, align 8, !dbg !28
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !44
-// CHECK:STDOUT:   %.loc40_9.3.temp = alloca {}, align 1, !dbg !47
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !44
+// CHECK:STDOUT:   %.loc40_9.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !47
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !20
 // CHECK:STDOUT:   store i32 0, ptr %n.var, align 4, !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %m.var), !dbg !22
@@ -139,7 +139,7 @@ fn M() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.613ca85cc786fa7f(ptr sret({}) %return, ptr %x, i32 %count) #0 !dbg !113 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.613ca85cc786fa7f(ptr sret(<{ [1 x i8] }>) %return, ptr %x, i32 %count) #0 !dbg !113 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 0, !dbg !120
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !121

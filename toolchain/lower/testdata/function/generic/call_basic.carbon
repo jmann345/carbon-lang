@@ -63,10 +63,10 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: %type.28 = type {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc15_43 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc15_43 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_COp.C.Main:Copy.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !42 {
+// CHECK:STDOUT: define void @"_COp.C.Main:Copy.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !42 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.loc15_43, i64 0, i1 false), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !47
@@ -114,8 +114,8 @@ fn M() {
 // CHECK:STDOUT:   %ptr_i32.var = alloca ptr, align 8, !dbg !93
 // CHECK:STDOUT:   %ptr_f64.var = alloca ptr, align 8, !dbg !97
 // CHECK:STDOUT:   %ptr_i8.var = alloca ptr, align 8, !dbg !101
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !105
-// CHECK:STDOUT:   %.loc43_6.3.temp = alloca {}, align 1, !dbg !108
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !105
+// CHECK:STDOUT:   %.loc43_6.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !108
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc29_6.3.temp), !dbg !84
 // CHECK:STDOUT:   %H.call.loc29 = call i32 @_CH.Main.4c62b41e2276f61e(i32 %x), !dbg !84
 // CHECK:STDOUT:   store i32 %H.call.loc29, ptr %.loc29_6.3.temp, align 4, !dbg !84
@@ -168,8 +168,8 @@ fn M() {
 // CHECK:STDOUT:   %ptr_i32.var = alloca ptr, align 8, !dbg !132
 // CHECK:STDOUT:   %ptr_f64.var = alloca ptr, align 8, !dbg !136
 // CHECK:STDOUT:   %ptr_i8.var = alloca ptr, align 8, !dbg !140
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !144
-// CHECK:STDOUT:   %.loc43_6.3.temp = alloca {}, align 1, !dbg !147
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !144
+// CHECK:STDOUT:   %.loc43_6.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !147
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc29_6.3.temp), !dbg !123
 // CHECK:STDOUT:   %H.call.loc29 = call double @_CH.Main.5f1385d9b3849f3d(double %x), !dbg !123
 // CHECK:STDOUT:   store double %H.call.loc29, ptr %.loc29_6.3.temp, align 8, !dbg !123
@@ -236,7 +236,7 @@ fn M() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CH.Main.613ca85cc786fa7f(ptr sret({}) %return, ptr %x) #0 !dbg !206 {
+// CHECK:STDOUT: define linkonce_odr void @_CH.Main.613ca85cc786fa7f(ptr sret(<{ [1 x i8] }>) %return, ptr %x) #0 !dbg !206 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.C.Main:Copy.Core"(ptr %return, ptr %x), !dbg !211
 // CHECK:STDOUT:   ret void, !dbg !212

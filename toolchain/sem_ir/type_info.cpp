@@ -4,10 +4,13 @@
 
 #include "toolchain/sem_ir/type_info.h"
 
+#include <algorithm>
 #include <string>
 
 #include "clang/AST/ASTContext.h"
 #include "common/raw_string_ostream.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/sem_ir/file.h"
 
 namespace Carbon::SemIR {
@@ -57,6 +60,80 @@ auto ObjectSize::Print(llvm::raw_ostream& out) const -> void {
   if (bits != 0) {
     out << ":" << bits;
   }
+}
+
+auto ObjectLayout::AppendField(const File& file, ObjectLayout field,
+                               bool is_base) -> FieldPlacement {
+  CARBON_CHECK(field.has_value());
+  alignment = std::max(alignment, field.alignment);
+  has_nontrivial_move |= field.has_nontrivial_move;
+
+  if (is_base && field.is_empty_carbon_class && size == ObjectSize::Zero()) {
+    // Reserve room for a complete object even if no other fields follow.
+    has_overlapping_base = true;
+    can_overlap_base = true;
+    empty_roots_id = field.empty_roots_id;
+    size = field.size;
+    tail_padding = size;
+    return {.offset = ObjectSize::Zero(), .data_end_bytes = 0};
+  }
+
+  auto offset = size.AlignedTo(field.alignment);
+  if (can_overlap_base) {
+    auto root = file.inst_blocks().Get(empty_roots_id).front();
+    auto roots = file.inst_blocks().Get(field.empty_roots_id);
+    if (!llvm::is_contained(roots, root)) {
+      offset = ObjectSize::Zero();
+    }
+    can_overlap_base = field.size == ObjectSize::Zero();
+  }
+
+  size = std::max(size, offset + field.size);
+  // The complete size of an ordinary empty field belongs to its enclosing
+  // object. In particular a class with just that field is not itself empty.
+  tail_padding =
+      field.is_empty_carbon_class ? ObjectSize::Zero() : field.tail_padding;
+  auto data_end_bytes = size.bytes();
+  if (is_base) {
+    data_end_bytes -= field.tail_padding.bytes();
+  }
+  return {.offset = offset, .data_end_bytes = data_end_bytes};
+}
+
+auto ObjectLayout::TryAppendField(File& file, ObjectLayout field,
+                                  bool is_base) -> void {
+  if (!has_value()) {
+    return;
+  }
+  if (!field.has_value()) {
+    *this = ObjectLayout();
+    return;
+  }
+  if (AppendField(file, field, is_base).offset == ObjectSize::Zero()) {
+    IncludeEmptyRoots(file, field);
+  }
+}
+
+auto ObjectLayout::IncludeEmptyRoots(File& file, ObjectLayout field) -> void {
+  if (field.empty_roots_id == InstBlockId::Empty ||
+      field.empty_roots_id == empty_roots_id) {
+    return;
+  }
+  if (empty_roots_id == InstBlockId::Empty) {
+    empty_roots_id = field.empty_roots_id;
+    return;
+  }
+
+  // A member overlapping an empty base, or alternatives of a union, can
+  // bring more than one empty type to the same address.
+  auto& blocks = file.inst_blocks();
+  llvm::SmallVector<InstId> roots(blocks.Get(empty_roots_id));
+  for (auto root : blocks.Get(field.empty_roots_id)) {
+    if (!llvm::is_contained(roots, root)) {
+      roots.push_back(root);
+    }
+  }
+  empty_roots_id = blocks.AddCanonical(roots);
 }
 
 auto ValueRepr::ForType(const File& file, TypeId type_id) -> ValueRepr {

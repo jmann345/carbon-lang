@@ -113,9 +113,13 @@ struct Derived : Carbon::OfDataBase {
 };
 static_assert(sizeof(Derived) == 24);
 
-// An object without bytes has no member.
-static_assert(sizeof(Carbon::OfEmpty) == 0);
-static_assert(__is_empty(Carbon::OfEmpty));
+// Empty needs one byte for its address. Its adapter exposes that byte
+// to C++ in the same private member as other trivially copyable adapters.
+static_assert(sizeof(Carbon::Empty) == 1);
+static_assert(__is_empty(Carbon::Empty));
+static_assert(sizeof(Carbon::OfEmpty) == sizeof(Carbon::Empty));
+static_assert(!__is_empty(Carbon::OfEmpty));
+static_assert(!IsShared<Carbon::OfEmpty>());
 
 static_assert(!IsShared<Carbon::PrivatePadding>());
 static_assert(!__is_aggregate(Carbon::PrivatePadding));

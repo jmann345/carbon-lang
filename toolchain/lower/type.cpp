@@ -680,8 +680,20 @@ static auto BuildTypeForInst(FileContext& context, SemIR::ClassType inst)
     return context.GetTypeAndDIType(
         context.sem_ir().types().GetUnqualifiedType(adapted_id));
   }
-  return context.GetTypeAndDIType(
-      class_info.GetObjectRepr(context.sem_ir(), inst.specific_id));
+  auto repr_id = class_info.GetObjectRepr(context.sem_ir(), inst.specific_id);
+  if (!class_info.base_id.has_value() &&
+      class_info.IsEmptyCarbonClass(context.sem_ir(), inst.specific_id)) {
+    // A fieldless class needs one unit of alignment for its address. The
+    // padding is a trailing LLVM element, as in BuildPackedStructType.
+    auto layout =
+        context.sem_ir().types().GetCompleteTypeInfo(repr_id).object_layout;
+    auto* byte = llvm::Type::getInt8Ty(context.llvm_context());
+    auto* padding = llvm::ArrayType::get(byte, layout.alignment.bytes());
+    return {llvm::StructType::get(context.llvm_context(), {padding},
+                                  /*isPacked=*/true),
+            nullptr};
+  }
+  return context.GetTypeAndDIType(repr_id);
 }
 
 template <typename InstT>
@@ -769,12 +781,18 @@ class StructTypeBuilder {
     offsets_.reserve(field_count);
   }
 
-  auto AddField(SemIR::TypeId type_id,
-                SemIR::NameId name_id = SemIR::NameId::None) -> void {
-    subtypes_.push_back(context_->GetType(type_id));
+  auto AddField(SemIR::TypeId type_id, bool is_base) -> void {
+    auto* subtype = context_->GetType(type_id);
     auto field =
         context_->sem_ir().types().GetCompleteTypeInfo(type_id).object_layout;
-    offsets_.push_back(layout_.AppendField(field, name_id).offset);
+    auto placement = layout_.AppendField(context_->sem_ir(), field, is_base);
+    if (subtypes_.empty() && layout_.has_overlapping_base) {
+      // Keep the base's index and address without consuming the bytes of the
+      // following field. A complete object of its type still has storage.
+      subtype = llvm::ArrayType::get(subtype, 0);
+    }
+    subtypes_.push_back(subtype);
+    offsets_.push_back(placement.offset);
   }
 
   auto Build() && -> LoweredTypes;
@@ -804,7 +822,7 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
     StructTypeBuilder builder(context);
     for (auto index : llvm::seq(*arity)) {
       auto type_id = SemIR::GetPackElementTypeId(context.sem_ir(), inst, index);
-      builder.AddField(type_id);
+      builder.AddField(type_id, /*is_base=*/false);
     }
     return std::move(builder).Build();
   }
@@ -896,10 +914,10 @@ static auto BuildTypeForInst(FileContext& context, SemIR::StructType inst)
     -> LoweredTypes {
   auto fields = context.sem_ir().struct_type_fields().Get(inst.fields_id);
   StructTypeBuilder builder(context, fields.size());
-  for (auto field : fields) {
+  for (auto [i, field] : llvm::enumerate(fields)) {
     auto type_id =
         context.sem_ir().types().GetTypeIdForTypeInstId(field.type_inst_id);
-    builder.AddField(type_id, field.name_id);
+    builder.AddField(type_id, inst.base_index == SemIR::ElementIndex(i));
   }
   return std::move(builder).Build();
 }
@@ -913,7 +931,7 @@ static auto BuildTypeForInst(FileContext& context, SemIR::TupleType inst)
   auto elements = context.sem_ir().inst_blocks().Get(inst.type_elements_id);
   StructTypeBuilder builder(context, elements.size());
   for (auto type_id : context.sem_ir().types().GetBlockAsTypeIds(elements)) {
-    builder.AddField(type_id);
+    builder.AddField(type_id, /*is_base=*/false);
   }
   return std::move(builder).Build();
 }

@@ -152,13 +152,13 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CIfThen.Main(i1 %cond) #0 !dbg !47 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !50
-// CHECK:STDOUT:   %b.var = alloca {}, align 1, !dbg !57
+// CHECK:STDOUT:   %a.var = alloca <{ [1 x i8] }>, align 1, !dbg !50
+// CHECK:STDOUT:   %b.var = alloca <{ [1 x i8] }>, align 1, !dbg !57
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !50
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !50
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !54
@@ -236,14 +236,14 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CIfElse.Main(i1 %cond) #0 !dbg !77 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !80
-// CHECK:STDOUT:   %b.var = alloca {}, align 1, !dbg !87
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !93
+// CHECK:STDOUT:   %a.var = alloca <{ [1 x i8] }>, align 1, !dbg !80
+// CHECK:STDOUT:   %b.var = alloca <{ [1 x i8] }>, align 1, !dbg !87
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !93
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !80
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !80
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !84
@@ -330,13 +330,13 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CIfReturn.Main(i1 %cond) #0 !dbg !112 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !115
-// CHECK:STDOUT:   %b.var = alloca {}, align 1, !dbg !122
+// CHECK:STDOUT:   %a.var = alloca <{ [1 x i8] }>, align 1, !dbg !115
+// CHECK:STDOUT:   %b.var = alloca <{ [1 x i8] }>, align 1, !dbg !122
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !115
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !115
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !119
@@ -413,14 +413,14 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWhileBreak.Main(i1 %cond) #0 !dbg !139 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !142
-// CHECK:STDOUT:   %b.var = alloca {}, align 1, !dbg !152
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !159
+// CHECK:STDOUT:   %a.var = alloca <{ [1 x i8] }>, align 1, !dbg !142
+// CHECK:STDOUT:   %b.var = alloca <{ [1 x i8] }>, align 1, !dbg !152
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !159
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !142
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !142
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !146
@@ -518,14 +518,14 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWhileContinue.Main(i1 %cond) #0 !dbg !180 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca {}, align 1, !dbg !183
-// CHECK:STDOUT:   %b.var = alloca {}, align 1, !dbg !193
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !200
+// CHECK:STDOUT:   %a.var = alloca <{ [1 x i8] }>, align 1, !dbg !183
+// CHECK:STDOUT:   %b.var = alloca <{ [1 x i8] }>, align 1, !dbg !193
+// CHECK:STDOUT:   %c.var = alloca <{ [1 x i8] }>, align 1, !dbg !200
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !183
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %a.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !183
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !187

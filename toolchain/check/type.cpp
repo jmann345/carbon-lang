@@ -247,9 +247,9 @@ auto GetPackElementTypeId(Context& context, SemIR::PackType pack_type,
   return SemIR::GetPackElementTypeId(context.sem_ir(), pack_type, index);
 }
 
-auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
-    -> SemIR::TypeId {
-  return GetTypeImpl<SemIR::StructType>(context, fields_id);
+auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id,
+                   SemIR::ElementIndex base_index) -> SemIR::TypeId {
+  return GetTypeImpl<SemIR::StructType>(context, fields_id, base_index);
 }
 
 auto GetTupleType(Context& context, llvm::ArrayRef<SemIR::InstId> type_inst_ids)

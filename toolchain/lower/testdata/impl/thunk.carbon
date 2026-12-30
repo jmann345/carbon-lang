@@ -257,25 +257,25 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @A.val.loc7_45 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @B.val.loc18_43 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @A.val.loc7_45 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @B.val.loc18_43 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !71 {
+// CHECK:STDOUT: define void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !71 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @A.val.loc7_45, i64 0, i1 false), !dbg !76
 // CHECK:STDOUT:   ret void, !dbg !76
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.Main(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !78 {
+// CHECK:STDOUT: define void @_CCall.Main(ptr sret(<{ [1 x i8] }>) %return, ptr %c, ptr %b) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF:thunk:I.6eb64a3d46eb7469.Main:C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !87
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCallCallGeneric.Main(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !89 {
+// CHECK:STDOUT: define void @_CCallCallGeneric.Main(ptr sret(<{ [1 x i8] }>) %return, ptr %c, ptr %b) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CCallGeneric.Main.fa407d7a3dce7d1a(ptr %return, ptr %c, ptr %b), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !99
@@ -285,10 +285,10 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.6eb64a3d46eb7469.Main:C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %x) #2 !dbg !101 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.6eb64a3d46eb7469.Main:C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr sret(<{ [1 x i8] }>) %return, ptr %self, ptr %x) #2 !dbg !101 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc18_32.2.temp = alloca {}, align 1, !dbg !105
-// CHECK:STDOUT:   %.loc18_32.3.temp = alloca {}, align 1, !dbg !105
+// CHECK:STDOUT:   %.loc18_32.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !105
+// CHECK:STDOUT:   %.loc18_32.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !105
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.2.temp), !dbg !105
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_32.3.temp), !dbg !105
 // CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.loc18_32.3.temp, ptr %x), !dbg !105
@@ -298,7 +298,7 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.fa407d7a3dce7d1a(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !107 {
+// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.fa407d7a3dce7d1a(ptr sret(<{ [1 x i8] }>) %return, ptr %c, ptr %b) #0 !dbg !107 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF:thunk:I.6eb64a3d46eb7469.Main:C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !114
 // CHECK:STDOUT:   ret void, !dbg !116
@@ -308,7 +308,7 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF.C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %_) #0 !dbg !118 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF.C.b1503e02d616a614.Main:I.b1503e02d616a614.Main.e43630e9a6c38c3f"(ptr sret(<{ [1 x i8] }>) %return, ptr %self, ptr %_) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc18_43, i64 0, i1 false), !dbg !125
 // CHECK:STDOUT:   ret void, !dbg !125

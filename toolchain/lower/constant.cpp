@@ -206,7 +206,8 @@ auto AddTailPaddingConstant(llvm::StructType* struct_type,
 // contents of `refs_id`.
 template <typename ConstantType, typename Type>
 static auto EmitAggregateConstant(ConstantContext& context,
-                                  SemIR::InstBlockId refs_id, Type* llvm_type)
+                                  SemIR::InstBlockId refs_id, Type* llvm_type,
+                                  bool has_overlapping_base = false)
     -> llvm::Constant* {
   auto refs = context.sem_ir().inst_blocks().Get(refs_id);
   llvm::SmallVector<llvm::Constant*> elements;
@@ -225,7 +226,13 @@ static auto EmitAggregateConstant(ConstantContext& context,
     }
     if (auto* constant = context.GetConstant(ref)) {
       auto* elem_type = GetElementType(llvm_type, i);
-      elements.push_back(PadToType(data_layout, constant, elem_type));
+      if (i == 0 && has_overlapping_base) {
+        // The complete base constant includes storage for its address. The
+        // base subobject contributes no bytes, only possible LLVM padding.
+        elements.push_back(llvm::Constant::getNullValue(elem_type));
+      } else {
+        elements.push_back(PadToType(data_layout, constant, elem_type));
+      }
     } else {
       return nullptr;
     }
@@ -259,8 +266,11 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::StructValue inst)
                  context.sem_ir().inst_blocks().Get(inst.elements_id).empty());
     return llvm::Constant::getNullValue(bytes);
   }
+  auto layout =
+      context.sem_ir().types().GetCompleteTypeInfo(inst.type_id).object_layout;
   return EmitAggregateConstant<llvm::ConstantStruct>(
-      context, inst.elements_id, cast<llvm::StructType>(llvm_type));
+      context, inst.elements_id, cast<llvm::StructType>(llvm_type),
+      layout.has_overlapping_base);
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::TupleValue inst)

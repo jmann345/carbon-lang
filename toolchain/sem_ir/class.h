@@ -198,9 +198,17 @@ struct Class : public EntityWithParamsBase,
   // such type, or if the class is not yet defined.
   auto GetBaseType(const File& file, SpecificId specific_id) const -> TypeId;
 
+  // The base subobject's index, or `None` for a class without a base.
+  auto GetBaseIndex(const File& file) const -> ElementIndex;
+
   // Gets the object representation for this class. Returns `None` if the class
   // is not yet defined.
   auto GetObjectRepr(const File& file, SpecificId specific_id) const -> TypeId;
+
+  // Whether the completed representation has no fields other than possibly
+  // an empty Carbon base, and the class is eligible for empty base layout.
+  auto IsEmptyCarbonClass(const File& file, SpecificId specific_id) const
+      -> bool;
 
   // Get the `StructTypeField`s from a class's object repr: a `StructType`, or
   // the all-offsets-zero `CustomLayoutType` of a `union`.

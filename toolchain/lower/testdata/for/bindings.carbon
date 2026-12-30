@@ -37,7 +37,7 @@ fn For() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @EmptyRange.val.loc27_3 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @EmptyRange.val.loc27_3 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT: @0 = private unnamed_addr constant [58 x i8] c"carbon: Core.Optional.Get on an empty value; terminating\0A\00", align 1
 // CHECK:STDOUT: @const.anon = internal constant { ptr, i64 } { ptr @0, i64 57 }
 // CHECK:STDOUT:
@@ -46,7 +46,7 @@ fn For() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CFor.Main() #0 !dbg !14 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %r.var = alloca {}, align 1, !dbg !15
+// CHECK:STDOUT:   %r.var = alloca <{ [1 x i8] }>, align 1, !dbg !15
 // CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !17
 // CHECK:STDOUT:   %var = alloca {}, align 1, !dbg !20
 // CHECK:STDOUT:   %.loc29_33.1.temp = alloca { { i32, i32 }, i1 }, align 4, !dbg !20

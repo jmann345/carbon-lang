@@ -2625,6 +2625,9 @@ struct StructType {
 
   TypeId type_id;
   StructTypeFieldsId fields_id;
+  // The base subobject in a class representation. An ordinary struct can
+  // have the same fields, including a field named `.base`.
+  ElementIndex base_index = ElementIndex::None;
 };
 
 // A struct value.

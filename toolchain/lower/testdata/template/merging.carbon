@@ -160,28 +160,28 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @B.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @D.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @A.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @B.val.loc8_45 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc33_13.1 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @D.val.loc34_13.1 = internal constant {} zeroinitializer
-// CHECK:STDOUT: @A.val.6ba = internal constant {} zeroinitializer
+// CHECK:STDOUT: @B.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @D.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @A.val = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @B.val.loc8_45 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @C.val.loc33_13.1 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @D.val.loc34_13.1 = internal constant <{ [1 x i8] }> zeroinitializer
+// CHECK:STDOUT: @A.val.6ba = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.A.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.B.Main(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CConvert.C.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !29 {
+// CHECK:STDOUT: define void @"_CConvert.C.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !29 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc8_45, i64 0, i1 false), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CConvert.D.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !36 {
+// CHECK:STDOUT: define void @"_CConvert.D.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !36 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @B.val.loc8_45, i64 0, i1 false), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !41
@@ -200,9 +200,9 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallCallBF.Main() #0 !dbg !49 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc32_11.2.temp = alloca {}, align 1, !dbg !50
-// CHECK:STDOUT:   %.loc33_11.2.temp = alloca {}, align 1, !dbg !52
-// CHECK:STDOUT:   %.loc34_11.2.temp = alloca {}, align 1, !dbg !54
+// CHECK:STDOUT:   %.loc32_11.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !50
+// CHECK:STDOUT:   %.loc33_11.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !52
+// CHECK:STDOUT:   %.loc34_11.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !54
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_11.2.temp), !dbg !50
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc32_11.2.temp, ptr align 1 @B.val.loc8_45, i64 0, i1 false), !dbg !50
 // CHECK:STDOUT:   call void @_CCallBF.Main.a6a60dfee2d7d273(ptr @B.val.loc8_45), !dbg !51
@@ -221,7 +221,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CInitAndCallF.Main.bd4fb75a414fe858() #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.974.temp = alloca {}, align 1, !dbg !58
+// CHECK:STDOUT:   %.974.temp = alloca <{ [1 x i8] }>, align 1, !dbg !58
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.974.temp), !dbg !58
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.974.temp, ptr align 1 @A.val.6ba, i64 0, i1 false), !dbg !58
 // CHECK:STDOUT:   call void @_CF.A.Main(ptr @A.val.6ba), !dbg !59
@@ -231,7 +231,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CInitAndCallF.Main.a6a60dfee2d7d273() #0 !dbg !61 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.2a64a1.5.temp = alloca {}, align 1, !dbg !62
+// CHECK:STDOUT:   %.2a64a1.5.temp = alloca <{ [1 x i8] }>, align 1, !dbg !62
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.2a64a1.5.temp), !dbg !62
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.2a64a1.5.temp, ptr align 1 @B.val.loc8_45, i64 0, i1 false), !dbg !62
 // CHECK:STDOUT:   call void @_CF.B.Main(ptr @B.val.loc8_45), !dbg !63
@@ -241,8 +241,8 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CInitAndCallF.Main.9522ff908e97e267() #0 !dbg !65 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.29d.temp = alloca {}, align 1, !dbg !66
-// CHECK:STDOUT:   %.2a64a1.4.temp = alloca {}, align 1, !dbg !66
+// CHECK:STDOUT:   %.29d.temp = alloca <{ [1 x i8] }>, align 1, !dbg !66
+// CHECK:STDOUT:   %.2a64a1.4.temp = alloca <{ [1 x i8] }>, align 1, !dbg !66
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.29d.temp), !dbg !66
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.29d.temp, ptr align 1 @C.val.loc33_13.1, i64 0, i1 false), !dbg !66
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.2a64a1.4.temp), !dbg !66
@@ -254,8 +254,8 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CInitAndCallF.Main.931317eeae6ffe17() #0 !dbg !69 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.63f.temp = alloca {}, align 1, !dbg !70
-// CHECK:STDOUT:   %.2a64a1.3.temp = alloca {}, align 1, !dbg !70
+// CHECK:STDOUT:   %.63f.temp = alloca <{ [1 x i8] }>, align 1, !dbg !70
+// CHECK:STDOUT:   %.2a64a1.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !70
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.63f.temp), !dbg !70
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.63f.temp, ptr align 1 @D.val.loc34_13.1, i64 0, i1 false), !dbg !70
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.2a64a1.3.temp), !dbg !70
@@ -277,7 +277,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallBF.Main.9522ff908e97e267(ptr %x) #0 !dbg !79 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.2a64a1.2.temp = alloca {}, align 1, !dbg !82
+// CHECK:STDOUT:   %.2a64a1.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !82
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.2a64a1.2.temp), !dbg !82
 // CHECK:STDOUT:   call void @"_CConvert.C.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %.2a64a1.2.temp, ptr %x), !dbg !82
 // CHECK:STDOUT:   call void @_CF.B.Main(ptr %.2a64a1.2.temp), !dbg !82
@@ -287,7 +287,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallBF.Main.931317eeae6ffe17(ptr %x) #0 !dbg !85 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.2a64a1.1.temp = alloca {}, align 1, !dbg !88
+// CHECK:STDOUT:   %.2a64a1.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !88
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.2a64a1.1.temp), !dbg !88
 // CHECK:STDOUT:   call void @"_CConvert.D.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %.2a64a1.1.temp, ptr %x), !dbg !88
 // CHECK:STDOUT:   call void @_CF.B.Main(ptr %.2a64a1.1.temp), !dbg !88
@@ -375,10 +375,10 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @A.val.loc6_45 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @A.val.loc6_45 = internal constant <{ [1 x i8] }> zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr sret({}) %return, ptr %self) #0 !dbg !95 {
+// CHECK:STDOUT: define void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr sret(<{ [1 x i8] }>) %return, ptr %self) #0 !dbg !95 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @A.val.loc6_45, i64 0, i1 false), !dbg !100
 // CHECK:STDOUT:   ret void, !dbg !100
@@ -409,7 +409,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallF.Main.d01354a0ad5f3687(ptr %x, ptr %y) #0 !dbg !131 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.9745c1.4.temp = alloca {}, align 1, !dbg !137
+// CHECK:STDOUT:   %.9745c1.4.temp = alloca <{ [1 x i8] }>, align 1, !dbg !137
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.9745c1.4.temp), !dbg !137
 // CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.9745c1.4.temp, ptr %y), !dbg !137
 // CHECK:STDOUT:   call void @_CF.Main(ptr %x, ptr %.9745c1.4.temp), !dbg !138
@@ -419,7 +419,7 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallF.Main.37b67b83fe9ed3dd(ptr %x, ptr %y) #0 !dbg !141 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.9745c1.3.temp = alloca {}, align 1, !dbg !146
+// CHECK:STDOUT:   %.9745c1.3.temp = alloca <{ [1 x i8] }>, align 1, !dbg !146
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.9745c1.3.temp), !dbg !146
 // CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.9745c1.3.temp, ptr %x), !dbg !146
 // CHECK:STDOUT:   call void @_CF.Main(ptr %.9745c1.3.temp, ptr %y), !dbg !148
@@ -429,8 +429,8 @@ fn CallCallF(a: A, b: B) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCallF.Main.7096323a0fb88cc3(ptr %x, ptr %y) #0 !dbg !151 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.9745c1.1.temp = alloca {}, align 1, !dbg !156
-// CHECK:STDOUT:   %.9745c1.2.temp = alloca {}, align 1, !dbg !157
+// CHECK:STDOUT:   %.9745c1.1.temp = alloca <{ [1 x i8] }>, align 1, !dbg !156
+// CHECK:STDOUT:   %.9745c1.2.temp = alloca <{ [1 x i8] }>, align 1, !dbg !157
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.9745c1.1.temp), !dbg !156
 // CHECK:STDOUT:   call void @"_CConvert.B.Main:ImplicitAs.bd4fb75a414fe858.Core"(ptr %.9745c1.1.temp, ptr %x), !dbg !156
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.9745c1.2.temp), !dbg !157

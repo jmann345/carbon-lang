@@ -177,6 +177,10 @@ programs = [
     "types/struct_field_before_write.carbon",
     "types/tuple_element_before_write.carbon",
     "types/var_argument_before_write.carbon",
+    "types/argument_before_write_at_file_scope.carbon",
+    "types/impl_thunk_argument_conversion_order.carbon",
+    "types/pack_argument_before_write.carbon",
+    "interop/cpp_class_argument_before_write.carbon",
 ]
 
 [temporary-cleanup]

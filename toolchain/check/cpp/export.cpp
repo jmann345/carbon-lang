@@ -2754,7 +2754,9 @@ static auto HasCppConstructor(Context& context,
 
   return llvm::any_of(function_ids, [&](SemIR::FunctionId function_id) {
     const auto& function = context.functions().Get(function_id);
+    // The name can also be that of an alias.
     if (function.parent_scope_id != scope_id ||
+        function.name_id != class_info.name_id ||
         function.has_pending_deduced_return_type()) {
       return false;
     }
@@ -2762,15 +2764,21 @@ static auto HasCppConstructor(Context& context,
                                     class_type.specific_id)) {
       // C++ can't call it, and it has no specific for this class alone.
       return !function.self_param_id.has_value() &&
+             context.insts().TryGetAsIfValid<SemIR::InitForm>(
+                 function.GetDeclaredReturnForm(context.sem_ir())) &&
              context.types().AreEqualAcrossDeclarations(
                  function.GetDeclaredReturnType(context.sem_ir()),
                  class_info.self_type_id);
     }
     auto specific_id = SemIR::SpecificId::None;
     if (function.generic_id.has_value()) {
-      specific_id =
-          CopySpecificToGeneric(context, SemIR::LocId(class_info.definition_id),
-                                class_type.specific_id, function.generic_id);
+      SemIR::LocId loc_id(class_info.definition_id);
+      specific_id = CopySpecificToGeneric(
+          context, loc_id, class_type.specific_id, function.generic_id);
+      if (!ResolveReturnTypeInSpecific(context, loc_id, function,
+                                       specific_id)) {
+        return false;
+      }
     }
     return IsCppConstructor(context, class_type.class_id, function, specific_id,
                             class_type.specific_id);

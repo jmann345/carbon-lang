@@ -88,7 +88,37 @@ class GenericParam {
   fn GenericParam[T: type](unused a: T) -> Self { return {.a = 1}; }
 }
 
+class Deduced(T: Core.Copy) {
+  var a: T;
+  fn Deduced(a: T) -> auto { return {.a = a} as Self; }
+}
+
 // These are no constructors.
+class DeducedOther(T: Core.Copy) {
+  var a: T;
+  fn DeducedOther(a: T) -> auto { return a; }
+}
+class Reference {
+  var a: i32;
+  fn Reference(ref a: Self) -> ref Self { return a; }
+}
+class GenericReference {
+  var a: i32;
+  fn GenericReference[T: type](ref a: Self, unused b: T) -> ref Self {
+    return a;
+  }
+}
+class Alias {
+  var a: i32;
+  fn Make(a: i32) -> Self { return {.a = a}; }
+  alias Alias = Make;
+}
+class AliasOfOverloads {
+  var a: i32;
+  overload fn Make(a: i32) -> Self { return {.a = a}; }
+  overload fn Make(unused a: bool) -> Self { return {.a = 1}; }
+  alias AliasOfOverloads = Make;
+}
 class Method {
   var a: i32;
   fn Method(self) -> Self { return {.a = self.a}; }
@@ -104,8 +134,24 @@ static_assert(!__is_aggregate(Carbon::Generic<int>));
 static_assert(!__is_aggregate(Carbon::Private));
 static_assert(!__is_aggregate(Carbon::TupleParam));
 static_assert(!__is_aggregate(Carbon::GenericParam));
+static_assert(!__is_aggregate(Carbon::Deduced<int>));
+static_assert(__is_aggregate(Carbon::DeducedOther<int>));
+static_assert(sizeof(Carbon::DeducedOther<int>) == 4);
+static_assert(__is_aggregate(Carbon::Reference));
+static_assert(__is_aggregate(Carbon::GenericReference));
+static_assert(__is_aggregate(Carbon::Alias));
+static_assert(__is_aggregate(Carbon::AliasOfOverloads));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));
+void Use() {
+  Carbon::Deduced<int> deduced{1};
+  Carbon::GenericReference reference{1};
+  Carbon::Alias alias{1};
+  Carbon::Alias no_value;
+  Carbon::Alias copy = alias;
+  Carbon::AliasOfOverloads overloads{1};
+  Carbon::AliasOfOverloads no_value_either;
+}
 ''';
 
 // --- fail_no_default_constructor.carbon

@@ -808,9 +808,20 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.
-  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
-                                                clang_decl->inst_id,
-                                                identifier)) {
+  auto mapped = MapInstIdToClangDeclOrType(result, decl_context,
+                                           clang_decl->inst_id, identifier);
+  if (decl_name.getNameKind() == clang::DeclarationName::CXXConstructorName) {
+    // An alias can have the name of the class, but its function isn't a
+    // constructor. In C++, that has a name of its own.
+    if (auto* decl = std::get_if<clang::NamedDecl*>(&mapped);
+        decl && *decl && (*decl)->getDeclName() != decl_name) {
+      *decl = nullptr;
+    } else if (auto* decls = std::get_if<NamedDeclList>(&mapped);
+               decls && decls->front()->getDeclName() != decl_name) {
+      mapped = static_cast<clang::NamedDecl*>(nullptr);
+    }
+  }
+  CARBON_KIND_SWITCH(std::move(mapped)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
       if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
           mapped_decl->getDeclContext()->getPrimaryContext() !=

@@ -209,6 +209,11 @@ static_assert(!__is_aggregate(Carbon::TupleAfter));
 static_assert(!__is_aggregate(Carbon::TupleAround));
 static_assert(!__is_aggregate(Carbon::CopyBesideEmptyTuple));
 static_assert(!__is_aggregate(Carbon::CopyWithDefaultTuple));
+// The last two are copy constructors, so C++ can't copy the bytes instead.
+static_assert(__is_trivially_copyable(Carbon::TupleAfter));
+static_assert(__is_trivially_copyable(Carbon::TupleAround));
+static_assert(!__is_trivially_copyable(Carbon::CopyBesideEmptyTuple));
+static_assert(!__is_trivially_copyable(Carbon::CopyWithDefaultTuple));
 static_assert(__is_constructible(Carbon::TwoParameters, const Carbon::TwoParameters&));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));

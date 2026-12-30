@@ -2136,10 +2136,9 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
     if (is_cpp &&
         (!dest_class_info.is_union ||
          src_type.fields_id == SemIR::StructTypeFieldsId::Empty) &&
-        IsImportedCppAggregate(context, dest_class_info,
-                               /*require_fieldless=*/true)) {
-      // Empty braces can initialize a fieldless C++ aggregate. Keep the
-      // native layout and let the union path diagnose designated members.
+        CanSkipCppAggregateInitialization(context, dest_class_info)) {
+      // Keep the native layout. For a union, let the union path handle
+      // any designated member.
       use_empty_fields = true;
     } else if (dest_class_info.is_union &&
                (!is_cpp || IsImportedCppAggregate(context, dest_class_info))) {

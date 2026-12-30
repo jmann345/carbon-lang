@@ -207,10 +207,13 @@ auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 // a C++ aggregate, so that Carbon may initialize it from a struct literal
 // without bypassing a user-provided constructor. Returns false for a class not
 // imported from C++, for an import with no definition, and for a non-aggregate.
-// If `require_fieldless`, the aggregate must also accept `{}` without
-// initializing a base or a field.
-auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info,
-                            bool require_fieldless = false) -> bool;
+auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool;
+
+// Returns whether empty braces can initialize an imported C++ aggregate
+// without generating any base or member initialization.
+auto CanSkipCppAggregateInitialization(Context& context,
+                                       const SemIR::Class& class_info) -> bool;
 
 // If `class_info` is a class, struct or union imported from C++, adds to its
 // `layout` what only C++ knows: its tail padding, and whether copying the bytes

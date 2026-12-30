@@ -2125,39 +2125,60 @@ def designdocs_samples_self_check(root=REPO_ROOT):
 def causes_failures(text, programs_dir):
     """What is wrong with `text`, the contents of fork/causes.toml.
 
-    Each program in it exists and is listed once, and `needs` names causes.
-    Returns a list of failure strings; empty means OK.
+    Each line has one of the forms below, each program exists and is listed
+    once, and `needs` names causes. This reads the lines itself, because the
+    Python of the lint job (3.10) has no `tomllib`. Returns a list of failure
+    strings; empty means OK.
     """
-    # Only here, so that running programs needs no Python 3.11.
-    import tomllib
-
-    try:
-        causes = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
-        return [f"causes.toml: {error}"]
     failures = []
+    keys_of = {}
     cause_of = {}
-    for name, cause in causes.items():
-        keys = {"programs"}
-        if name != "isolated":
-            keys |= {"what", "where", "needs"}
-        if set(cause) != keys:
-            failures.append(
-                f"causes.toml: [{name}] has the keys {sorted(cause)}, "
-                f"not {sorted(keys)}"
+    needs = []
+    name = None
+    in_programs = False
+    for number, line in enumerate(text.splitlines(), 1):
+        where = f"causes.toml:{number}: "
+        if in_programs:
+            if line == "]":
+                in_programs = False
+            elif match := re.fullmatch(r'    "([^"]+)",', line):
+                program = match[1]
+                if not (programs_dir / program).is_file():
+                    failures.append(f"{where}no file {program}")
+                if program in cause_of:
+                    failures.append(
+                        f"{where}{program} is in [{cause_of[program]}] too"
+                    )
+                cause_of[program] = name
+            else:
+                failures.append(f"{where}not a program: {line!r}")
+        elif match := re.fullmatch(r"\[([a-z0-9-]+)\]", line):
+            name = match[1]
+            if name in keys_of:
+                failures.append(f"{where}a second [{name}]")
+            keys_of[name] = []
+        elif match := re.fullmatch(
+            r'(what|where) = "[^"]+"|(needs) = \[(.*)\]|(programs) = \[', line
+        ):
+            keys_of.setdefault(name, []).append(
+                match[1] or match[2] or match[4]
             )
-        for program in cause.get("programs", []):
-            if not (programs_dir / program).is_file():
-                failures.append(f"causes.toml: [{name}]: no file {program}")
-            if program in cause_of:
-                failures.append(
-                    f"causes.toml: {program} is in [{cause_of[program]}] "
-                    f"and in [{name}]"
-                )
-            cause_of[program] = name
-        for need in cause.get("needs", []):
-            if need not in causes:
-                failures.append(f"causes.toml: [{name}] needs no cause {need}")
+            in_programs = bool(match[4])
+            for need in (match[3] or "").split(", ") if match[3] else []:
+                needs.append((where, need.strip('"')))
+        elif line and not line.startswith("#"):
+            failures.append(f"{where}not a line of a cause: {line!r}")
+    if in_programs:
+        failures.append(f"causes.toml: the programs of [{name}] have no end")
+    for name, keys in keys_of.items():
+        expected = ["what", "where", "needs", "programs"]
+        if name == "isolated":
+            expected = ["programs"]
+        if keys != expected:
+            failures.append(f"causes.toml: [{name}] has {keys}, not {expected}")
+    for where, need in needs:
+        if need not in keys_of:
+            failures.append(f"{where}no cause [{need}]")
     return failures
 
 
@@ -2166,17 +2187,18 @@ def causes_self_check(programs_dir):
     failures = []
     with tempfile.TemporaryDirectory() as td:
         (Path(td) / "a.carbon").write_text("")
-        cause = '[c]\nwhat = ""\nwhere = ""\nneeds = []\n'
+        cause = '[c]\nwhat = "w"\nwhere = "w"\nneeds = []\nprograms = [\n'
+        a = '    "a.carbon",\n'
         for text, message in (
-            (cause + 'programs = ["a.carbon"]\n', None),
-            (cause + "<<<<<<< HEAD\nprograms = []\n", "causes.toml: "),
-            (cause + 'programs = ["b.carbon"]\n', "no file b.carbon"),
-            (cause + 'programs = ["a.carbon", "a.carbon"]\n', "and in [c]"),
-            (
-                cause.replace("[]", '["d"]') + "programs = []\n",
-                "needs no cause d",
-            ),
-            ('[c]\nwhat = ""\nprograms = []\n', "has the keys"),
+            (cause + a + "]\n", None),
+            (cause + a + "=======\n]\n", "not a program"),
+            (cause + a + "]\n<<<<<<< HEAD\n", "not a line of a cause"),
+            (cause + a, "have no end"),
+            (cause + '    "b.carbon",\n]\n', "no file b.carbon"),
+            (cause + a + a + "]\n", "is in [c] too"),
+            (cause + a + "]\n" + cause + "]\n", "a second [c]"),
+            (cause.replace("[]", '["d"]') + a + "]\n", "no cause [d]"),
+            ("[c]\nprograms = [\n]\n", "[c] has ['programs']"),
         ):
             found = causes_failures(text, Path(td))
             if (message is None and found) or (

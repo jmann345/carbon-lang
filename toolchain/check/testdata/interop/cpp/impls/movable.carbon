@@ -27,6 +27,16 @@ struct [[clang::trivial_abi]] TrivialAbi {
   ~TrivialAbi();
   void* self;
 };
+struct MoveDeleted {
+  int n;
+  MoveDeleted(const MoveDeleted&) = default;
+  MoveDeleted(MoveDeleted&&) = delete;
+};
+struct CopyDeleted {
+  int n;
+  CopyDeleted(const CopyDeleted&) = delete;
+  CopyDeleted(CopyDeleted&&) = default;
+};
 struct OnlyAssignable {
   OnlyAssignable(const OnlyAssignable&) = delete;
   OnlyAssignable& operator=(const OnlyAssignable&) = default;
@@ -54,6 +64,8 @@ fn F() {
   Cpp.Plain as Core.Movable;
   Cpp.ConstField as Core.Movable;
   Cpp.DerivedOfPlain as Core.Movable;
+  Cpp.MoveDeleted as Core.Movable;
+  Cpp.CopyDeleted as Core.Movable;
   Cpp.TemplateOfInt as Core.Movable;
   Cpp.Enum as Core.Movable;
   Cpp.Union as Core.Movable;

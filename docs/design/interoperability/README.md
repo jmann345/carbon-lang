@@ -947,7 +947,7 @@ The toolchain reports
 item W-044). A Carbon function with a `template` parameter cannot yet be
 called from C++: the call stops the compiler (fork work item W-191). Carbon
 binary, comparison, compound assignment, unary and indexing operator
-implementations are exported as C++ member operators
+implementations are exported as C++ operators
 ([The operator interoperability model](#the-operator-interoperability-model)),
 and inheritance across the boundary is described in
 [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members).
@@ -1439,9 +1439,21 @@ fn Run() -> i32 {
 }
 ```
 
-The program prints `42`. In the other direction, a Carbon class's binary,
-comparison, compound assignment, unary and indexing operator impls are C++
-member operators, with the limits of fork decisions F-035 and F-037 to F-040.
+The program prints `42`.
+
+In the other direction, C++ code can use the binary, comparison, compound
+assignment, unary and indexing operators that `impl`s give a Carbon class, with
+the limits of fork decisions F-035 and F-037 to F-040. In the file of the
+`impl`, the operator is a member of this class. In other files:
+
+-   If the `impl` is in the file of the class that it is for, the operator is a
+    member, too.
+-   If it is in the file of the class of another operand, the operator is a
+    function for operands of exactly its types, so an object of a derived class
+    doesn't find it. There is none for `[]`, because C++ only allows it as a
+    member.
+-   Otherwise, C++ has no such operator, as in Carbon. The orphan rule allows
+    this `impl` because an operand is a C++ class.
 
 ## References
 

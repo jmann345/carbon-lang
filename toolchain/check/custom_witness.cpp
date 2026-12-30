@@ -708,12 +708,17 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
     case CARBON_KIND(SemIR::PartialType partial_type): {
       // In contrast with something like `const`, need to treat the inner
       // class differently based on the `partial` modifier.
-      auto class_type =
-          context.insts().GetAs<SemIR::ClassType>(partial_type.inner_id);
-      return GetClassDestroyFormat(
-          context, loc_id, class_type,
-          context.types().GetCompleteTypeInfo(type_id), *witness_prep,
-          /*is_partial=*/true, query_self_const_id.is_symbolic());
+      if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
+              partial_type.inner_id)) {
+        return GetClassDestroyFormat(
+            context, loc_id, *class_type,
+            context.types().GetCompleteTypeInfo(type_id), *witness_prep,
+            /*is_partial=*/true, query_self_const_id.is_symbolic());
+      }
+      // The inner type can be any type: in `Core`, `partial` can be applied to
+      // a type parameter, and elsewhere the type is still used after the error.
+      return witness_prep->GetDestroyFormatForOneType(context, loc_id,
+                                                      partial_type.inner_id);
     }
     case CARBON_KIND(SemIR::StructType struct_type): {
       return GetStructDestroyFormat(
@@ -1347,13 +1352,16 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
-    if (AddPartsOfAggregate(context, current_id, worklist)) {
+    auto inst = context.types().GetAsInst(current_id);
+    // Keep the array's own operations. No element exists at a known zero bound.
+    auto array = inst.TryAs<SemIR::ArrayType>();
+    if ((array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) ||
+        AddPartsOfAggregate(context, current_id, worklist)) {
       if (unchecked) {
         unchecked->push_back(current_id);
       }
       continue;
     }
-    auto inst = context.types().GetAsInst(current_id);
     auto class_type = inst.TryAs<SemIR::ClassType>();
     if (!class_type) {
       if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {

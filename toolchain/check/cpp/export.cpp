@@ -1767,18 +1767,24 @@ static auto MapToCppParamType(Context& context, SemIR::LocId loc_id,
   return cpp_type;
 }
 
-// Like `MapToCppParamType`, but passes a class value operand of an exported
-// operator as `const T&`, so that it need not be copyable and is not copied.
-static auto MapToCppOperatorParamType(Context& context, SemIR::LocId loc_id,
-                                      const FunctionInfo::Param& param,
-                                      bool diagnose = true) -> clang::QualType {
-  auto cpp_type = MapToCppParamType(context, loc_id, param, diagnose);
-  if (param.kind == ParamPatternKind::Value && !cpp_type.isNull() &&
-      cpp_type->isRecordType()) {
+auto MapToCppOperandType(Context& context, SemIR::TypeId type_id, bool diagnose)
+    -> clang::QualType {
+  auto cpp_type = MapToCppType(context, type_id, diagnose);
+  if (!cpp_type.isNull() &&
+      (cpp_type->isRecordType() || cpp_type->isArrayType())) {
     return context.ast_context().getLValueReferenceType(
         context.ast_context().getConstType(cpp_type));
   }
   return cpp_type;
+}
+
+// Like `MapToCppParamType`, but for a parameter of an exported operator.
+static auto MapToCppOperatorParamType(Context& context, SemIR::LocId loc_id,
+                                      const FunctionInfo::Param& param,
+                                      bool diagnose = true) -> clang::QualType {
+  return param.kind == ParamPatternKind::Value
+             ? MapToCppOperandType(context, param.type_id, diagnose)
+             : MapToCppParamType(context, loc_id, param, diagnose);
 }
 
 // Returns the C++ function type (`clang::FunctionProtoType`) to use for a C++

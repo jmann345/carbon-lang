@@ -38,8 +38,13 @@ auto DiscardOperandEnd(Context& context, SemIR::InstId operand_id) -> void {
 auto OperandConversions::Convert(SemIR::InstId operand_id,
                                  llvm::function_ref<auto()->void> convert)
     -> void {
-  if (!operand_id.has_value() ||
-      !context_->operand_ends().Contains(operand_id)) {
+  // A parameter without an argument has no operand.
+  if (!operand_id.has_value()) {
+    convert();
+    return;
+  }
+  if (has_late_operand_ || !context_->operand_ends().Contains(operand_id)) {
+    has_late_operand_ = true;
     convert();
     return;
   }

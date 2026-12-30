@@ -42,7 +42,8 @@ class OperandConversions {
   explicit OperandConversions(Context* context) : context_(context) {}
 
   // Converts `operand_id` by calling `convert`. Without a recorded end, that
-  // adds to the current block. Must be called in the order of evaluation.
+  // adds to the current block, and so do all operands after it: none may be
+  // converted before an earlier one. Must be called in the order of evaluation.
   auto Convert(SemIR::InstId operand_id,
                llvm::function_ref<auto()->void> convert) -> void;
 
@@ -65,6 +66,8 @@ class OperandConversions {
 
   Context* context_;
   llvm::SmallVector<Conversion, 0> conversions_;
+  // Whether an operand was converted without an end.
+  bool has_late_operand_ = false;
 };
 
 }  // namespace Carbon::Check

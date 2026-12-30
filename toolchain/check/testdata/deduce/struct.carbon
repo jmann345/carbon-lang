@@ -76,6 +76,37 @@ fn Call(c: C*, d: D*) {
   F({.a = c});
 }
 
+// --- first_match_in_overload_set.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {}
+class First {}
+class Second {}
+class Box(T: type) {}
+
+// The struct converts to the parameter of the first function.
+overload fn Value[T: type](unused s: {.a: T*, .b: T*}) -> First { return {}; }
+overload fn Value(unused s: {.b: C*, .a: C*}) -> Second { return {}; }
+
+// The order is a part of the type, so only the second function accepts it.
+overload fn InClass[T: type](unused s: Box({.a: T*, .b: T*})) -> First {
+  return {};
+}
+overload fn InClass(unused s: Box({.b: C*, .a: C*})) -> Second { return {}; }
+
+overload fn Pointer[T: type](unused s: {.a: T*, .b: T*}*) -> First {
+  return {};
+}
+overload fn Pointer(unused s: {.b: C*, .a: C*}*) -> Second { return {}; }
+
+fn Call(s: {.b: C*, .a: C*}, box: Box({.b: C*, .a: C*}),
+        pointer: {.b: C*, .a: C*}*) {
+  let unused value: First = Value(s);
+  let unused in_class: Second = InClass(box);
+  let unused through_pointer: Second = Pointer(pointer);
+}
+
 // --- fail_order_is_part_of_type.carbon
 
 library "[[@TEST_NAME]]";

@@ -102,11 +102,15 @@ class DeductionWorklist {
     // Match the fields by name. A struct converts to one with the same fields
     // in another order.
     llvm::SmallVector<SemIR::TypeInstId> arg_type_inst_ids;
-    for (auto param : param_fields) {
-      const auto* arg =
-          llvm::find_if(arg_fields, [&](const SemIR::StructTypeField& field) {
-            return field.name_id == param.name_id;
-          });
+    for (auto [i, param] : llvm::enumerate(param_fields)) {
+      // The order is usually the same.
+      const auto* arg = &arg_fields[i];
+      if (arg->name_id != param.name_id) {
+        arg =
+            llvm::find_if(arg_fields, [&](const SemIR::StructTypeField& field) {
+              return field.name_id == param.name_id;
+            });
+      }
       if (arg == arg_fields.end()) {
         return;
       }

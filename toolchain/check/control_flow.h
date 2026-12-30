@@ -123,7 +123,8 @@ auto AddAndDiscardScopeCleanups(Context& context) -> void;
 
 // Records the block that branched to the arms of an `if` expression or the
 // right operand of a short-circuit operator. Finish after the paths converge.
-auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id) -> void;
+auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id)
+    -> void;
 auto FinishConditionalExpr(Context& context) -> void;
 
 // Starts a scope for one conditionally evaluated operand. Until it finishes,

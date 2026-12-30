@@ -336,7 +336,6 @@ static auto DestroyConditionalObject(Context& context, SemIR::InstId object_id,
   context.region_stack().AddToRegion(done_id, node_id);
 }
 
-
 // Adds cleanups in reverse order of initialization. For delayed actions,
 // emit `DestroyTemporariesAction`s with `value_type_inst_id` and, if given,
 // the location `loc_id`.
@@ -504,7 +503,8 @@ auto AddAndDiscardScopeCleanups(Context& context) -> void {
   context.scope_stack().DiscardCleanupsSince(depth);
 }
 
-auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id) -> void {
+auto BeginConditionalExpr(Context& context, SemIR::InstBlockId split_id)
+    -> void {
   if (context.scope_stack().IsInFunctionScope()) {
     context.conditional_exprs().push_back(
         {.split_id = split_id, .setup = {}, .cleanups = {}});
@@ -540,8 +540,8 @@ static auto CanGuardCleanups(Context& context,
   if (frames.empty() || cleanups.empty() ||
       !context.scope_stack().IsCleanupScope() ||
       context.region_stack().depth() != 1 ||
-      !context.pack_expansion_stack().empty() || context.delayed_action_depth() ||
-      !IsCurrentPositionReachable(context) ||
+      !context.pack_expansion_stack().empty() ||
+      context.delayed_action_depth() || !IsCurrentPositionReachable(context) ||
       GetCurrentFunctionForReturn(context).evaluation_mode !=
           SemIR::Function::EvaluationMode::None) {
     return false;
@@ -588,8 +588,8 @@ static auto SaveConditionalCleanup(Context& context, Parse::NodeId node_id,
   };
   auto live = queue(SemIR::TemporaryStorage{.type_id = bool_id});
   auto address = queue(SemIR::TemporaryStorage{.type_id = ptr_id});
-  auto off = queue(SemIR::BoolLiteral{.type_id = bool_id,
-                                      .value = SemIR::BoolValue::False});
+  auto off = queue(
+      SemIR::BoolLiteral{.type_id = bool_id, .value = SemIR::BoolValue::False});
   queue(SemIR::Assign{.lhs_id = live, .rhs_id = off});
 
   auto ptr = AddInst<SemIR::AddrOf>(
@@ -669,7 +669,8 @@ auto EndConditionalExprOperand(Context& context, Parse::NodeId node_id,
       SaveConditionalCleanup(context, node_id, cleanup.id);
     }
   } else {
-    AddCleanupsFor(context, cleanups, value_type_inst_id, SemIR::LocId(node_id));
+    AddCleanupsFor(context, cleanups, value_type_inst_id,
+                   SemIR::LocId(node_id));
   }
   context.scope_stack().DiscardCleanupsSince(depth);
   context.scope_stack().Pop();

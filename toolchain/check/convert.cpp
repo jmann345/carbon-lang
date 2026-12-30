@@ -1456,9 +1456,11 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
 
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
-// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
-static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
-    -> SemIR::TypeId {
+// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`. The
+// object in an adapter of a `partial` type stays partial, unless
+// `complete_adapted` is set.
+static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id,
+                                    bool complete_adapted) -> SemIR::TypeId {
   auto adapted_type_id = SemIR::TypeId::None;
   while (true) {
     auto next_type_id = context.types().GetAdaptedType(type_id);
@@ -1467,8 +1469,8 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     }
     auto [unqual_type_id, quals] =
         context.types().GetUnqualifiedTypeAndQualifiers(next_type_id);
-    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial |
-                       SemIR::TypeQualifiers::MaybeUnformed)) {
+    if ((!complete_adapted && quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) ||
+        quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed)) {
       // The adapted object stays partial, or doesn't have to exist.
       return SemIR::TypeId::None;
     }
@@ -1510,14 +1512,14 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
 
 // Completes the object of type `type_id` that `init_id` initializes, if the
 // type is an adapter: stores the vptr of the object that it holds.
-// `get_storage` returns the object of the adapter. Returns `init_id` if nothing
-// is stored.
+// `complete_adapted` is as for `GetAdaptedClassWithVptr`. `get_storage` returns
+// the object of the adapter. Returns `init_id` if nothing is stored.
 static auto InitAdaptedVptr(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
-    SemIR::InstId init_id,
+    bool complete_adapted, SemIR::InstId init_id,
     llvm::function_ref<auto()->SemIR::InstId> get_storage) -> SemIR::InstId {
   auto adapted_type_id = GetAdaptedClassWithVptr(
-      context, context.types().GetUnqualifiedType(type_id));
+      context, context.types().GetUnqualifiedType(type_id), complete_adapted);
   if (!adapted_type_id.has_value()) {
     return init_id;
   }
@@ -1534,11 +1536,12 @@ static auto InitAdaptedVptr(
 // Converts an initializer for a type `partial T` to an initializer for `T` by
 // initializing the vptr if necessary. When the initializer's own storage is of
 // a class derived from `T`, the result is an initializer for that class, which
-// the caller converts to `T`.
+// the caller converts to `T`. `complete_adapted` is as for
+// `GetAdaptedClassWithVptr`.
 static auto ConvertPartialInitializerToNonPartial(
     Context& context, SemIR::LocId loc_id, ConversionTarget target,
-    SemIR::ClassType vtable_class_type, SemIR::InstId result_id)
-    -> SemIR::InstId {
+    SemIR::ClassType vtable_class_type, bool complete_adapted,
+    SemIR::InstId result_id) -> SemIR::InstId {
   // The vptr is stored in the object that the initializer initializes. When
   // the initializer already refers to its storage, as a call's return slot
   // that an element of an aggregate placed, that storage is used, because the
@@ -1564,13 +1567,14 @@ static auto ConvertPartialInitializerToNonPartial(
   if (!vptr_id.has_value()) {
     // No vtable pointer in this class. If it is an adapter, the object that it
     // holds can need one.
-    return InitAdaptedVptr(context, loc_id, result_type_id, result_id, [&] {
-      if (storage_id.has_value()) {
-        return storage_id;
-      }
-      target.storage_access_block->InsertHere();
-      return target.storage_id;
-    });
+    return InitAdaptedVptr(context, loc_id, result_type_id, complete_adapted,
+                           result_id, [&] {
+                             if (storage_id.has_value()) {
+                               return storage_id;
+                             }
+                             target.storage_access_block->InsertHere();
+                             return target.storage_id;
+                           });
   }
 
   CARBON_CHECK(
@@ -1837,12 +1841,13 @@ static auto ConvertStructToStructOrClass(
       // No derived class stores to the object of an adapter, so if the base
       // class is one, its object is complete already.
       init_id =
-          InitAdaptedVptr(context, value_loc_id, base_type_id, init_id, [&] {
-            target.storage_access_block->InsertHere();
-            return MakeElementAccessInst<TargetAccessInstT>(
-                context, value_loc_id, target.storage_id, base_type_id, context,
-                dest_field_index);
-          });
+          InitAdaptedVptr(context, value_loc_id, base_type_id,
+                          /*complete_adapted=*/false, init_id, [&] {
+                            target.storage_access_block->InsertHere();
+                            return MakeElementAccessInst<TargetAccessInstT>(
+                                context, value_loc_id, target.storage_id,
+                                base_type_id, context, dest_field_index);
+                          });
       init_id = AddInst<SemIR::AsCompatible>(
           context, value_loc_id,
           {.type_id = base_type_id, .source_id = init_id});
@@ -1862,7 +1867,8 @@ static auto ConvertStructToStructOrClass(
                                                 .dest_id = target.storage_id});
     if (vtable_class_type) {
       result_id = ConvertPartialInitializerToNonPartial(
-          context, value_loc_id, target, *vtable_class_type, result_id);
+          context, value_loc_id, target, *vtable_class_type,
+          /*complete_adapted=*/false, result_id);
     }
     return result_id;
   } else if (is_init) {
@@ -2958,9 +2964,12 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
               vtable_class_type = context.types().GetAs<SemIR::ClassType>(
                   partial_target.type_id);
             }
+            // An explicit conversion looks through adapters, so the type that
+            // stops being `partial` can be the one that an adapter adapts.
             value_id = ConvertPartialInitializerToNonPartial(
                 context, GetInstLocationOrFallback(context, value_id, loc_id),
-                partial_target, vtable_class_type, value_id);
+                partial_target, vtable_class_type,
+                /*complete_adapted=*/target.is_explicit_as(), value_id);
           }
         }
 

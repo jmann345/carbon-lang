@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: RUN-FAIL an object of an adapter of `partial Shape` does not get its vtable pointer when it converts to `Shape`, so a virtual call crashes
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

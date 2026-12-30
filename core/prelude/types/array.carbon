@@ -22,11 +22,14 @@ class Array(T: type, N: IntLiteral) {
 impl forall [T: UnformedInit, N: IntLiteral] Array(T, N) as UnformedInit {}
 
 match_first {
-  impl forall [T: TrivialDestroy, N: IntLiteral] Array(T, N) as DestroyImpl {
+  // An array of no elements has nothing to destroy, whatever `T` is. This is the
+  // first `impl`, so that nothing looks up how a `T` is destroyed: for a C++
+  // class whose destructor can't be called, that is an error.
+  impl forall [T: type] Array(T, 0) as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 
-  impl forall [T: Destroy] Array(T, 0) as DestroyImpl {
+  impl forall [T: TrivialDestroy, N: IntLiteral] Array(T, N) as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 

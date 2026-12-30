@@ -318,6 +318,59 @@ enum class EC { A };
 let X: Core.TrivialDestroy = Cpp.E;
 let Y: Core.TrivialDestroy = Cpp.EC;
 
+// --- destroy_partial.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+fn MakePublic() -> partial Cpp.PublicDestructor;
+
+fn MakeTrivial() -> partial Cpp.TrivialDestructor;
+
+fn PublicDestroy() {
+  //@dump-sem-ir-begin
+  MakePublic();
+  //@dump-sem-ir-end
+}
+
+fn ConstPublicDestroy() {
+  let unused a: const (partial Cpp.PublicDestructor) = MakePublic();
+}
+
+fn TrivialDestroy() {
+  partial Cpp.TrivialDestructor as Core.TrivialDestroy;
+  const (partial Cpp.TrivialDestructor) as Core.TrivialDestroy;
+  //@dump-sem-ir-begin
+  MakeTrivial();
+  //@dump-sem-ir-end
+}
+
+// --- fail_destroy_partial_protected_destructor.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+fn MakeProtected() -> partial Cpp.ProtectedDestructor;
+
+fn DestroyProtected() {
+  // CHECK:STDERR:        ╭─┤ fail_destroy_partial_protected_destructor.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR: ->     │   MakeProtected();
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access protected member `<C++ destructor>` of type
+  // CHECK:STDERR:        ·      ┃        `Cpp.ProtectedDestructor`
+  // CHECK:STDERR:        ·      ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./types.h
+  // CHECK:STDERR:        │   ~ProtectedDestructor();
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  MakeProtected();
+}
+
 // CHECK:STDOUT: --- destroy_destroyable.carbon = $destroy_destroyable
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -643,5 +696,83 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc50_3.1)
 // CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- destroy_partial.carbon = $destroy_partial
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %PublicDestructor: type = class_type @PublicDestructor [concrete]
+// CHECK:STDOUT:   %.649: type = partial_type %PublicDestructor [concrete]
+// CHECK:STDOUT:   %MakePublic.type: type = fn_type @MakePublic [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %MakePublic: %MakePublic.type = struct_value () [concrete]
+// CHECK:STDOUT:   %TrivialDestructor: type = class_type @TrivialDestructor [concrete]
+// CHECK:STDOUT:   %.e2b: type = partial_type %TrivialDestructor [concrete]
+// CHECK:STDOUT:   %MakeTrivial.type: type = fn_type @MakeTrivial [concrete]
+// CHECK:STDOUT:   %MakeTrivial: %MakeTrivial.type = struct_value () [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %PublicDestructor.cpp_destructor.type: type = fn_type @PublicDestructor.cpp_destructor [concrete]
+// CHECK:STDOUT:   %PublicDestructor.cpp_destructor: %PublicDestructor.cpp_destructor.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.5f6: <witness> = custom_witness (%PublicDestructor.cpp_destructor), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.facet.5fb: %SubobjectDestroy.type = facet_value %PublicDestructor, (%custom_witness.5f6) [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.41d: type = fn_type @SubobjectDestroy.WithSelf.Op.1, @SubobjectDestroy.WithSelf(%SubobjectDestroy.facet.5fb) [concrete]
+// CHECK:STDOUT:   %.140: type = fn_type_with_self_type %SubobjectDestroy.WithSelf.Op.type.41d, %SubobjectDestroy.facet.5fb [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.1: type = fn_type @SubobjectDestroy.WithSelf.Op.loc12 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.1: %SubobjectDestroy.WithSelf.Op.type.2cb159.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.d60edf.1: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.1), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %T.e92: %DestroyImpl.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.type.153: type = fn_type @.as.DestroyImpl.impl.Op.2, @.as.DestroyImpl.impl.135(%T.e92) [symbolic]
+// CHECK:STDOUT:   %.as.DestroyImpl.impl.Op.e7f: %.as.DestroyImpl.impl.Op.type.153 = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.94f: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.5fb) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.facet.259: %DestroyImpl.type = facet_value %PublicDestructor, (%DestroyImpl.impl_witness.94f) [concrete]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness.9bb: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.32b, @.as.DestroyImpl.impl.135(%DestroyImpl.facet.259) [concrete]
+// CHECK:STDOUT:   %Destroy.facet.01a: %Destroy.type = facet_value %.649, (%custom_witness.d60edf.1, %DestroyImpl.impl_witness.9bb) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core.import_ref.ee9: @.as.DestroyImpl.impl.135.%.as.DestroyImpl.impl.Op.type (%.as.DestroyImpl.impl.Op.type.153) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @.as.DestroyImpl.impl.135.%.as.DestroyImpl.impl.Op (constants.%.as.DestroyImpl.impl.Op.e7f)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.32b = impl_witness_table (%Core.import_ref.ee9), @.as.DestroyImpl.impl.135 [concrete]
+// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
+// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @PublicDestroy() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %MakePublic.ref: %MakePublic.type = name_ref MakePublic, file.%MakePublic.decl [concrete = constants.%MakePublic]
+// CHECK:STDOUT:   %.loc12_14.1: ref %.649 = temporary_storage
+// CHECK:STDOUT:   %MakePublic.call: init %.649 to %.loc12_14.1 = call %MakePublic.ref()
+// CHECK:STDOUT:   %.loc12_14.2: ref %.649 = temporary %.loc12_14.1, %MakePublic.call
+// CHECK:STDOUT:   %Destroy.facet.loc12_14.1: %Destroy.type = facet_value constants.%.649, (constants.%custom_witness.d60edf.1, constants.%DestroyImpl.impl_witness.9bb) [concrete = constants.%Destroy.facet.01a]
+// CHECK:STDOUT:   %.loc12_14.3: %Destroy.type = converted constants.%.649, %Destroy.facet.loc12_14.1 [concrete = constants.%Destroy.facet.01a]
+// CHECK:STDOUT:   %Destroy.facet.loc12_14.2: %Destroy.type = facet_value constants.%.649, (constants.%custom_witness.d60edf.1, constants.%DestroyImpl.impl_witness.9bb) [concrete = constants.%Destroy.facet.01a]
+// CHECK:STDOUT:   %.loc12_14.4: %Destroy.type = converted constants.%.649, %Destroy.facet.loc12_14.2 [concrete = constants.%Destroy.facet.01a]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc12_14.2)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %.649) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc12: ref %PublicDestructor = as_compatible %self.param
+// CHECK:STDOUT:   %impl.elem0: %.140 = impl_witness_access constants.%custom_witness.5f6, element0 [concrete = constants.%PublicDestructor.cpp_destructor]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc12, %impl.elem0
+// CHECK:STDOUT:   %PublicDestructor.cpp_destructor.call: init %empty_tuple.type = call %bound_method(%.loc12)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @TrivialDestroy.loc20() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %MakeTrivial.ref: %MakeTrivial.type = name_ref MakeTrivial, file.%MakeTrivial.decl [concrete = constants.%MakeTrivial]
+// CHECK:STDOUT:   %.loc24_15.1: ref %.e2b = temporary_storage
+// CHECK:STDOUT:   %MakeTrivial.call: init %.e2b to %.loc24_15.1 = call %MakeTrivial.ref()
+// CHECK:STDOUT:   %.loc24_15.2: ref %.e2b = temporary %.loc24_15.1, %MakeTrivial.call
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

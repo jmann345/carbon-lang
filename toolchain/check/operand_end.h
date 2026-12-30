@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_OPERAND_END_H_
 #define CARBON_TOOLCHAIN_CHECK_OPERAND_END_H_
 
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/scope_stack.h"
@@ -36,14 +37,18 @@ auto RecordOperandEnd(Context& context, SemIR::InstId operand_id) -> void;
 // all operands.
 auto DiscardOperandEnd(Context& context, SemIR::InstId operand_id) -> void;
 
-// The conversions of a list of operands, each at the end of its operand.
+// The conversions of a list of operands: each at the end of its operand, or all
+// after the last operand if the end of one that others follow is not known. A
+// mix of both would convert an operand before an earlier one.
 class OperandConversions {
  public:
-  explicit OperandConversions(Context* context) : context_(context) {}
+  // `operand_ids` are in the order of evaluation. An operand can be `None`, for
+  // a parameter without an argument.
+  explicit OperandConversions(Context* context,
+                              llvm::ArrayRef<SemIR::InstId> operand_ids);
 
-  // Converts `operand_id` by calling `convert`. Without a recorded end, that
-  // adds to the current block, and so do all operands after it: none may be
-  // converted before an earlier one. Must be called in the order of evaluation.
+  // Converts `operand_id` by calling `convert`. Must be called in the order of
+  // evaluation.
   auto Convert(SemIR::InstId operand_id,
                llvm::function_ref<auto()->void> convert) -> void;
 
@@ -66,8 +71,6 @@ class OperandConversions {
 
   Context* context_;
   llvm::SmallVector<Conversion, 0> conversions_;
-  // Whether an operand was converted without an end.
-  bool has_late_operand_ = false;
 };
 
 }  // namespace Carbon::Check

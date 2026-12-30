@@ -3019,7 +3019,9 @@ auto CallerPatternMatch(
   // always have a parameter pattern, so test that presumption here.
   CARBON_CHECK(self_arg_refs.size() + arg_refs.size() <=
                context.inst_blocks().GetOrEmpty(param_patterns_id).size());
-  OperandConversions conversions(&context);
+  auto operand_ids = llvm::to_vector(
+      llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs));
+  OperandConversions conversions(&context, operand_ids);
   for (const auto& [maybe_arg_id, maybe_param_pattern_id] : llvm::zip_longest(
            llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs),
            context.inst_blocks().GetOrEmpty(param_patterns_id))) {

@@ -35,16 +35,26 @@ auto DiscardOperandEnd(Context& context, SemIR::InstId operand_id) -> void {
   context.operand_ends().Erase(operand_id);
 }
 
+OperandConversions::OperandConversions(
+    Context* context, llvm::ArrayRef<SemIR::InstId> operand_ids)
+    : context_(context) {
+  // Nothing follows the last operand, so it needs no end.
+  if (!operand_ids.empty() &&
+      llvm::any_of(operand_ids.drop_back(), [&](SemIR::InstId operand_id) {
+        return operand_id.has_value() &&
+               !context->operand_ends().Contains(operand_id);
+      })) {
+    for (auto operand_id : operand_ids) {
+      DiscardOperandEnd(*context, operand_id);
+    }
+  }
+}
+
 auto OperandConversions::Convert(SemIR::InstId operand_id,
                                  llvm::function_ref<auto()->void> convert)
     -> void {
-  // A parameter without an argument has no operand.
-  if (!operand_id.has_value()) {
-    convert();
-    return;
-  }
-  if (has_late_operand_ || !context_->operand_ends().Contains(operand_id)) {
-    has_late_operand_ = true;
+  if (!operand_id.has_value() ||
+      !context_->operand_ends().Contains(operand_id)) {
     convert();
     return;
   }

@@ -464,3 +464,45 @@ class E {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl E as Named {}
+
+// --- fail_impl_complete_movable.carbon
+library "[[@TEST_NAME]]";
+
+// Only `Core` can have an impl of this interface. It has the one for arrays.
+class C {}
+
+// CHECK:STDERR:        ╭─┤ fail_impl_complete_movable.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl C as Core.CompleteMovableImpl {
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: only the toolchain can implement `CompleteMovableImpl`
+// CHECK:STDERR:        ·                  ┃        [ImplOfToolchainInterface]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C as Core.CompleteMovableImpl {
+  fn MoveTo(unused ref self, unused ref dest: Self) {}
+  fn EndSource(unused ref self) {}
+}
+
+interface I {}
+
+// CHECK:STDERR:        ╭─┤ fail_impl_complete_movable.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl forall [T: I] T as Core.CompleteMovableImpl {}
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: only the toolchain can implement `CompleteMovableImpl`
+// CHECK:STDERR:        ·                  ┃        [ImplOfToolchainInterface]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl forall [T: I] T as Core.CompleteMovableImpl {}
+
+constraint Named { extend require impls Core.CompleteMovableImpl; }
+
+class D {}
+
+// CHECK:STDERR:        ╭─┤ fail_impl_complete_movable.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl D as Named {}
+// CHECK:STDERR:        · ━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·         ┗━━┫ error: only the toolchain can implement `CompleteMovableImpl`
+// CHECK:STDERR:        ·            ┃        [ImplOfToolchainInterface]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl D as Named {}

@@ -27,9 +27,15 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
                                    const clang::Expr* arg_expr)
     -> SemIR::ClangDeclSignature::PassingMode;
 
+// Computes the signature for a C++ function candidate based on the conversions
+// performed on the arguments. Overload resolution also selects a function that
+// C++ then can't call, because the conversion of an argument is ambiguous or
+// the object argument is missing. In that case, diagnoses the call at `loc`, or
+// at the argument if it has a location, and returns `None`.
 auto ComputeClangDeclSignatureFromBestViableFunction(
-    Context& context, clang::OverloadCandidateSet::iterator candidate,
-    clang::Expr* self_expr, llvm::ArrayRef<clang::Expr*> arg_exprs,
+    Context& context, clang::SourceLocation loc,
+    clang::OverloadCandidateSet::iterator candidate, clang::Expr* self_expr,
+    llvm::ArrayRef<clang::Expr*> arg_exprs,
     SemIR::ClangDeclSignature::Kind kind = SemIR::ClangDeclSignature::Normal)
     -> SemIR::ClangDeclSignatureId;
 

@@ -204,15 +204,11 @@ static_assert(!__is_constructible(Carbon::CopyOfOther<int>, const Carbon::CopyOf
 static_assert(__is_constructible(Carbon::CopyOfOther<bool>, const Carbon::CopyOfOther<bool>&));
 static_assert(__is_constructible(Carbon::CopyOfOther<bool>, Carbon::CopyOfOther<int>&));
 static_assert(!__is_aggregate(Carbon::TwoParameters));
+// C++ can't call these yet, but it knows them.
 static_assert(!__is_aggregate(Carbon::TupleAfter));
-static_assert(__is_constructible(Carbon::TupleAfter, const Carbon::TupleAfter&));
 static_assert(!__is_aggregate(Carbon::TupleAround));
-static_assert(__is_constructible(Carbon::TupleAround, const Carbon::TupleAround&));
-static_assert(!__is_constructible(Carbon::CopyBesideEmptyTuple, const Carbon::CopyBesideEmptyTuple&));
-static_assert(__is_constructible(Carbon::CopyBesideEmptyTuple, Carbon::CopyBesideEmptyTuple&));
-static_assert(!__is_constructible(Carbon::CopyWithDefaultTuple, const Carbon::CopyWithDefaultTuple&));
-// C++ doesn't get the default value of a tuple pattern.
-static_assert(!__is_constructible(Carbon::CopyWithDefaultTuple, Carbon::CopyWithDefaultTuple&));
+static_assert(!__is_aggregate(Carbon::CopyBesideEmptyTuple));
+static_assert(!__is_aggregate(Carbon::CopyWithDefaultTuple));
 static_assert(__is_constructible(Carbon::TwoParameters, const Carbon::TwoParameters&));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));

@@ -16,6 +16,11 @@ on:
       - 'fork/ports/**'
       - '.github/workflows/fork_ports.yaml'
   workflow_dispatch:
+    inputs:
+      memcheck:
+        description: 'Check memory use of the ported programs and their references'
+        type: boolean
+        default: false
 
 # `kit.py` downloads the compiler that `Fork CI` packed as an artifact.
 permissions:
@@ -35,6 +40,19 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
+      - name: Prepare Valgrind Memcheck
+        id: memcheck
+        if: github.event_name == 'workflow_dispatch' && inputs.memcheck
+        run: |
+          set -euo pipefail
+          if ! command -v valgrind >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends valgrind
+          fi
+          valgrind --version
+          echo 'DEBUGINFOD_URLS=' >> "$GITHUB_ENV"
+          echo 'flag=--memcheck' >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -79,13 +97,15 @@ jobs:
         run: |
           uv run --no-project --python 3.12 \
             python -B fork/ports/civil_time/civil_time_test.py \
-            --carbon "$CARBON" --abseil original/abseil
+            --carbon "$CARBON" ${{ steps.memcheck.outputs.flag }} \
+            --abseil original/abseil
 
       - name: Compare Earcut
         run: |
           uv run --no-project --python 3.12 \
             python -B fork/ports/earcut/earcut_test.py \
-            --carbon "$CARBON" --include original/earcut/include
+            --carbon "$CARBON" ${{ steps.memcheck.outputs.flag }} \
+            --include original/earcut/include
 
       - name: Check out benhoyt/inih
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -99,4 +119,5 @@ jobs:
         run: |
           uv run --no-project --python 3.12 \
             python -B fork/ports/inih/parser_test.py \
-            --carbon "$CARBON" --upstream original/inih
+            --carbon "$CARBON" ${{ steps.memcheck.outputs.flag }} \
+            --upstream original/inih

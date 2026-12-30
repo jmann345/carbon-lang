@@ -520,7 +520,7 @@ static auto CreateOperatorTemplate(Context& context, clang::SourceLocation loc,
 // with the same C++ types share a function. Does nothing if C++ doesn't have
 // the type of an operand.
 static auto ExportOperatorTemplate(
-    Context& context, SemIR::LocId loc_id,
+    Context& context, clang::SourceLocation loc,
     llvm::ArrayRef<SemIR::TypeId> type_ids,
     clang::OverloadedOperatorKind op_kind, clang::CXXMethodDecl* callee,
     llvm::StringRef deleted_message =
@@ -530,15 +530,15 @@ static auto ExportOperatorTemplate(
     return;
   }
   auto& ast_context = context.ast_context();
-  llvm::SmallVector<clang::QualType> operand_types;
+  llvm::SmallVector<clang::QualType> cpp_types;
   for (auto type_id : type_ids) {
     auto type = MapToCppType(context, type_id, /*diagnose=*/false);
     if (type.isNull()) {
       return;
     }
-    operand_types.push_back(ast_context.getUnqualifiedArrayType(type));
+    cpp_types.push_back(ast_context.getUnqualifiedArrayType(type));
   }
-  auto signature = GetSignature(ast_context, operand_types);
+  auto signature = GetSignature(ast_context, cpp_types);
 
   // Without its `!=`, C++ would also use a `==` with the operands exchanged.
   llvm::SmallVector<clang::OverloadedOperatorKind> op_kinds = {op_kind};
@@ -546,7 +546,6 @@ static auto ExportOperatorTemplate(
     op_kinds.push_back(clang::OO_ExclaimEqual);
   }
   auto& state = context.cpp_context()->exported_operators();
-  auto loc = GetCppLocation(context, loc_id);
   for (auto kind : op_kinds) {
     std::pair key(signature.getTypePtr(), kind);
     auto& template_decl = state.templates.Insert(key, nullptr).value();
@@ -563,9 +562,9 @@ static auto ExportOperatorTemplate(
       template_decl = CreateOperatorTemplate(context, loc, kind, signature,
                                              callee, deleted_message);
       if (callee && IsRefSelfOperator(kind)) {
-        operand_types.front().addVolatile();
+        cpp_types.front().addVolatile();
         CreateOperatorTemplate(
-            context, loc, kind, GetSignature(ast_context, operand_types),
+            context, loc, kind, GetSignature(ast_context, cpp_types),
             /*callee=*/nullptr, "the impl doesn't take a `volatile` object");
       }
     }
@@ -588,8 +587,9 @@ static auto ExportOperatorTemplate(Context& context, SemIR::ImplId impl_id,
            context.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
     type_ids.push_back(context.types().GetTypeIdForTypeInstId(arg_id));
   }
-  ExportOperatorTemplate(context, SemIR::LocId(impl.latest_decl_id()), type_ids,
-                         op_kind, callee);
+  ExportOperatorTemplate(
+      context, GetCppLocation(context, SemIR::LocId(impl.latest_decl_id())),
+      type_ids, op_kind, callee);
 }
 
 // Returns the operands that C++ has for an operator impl of another file, or
@@ -623,6 +623,15 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
+// Returns the location of an impl with a missing type.
+static auto GetMissingImplLocation(Context& context,
+                                   const ImplWithMissingType& missing)
+    -> clang::SourceLocation {
+  return GetCppLocation(
+      context, SemIR::LocId(context.import_ir_insts().Add(
+                   SemIR::ImportIRInst(missing.ir_id, missing.decl_id))));
+}
+
 // Returns why C++ can't call the operator of an impl with a missing type.
 static auto GetDeletedMessage(const ImplWithMissingType& missing)
     -> std::string {
@@ -652,9 +661,7 @@ static auto GetDeletedMember(Context& context,
   }
 
   auto& ast_context = context.ast_context();
-  auto loc = GetCppLocation(
-      context, SemIR::LocId(context.import_ir_insts().Add(
-                   SemIR::ImportIRInst(missing.ir_id, missing.decl_id))));
+  auto loc = GetMissingImplLocation(context, missing);
   clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
   if (IsRefSelfOperator(op_kind)) {
     ext_proto_info.RefQualifier = clang::RQ_LValue;
@@ -1029,8 +1036,8 @@ static auto ChooseCallableOperator(
 //
 // If the result has a missing type, only the C++ syntax tree of another file
 // can tell whether C++ has a type for it. It has none for a tuple, for example.
-// If this can decide which of these C++ has, or if C++ can't call the others,
-// this returns one with a missing type, and it is an error to use the operator.
+// If this can decide which of these C++ has, this returns one with a missing
+// type, and it is an error to use the operator.
 static auto ChooseOperator(
     llvm::ArrayRef<const Candidate*> same,
     llvm::function_ref<auto(const Candidate*)->bool> is_exported)
@@ -1043,8 +1050,7 @@ static auto ChooseOperator(
     if (other->missing) {
       auto same_if_callable = known;
       same_if_callable.push_back(other);
-      if (!chosen ||
-          ChooseCallableOperator(same_if_callable, is_exported) != chosen) {
+      if (ChooseCallableOperator(same_if_callable, is_exported) != chosen) {
         return other;
       }
     }
@@ -1121,18 +1127,19 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       }
     }
     const auto* chosen = ChooseOperator(same, is_exported);
-    if (candidate.is_exact && candidate.missing) {
-      SemIR::LocId loc_id(context.import_ir_insts().Add(SemIR::ImportIRInst(
-          candidate.missing->ir_id, candidate.missing->decl_id)));
-      ExportOperatorTemplate(context, loc_id, candidate.type_ids, op_kind,
-                             /*callee=*/nullptr,
-                             GetDeletedMessage(*candidate.missing));
+    if (!chosen ||
+        (candidate.is_exact && (candidate.missing || chosen != &candidate))) {
+      // C++ can't call this, or can't tell which of these Carbon would call. A
+      // function that is not a member has to know the types of each impl.
+      if (candidate.op) {
+        ExportOperatorTemplate(context, candidate.impl_id, op_kind);
+      } else {
+        ExportOperatorTemplate(
+            context, GetMissingImplLocation(context, *candidate.missing),
+            candidate.type_ids, op_kind, /*callee=*/nullptr,
+            GetDeletedMessage(*candidate.missing));
+      }
       continue;
-    }
-    if (!chosen || (candidate.is_exact && chosen != &candidate)) {
-      // C++ can't tell which of these Carbon would call. If this is not a
-      // member, the function has to know the types of each impl.
-      ExportOperatorTemplate(context, candidate.impl_id, op_kind);
     }
     if (chosen != &candidate) {
       continue;

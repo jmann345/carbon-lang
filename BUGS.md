@@ -564,7 +564,8 @@ One bug each, newest last. Numbers are never used again. Each entry has:
 
 -   **Evidence:** This must print 7, 9, -7 and 60, because a destructor can't
     call the implementation of a derived class
-    ([proposal 1154](/proposals/p001154.md)). It prints 7, 9, -7 and 7:
+    ([proposal 1154](/proposals/p001154-destructors.md)). It prints 7, 9, -7 and
+    7:
 
     ```carbon
     import Core library "io";

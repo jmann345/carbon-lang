@@ -82,7 +82,8 @@ static auto FindAssociatedImportIRs(
   };
 
   VisitNamesInTypeStructure(
-      context, context.constant_values().GetInstId(query_self_const_id),
+      context.sem_ir(),
+      context.constant_values().GetInstId(query_self_const_id),
       query_specific_interface, [&](const SemIR::EntityWithParamsBase* entity) {
         if (entity) {
           add_entity(*entity);

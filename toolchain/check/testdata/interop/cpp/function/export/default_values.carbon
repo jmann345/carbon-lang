@@ -165,24 +165,24 @@ void CallF() { Carbon::F(1, 5); }
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_error_in_library.carbon:[[@LINE+17]]:43
-// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: i32) = (1, "x"), unused c: i32 = 2) {}
-// CHECK:STDERR:        ·                                           ┳━━
-// CHECK:STDERR:        ·                                           ┗━━┫ error: name `Core.String`
-// CHECK:STDERR:        ·                                              ┃        implicitly referenced
-// CHECK:STDERR:        ·                                              ┃        here, but not found
-// CHECK:STDERR:        ·                                              ┃        [CoreNameNotFound]
+// CHECK:STDERR:        ╭─┤ fail_error_in_library.carbon:[[@LINE+17]]:39
+// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: i32) = (1, ()), unused c: i32 = 2) {}
+// CHECK:STDERR:        ·                                       ┳━━━━━━
+// CHECK:STDERR:        ·                                       ┗━━┫ error: cannot implicitly convert
+// CHECK:STDERR:        ·                                          ┃        expression of type `()` to
+// CHECK:STDERR:        ·                                          ┃        `i32`
+// CHECK:STDERR:        ·                                          ┃        [ConversionFailure]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╷ ╭── imported from: fail_import_error.carbon [InImport]
 // CHECK:STDERR:        ├─┤ fail_error_in_library.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: i32) = (1, "x"), unused c: i32 = 2) {}
-// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: i32) = (1, ()), unused c: i32 = 2) {}
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                 ┗━━┫ error: 3 arguments passed to function expecting 2 arguments
 // CHECK:STDERR:        ·                    ┃        [CallArgCountMismatch]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-fn F((unused a: i32, unused b: i32) = (1, "x"), unused c: i32 = 2) {}
+fn F((unused a: i32, unused b: i32) = (1, ()), unused c: i32 = 2) {}
 
 // --- fail_import_error.carbon
 

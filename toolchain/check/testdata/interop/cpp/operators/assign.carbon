@@ -1048,6 +1048,125 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
   b.value = q;
 }
 
+// --- partial.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+  C(C&&);
+  auto operator=(const C&) -> C&;
+  auto operator=(C&&) -> C&;
+  ~C();
+  static auto Make() -> C;
+};
+''';
+
+fn Make() -> partial Cpp.C { return Cpp.C.Make(); }
+
+// C++ constructed an object of type `partial Cpp.C`, so it is assigned as one of
+// type `Cpp.C`.
+fn F(ref a: partial Cpp.C, ref variable: partial Cpp.C, p: partial Cpp.C*) {
+  //@dump-sem-ir-begin
+  a = variable;
+  *p = Make();
+  //@dump-sem-ir-end
+}
+
+// Either operand can be `partial` alone.
+fn G(ref a: Cpp.C, ref b: partial Cpp.C, value: const (partial Cpp.C)) {
+  a = Make();
+  a = value;
+  b = a;
+  b = Cpp.C.Make();
+}
+
+// --- partial_with_impl.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct C {
+  C(const C&);
+};
+''';
+
+impl partial Cpp.C as Core.AssignWith(i32) {
+  // CHECK:STDERR:        ╭─┤ partial_with_impl.carbon:[[@LINE+6]]:9
+  // CHECK:STDERR: ->     │   fn Op(ref self, unused n: i32) {}
+  // CHECK:STDERR:        ·         ━━━━┳━━━
+  // CHECK:STDERR:        ·             ┗━━┫ warning: binding `self` unused [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Op(ref self, unused n: i32) {}
+}
+
+// The `impl` for the `partial` type is used.
+fn F(ref a: partial Cpp.C, n: i32) {
+  //@dump-sem-ir-begin
+  a = n;
+  //@dump-sem-ir-end
+}
+
+// --- fail_partial_incomplete.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Incomplete;
+''';
+
+fn F(p: partial Cpp.Incomplete*, q: partial Cpp.Incomplete*) {
+  // CHECK:STDERR:        ╭─┤ fail_partial_incomplete.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ struct Incomplete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   *p = *q;
+  // CHECK:STDERR:        ·   ━━━┳━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: invalid use of incomplete type `Cpp.Incomplete`
+  // CHECK:STDERR:        ·         ┃        [IncompleteTypeInConversion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *p = *q;
+}
+
+// --- fail_partial_operands.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Deleted {
+  auto operator=(const Deleted&) -> Deleted& = delete;
+};
+struct C {};
+''';
+
+// These are errors for the class too.
+fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
+     value: partial Cpp.C) {
+  // CHECK:STDERR:        ╭─┤ fail_partial_operands.carbon:[[@LINE+11]]:5
+  // CHECK:STDERR:        │   auto operator=(const Deleted&) -> Deleted& = delete;
+  // CHECK:STDERR:        ·        ┬
+  // CHECK:STDERR:        ·        ╰──┤ candidate function has been explicitly deleted [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a = a;
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '='
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  a = a;
+  // CHECK:STDERR:        ╭─┤ fail_partial_operands.carbon:[[@LINE+6]]:3
+  // CHECK:STDERR: ->     │   *b = value;
+  // CHECK:STDERR:        ·   ━┳
+  // CHECK:STDERR:        ·    ┗━━┫ error: expression is not assignable [AssignmentToNonAssignable]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *b = value;
+}
+
 // CHECK:STDOUT: --- converting.carbon = $converting
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2926,6 +3045,94 @@ fn F(ref b: Cpp.Box(Point), q: Point) {
 // CHECK:STDOUT:   %.loc20_11.2: init %Point = converted %.loc20_28.1, %.loc20_28.8 [concrete = constants.%Point.val.860]
 // CHECK:STDOUT:   assign %.loc20_11.1, %.loc20_11.2
 // CHECK:STDOUT:   finish_assign %.loc20_4, %.loc20_11.1
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- partial.carbon = $partial
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %.292: type = partial_type %C [concrete]
+// CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
+// CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.0a2: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %ptr.ce5: type = ptr_type %.292 [concrete]
+// CHECK:STDOUT:   %const.a57: type = const_type %C [concrete]
+// CHECK:STDOUT:   %ptr.0d3: type = ptr_type %const.a57 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.1: type = fn_type @operator_Equal__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.type.9c11d0.2: type = fn_type @operator_Equal__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.1cf7eb.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.1: %operator_Equal__carbon_thunk.type.9c11d0.1 = fn_decl @operator_Equal__carbon_thunk.1 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.1] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.decl.e10cd4.2: %operator_Equal__carbon_thunk.type.9c11d0.2 = fn_decl @operator_Equal__carbon_thunk.2 [concrete = constants.%operator_Equal__carbon_thunk.1cf7eb.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %.292, %variable.param: ref %.292, %p.param: %ptr.ce5) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %.292 = name_ref a, %a
+// CHECK:STDOUT:   %variable.ref: ref %.292 = name_ref variable, %variable
+// CHECK:STDOUT:   %.loc21_5.1: ref %C = as_compatible %a.ref
+// CHECK:STDOUT:   %.loc21_5.2: ref %C = converted %a.ref, %.loc21_5.1
+// CHECK:STDOUT:   %.loc21_5.3: ref %C = as_compatible %variable.ref
+// CHECK:STDOUT:   %.loc21_5.4: ref %C = converted %variable.ref, %.loc21_5.3
+// CHECK:STDOUT:   %.loc21_5.5: %C = acquire_value %.loc21_5.4
+// CHECK:STDOUT:   %.loc21_5.6: ref %C = value_as_ref %.loc21_5.5
+// CHECK:STDOUT:   %addr.loc21: %ptr.0a2 = addr_of %.loc21_5.6
+// CHECK:STDOUT:   %.loc21_5.7: %ptr.0d3 = as_compatible %addr.loc21
+// CHECK:STDOUT:   %.loc21_5.8: %ptr.0d3 = converted %addr.loc21, %.loc21_5.7
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc21: ref %C = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.1(%.loc21_5.2, %.loc21_5.8)
+// CHECK:STDOUT:   %p.ref: %ptr.ce5 = name_ref p, %p
+// CHECK:STDOUT:   %.loc22_3: ref %.292 = deref %p.ref
+// CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %Make.call: init %.292 to %_.var = call %Make.ref()
+// CHECK:STDOUT:   %.loc22_6.1: ref %C = as_compatible %.loc22_3
+// CHECK:STDOUT:   %.loc22_6.2: ref %C = converted %.loc22_3, %.loc22_6.1
+// CHECK:STDOUT:   %.loc22_6.3: init %C = as_compatible %Make.call
+// CHECK:STDOUT:   %.loc22_6.4: init %C = converted %Make.call, %.loc22_6.3
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %addr.loc22: %ptr.0a2 = addr_of %_.var
+// CHECK:STDOUT:   %operator_Equal__carbon_thunk.call.loc22: ref %C = call imports.%operator_Equal__carbon_thunk.decl.e10cd4.2(%.loc22_6.2, %addr.loc22)
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- partial_with_impl.carbon = $partial_with_impl
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %.292: type = partial_type %C [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %AssignWith.type.496: type = facet_type <@AssignWith, @AssignWith(%i32)> [concrete]
+// CHECK:STDOUT:   %AssignWith.impl_witness.da9: <witness> = impl_witness @.as.AssignWith.impl.%AssignWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %.as.AssignWith.impl.Op.type: type = fn_type @.as.AssignWith.impl.Op [concrete]
+// CHECK:STDOUT:   %.as.AssignWith.impl.Op: %.as.AssignWith.impl.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %AssignWith.facet.995: %AssignWith.type.496 = facet_value %.292, (%AssignWith.impl_witness.da9) [concrete]
+// CHECK:STDOUT:   %AssignWith.WithSelf.Op.type.c6c: type = fn_type @AssignWith.WithSelf.Op, @AssignWith.WithSelf(%i32, %AssignWith.facet.995) [concrete]
+// CHECK:STDOUT:   %.0e6: type = fn_type_with_self_type %AssignWith.WithSelf.Op.type.c6c, %AssignWith.facet.995 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F(%a.param: ref %.292, %n.param: %i32) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %a.ref: ref %.292 = name_ref a, %a
+// CHECK:STDOUT:   %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:   %impl.elem0: %.0e6 = impl_witness_access constants.%AssignWith.impl_witness.da9, element0 [concrete = constants.%.as.AssignWith.impl.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
+// CHECK:STDOUT:   %.as.AssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref, %n.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

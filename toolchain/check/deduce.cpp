@@ -99,16 +99,22 @@ class DeductionWorklist {
       // as non-deduced. For now we treat it as non-deduced.
       return;
     }
-    // Don't do deduction unless the names match in order.
-    // TODO: Support reordering of names.
-    for (auto [param, arg] : llvm::zip_equal(param_fields, arg_fields)) {
-      if (param.name_id != arg.name_id) {
+    // Match the fields by name. A struct converts to one with the same fields
+    // in another order.
+    llvm::SmallVector<SemIR::TypeInstId> arg_type_inst_ids;
+    for (auto param : param_fields) {
+      const auto* arg =
+          llvm::find_if(arg_fields, [&](const SemIR::StructTypeField& field) {
+            return field.name_id == param.name_id;
+          });
+      if (arg == arg_fields.end()) {
         return;
       }
+      arg_type_inst_ids.push_back(arg->type_inst_id);
     }
-    for (auto [param, arg] :
-         llvm::reverse(llvm::zip_equal(param_fields, arg_fields))) {
-      Add(param.type_inst_id, arg.type_inst_id, /*want_value=*/true);
+    for (auto [param, arg_type_inst_id] :
+         llvm::reverse(llvm::zip_equal(param_fields, arg_type_inst_ids))) {
+      Add(param.type_inst_id, arg_type_inst_id, /*want_value=*/true);
     }
   }
 

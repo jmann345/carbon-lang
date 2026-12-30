@@ -117,6 +117,16 @@ programs = [
     "interop/cpp_empty_import_union.carbon",
 ]
 
+[empty-imported-base-layout]
+what = "Carbon lays out an empty C++ base as an ordinary field and ignores which subobjects can share its address"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for StructType, sem_ir/type_info.h ObjectLayout::AppendField, sem_ir/read_only_ast_source.cpp CalculateCppSubobjectOffsets, lower/type.cpp BuildStructType"
+needs = ["empty-cpp-record-layout"]
+programs = [
+    "interop/cpp_empty_imported_base_alignment.carbon",
+    "interop/cpp_empty_imported_base_collision.carbon",
+    "interop/cpp_empty_imported_base_constructor.carbon",
+]
+
 [empty-class-layout]
 what = "An empty Carbon class or an adapter of a zero-size type can give distinct objects the same address and arrays zero stride"
 where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; lower/type.cpp BuildTypeForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"

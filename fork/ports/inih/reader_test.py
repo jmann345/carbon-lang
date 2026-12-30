@@ -188,17 +188,23 @@ def variants():
         ("range", "18446744073709551616", "-9223372036854775809", "inf", "0"),
         ("invalid", "+bad", "text", ".units", "yes!"),
     ):
-        yield label, (
-            f"[protocol]\nversion={version}\n[user]\ntrillion={trillion}\n"
-            f"pi={pi}\nactive={active}\n"
-        ).encode("ascii")
+        yield (
+            label,
+            (
+                f"[protocol]\nversion={version}\n[user]\ntrillion={trillion}\n"
+                f"pi={pi}\nactive={active}\n"
+            ).encode("ascii"),
+        )
     yield "missing", b"=root\n[user2]\nonly=other\n[empty]\n[box=tail]\nk=1\n"
     # After the bad header the reader must still find the subsequent values.
     # Section order differs from combined map key order for user and user2.
-    yield "recovery", (
-        b"[user2]\nkey=x\n[protocol]\nversion=09rest\n[broken\n"
-        b"[user]\ntrillion=+1234567890123s\npi=0.125s\nactive=fAlSe\n"
-        b"name=Alice\nname=Bob\nemail=\n"
+    yield (
+        "recovery",
+        (
+            b"[user2]\nkey=x\n[protocol]\nversion=09rest\n[broken\n"
+            b"[user]\ntrillion=+1234567890123s\npi=0.125s\nactive=fAlSe\n"
+            b"name=Alice\nname=Bob\nemail=\n"
+        ),
     )
 
 

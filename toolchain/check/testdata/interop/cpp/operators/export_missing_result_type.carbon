@@ -50,6 +50,23 @@ static_assert(CanAdd<Carbon::X, int>);
 static_assert(!CanAdd<Carbon::X, bool>);
 ''';
 
+// --- without_the_type_after_carbon_use.carbon
+library "[[@TEST_NAME]]";
+
+import library "x";
+import Cpp;
+
+// This imports all operators of `X`, also the one with the missing type.
+fn InCarbon(x: X) -> i32 { return x + x; }
+
+inline Cpp '''
+inline int F(const Carbon::X& x) { return x + x + (x + 1); }
+
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(!CanAdd<Carbon::X, bool>);
+''';
+
 // --- fail_use_without_the_type.carbon
 library "[[@TEST_NAME]]";
 

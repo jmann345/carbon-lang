@@ -174,11 +174,11 @@ class MissingCppTypeFinder {
                                 const SemIR::Impl& impl)
       : context_(&context), file_(&file), impl_(&impl) {}
 
-  // Returns whether the import of the operator impl needs one.
+  // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
     VisitType(impl_->self_id);
-    // The result type is an associated constant. The operator itself can have
-    // other types than these, but it is only imported if something calls it.
+    // `Op` has the result type, which is an associated constant of the impl.
+    // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
       auto table =
           TryGetConstant<SemIR::ImplWitnessTable>(witness->witness_table_id);
@@ -309,6 +309,7 @@ class MissingCppTypeFinder {
 struct ImplWithMissingType {
   SemIR::ImportIRId ir_id;
   SemIR::ImplId impl_id;
+  SemIR::InstId decl_id;
   std::string missing_name;
 };
 }  // namespace
@@ -685,11 +686,9 @@ static auto MapMissingOperandsToCpp(Context& context,
 static auto GetMissingImplLocation(Context& context,
                                    const ImplWithMissingType& missing)
     -> clang::SourceLocation {
-  const auto& file = *context.import_irs().Get(missing.ir_id).sem_ir;
   return GetCppLocation(
-      context,
-      SemIR::LocId(context.import_ir_insts().Add(SemIR::ImportIRInst(
-          missing.ir_id, file.impls().Get(missing.impl_id).latest_decl_id()))));
+      context, SemIR::LocId(context.import_ir_insts().Add(
+                   SemIR::ImportIRInst(missing.ir_id, missing.decl_id))));
 }
 
 // Returns why C++ can't call the operator of an impl with a missing type.
@@ -899,6 +898,7 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
       has_missing_ = true;
       missing_.push_back({.ir_id = ir_id,
                           .impl_id = impl_id,
+                          .decl_id = impl.latest_decl_id(),
                           .missing_name = finder.missing_name().str()});
     } else {
       ImportId(*context_, ir_id, impl_id);
@@ -983,6 +983,7 @@ auto OperatorFinder::FindForOtherOperands(SemIR::ClassId class_id,
               *context_,
               {.ir_id = ir_id,
                .impl_id = file_impl_id,
+               .decl_id = impl.latest_decl_id(),
                .missing_name = finder.missing_name().str()},
               class_id, op_kind_);
           state.templates_for_missing_types.Insert(key, template_decl);
@@ -1031,9 +1032,15 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
 
   llvm::SmallVector<SemIR::ImplId> impl_ids;
   for (auto [impl_id, impl] : context_->impls().enumerate()) {
-    auto impl_ir =
-        GetCanonicalImportIRInst(*context_, impl.latest_decl_id()).ir_id();
-    if ((impl_ir == SemIR::ImportIRId::Local || impl_ir == class_ir) &&
+    auto decl = GetCanonicalImportIRInst(*context_, impl.latest_decl_id());
+    // Something else can have imported an impl with a missing type, such as
+    // Carbon code. C++ has the deleted operator for it all the same.
+    bool is_missing = llvm::any_of(missing_, [&](const auto& item) {
+      return item.ir_id == decl.ir_id() && item.decl_id == decl.inst_id();
+    });
+    if (!is_missing &&
+        (decl.ir_id() == SemIR::ImportIRId::Local ||
+         decl.ir_id() == class_ir) &&
         impl.witness_id != SemIR::ErrorInst::InstId &&
         FindOperatorMember(context_->sem_ir(), impl, op_kind_) &&
         GetSelfClassId(context_->sem_ir(), impl) == class_id) {

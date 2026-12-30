@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: RUN-FAIL an assignment does not destroy the value it overwrites
 // EXPECT-EXIT: 1
 //
 // Assignment destroys the destination and moves the new value into it, so one

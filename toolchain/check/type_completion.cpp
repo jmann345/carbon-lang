@@ -722,7 +722,7 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
       abstract_class_id = field_info.abstract_class_id;
     }
     // Accumulate layout.
-    layout.TryAppendField(field_info.object_layout);
+    layout.TryAppendField(field_info.object_layout, field.name_id);
   }
   layout.AddTailPadding();
 

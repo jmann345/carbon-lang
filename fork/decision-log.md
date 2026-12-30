@@ -558,7 +558,9 @@ deliberations are archived in git history at commit `cb7821735`.
     of the operator is an error
     (`interop/cpp_operator_with_missing_type_and_same_signature`). That is also
     so if C++ could call both, and would convert the operand for a third impl
-    (`interop/cpp_operator_with_missing_result_and_same_signature`). Both need
+    (`interop/cpp_operator_with_missing_result_and_same_signature`). In a
+    `requires` or a concept, the answer is false instead, with no message
+    (`interop/cpp_operator_with_missing_result_in_requires`). All of these need
     one C++ syntax tree, too. So does a result such as `Core.Optional(Cpp.Num)`,
     a generic class with a constraint. Its import is an error also in a file
     that declares `Num`
@@ -996,6 +998,13 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
     member, but data that C++ doesn't share. One type trait sees it: a class
     without fields over a C++ class with tail padding has no standard layout.
+-   [Empty Carbon classes](/docs/design/classes.md#empty-carbon-classes)
+    (PR 620) have positive complete size and array stride. An empty base or
+    a C++ `[[no_unique_address]]` member can overlap other data, which a copy
+    must preserve. An ordinary field reserves its full size because C++ can
+    write that many bytes. Exporting it as `[[no_unique_address]]` would lose
+    that guarantee. On Linux x86-64 an empty field before an `i32` costs
+    4 bytes including padding. The toolchain still gives the class size zero.
 -   Not covered: C++ takes some adapters for empty classes, and can place a
     member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We
@@ -1634,9 +1643,9 @@ literals.
     (`interop/cpp_asks_before_constructor_of_template.carbon`), for one that can
     be a copy constructor, because its first parameter is a `ref` to a type that
     depends on a template parameter
-    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), to
-    `partial Self`, or to `Self` beside a tuple pattern, and for one with
-    the result `auto`, if the class is generic
+    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), or
+    to `partial Self`, and for one with the result `auto`, if the class is
+    generic
     (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).

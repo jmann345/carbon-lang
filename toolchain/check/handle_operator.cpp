@@ -8,6 +8,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
@@ -358,8 +359,15 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);
   bool needs_storage = init_repr.MightBeInPlace() ||
                        init_repr.kind == SemIR::InitRepr::Incomplete;
+  bool is_raw = IsRawStorage(context, lhs_id);
+  // The constructor of a C++ object is chosen here, so how such an object moves
+  // can't be left to lowering, as for an `AssignStorage`.
+  bool moves_parts = !is_raw && IsMovedByParts(context, loc_id, type_id);
   auto storage_id = lhs_id;
-  if (needs_storage) {
+  if (moves_parts) {
+    storage_id = lhs_block.AddInst<SemIR::TemporaryStorage>(
+        loc_id, {.type_id = type_id});
+  } else if (needs_storage) {
     storage_id = lhs_block.AddInst<SemIR::AssignStorage>(
         loc_id, {.type_id = type_id, .lhs_id = lhs_id});
   }
@@ -370,18 +378,24 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (init.init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
+  if (moves_parts) {
+    AddInst<SemIR::Assign>(context, loc_id,
+                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    BuildSelfDestructCall(context, lhs_id);
+    MoveObjectByParts(context, loc_id, lhs_id, init.storage_id);
+    return lhs_id;
+  }
   // The old value of the left operand is destroyed after the right operand is
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Handle a move that cannot copy the bytes. Before every dependent
-  // layout is handled, `Core.Buf(T).Make` has to initialize its elements rather
-  // than assign to uninitialized memory.
+  // TODO: Handle the moves that `IsMovedByParts` doesn't. Before every
+  // dependent layout is handled, `Core.Buf(T).Make` has to initialize its
+  // elements rather than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
-  auto destroy = IsRawStorage(context, lhs_id)
-                     ? DestroyOldValue::Never
-                     : GetDestroyOldValue(context, loc_id, type_id);
+  auto destroy = is_raw ? DestroyOldValue::Never
+                        : GetDestroyOldValue(context, loc_id, type_id);
   if (destroy == DestroyOldValue::BeforeAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }
@@ -793,7 +807,7 @@ static auto HandleShortCircuitOperand(Context& context, Parse::NodeId node_id,
   // Push the resumption and the right-hand side blocks, and start emitting the
   // right-hand operand, which owns the cleanups registered within it; see
   // `BeginConditionalExprOperand`.
-  context.inst_block_stack().Pop();
+  BeginConditionalExpr(context, context.inst_block_stack().Pop());
   context.inst_block_stack().Push(end_block_id);
   context.inst_block_stack().Push(rhs_block_id);
   context.region_stack().AddToRegion(rhs_block_id, node_id);
@@ -830,7 +844,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
   // The first operand is wrapped in a ShortCircuitOperand, which we
   // already handled by creating a RHS block and a resumption block, which
   // are the current block and its enclosing block. Finish the right-hand
-  // operand by destroying its temporaries.
+  // operand and set its cleanups aside.
   rhs_id = ConvertToBoolValue(context, node_id, rhs_id);
   if (!EndConditionalExprOperand(context, node_id, rhs_id)) {
     return false;
@@ -851,6 +865,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
        .block_id = resume_block_id});
   SetBlockArgResultBeforeConstantUse(context, result_id, branch_value_id,
                                      rhs_id, short_circuit_result_id);
+  FinishConditionalExpr(context);
   context.node_stack().Push(node_id, result_id);
   return true;
 }

@@ -157,6 +157,7 @@ static auto GetSelfClassId(const SemIR::File& file, const SemIR::Impl& impl)
   }
   return self_type->class_id;
 }
+
 // Returns whether `impl` is for `canonical_class`, a result of
 // `GetCanonicalClass`.
 static auto IsImplForClass(
@@ -187,9 +188,7 @@ class MissingCppTypeFinder {
 
   // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
-    if (IsNeededForOperands()) {
-      return true;
-    }
+    VisitType(impl_->self_id);
     // `Op` has the result type, which is an associated constant of the impl.
     // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
@@ -713,6 +712,8 @@ struct Candidate {
   // This is `nullopt` if `missing` is given.
   std::optional<ExportedOperator> op;
   ExportedOperatorOperands operands;
+  // This points into the `OperatorFinder` that made the candidate, and is valid
+  // until its next search.
   const ImplWithMissingType* missing = nullptr;
   // The Carbon types of the operands, if `missing` is given.
   llvm::SmallVector<SemIR::TypeId> type_ids;

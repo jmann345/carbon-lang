@@ -757,10 +757,39 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PointerType /*inst*/)
           nullptr};
 }
 
-static auto BuildStructType(FileContext& context,
-                            llvm::ArrayRef<llvm::Type*> subtypes,
-                            llvm::ArrayRef<SemIR::ObjectLayout> layouts)
-    -> LoweredTypes;
+namespace {
+
+// Lower aggregate fields and record their placement once for both the natural
+// and packed LLVM struct representations.
+class StructTypeBuilder {
+ public:
+  explicit StructTypeBuilder(FileContext& context, size_t field_count = 0)
+      : context_(&context) {
+    subtypes_.reserve(field_count);
+    offsets_.reserve(field_count);
+  }
+
+  auto AddField(SemIR::TypeId type_id,
+                SemIR::NameId name_id = SemIR::NameId::None) -> void {
+    subtypes_.push_back(context_->GetType(type_id));
+    auto field =
+        context_->sem_ir().types().GetCompleteTypeInfo(type_id).object_layout;
+    offsets_.push_back(layout_.AppendField(field, name_id).offset);
+  }
+
+  auto Build() && -> LoweredTypes;
+
+ private:
+  auto BuildPackedStructType() -> llvm::StructType*;
+  auto StructLayoutMatches(const llvm::StructLayout& llvm_layout) const -> bool;
+
+  FileContext* context_;
+  llvm::SmallVector<llvm::Type*> subtypes_;
+  llvm::SmallVector<SemIR::ObjectSize> offsets_;
+  SemIR::ObjectLayout layout_ = SemIR::ObjectLayout::Empty();
+};
+
+}  // namespace
 
 // A pack type `«E; N»` is laid out as `N` objects of type `E`. A value of a
 // pack type is the address of a pack of its elements' value representations,
@@ -772,15 +801,12 @@ static auto BuildTypeForInst(FileContext& context, SemIR::PackType inst)
   // A pack of different types is laid out as a tuple of them.
   if (context.sem_ir().types().Is<SemIR::PackType>(
           context.sem_ir().insts().Get(inst.element_id).type_id())) {
-    llvm::SmallVector<llvm::Type*> subtypes;
-    llvm::SmallVector<SemIR::ObjectLayout> layouts;
+    StructTypeBuilder builder(context);
     for (auto index : llvm::seq(*arity)) {
       auto type_id = SemIR::GetPackElementTypeId(context.sem_ir(), inst, index);
-      subtypes.push_back(context.GetType(type_id));
-      layouts.push_back(
-          context.sem_ir().types().GetCompleteTypeInfo(type_id).object_layout);
+      builder.AddField(type_id);
     }
-    return BuildStructType(context, subtypes, layouts);
+    return std::move(builder).Build();
   }
   // A pack of one type is laid out as an array of it.
   auto elem_type_id = context.sem_ir().types().GetTypeIdForTypeInstId(
@@ -796,21 +822,14 @@ static auto BuildTypeForInst(FileContext& /*context*/,
   CARBON_FATAL("Unexpected pattern type in lowering");
 }
 
-// Builds an LLVM packed struct type whose layout matches the Carbon layout for
-// an aggregate with the given field types and field layouts. If it needs tail
-// padding, that is one more element after the fields.
-static auto BuildPackedStructType(FileContext& context,
-                                  llvm::ArrayRef<llvm::Type*> field_types,
-                                  llvm::ArrayRef<SemIR::ObjectLayout> layouts)
-    -> llvm::StructType* {
-  const auto& data_layout = context.llvm_module().getDataLayout();
-  llvm::SmallVector<llvm::Type*> subtypes(field_types);
-  auto struct_layout = SemIR::ObjectLayout::Empty();
+// Build a packed struct with explicit padding between the fields. If it needs
+// tail padding, that is one more element after the fields.
+auto StructTypeBuilder::BuildPackedStructType() -> llvm::StructType* {
+  const auto& data_layout = context_->llvm_module().getDataLayout();
   auto size_so_far = SemIR::ObjectSize::Zero();
 
   llvm::Type** previous_type = nullptr;
-  for (auto [type, layout] : llvm::zip_equal(subtypes, layouts)) {
-    auto offset = struct_layout.FieldOffset(layout);
+  for (auto [type, offset] : llvm::zip_equal(subtypes_, offsets_)) {
     // If this field has padding before it, represent that padding explicitly as
     // part of the previous field. This allows us to always use GEP indexes that
     // match the field indexes.
@@ -824,63 +843,51 @@ static auto BuildPackedStructType(FileContext& context,
     }
 
     size_so_far += SemIR::ObjectSize::Bytes(data_layout.getTypeAllocSize(type));
-    struct_layout.AppendField(layout);
     previous_type = &type;
   }
 
-  struct_layout.AddTailPadding();
-  CARBON_CHECK(struct_layout.size >= size_so_far,
+  CARBON_CHECK(layout_.size >= size_so_far,
                "Extraneous padding after last field");
-  if (int64_t padding_bytes =
-          struct_layout.size.bytes() - size_so_far.bytes()) {
-    subtypes.push_back(llvm::ArrayType::get(
-        llvm::Type::getInt8Ty(context.llvm_context()), padding_bytes));
+  if (int64_t padding_bytes = layout_.size.bytes() - size_so_far.bytes()) {
+    subtypes_.push_back(llvm::ArrayType::get(
+        llvm::Type::getInt8Ty(context_->llvm_context()), padding_bytes));
   }
-  return llvm::StructType::get(context.llvm_context(), subtypes,
+  return llvm::StructType::get(context_->llvm_context(), subtypes_,
                                /*isPacked=*/true);
 }
 
-// Returns whether the given LLVM layout matches the expected Carbon layout for
-// an aggregate with the given field layouts.
-static auto StructLayoutMatches(llvm::ArrayRef<SemIR::ObjectLayout> layouts,
-                                const llvm::StructLayout& llvm_layout) -> bool {
-  auto struct_layout = SemIR::ObjectLayout::Empty();
-
+// Returns whether the LLVM layout matches the expected Carbon layout.
+auto StructTypeBuilder::StructLayoutMatches(
+    const llvm::StructLayout& llvm_layout) const -> bool {
   // Check each field is at the right offset.
-  for (auto [i, layout] : llvm::enumerate(layouts)) {
+  for (auto [i, offset] : llvm::enumerate(offsets_)) {
     if (static_cast<int64_t>(llvm_layout.getElementOffsetInBits(i)) !=
-        struct_layout.FieldOffset(layout).bits()) {
+        offset.bits()) {
       return false;
     }
-    struct_layout.AppendField(layout);
   }
-  struct_layout.AddTailPadding();
 
   // Treat the LLVM layout as being acceptable if it's the right byte size and
   // does not require more alignment than the Carbon type. We could ignore the
   // alignment, but an overaligned LLVM type will prevent the type from being
   // used in non-packed structs in more situations.
   return static_cast<int64_t>(llvm_layout.getSizeInBytes()) ==
-             struct_layout.size.bytes() &&
-         llvm_layout.getAlignment() <=
-             llvm::Align(struct_layout.alignment.bytes());
+             layout_.size.bytes() &&
+         llvm_layout.getAlignment() <= llvm::Align(layout_.alignment.bytes());
 }
 
-// Builds an LLVM struct type whose layout matches the Carbon layout for an
-// aggregate with the given field types and field layouts.
-static auto BuildStructType(FileContext& context,
-                            llvm::ArrayRef<llvm::Type*> subtypes,
-                            llvm::ArrayRef<SemIR::ObjectLayout> layouts)
-    -> LoweredTypes {
+auto StructTypeBuilder::Build() && -> LoweredTypes {
+  layout_.AddTailPadding();
+
   // Opportunistically try building an llvm StructType from the subtypes. If it
   // has the right layout, we're done. We prefer to use a non-packed struct type
   // where possible to produce a smaller LLVM IR representation for the type and
   // for constant values of the type, and to improve the readability of the IR.
-  auto* struct_type = llvm::StructType::get(context.llvm_context(), subtypes);
-  if (!StructLayoutMatches(
-          layouts, *context.llvm_module().getDataLayout().getStructLayout(
-                       struct_type))) {
-    struct_type = BuildPackedStructType(context, subtypes, layouts);
+  auto* struct_type =
+      llvm::StructType::get(context_->llvm_context(), subtypes_);
+  const auto& data_layout = context_->llvm_module().getDataLayout();
+  if (!StructLayoutMatches(*data_layout.getStructLayout(struct_type))) {
+    struct_type = BuildPackedStructType();
   }
   return {struct_type, nullptr};
 }
@@ -888,18 +895,13 @@ static auto BuildStructType(FileContext& context,
 static auto BuildTypeForInst(FileContext& context, SemIR::StructType inst)
     -> LoweredTypes {
   auto fields = context.sem_ir().struct_type_fields().Get(inst.fields_id);
-  llvm::SmallVector<llvm::Type*> subtypes;
-  llvm::SmallVector<SemIR::ObjectLayout> layouts;
-  subtypes.reserve(fields.size());
-  layouts.reserve(fields.size());
+  StructTypeBuilder builder(context, fields.size());
   for (auto field : fields) {
     auto type_id =
         context.sem_ir().types().GetTypeIdForTypeInstId(field.type_inst_id);
-    subtypes.push_back(context.GetType(type_id));
-    layouts.push_back(
-        context.sem_ir().types().GetCompleteTypeInfo(type_id).object_layout);
+    builder.AddField(type_id, field.name_id);
   }
-  return BuildStructType(context, subtypes, layouts);
+  return std::move(builder).Build();
 }
 
 static auto BuildTypeForInst(FileContext& context, SemIR::TupleType inst)
@@ -909,16 +911,11 @@ static auto BuildTypeForInst(FileContext& context, SemIR::TupleType inst)
   // function returns. LLVM doesn't allow declaring variables with a void
   // type, so that may require significant special casing.
   auto elements = context.sem_ir().inst_blocks().Get(inst.type_elements_id);
-  llvm::SmallVector<llvm::Type*> subtypes;
-  llvm::SmallVector<SemIR::ObjectLayout> layouts;
-  subtypes.reserve(elements.size());
-  layouts.reserve(elements.size());
+  StructTypeBuilder builder(context, elements.size());
   for (auto type_id : context.sem_ir().types().GetBlockAsTypeIds(elements)) {
-    subtypes.push_back(context.GetType(type_id));
-    layouts.push_back(
-        context.sem_ir().types().GetCompleteTypeInfo(type_id).object_layout);
+    builder.AddField(type_id);
   }
-  return BuildStructType(context, subtypes, layouts);
+  return std::move(builder).Build();
 }
 
 static auto BuildTypeForInst(FileContext& context, SemIR::FacetType /*inst*/)

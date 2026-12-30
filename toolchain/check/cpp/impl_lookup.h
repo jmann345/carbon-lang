@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_IMPL_LOOKUP_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_IMPL_LOOKUP_H_
 
+#include "clang/AST/DeclCXX.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/impl_lookup.h"
@@ -43,6 +44,18 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                    SemIR::SpecificInterface query_specific_interface,
                    const TypeStructure* best_impl_type_structure,
                    SemIR::LocId best_impl_loc_id) -> SemIR::InstId;
+
+// Returns the constructor that initializes an object of the complete C++ class
+// `type_id` from an xvalue of the class, which can be a copy constructor.
+// Returns null if there is none that any code can use, if it isn't supported,
+// or if the source can't be destroyed after that. Doesn't diagnose.
+auto LookupCppMoveConstructor(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXConstructorDecl*;
+
+// Imports the constructor that `LookupCppMoveConstructor` finds. The function
+// takes the source by address, so a call needs no copy of it.
+auto ImportCppMoveConstructor(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> SemIR::InstId;
 
 }  // namespace Carbon::Check
 

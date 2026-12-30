@@ -163,8 +163,29 @@ def main():
         action="store_true",
         help="Use just the expected traces",
     )
+    cli.add_argument(
+        "--memcheck",
+        action="store_true",
+        help="Run every parser case under Valgrind Memcheck",
+    )
     args = cli.parse_args()
     os.environ["LC_ALL"] = "C"
+    prefix = []
+    if args.memcheck:
+        valgrind = shutil.which("valgrind")
+        if valgrind is None:
+            cli.error("--memcheck needs valgrind on PATH")
+        os.environ["DEBUGINFOD_URLS"] = ""
+        # A clean parser run must still produce no stderr under Memcheck.
+        prefix = [
+            Path(valgrind).absolute(),
+            "--tool=memcheck",
+            "--quiet",
+            "--leak-check=full",
+            "--track-origins=yes",
+            "--errors-for-leak-kinds=definite,indirect,possible",
+            "--error-exitcode=93",
+        ]
     inputs = list(cases())
     if len(inputs) != 33:
         raise ValueError("Expected all 33 callback cases.")
@@ -175,7 +196,7 @@ def main():
             bad = 0
             for name, data, expected in inputs:
                 result = subprocess.run(
-                    [work / mode],
+                    [*prefix, work / mode],
                     cwd=work,
                     input=data,
                     capture_output=True,

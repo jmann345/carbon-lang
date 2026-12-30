@@ -9,12 +9,10 @@
 // EXPECT-STDOUT:
 //   317
 //   317
-//   317
-//   -1
 //
 // The library "without_num" doesn't declare the result of the operator for
-// `Core.Optional(P*)`. C++ can call neither this one nor the one for `P*`. That is
-// an error for a `P*`, and a `Both` converts to `i32` as if there were none.
+// `Core.Optional(P*)`. C++ can call neither this one nor the one for `P*`. So a
+// `Both` converts to `i32` as if there were none.
 
 import Core library "io";
 import library "x";
@@ -25,7 +23,5 @@ fn Run() -> i32 {
   var p: P = {.k = 1};
   Core.Print(InCpp(&x, &p));
   Core.Print(InCarbon(&x, &p));
-  Core.Print(InTemplate(&x, &p));
-  Core.Print(PointerInTemplate(&x, &p));
   return 0;
 }

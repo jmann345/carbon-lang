@@ -149,6 +149,30 @@ class TwoParameters {
     return {.a = other.a + b};
   }
 }
+class TupleAfter {
+  var a: i32;
+  fn TupleAfter(ref other: Self, (b: i32, c: i32)) -> Self {
+    return {.a = other.a + b + c};
+  }
+}
+class TupleAround {
+  var a: i32;
+  fn TupleAround((ref other: Self, b: i32)) -> Self {
+    return {.a = other.a + b};
+  }
+}
+class CopyBesideEmptyTuple {
+  var a: i32;
+  fn CopyBesideEmptyTuple((), ref other: Self, ()) -> Self {
+    return {.a = other.a};
+  }
+}
+class CopyWithDefaultTuple {
+  var a: i32;
+  fn CopyWithDefaultTuple(ref other: Self, (b: i32, c: i32) = (1, 2)) -> Self {
+    return {.a = other.a + b + c};
+  }
+}
 class Method {
   var a: i32;
   fn Method(self) -> Self { return {.a = self.a}; }
@@ -180,6 +204,16 @@ static_assert(!__is_constructible(Carbon::CopyOfOther<int>, const Carbon::CopyOf
 static_assert(__is_constructible(Carbon::CopyOfOther<bool>, const Carbon::CopyOfOther<bool>&));
 static_assert(__is_constructible(Carbon::CopyOfOther<bool>, Carbon::CopyOfOther<int>&));
 static_assert(!__is_aggregate(Carbon::TwoParameters));
+// C++ can't call these yet, but it knows them.
+static_assert(!__is_aggregate(Carbon::TupleAfter));
+static_assert(!__is_aggregate(Carbon::TupleAround));
+static_assert(!__is_aggregate(Carbon::CopyBesideEmptyTuple));
+static_assert(!__is_aggregate(Carbon::CopyWithDefaultTuple));
+// The last two are copy constructors, so C++ can't copy the bytes instead.
+static_assert(__is_trivially_copyable(Carbon::TupleAfter));
+static_assert(__is_trivially_copyable(Carbon::TupleAround));
+static_assert(!__is_trivially_copyable(Carbon::CopyBesideEmptyTuple));
+static_assert(!__is_trivially_copyable(Carbon::CopyWithDefaultTuple));
 static_assert(__is_constructible(Carbon::TwoParameters, const Carbon::TwoParameters&));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));

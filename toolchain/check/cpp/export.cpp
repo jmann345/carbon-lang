@@ -1219,7 +1219,12 @@ struct FunctionInfo {
           type_id(GetExpectedScrutineeTypeInSpecific(
               context, param_pattern_inst_id, specific_id)),
           kind(GetParamPatternKind(context, param_pattern_inst_id)),
-          default_value_const_id(default_value_const_id) {}
+          // TODO: Export a default value that depends on the parameters of a
+          // generic, with its value in the specific.
+          default_value_const_id(default_value_const_id.has_value() &&
+                                         default_value_const_id.is_concrete()
+                                     ? default_value_const_id
+                                     : SemIR::ConstantId::None) {}
 
     // The parameter's pattern type.
     SemIR::InstId pattern_inst_id;
@@ -1541,21 +1546,12 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
                                      .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);
 
-  // Add the variable initialization commands to the global initialization
-  // section so that it will have its value set before being referenced by the
-  // C++ code. Because we are exporting variables (vs. constants), we don't
-  // export the value of that default value, only the location of the global
-  // storage for that value. As a result, we must add instructions to
-  // the global initialization table to actually initialize that storage
-  // at binary startup time, so that when the C++ code dereferences
-  // it, the value is correct.
-  context.global_init().Resume();
-  auto init_id = InitializeExisting(
-      context, loc_id, var_storage_id,
-      context.constant_values().GetInstId(value_id), /*for_return=*/false);
-  AddInst<SemIR::Assign>(context, loc_id,
-                         {.lhs_id = var_storage_id, .rhs_id = init_id});
-  context.global_init().Suspend();
+  // The value follows the variable. Lowering makes it the initializer, and not
+  // an instruction of the global initialization, because C++ can use the
+  // variable before that runs: in the initializer of a global variable of its
+  // own.
+  context.extra_global_variables().push_back(
+      context.constant_values().GetInstId(value_id));
 
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
@@ -1716,6 +1712,10 @@ static auto BuildCppFunctionDeclForGenericCarbonFn(Context& context,
   // guide C++ template argument deduction into doing the right thing.
   llvm::SmallVector<clang::QualType> cpp_param_types;
   llvm::SmallVector<clang::Expr*> cpp_default_values;
+  // The first use of the function can be in a `decltype`.
+  clang::EnterExpressionEvaluationContext evaluated(
+      context.clang_sema(),
+      clang::Sema::ExpressionEvaluationContext::PotentiallyEvaluated);
   if (callee.self_param) {
     auto cpp_type = MapToCppThunkParamType(context, callee.self_param->type_id);
     if (cpp_type.isNull()) {

@@ -27,10 +27,10 @@ constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
 
-// TODO: uncomment when `require impls` adds a witness table entry.
-// impl forall [T: SubobjectDestroy] partial T as Destroy {
-//   alias Op = T.Op;
-// }
+// TODO: Replace the impls for `partial T` below by this one when
+// `require impls` adds a witness table entry:
+//
+// impl forall [T: Destroy] partial T as Destroy { alias Op = T.Op; }
 
 fn SelfDestruct[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();
@@ -56,7 +56,26 @@ match_first {
     }
   }
 
+  impl forall [T: TrivialDestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  impl forall [T: DestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+
   impl forall [T: SubobjectDestroy] T as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
+}
+
+// The toolchain decides which types implement this. A program can't.
+// TODO: rename to `Movable` when `require impls` adds a witness table entry.
+interface MovableImpl {}
+
+constraint Movable {
+  extend require impls MovableImpl;
+  require impls Destroy;
 }

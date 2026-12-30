@@ -94,9 +94,8 @@ void CallF() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @_C__carbon_default_value__CF.OtherFunction_0.Main = global i32 0, align 4
-// CHECK:STDOUT: @_C__carbon_default_value__CF.FirstFunction_0.Main = global i32 0, align 4
-// CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @_C__global_init.Main, ptr null }]
+// CHECK:STDOUT: @_C__carbon_default_value__CF.OtherFunction_0.Main = linkonce_odr global i32 23, align 4
+// CHECK:STDOUT: @_C__carbon_default_value__CF.FirstFunction_0.Main = linkonce_odr global i32 0, align 4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress uwtable
 // CHECK:STDOUT: define dso_local void @_Z5CallFv() #0 {
@@ -146,22 +145,13 @@ void CallF() {
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define internal void @_C__global_init.Main() #3 !dbg !53 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   store i32 23, ptr @_C__carbon_default_value__CF.OtherFunction_0.Main, align 4
-// CHECK:STDOUT:   store i32 0, ptr @_C__carbon_default_value__CF.FirstFunction_0.Main, align 4
-// CHECK:STDOUT:   ret void, !dbg !54
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #3 = { nounwind }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!42}
-// CHECK:STDOUT: !llvm.module.flags = !{!55, !56, !57, !58, !6, !7}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!60}
+// CHECK:STDOUT: !llvm.module.flags = !{!51, !52, !53, !54, !6, !7}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!56}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -184,14 +174,10 @@ void CallF() {
 // CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !26)
 // CHECK:STDOUT: !49 = !DILocation(line: 2, column: 1, scope: !47)
 // CHECK:STDOUT: !50 = !{!48}
-// CHECK:STDOUT: !51 = !{null}
-// CHECK:STDOUT: !52 = !DISubroutineType(types: !51)
-// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !41, type: !52, spFlags: DISPFlagDefinition, unit: !42)
-// CHECK:STDOUT: !54 = !DILocation(line: 0, scope: !53)
-// CHECK:STDOUT: !55 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !56 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !57 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !58 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !59 = !{!"__libc_errno", !2, i64 0}
-// CHECK:STDOUT: !60 = !{!59, !2, i64 0}
+// CHECK:STDOUT: !51 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !52 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !53 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !54 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !55 = !{!"__libc_errno", !2, i64 0}
+// CHECK:STDOUT: !56 = !{!55, !2, i64 0}
 // CHECK:STDOUT:

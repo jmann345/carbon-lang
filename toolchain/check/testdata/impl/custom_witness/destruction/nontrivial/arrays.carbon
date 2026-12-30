@@ -1179,6 +1179,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_9.3(%self.param: ref %const.8aa) {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc12: ref %Array.1a9 = as_compatible %self.param
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1282,6 +1283,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_9.3(%self.param: ref %const.c0c) {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc12: ref %Array.11f = as_compatible %self.param
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1380,6 +1382,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_9.2(%self.param: ref %const.85d) {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc12: ref %HasNonTrivialDestruction = as_compatible %self.param
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1483,6 +1486,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12_9.2(%self.param: ref %const.85d) {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %.loc12: ref %HasNonTrivialDestruction = as_compatible %self.param
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

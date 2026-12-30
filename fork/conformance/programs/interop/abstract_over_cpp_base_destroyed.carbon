@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: COMPILE-FAIL an object of a class whose abstract base extends a C++ class can't be destroyed: `partial` of the C++ class doesn't implement `Core.Destroy`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

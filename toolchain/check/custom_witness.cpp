@@ -334,9 +334,6 @@ static auto GetArrayDestroyFormat(Context& context, SemIR::LocId loc_id,
       context, loc_id, array_type.element_type_inst_id);
 }
 
-static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
-                                  SemIR::TypeId base_type_id) -> bool;
-
 // Determines the destroy format for a struct or the fields of a class.
 //
 // Returns:
@@ -356,14 +353,11 @@ static auto GetStructDestroyFormat(
   auto result = DestroyFormat::Trivial;
   for (const auto& subobject : fields) {
     auto type_inst_id = subobject.type_inst_id;
-    // Mirror DestroyBaseAsPartial for an abstract Carbon base.
+    // An abstract base is destroyed as `partial`; see `DestroyStructFields`.
     if (abstract_base_type_id.has_value() &&
         subobject.name_id == SemIR::NameId::Base) {
       type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
           context, abstract_base_type_id, SemIR::TypeQualifiers::Partial));
-      if (BaseHasOwnDestroyImpl(context, loc_id, abstract_base_type_id)) {
-        result = std::max(result, DestroyFormat::NonTrivial);
-      }
     }
     auto destroy_format = witness_context.GetDestroyFormatForOneType(
         context, loc_id, type_inst_id);
@@ -1332,6 +1326,17 @@ auto IsAggregateCopiedByCopyOp(Context& context, SemIR::LocId loc_id,
   return witnesses_id.has_value() && !witnesses_id.has_error_value();
 }
 
+// Returns whether the complete C++ class or enum with the given scope is
+// trivially copyable, as C++ defines it.
+static auto IsTriviallyCopyableInCpp(Context& context,
+                                     const SemIR::NameScope& scope) -> bool {
+  const auto* tag_decl = cast<clang::TagDecl>(
+      context.clang_decls().Get(scope.clang_decl_context_id()).decl());
+  auto& ast_context = context.ast_context();
+  clang::QualType cpp_type = ast_context.getCanonicalTagType(tag_decl);
+  return cpp_type.isTriviallyCopyableType(ast_context);
+}
+
 auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
                          SemIR::TypeId type_id,
                          llvm::SmallVectorImpl<SemIR::TypeId>* unchecked)
@@ -1363,11 +1368,7 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
     const auto& class_info = context.classes().Get(class_type->class_id);
     const auto& scope = context.name_scopes().Get(class_info.scope_id);
     if (scope.is_cpp_scope()) {
-      const auto* tag_decl = cast<clang::TagDecl>(
-          context.clang_decls().Get(scope.clang_decl_context_id()).decl());
-      auto& ast_context = context.ast_context();
-      clang::QualType cpp_type = ast_context.getCanonicalTagType(tag_decl);
-      if (!cpp_type.isTriviallyCopyableType(ast_context)) {
+      if (!IsTriviallyCopyableInCpp(context, scope)) {
         return false;
       }
       if (unchecked) {
@@ -1474,75 +1475,11 @@ auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
   return SemIR::TypeId::None;
 }
 
-// Destroys `base_id`, a base subobject, as `partial Base`
-// (docs/design/values.md, "Core.SubobjectDestroy"): runs the base class's own
-// `Core.DestroyImpl`, if it has one, then `SelfDestruct` on the subobject as
-// `partial Base`. The prelude can't yet pass `DestroyImpl` from `partial T` to
-// `T`, which docs/design/values.md, "Core.Destroy", describes, so the base's
-// own impl is called here. `partial Base` implements `Core.SubobjectDestroy`
-// even where an abstract `Base` does not.
-//
-// `base_id` has the type `Base`, or `partial Base` when the object being
-// destroyed is itself `partial`, so it is viewed as each of `Base` and
-// `partial Base` in turn.
-static auto DestroyBaseAsPartial(Context& context, SemIR::LocId loc_id,
-                                 SemIR::InstId base_id,
-                                 SemIR::TypeId base_type_id) -> void {
-  auto view_as = [&](SemIR::TypeId type_id) {
-    if (context.insts().Get(base_id).type_id() == type_id) {
-      return base_id;
-    }
-    return AddInst<SemIR::AsCompatible>(
-        context, loc_id, {.type_id = type_id, .source_id = base_id});
-  };
-  if (BaseHasOwnDestroyImpl(context, loc_id, base_type_id)) {
-    DiscardExpr(context, BuildUnaryOperator(
-                             context, loc_id,
-                             {.interface_name = CoreIdentifier::DestroyImpl},
-                             view_as(base_type_id)));
-  }
-  auto partial_id = view_as(
-      GetQualifiedType(context, base_type_id, SemIR::TypeQualifiers::Partial));
-  auto self_destruct_call = BuildSelfDestructCall(context, partial_id);
-  if (self_destruct_call.has_value()) {
-    DiscardExpr(context, self_destruct_call);
-  }
-}
-
-// Returns the Carbon class type of the base subobject `base_id` if it is to be
-// destroyed by `DestroyBaseAsPartial`: when its class is abstract
-// (`abstract_base_type_id`), or when it has the type `partial Base`. A C++ base
-// is destroyed by C++. Otherwise returns `None`, and the base is destroyed by
-// `SelfDestruct[Base]`, which runs the same impls.
-static auto TryGetBaseDestroyedAsPartial(Context& context,
-                                         SemIR::InstId base_id,
-                                         SemIR::TypeId abstract_base_type_id)
-    -> SemIR::TypeId {
-  if (abstract_base_type_id.has_value()) {
-    return abstract_base_type_id;
-  }
-  auto partial_type = context.types().TryGetAs<SemIR::PartialType>(
-      context.insts().Get(base_id).type_id());
-  if (!partial_type) {
-    return SemIR::TypeId::None;
-  }
-  auto base_type_id =
-      context.types().GetTypeIdForTypeInstId(partial_type->inner_id);
-  auto base_class_type =
-      context.types().TryGetAs<SemIR::ClassType>(base_type_id);
-  if (!base_class_type ||
-      context.name_scopes()
-          .Get(context.classes().Get(base_class_type->class_id).scope_id)
-          .is_cpp_scope()) {
-    return SemIR::TypeId::None;
-  }
-  return base_type_id;
-}
-
-// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`. The
-// `.base` field is destroyed by `DestroyBaseAsPartial` where
-// `TryGetBaseDestroyedAsPartial` says so. `abstract_base_type_id` is the type
-// of an abstract base.
+// Calls `SelfDestruct(ref self.<field>)` for a field in a `StructType`.
+// `abstract_base_type_id` is the type of the `.base` field if that is an
+// abstract class. It is destroyed as `partial Base`
+// (docs/design/values.md, "Core.SubobjectDestroy"), because an abstract class
+// doesn't implement `Core.SubobjectDestroy`.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields,
@@ -1551,13 +1488,13 @@ static auto DestroyStructFields(
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
-    if (struct_fields[i].name_id == SemIR::NameId::Base) {
-      if (auto base_type_id = TryGetBaseDestroyedAsPartial(
-              context, member_id, abstract_base_type_id);
-          base_type_id.has_value()) {
-        DestroyBaseAsPartial(context, loc_id, member_id, base_type_id);
-        continue;
-      }
+    if (abstract_base_type_id.has_value() &&
+        struct_fields[i].name_id == SemIR::NameId::Base) {
+      member_id = AddInst<SemIR::AsCompatible>(
+          context, loc_id,
+          {.type_id = GetQualifiedType(context, abstract_base_type_id,
+                                       SemIR::TypeQualifiers::Partial),
+           .source_id = member_id});
     }
     auto self_destruct_call = BuildSelfDestructCall(context, member_id);
     if (self_destruct_call.has_value()) {
@@ -1655,106 +1592,118 @@ static auto DestroyChoicePayload(Context& context, SemIR::LocId loc_id,
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
                                        SemIR::TypeId self_type_id) -> void {
-  while (self_type_id.has_value()) {
-    auto inst = context.types().GetAsInst(self_type_id);
-    CARBON_KIND_SWITCH(inst) {
-      case SemIR::ArrayType::Kind: {
+  // A qualifier doesn't change what the subobjects are. Without it, the base of
+  // a `partial` object has the type that the class names, which can be a C++
+  // class.
+  while (auto qualified_type =
+             context.types().TryGetAs<SemIR::AnyQualifiedType>(self_type_id)) {
+    if (qualified_type->kind == SemIR::MaybeUnformedType::Kind) {
+      break;
+    }
+    self_type_id =
+        context.types().GetTypeIdForTypeInstId(qualified_type->inner_id);
+  }
+  auto self_id = callee_self_param_id;
+  if (context.insts().Get(self_id).type_id() != self_type_id) {
+    self_id = AddInst<SemIR::AsCompatible>(
+        context, loc_id, {.type_id = self_type_id, .source_id = self_id});
+  }
+
+  auto inst = context.types().GetAsInst(self_type_id);
+  CARBON_KIND_SWITCH(inst) {
+    case SemIR::ArrayType::Kind: {
+      return;
+    }
+    case CARBON_KIND(SemIR::ClassType class_type): {
+      const auto& class_info = context.classes().Get(class_type.class_id);
+      if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+        // A qualified C++ object is destroyed by the destructor of its class,
+        // which the witness for the unqualified class calls.
+        DiscardExpr(
+            context,
+            BuildUnaryOperator(
+                context, loc_id,
+                {.interface_name = CoreIdentifier::SubobjectDestroy}, self_id));
         return;
       }
-      case CARBON_KIND(SemIR::ClassType class_type): {
-        const auto& class_info = context.classes().Get(class_type.class_id);
-        if (class_info.is_choice) {
-          DestroyChoicePayload(context, loc_id, callee_self_param_id,
-                               class_type);
+      if (class_info.is_choice) {
+        DestroyChoicePayload(context, loc_id, self_id, class_type);
+        return;
+      }
+      // An adapter is destroyed as its adapted type, by that type's
+      // `SelfDestruct` on `self` converted to it.
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type.specific_id);
+          adapted_type_id.has_value()) {
+        // `Core.Array` and `Core.MaybeUnformed` adapt a builtin type that has
+        // nothing to destroy here: the `Core.Destroy` impl of an array
+        // destroys its elements.
+        if (context.types().IsOneOf<SemIR::ArrayType, SemIR::MaybeUnformedType>(
+                adapted_type_id)) {
           return;
         }
-        // An adapter is destroyed as its adapted type, by that type's
-        // `SelfDestruct` on `self` converted to it.
-        if (auto adapted_type_id = class_info.GetAdaptedType(
-                context.sem_ir(), class_type.specific_id);
-            adapted_type_id.has_value()) {
-          // `Core.Array` and `Core.MaybeUnformed` adapt a builtin type that has
-          // nothing to destroy here: the `Core.Destroy` impl of an array
-          // destroys its elements.
-          if (context.types()
-                  .IsOneOf<SemIR::ArrayType, SemIR::MaybeUnformedType>(
-                      adapted_type_id)) {
-            return;
-          }
-          auto adapted_id = AddInst<SemIR::AsCompatible>(
-              context, loc_id,
-              {.type_id = adapted_type_id, .source_id = callee_self_param_id});
-          auto self_destruct_call = BuildSelfDestructCall(context, adapted_id);
-          if (self_destruct_call.has_value()) {
-            DiscardExpr(context, self_destruct_call);
-          }
-          return;
-        }
-        auto access_context =
-            llvm::SaveAndRestore(context.access_context(),
-                                 SemIR::NameScopeId::AllowHighestAccessLevel);
-
-        DestroyStructFields(
-            context, loc_id, callee_self_param_id,
-            ClassFieldsForDestruction(class_info.GetStructTypeFields(
-                context.sem_ir(), class_type.specific_id)),
-            GetAbstractBaseType(context, class_info, class_type.specific_id));
-        return;
-      }
-      case CARBON_KIND(SemIR::ConstType const_type): {
-        self_type_id =
-            context.types().GetTypeIdForTypeInstId(const_type.inner_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
-        // A native custom-layout type is a choice payload region or a union
-        // representation. A union's fields are trivially destructible
-        // (docs/design/unions.md, "Field rules in 0.1"); a choice payload
-        // is destroyed by `DestroyChoicePayload`, which knows the alternative.
-        (void)custom_layout_type;
-        return;
-      }
-      case SemIR::MaybeUnformedType::Kind: {
-        // Only the owner of a `Core.MaybeUnformed(T)` knows whether it holds a
-        // value, as `Core.Optional(T)` does, so its owner destroys that value.
-        return;
-      }
-      case CARBON_KIND(SemIR::PartialType partial_type): {
-        self_type_id =
-            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::StructType struct_type): {
-        DestroyStructFields(
-            context, loc_id, callee_self_param_id,
-            context.struct_type_fields().Get(struct_type.fields_id));
-        return;
-      }
-      case CARBON_KIND(SemIR::TupleType tuple_type): {
-        auto tuple_elements =
-            context.inst_blocks().Get(tuple_type.type_elements_id);
-        CARBON_CHECK(!tuple_elements.empty(),
-                     "empty tuples should be trivially destructible");
-
-        for (auto i = static_cast<std::int64_t>(tuple_elements.size()) - 1;
-             i >= 0; --i) {
-          auto int_id = context.ints().Add(i);
-          BuildSelfDestructCall(
-              context,
-              PerformTupleAccess(
-                  context, loc_id, callee_self_param_id,
-                  AddInst(context, loc_id,
-                          SemIR::IntValue{
-                              .type_id = GetSingletonType(
-                                  context, SemIR::IntLiteralType::TypeInstId),
-                              .int_id = int_id})));
+        auto adapted_id = AddInst<SemIR::AsCompatible>(
+            context, loc_id,
+            {.type_id = adapted_type_id, .source_id = self_id});
+        auto self_destruct_call = BuildSelfDestructCall(context, adapted_id);
+        if (self_destruct_call.has_value()) {
+          DiscardExpr(context, self_destruct_call);
         }
         return;
       }
-      default: {
-        CARBON_FATAL("Unexpected type for MakeSubobjectDestroyOpBody: {0}",
-                     inst);
+      auto access_context =
+          llvm::SaveAndRestore(context.access_context(),
+                               SemIR::NameScopeId::AllowHighestAccessLevel);
+
+      DestroyStructFields(
+          context, loc_id, self_id,
+          ClassFieldsForDestruction(class_info.GetStructTypeFields(
+              context.sem_ir(), class_type.specific_id)),
+          GetAbstractBaseType(context, class_info, class_type.specific_id));
+      return;
+    }
+    case CARBON_KIND(SemIR::CustomLayoutType custom_layout_type): {
+      // A native custom-layout type is a choice payload region or a union
+      // representation. A union's fields are trivially destructible
+      // (docs/design/unions.md, "Field rules in 0.1"); a choice payload
+      // is destroyed by `DestroyChoicePayload`, which knows the alternative.
+      (void)custom_layout_type;
+      return;
+    }
+    case SemIR::MaybeUnformedType::Kind: {
+      // Only the owner of a `Core.MaybeUnformed(T)` knows whether it holds a
+      // value, as `Core.Optional(T)` does, so its owner destroys that value.
+      return;
+    }
+    case CARBON_KIND(SemIR::StructType struct_type): {
+      DestroyStructFields(
+          context, loc_id, self_id,
+          context.struct_type_fields().Get(struct_type.fields_id));
+      return;
+    }
+    case CARBON_KIND(SemIR::TupleType tuple_type): {
+      auto tuple_elements =
+          context.inst_blocks().Get(tuple_type.type_elements_id);
+      CARBON_CHECK(!tuple_elements.empty(),
+                   "empty tuples should be trivially destructible");
+
+      for (auto i = static_cast<std::int64_t>(tuple_elements.size()) - 1;
+           i >= 0; --i) {
+        auto int_id = context.ints().Add(i);
+        BuildSelfDestructCall(
+            context,
+            PerformTupleAccess(
+                context, loc_id, self_id,
+                AddInst(context, loc_id,
+                        SemIR::IntValue{
+                            .type_id = GetSingletonType(
+                                context, SemIR::IntLiteralType::TypeInstId),
+                            .int_id = int_id})));
       }
+      return;
+    }
+    default: {
+      CARBON_FATAL("Unexpected type for MakeSubobjectDestroyOpBody: {0}", inst);
     }
   }
 }
@@ -2815,6 +2764,229 @@ static auto MakeTrivialDestroyWitness(
                             query_specific_interface, {});
 }
 
+// The objects that a transfer has to work for.
+enum class TransferRole : uint8_t {
+  // Each object that a reference to the type can designate. That includes the
+  // base part of an object of a derived class, whose dispatch has to survive.
+  Any,
+  // Only an object that isn't the base part of another one, or that is
+  // transferred together with the object that it is a part of.
+  Complete,
+};
+
+// A type whose objects have to be transferred.
+struct TransferredPart {
+  SemIR::TypeId type_id;
+  TransferRole role;
+  // Whether the storage is that of a `MaybeUnformed` type. It can be empty, so
+  // that only a copy of its bytes can transfer it.
+  bool maybe_unformed = false;
+};
+
+// Adds the types that a class is made of to `worklist`. Returns false if an
+// object of the class can't be transferred, whatever its parts are.
+static auto AddTransferredPartsOfClass(
+    Context& context, SemIR::LocId loc_id, SemIR::ClassType class_type,
+    TransferredPart part, llvm::SmallVectorImpl<TransferredPart>& worklist)
+    -> bool {
+  if (!TryToCompleteType(context, part.type_id, loc_id)) {
+    return false;
+  }
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto add_part = [&](SemIR::TypeId type_id, TransferRole role) {
+    worklist.push_back({.type_id = type_id,
+                        .role = role,
+                        .maybe_unformed = part.maybe_unformed});
+  };
+
+  const auto& scope = context.name_scopes().Get(class_info.scope_id);
+  if (scope.is_cpp_scope()) {
+    // C++ passes a class with `[[clang::trivial_abi]]` in registers although
+    // its constructors can depend on the address, and calls a class trivially
+    // copyable if it can only be assigned to. Accept neither.
+    return IsTriviallyCopyableInCpp(context, scope) &&
+           !context.types()
+                .GetCompleteTypeInfo(part.type_id)
+                .object_layout.has_nontrivial_move;
+  }
+
+  if (class_info.is_choice) {
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    if (!AppendChoiceParts(context, class_type, ChoiceParts::All, type_ids)) {
+      return false;
+    }
+    for (auto type_id : type_ids) {
+      add_part(type_id, TransferRole::Complete);
+    }
+    return true;
+  }
+
+  // A reference to an object of the adapted type can be converted to one to the
+  // adapter, so the adapter has the same role.
+  if (auto adapted_type_id =
+          class_info.GetAdaptedType(context.sem_ir(), class_type.specific_id);
+      adapted_type_id.has_value()) {
+    add_part(adapted_type_id, part.role);
+    return true;
+  }
+
+  if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Final) {
+    part.role = TransferRole::Complete;
+  }
+  if (part.role == TransferRole::Any && class_info.is_dynamic) {
+    // The bytes include the vptr, which belongs to the enclosing object.
+    return false;
+  }
+  for (const auto& field : class_info.GetStructTypeFields(
+           context.sem_ir(), class_type.specific_id)) {
+    add_part(context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+             field.name_id == SemIR::NameId::Base ? part.role
+                                                  : TransferRole::Complete);
+  }
+  return true;
+}
+
+// Returns whether the toolchain can transfer a completed value of the type into
+// the place of any object that a reference to the type can designate
+// (docs/design/moves.md). For a symbolic type, this has to hold for each
+// specific that its constraints allow.
+//
+// Copying the bytes is the only transfer so far.
+// TODO: Support C++ objects that a constructor has to move, and bases with a
+// vptr.
+static auto CanTransfer(Context& context, SemIR::LocId loc_id,
+                        SemIR::TypeId self_type_id,
+                        SemIR::SpecificInterface movable) -> bool {
+  llvm::SmallVector<TransferredPart> worklist = {
+      {.type_id = self_type_id, .role = TransferRole::Any}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    auto const_id = context.types().GetConstantId(part.type_id);
+    // The constraints on the parameters can say that a part is movable. That
+    // doesn't promise that copying its bytes moves it. For the type itself,
+    // impl lookup has looked at them.
+    bool can_use_constraints = const_id.is_symbolic() && !part.maybe_unformed &&
+                               part.type_id != self_type_id;
+    if (can_use_constraints &&
+        IsWitnessedByFacetInSelf(context, loc_id, const_id, movable)) {
+      continue;
+    }
+
+    auto inst = context.types().GetAsInst(part.type_id);
+    CARBON_KIND_SWITCH(inst) {
+      case CARBON_KIND(SemIR::ArrayType array_type): {
+        if (context.sem_ir().GetZExtIntValue(array_type.bound_id) == 0) {
+          continue;
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::ClassType class_type): {
+        if (!AddTransferredPartsOfClass(context, loc_id, class_type, part,
+                                        worklist)) {
+          return false;
+        }
+        continue;
+      }
+      case CARBON_KIND(SemIR::ConstType const_type): {
+        // Nothing replaces a `const` object by itself, only as a part.
+        if (part.role == TransferRole::Any) {
+          return false;
+        }
+        part.type_id =
+            context.types().GetTypeIdForTypeInstId(const_type.inner_id);
+        worklist.push_back(part);
+        continue;
+      }
+      case CARBON_KIND(SemIR::PartialType partial_type): {
+        part.type_id =
+            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
+        worklist.push_back(part);
+        continue;
+      }
+      case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
+        part.type_id = context.types().GetTypeIdForTypeInstId(
+            maybe_unformed_type.inner_id);
+        part.maybe_unformed = true;
+        worklist.push_back(part);
+        continue;
+      }
+      case CARBON_KIND(SemIR::PackType pack_type): {
+        part.type_id = GetPackElementType(context, loc_id, pack_type);
+        part.role = TransferRole::Complete;
+        worklist.push_back(part);
+        continue;
+      }
+      case SemIR::FloatType::Kind:
+      case SemIR::IntType::Kind:
+      case SemIR::PointerType::Kind:
+        continue;
+      default:
+        break;
+    }
+
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    if (AddPartsOfAggregate(context, part.type_id, type_ids)) {
+      for (auto type_id : type_ids) {
+        worklist.push_back({.type_id = type_id,
+                            .role = TransferRole::Complete,
+                            .maybe_unformed = part.maybe_unformed});
+      }
+      continue;
+    }
+    if (const_id.is_concrete()) {
+      if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {
+        return false;
+      }
+      continue;
+    }
+
+    // Only a constraint can say something about any other symbolic type.
+    if (!can_use_constraints) {
+      return false;
+    }
+    auto witnesses_id = LookupImplWitness(
+        context, loc_id, const_id,
+        GetInterfaceType(context, movable.interface_id, movable.specific_id)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witnesses_id.has_value() || witnesses_id.has_error_value()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Returns a custom witness for `Core.Movable` if a value of `Self` can be
+// destroyed and transferred into place, `InstId::None` if building the witness
+// has to wait for a concrete type, and `std::nullopt` otherwise.
+static auto LookupMovableWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  // The lookups below can add instructions, which this discards.
+  auto witness_prep =
+      DestroyFormatWitnessContext::PrepareForLookup(context, loc_id);
+  if (!witness_prep) {
+    return std::nullopt;
+  }
+
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  auto destroy_format = witness_prep->GetDestroyFormatForOneType(
+      context, loc_id, context.types().GetTypeInstId(self_type_id));
+  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy ||
+      !CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+    return std::nullopt;
+  }
+
+  if (!build_witness || query_self_const_id.is_symbolic()) {
+    return SemIR::InstId::None;
+  }
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {});
+}
+
 // Requires `type_id`, the source or destination type of a built-in conversion,
 // to be complete.
 static auto RequireCompleteConversionType(Context& context, SemIR::LocId loc_id,
@@ -3062,6 +3234,9 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::TrivialDestroyImpl:
       return MakeTrivialDestroyWitness(context, loc_id, query_self_const_id,
                                        query_specific_interface, build_witness);
+    case SemIR::CoreInterface::MovableImpl:
+      return LookupMovableWitness(context, loc_id, query_self_const_id,
+                                  query_specific_interface, build_witness);
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::AddWith:
     case SemIR::CoreInterface::AssignWith:

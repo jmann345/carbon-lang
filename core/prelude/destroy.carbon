@@ -68,9 +68,35 @@ final match_first {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }
   }
+}
 
-  // TODO: uncomment when `partial` can be applied to all types.
-  // impl forall [T: SubobjectDestroy] partial T as Destroy {
-  //   alias Op = T.Op;
-  // }
+// `partial T` is destroyed as `T` is. These impls aren't `final`, because a
+// program can have an `impl partial C as Core.DestroyImpl`.
+match_first {
+  // `partial T` has trivial destruction if `T` does. This doesn't ask for
+  // `TrivialDestroy`, which has `DestroyImpl`: a lookup that considers the impl
+  // for all types above before the fields of `T` can't prove that a field with a
+  // pointer to `T` can be destroyed.
+  impl forall [T: TrivialDestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  // This requires only `DestroyImpl`, because an abstract class can have an
+  // impl of it, although it can't be destroyed except as `partial`.
+  impl forall [T: DestroyImpl] partial T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+}
+
+// The toolchain decides which types implement this. A program can't.
+// TODO: rename to `Movable` when `require impls` adds a witness table entry.
+interface MovableImpl {}
+
+// A completed value of the type can be transferred into the place of any object
+// that a reference to the type can designate.
+constraint Movable {
+  extend require impls MovableImpl;
+  require impls Destroy;
 }

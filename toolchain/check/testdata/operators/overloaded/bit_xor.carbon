@@ -188,7 +188,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1.4dc: %.43d = impl_witness_access %BitXorWith.lookup_impl_witness.7c2, element1 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.a83: <specific function> = specific_impl_function %impl.elem1.4dc, @BitXorWith.WithSelf.Op(%T.as_type.92a, %BitXorWith.facet.351) [symbolic]
 // CHECK:STDOUT:   %pattern_type.a84: type = pattern_type %BitXorAssign.type [concrete]
-// CHECK:STDOUT:   %T.patt.d0e: %pattern_type.a84 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %T.patt.d0e4: %pattern_type.a84 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.892: %BitXorAssign.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.fd1: type = facet_access_type %T.892 [symbolic]
 // CHECK:STDOUT:   %ptr.19c: type = ptr_type %T.as_type.fd1 [symbolic]
@@ -426,7 +426,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%T.892) {
-// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e4
 // CHECK:STDOUT:   %T.loc69_23.1 => constants.%T.892
 // CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%T.as_type.fd1
 // CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.19c
@@ -466,7 +466,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.71b) {
-// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e4
 // CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.71b
 // CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%C
 // CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.00e
@@ -520,7 +520,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.7e9) {
-// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e4
 // CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.7e9
 // CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%D
 // CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.4a5
@@ -574,7 +574,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.26d) {
-// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.d0e4
 // CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.26d
 // CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%i32
 // CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.a17

@@ -503,7 +503,7 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: when Clang looks up one of the ten binary operator names
     (`+` to `>>`, interfaces `AddWith` to `RightShiftWith`) in an exported
-    non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
+    non-generic Carbon class, C++ sees the `Op` of every non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
     `toolchain/check/cpp/export_operators.cpp`, PR 157). Clang asks again at
@@ -512,12 +512,34 @@ deliberations are archived in git history at commit `cb7821735`.
     needs its result. A concept keeps its first answer for the same arguments.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    generic, or with an operand or result with no C++ type is not seen, with no
+    generic, or with an operand with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
     top-level `const` operand is exported. If there is not exactly one, C++
-    keeps the one that it used before the others were declared, or has none.
+    keeps the one that it used before the others were declared, or can't call
+    any.
+-   If the operands have exactly the types of an impl that C++ can't call, that
+    is an error in C++. C++ gets a deleted function for these types alone, so it
+    doesn't convert an operand for another impl. C++ can't call an impl with a
+    result that has no C++ type, one that is only declared so far, a member that
+    comes from a `default fn`, and some with the same C++ signature. The
+    function is a template in the namespace of the class. So it hides nothing,
+    and any other operator that is as good for these types wins. A concept or a
+    `requires` that asks for such an operator is false, with no message.
+-   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
+    is for exactly these Carbon types, and otherwise ignores the function. That
+    is also so where C++ has no best operator for these types, or a deleted one:
+    another template that is only a pack, two operators that are ambiguous, or
+    one that is `= delete` itself. In C++, each of these is an error.
+-   Limits of that: for other operands, C++ doesn't know the impl. It can still
+    convert them for another operator where this impl would be the better one
+    (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
+    function, because it would have to be a member. A C++ operator template
+    with a parameter pack doesn't always win: C++ takes it for as special as the
+    function if its parameters are only a pack, or if both have a first
+    parameter and a pack, as for `+=`. Then the use is ambiguous. One with a
+    `volatile` parameter or operand can lose.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in

@@ -2972,6 +2972,12 @@ static auto CanTransfer(Context& context, SemIR::LocId loc_id,
 // Returns whether copying the bytes of an object of the concrete type moves it.
 static auto IsMovedByBytes(Context& context, SemIR::LocId loc_id,
                            SemIR::TypeId type_id, TransferRole role) -> bool {
+  // Only the base part of an object has an abstract class, and no instruction
+  // copies such a part as a whole. Its fields move one by one.
+  if (SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+      SemIR::InitRepr::Abstract) {
+    return false;
+  }
   return CanTransfer(context, loc_id, type_id,
                      {.interface_id = SemIR::InterfaceId::None,
                       .specific_id = SemIR::SpecificId::None},
@@ -3019,6 +3025,13 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
                                         ? TransferRole::Any
                                         : TransferRole::Complete});
       }
+      continue;
+    }
+    if (auto const_type = inst.TryAs<SemIR::ConstType>();
+        const_type && part.role == TransferRole::Complete) {
+      worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
+                              const_type->inner_id),
+                          .role = part.role});
       continue;
     }
     // TODO: Support an array, which needs a loop.
@@ -3121,7 +3134,23 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
       continue;
     }
 
+    // Adds the same part as an object of another type with its layout.
+    auto push_as = [&](SemIR::TypeId compatible_type_id) {
+      auto as_compatible = [&](SemIR::InstId id) {
+        return AddInst<SemIR::AsCompatible>(
+            context, loc_id, {.type_id = compatible_type_id, .source_id = id});
+      };
+      auto compatible_dest_id = as_compatible(part_dest_id);
+      worklist.push_back({.dest_id = compatible_dest_id,
+                          .source_id = as_compatible(part_source_id),
+                          .role = part.role});
+    };
+
     auto inst = context.types().GetAsInst(type_id);
+    if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
+      push_as(context.types().GetTypeIdForTypeInstId(const_type->inner_id));
+      continue;
+    }
     if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
       const auto& class_info = context.classes().Get(class_type->class_id);
       if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
@@ -3138,14 +3167,7 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
       if (auto adapted_type_id = class_info.GetAdaptedType(
               context.sem_ir(), class_type->specific_id);
           adapted_type_id.has_value()) {
-        auto as_adapted = [&](SemIR::InstId id) {
-          return AddInst<SemIR::AsCompatible>(
-              context, loc_id, {.type_id = adapted_type_id, .source_id = id});
-        };
-        auto adapted_dest_id = as_adapted(part_dest_id);
-        worklist.push_back({.dest_id = adapted_dest_id,
-                            .source_id = as_adapted(part_source_id),
-                            .role = part.role});
+        push_as(adapted_type_id);
         continue;
       }
       // The destination keeps its vptr, which is that of its dynamic type.

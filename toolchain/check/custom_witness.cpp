@@ -359,6 +359,12 @@ static auto GetStructDestroyFormat(
       type_inst_id = context.types().GetTypeInstId(GetQualifiedType(
           context, abstract_base_type_id, SemIR::TypeQualifiers::Partial));
     }
+    // A pointer field is destroyed trivially. Looking it up could reach the
+    // enclosing class again, as for a pointer to it, and trip the impl
+    // lookup's recursion check.
+    if (context.insts().Is<SemIR::PointerType>(type_inst_id)) {
+      continue;
+    }
     auto destroy_format = witness_context.GetDestroyFormatForOneType(
         context, loc_id, type_inst_id);
     if (!destroy_format) {

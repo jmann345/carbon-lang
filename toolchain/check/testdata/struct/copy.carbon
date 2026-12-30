@@ -895,9 +895,7 @@ fn F(s: {.n: NoCopy, .k: i32}) {
 // CHECK:STDOUT:   return %ptr.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.1(%self.param: ref %ptr.6b6) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.2(%self.param: ref %struct_type.c) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %struct_type.c) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_init_from_value_user_impl.carbon = $generic_init_from_value_user_impl
 // CHECK:STDOUT:

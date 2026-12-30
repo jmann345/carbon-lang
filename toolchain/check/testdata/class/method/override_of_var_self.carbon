@@ -83,6 +83,32 @@ class MostDerived {
   override fn Short(ref self);
 }
 
+// --- fail_form_var_self.carbon
+
+library "[[@TEST_NAME]]";
+
+// `self:? form(var Self)` is the same parameter as `var self`.
+base class Base {
+  virtual fn F(self:? form(var Self));
+}
+
+base class Derived {
+  extend base: Base;
+  // CHECK:STDERR:        ╭─┤ fail_form_var_self.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │   virtual fn F(self:? form(var Self));
+  // CHECK:STDERR:        ·   ───┬────────────────────────────────
+  // CHECK:STDERR:        ·      ╰──┤ take `self` or `ref self` here; the override can still take `var self`
+  // CHECK:STDERR:        ·         │ [OverrideOfVarSelfHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   override fn F(self:? form(var Self));
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: overriding a function that takes `var self` is not supported
+  // CHECK:STDERR:        ·            ┃        [OverrideOfVarSelf]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(self:? form(var Self));
+}
+
 // --- fail_abstract.carbon
 
 library "[[@TEST_NAME]]";

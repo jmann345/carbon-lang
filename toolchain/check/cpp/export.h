@@ -260,11 +260,6 @@ struct ExportedOperatorOperands {
   bool has_const;
 };
 
-// Returns whether a generic binding of this type exports as a C++ non-type
-// template parameter: `bool`, or an integer type that maps to a C++ one.
-auto IsNonTypeTemplateParamType(const SemIR::File& file, SemIR::TypeId type_id)
-    -> bool;
-
 // Returns the type of the C++ parameter for an operand that an exported
 // operator takes as a value, or a null type if there is none. An object of a
 // class is passed as `const T&`, so that it need not be copyable and is not

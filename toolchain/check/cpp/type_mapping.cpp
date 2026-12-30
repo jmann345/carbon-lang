@@ -520,7 +520,6 @@ static auto TryMapSymbolicType(Context& context,
 // as a placeholder indicating the type can't be mapped, or a `WrappedType` /
 // `BinaryWrappedType` representing a type that needs more work before it can
 // be mapped.
-// `CanHaveCppType` in export_operators.cpp has to know the same types.
 // TODO: Have both Carbon -> C++ and C++ -> Carbon mappings in a single place
 // to keep them in sync.
 static auto TryMapType(Context& context, SemIR::TypeId type_id, bool diagnose)

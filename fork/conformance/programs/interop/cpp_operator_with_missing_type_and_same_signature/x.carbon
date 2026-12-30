@@ -27,15 +27,15 @@ impl X as Core.AddWith(bool) where .Result = i32 {
   fn Op(self, unused other: bool) -> i32 { return self.v + 300; }
 }
 
-// C++ can call neither of the first two, because it can't tell which one.
-impl X as Core.SubWith(P*) where .Result = Cpp.Num {
-  fn Op(self, unused other: P*) -> Cpp.Num { return Cpp.MakeNum(self.v + 100); }
-}
-impl X as Core.SubWith(Core.Optional(P*)) where .Result = Cpp.Num {
-  fn Op(self, unused other: Core.Optional(P*)) -> Cpp.Num {
-    return Cpp.MakeNum(self.v + 200);
-  }
-}
-impl X as Core.SubWith(i32) where .Result = i32 {
-  fn Op(self, other: i32) -> i32 { return self.v + other + 300; }
-}
+inline Cpp '''c++
+inline int AddDerivedHere(const Carbon::X* x, Carbon::D* d) { return *x + d; }
+
+struct PointerHere {
+  Carbon::P* p;
+  operator Carbon::P*() const { return p; }
+};
+inline PointerHere MakePointerHere(Carbon::P* p) { return {p}; }
+''';
+
+fn AddDerivedHere(x: X*, d: D*) -> i32 { return Cpp.AddDerivedHere(x, d); }
+fn AddPointerHere(x: X*, p: P*) -> i32 { return *x + Cpp.MakePointerHere(p); }

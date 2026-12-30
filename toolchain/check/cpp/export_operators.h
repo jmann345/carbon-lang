@@ -5,24 +5,85 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_EXPORT_OPERATORS_H_
 
+#include <optional>
+#include <utility>
+
 #include "clang/Basic/OperatorKinds.h"
+#include "common/map.h"
+#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/cpp/export.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace clang {
 class CXXRecordDecl;
+class FunctionDecl;
+class FunctionTemplateDecl;
 class NamedDecl;
 }  // namespace clang
 
 namespace Carbon::Check {
 
+// The operators that a file has exported to C++.
+struct ExportedOperators {
+  // The C++ function of each operator that an impl has. It is null if there was
+  // an error.
+  Map<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>,
+      clang::FunctionDecl*>
+      functions;
+
+  // The functions that are only declared.
+  struct Undefined {
+    SemIR::LocId loc_id;
+    ExportedOperator op;
+    clang::FunctionDecl* function_decl;
+  };
+  llvm::SmallVector<Undefined> undefined;
+
+  // The operators that C++ can't call, and have a deleted function.
+  Set<std::pair<SemIR::ImplId, clang::OverloadedOperatorKind>>
+      deleted_functions;
+  Map<clang::FunctionTemplateDecl*, SemIR::ImplId> impls_of_deleted_functions;
+
+  // What the last answer depends on, when C++ asked for an operator of a class.
+  struct Answer {
+    // How many impls the file knew.
+    int num_impls = -1;
+    // The impls that C++ didn't see, but can see without a new impl: they were
+    // not complete, or an operand or the result had no C++ type.
+    llvm::SmallVector<SemIR::ImplId> unseen_impl_ids;
+  };
+  Map<std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>,
+      Answer>
+      answers;
+};
+
 // Exports Carbon operator `impl`s on `class_type` corresponding to `op_kind`
-// as C++ member operator methods on `record_decl`.
+// as C++ member operator methods on `record_decl`. Returns those of all `impl`s
+// that are complete by now, so this has to be asked again after others follow.
+// Returns `nullopt` if nothing can have changed since the last time.
+//
+// If C++ can't call an operator, but has the types of the operands, it gets a
+// deleted function that is only for operands of exactly these types. So it is
+// an error to use this operator, and C++ doesn't convert an operand for another
+// one.
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*>;
+    -> std::optional<llvm::SmallVector<clang::NamedDecl*>>;
+
+// Returns the `impl` whose operator C++ can't call if `function_decl` is the
+// deleted function for it. Otherwise, or if it is null, returns `None`.
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId;
+
+// Defines the exported operators that are used by now, and returns whether
+// there are any. An operator that nothing uses stays undefined, so what its
+// definition needs can't make the use of another one an error.
+auto DefineUsedOperators(Context& context) -> bool;
 
 }  // namespace Carbon::Check
 

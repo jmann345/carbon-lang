@@ -347,6 +347,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::IntFitsIn:
       case SemIR::CoreInterface::ModAssignWith:
       case SemIR::CoreInterface::ModWith:
+      case SemIR::CoreInterface::MovableImpl:
       case SemIR::CoreInterface::MulAssignWith:
       case SemIR::CoreInterface::MulWith:
       case SemIR::CoreInterface::Negate:

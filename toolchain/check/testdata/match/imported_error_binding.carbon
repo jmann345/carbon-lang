@@ -19,13 +19,12 @@ class Key { var id: i32; }
 
 choice Slot(T: Core.Copy & Core.Destroy) {
   Empty,
-  // CHECK:STDERR:        ╭─┤ fail_message.carbon:[[@LINE+9]]:7
+  // CHECK:STDERR:        ╭─┤ fail_message.carbon:[[@LINE+8]]:7
   // CHECK:STDERR: ->     │   Full(key: Key, item: T)
-  // CHECK:STDERR:        ·       ━━━━━━━━━┳━━━━━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `generic choice alternative payload that is not trivially copyable and destructible`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·       ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·          ┃        `choice alternative payload that cannot be copied`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Full(key: Key, item: T)

@@ -42,6 +42,14 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
                        SemIR::ConstantId query_facet_type_const_id,
                        bool diagnose = true) -> SemIR::InstBlockIdOrError;
 
+// Returns whether the constraints on a facet that occurs in the type or facet
+// `self_const_id` say that it implements `specific_interface`, as those on `T`
+// do for `C(T)` in `T: type where C(.Self) impls I`. This performs no lookup.
+auto IsWitnessedByFacetInSelf(Context& context, SemIR::LocId loc_id,
+                              SemIR::ConstantId self_const_id,
+                              SemIR::SpecificInterface specific_interface)
+    -> bool;
+
 // Construct witnesses for a `facet_value` from the facet type of a `.Self`.
 //
 // This does not actually perform lookup, but constructs witnesses anyways, so

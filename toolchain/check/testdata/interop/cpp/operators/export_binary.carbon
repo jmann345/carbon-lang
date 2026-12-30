@@ -293,7 +293,7 @@ fn Run() -> i32 {
   return Cpp.AddInCpp();
 }
 
-// --- fail_late_impl.carbon
+// --- late_impl.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -316,7 +316,7 @@ inline int AddMeters() {
 }
 ''';
 
-// `operator+` was exported above, so an impl declared after that is not.
+// C++ also sees an impl that is declared after `operator+` was used.
 impl Meters as Core.AddWith(i32) where .Result = Meters {
   fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
 }
@@ -324,21 +324,6 @@ impl Meters as Core.AddWith(i32) where .Result = Meters {
 inline Cpp '''
 inline int AddInt() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_late_impl.carbon:[[@LINE+15]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Meters) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'int' to 'const
-  // CHECK:STDERR:        · │ Carbon::Main::Meters' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a + 12).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + 12).value;
 }
 ''';
@@ -380,6 +365,76 @@ inline int AddMeters() {
 fn Run() -> i32 {
   return Cpp.AddMeters();
 }
+
+// --- late_impl_with_same_signature.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(const Cpp.Num) where .Result = i32 {
+  fn Op(unused self, unused n: const Cpp.Num) -> i32 { return 1; }
+}
+
+inline Cpp '''
+inline int First(const Carbon::Meters& a) { return a + Num{1}; }
+''';
+
+// In C++ this would be the same member function as the one above. C++ has the
+// one with no `const` operand from here on.
+impl Meters as Core.AddWith(Cpp.Num) where .Result = i64 {
+  fn Op(unused self, unused n: Cpp.Num) -> i64 { return 2; }
+}
+
+inline Cpp '''
+inline long Second(const Carbon::Meters& a) {
+  static_assert(__is_same(decltype(a + Num{1}), long));
+  return a + Num{1};
+}
+''';
+
+// --- late_impl_with_same_signature_keeps_export.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+''';
+
+class Meters {
+  var value: i32;
+  fn Make(n: i32) -> Meters { return {.value = n}; }
+}
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = i32 {
+  fn Op(unused self, unused p: Cpp.Num*) -> i32 { return 1; }
+}
+
+inline Cpp '''
+inline int First(const Carbon::Meters& a, Num* p) { return a + p; }
+''';
+
+// Nothing says which of the two C++ should have, and it has the first one
+// already.
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = i64 {
+  fn Op(unused self, unused p: Core.Optional(Cpp.Num*)) -> i64 { return 2; }
+}
+
+inline Cpp '''
+inline int Second(const Carbon::Meters& a, Num* p) {
+  static_assert(__is_same(decltype(a + p), int));
+  return a + p;
+}
+''';
 
 // --- fail_generic_class.carbon
 library "[[@TEST_NAME]]";
@@ -574,6 +629,32 @@ fn Run() -> i32 {
   return p.value;
 }
 
+// --- unmappable_impl_skipped_in_cpp.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+// `Core.Optional(i32)` is a class with no C++ type. That is no error at a use
+// of `+`, and C++ still has the other impl, also when it asks again.
+impl Meters as Core.AddWith(Core.Optional(i32)) where .Result = bool {
+  fn Op(unused self, unused n: Core.Optional(i32)) -> bool { return false; }
+}
+
+inline Cpp '''
+template <typename T, typename U> constexpr bool is_same = false;
+template <typename T> constexpr bool is_same<T, T> = true;
+inline int First(const Carbon::Meters& a) { return a + 1; }
+inline int Second(const Carbon::Meters& a) { return a + 2; }
+static_assert(is_same<decltype(Carbon::Meters() + 1), int>);
+''';
+
 // --- fail_unmappable_only_impl.carbon
 library "[[@TEST_NAME]]";
 
@@ -608,7 +689,7 @@ fn Run() -> i32 {
   return Cpp.AddMeters();
 }
 
-// --- fail_carbon_lookup_fixes_set.carbon
+// --- late_impl_after_carbon_lookup.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -627,7 +708,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// Carbon's lookup of `a + n` exports `operator+` and fixes C++'s set.
+// Carbon's lookup of `a + n` exports `operator+`.
 fn AddInCarbon() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
@@ -641,30 +722,10 @@ impl Meters as Core.AddWith(i32) where .Result = Meters {
   fn Op(self, n: i32) -> Meters { return Meters.Make(self.value + n); }
 }
 
-// So the impl declared above is not seen by C++.
+// C++ sees the impl declared above too.
 inline Cpp '''
 inline int AddInt() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_carbon_lookup_fixes_set.carbon:[[@LINE+20]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                             ┬
-  // CHECK:STDERR:        ·                                                             ╰──┤ candidate
-  // CHECK:STDERR:        ·                                                                │ function not
-  // CHECK:STDERR:        ·                                                                │ viable: no
-  // CHECK:STDERR:        ·                                                                │ known
-  // CHECK:STDERR:        ·                                                                │ conversion from
-  // CHECK:STDERR:        ·                                                                │ 'int' to 'const
-  // CHECK:STDERR:        ·                                                                │ Num' for 1st
-  // CHECK:STDERR:        ·                                                                │ argument
-  // CHECK:STDERR:        ·                                                                │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a + 12).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'int')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + 12).value;
 }
 ''';
@@ -673,7 +734,7 @@ fn Run() -> i32 {
   return AddInCarbon() + Cpp.AddInt();
 }
 
-// --- fail_fixed_set_hides_nested_check.carbon
+// --- late_impl_in_nested_check.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -705,21 +766,11 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// C++'s set for `operator+` was fixed above without the `AddWith(Cpp.Num)`
-// impl, so the template's check of `a + n` fails, and Carbon has no `MulWith`
-// impl to use.
+// C++ used `operator+` before the `AddWith(Cpp.Num)` impl was declared. The
+// template's check of `a + n` finds that impl.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let n: Cpp.Num = Cpp.MakeNum(2);
-  // CHECK:STDERR:        ╭─┤ fail_fixed_set_hides_nested_check.carbon:[[@LINE+9]]:19
-  // CHECK:STDERR: ->     │   let p: Meters = a * n;
-  // CHECK:STDERR:        ·                   ┳━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access member of interface
-  // CHECK:STDERR:        ·                      ┃        `Core.MulWith(Cpp.Num)` in type `Meters` that does
-  // CHECK:STDERR:        ·                      ┃        not implement that interface
-  // CHECK:STDERR:        ·                      ┃        [MissingImplInMemberAccess]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   let p: Meters = a * n;
   return p.value + Cpp.AddInt();
 }
@@ -948,7 +999,7 @@ fn Run() -> i32 {
   return p.value;
 }
 
-// --- fail_unary_use_fixes_set.carbon
+// --- late_impl_after_unary_use.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -963,7 +1014,7 @@ impl Meters as Core.BitAndWith(i32) where .Result = Meters {
 }
 
 // C++ `&a` looks up `operator&` in the class too, which exports the
-// `BitAndWith(i32)` impl and fixes the set.
+// `BitAndWith(i32)` impl.
 inline Cpp '''
 inline int TakeAddress() {
   Carbon::Meters a = Carbon::Meters::Make(30);
@@ -981,21 +1032,6 @@ impl Meters as Core.BitAndWith(Meters) where .Result = Meters {
 inline Cpp '''
 inline int BitAnd() {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_unary_use_fixes_set.carbon:[[@LINE+15]]:13
-  // CHECK:STDERR:        │ impl Meters as Core.BitAndWith(i32) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'Carbon::Meters' (aka
-  // CHECK:STDERR:        · │ 'Carbon::Main::Meters') to 'int' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   return (a & a).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Meters')
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a & a).value;
 }
 ''';
@@ -1417,11 +1453,18 @@ impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = Meters {
 inline Cpp '''
 inline int AddPointerInCpp(Num* p) {
   Carbon::Meters a = Carbon::Meters::Make(30);
-  // CHECK:STDERR:        ╭─┤ fail_same_signature_none_exported.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_same_signature_none_exported.carbon:[[@LINE+15]]:13
+  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num*) where .Result = Meters {
+  // CHECK:STDERR:        ·                                                              ┬
+  // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
+  // CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, Num *>] has been
+  // CHECK:STDERR:        · │ explicitly deleted
+  // CHECK:STDERR:        · │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return (a + p).value;
   // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Num *')
+  // CHECK:STDERR:        ·             ┗━━┫ error: overload resolution selected deleted operator '+': C++
+  // CHECK:STDERR:        ·                ┃        can't call this operator of a Carbon impl
   // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -1470,7 +1513,7 @@ fn Run() -> i32 {
   return p.value;
 }
 
-// --- late_impl_loses_to_converted_export.carbon
+// --- late_impl_beats_converted_export.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
@@ -1495,7 +1538,7 @@ impl Meters as Core.AddWith(Cpp.Num) where .Result = Meters {
   fn Op(self, n: Cpp.Num) -> Meters { return Meters.Make(self.value + n.v); }
 }
 
-// This Carbon `a + n` fixes the set to the `AddWith(Cpp.Num)` export.
+// This Carbon `a + n` exports the `AddWith(Cpp.Num)` impl.
 fn F(a: Meters, n: Cpp.Num) -> Meters { return a + n; }
 
 impl Meters as Core.AddWith(Cpp.Other) where .Result = i32 {
@@ -1507,18 +1550,296 @@ fn G[T: Core.AddWith(Cpp.Other)](x: T, o: Cpp.Other)
   return x + o;
 }
 
-// The `AddWith(Cpp.Other)` impl came after the set was fixed, so the
-// `AddWith(Cpp.Num)` export wins through `Num`'s converting constructor and
-// `a + o` is a `Meters`. Impl lookup for `G(a, o)` finds the export too. A
-// documented limitation.
+// The `AddWith(Cpp.Num)` export takes `o` through `Num`'s converting
+// constructor, but the later `AddWith(Cpp.Other)` impl takes it as it is, so
+// that one is used here and in `G`, and both give an `i32`.
 fn Run() -> i32 {
   let a: Meters = Meters.Make(3);
   let o: Cpp.Other = Cpp.MakeOther(2);
   //@dump-sem-ir-begin
-  let p: Meters = a + o;
-  let q: Meters = G(a, o);
+  let p: i32 = a + o;
+  let q: i32 = G(a, o);
   //@dump-sem-ir-end
-  return p.value + q.value + F(a, Cpp.MakeNum(1)).value;
+  return p + q + F(a, Cpp.MakeNum(1)).value;
+}
+
+// --- fail_late_impl_beats_generic_impl_above.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+inline Cpp '''
+struct Num { int v; };
+struct Other {
+  int v;
+  operator Num() const { return Num{v}; }
+};
+''';
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+
+impl forall [U: type] Meters as Core.AddWith(U) where .Result = i32 {
+  fn Op(self, unused u: U) -> i32 { return self.value; }
+}
+
+inline Cpp '''
+inline int UseAdd(const Carbon::Meters& a) { return a + 1; }
+''';
+
+// This uses the generic impl, which C++ doesn't see. Below the next impl, C++
+// converts `o` to `Num`, so the same expression has another impl there. As for
+// each impl that comes after a use which it matches, that is an error.
+fn UseGeneric(a: Meters, o: Cpp.Other) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_late_impl_beats_generic_impl_above.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ impl forall [U: type] Meters as Core.AddWith(U) where .Result = i32 {
+  // CHECK:STDERR:        · ┬────────────────────────────────────────────────────────────────────
+  // CHECK:STDERR:        · ╰──┤ the use tried to select the `impl` here, but a custom witness was already
+  // CHECK:STDERR:        ·    │ chosen
+  // CHECK:STDERR:        ·    │ [PoisonedImplLookupCustomResultNoteBadImpl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return a + o;
+  // CHECK:STDERR:        ·          ┳━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: found `impl` for Meters as Core.AddWith(Cpp.Other), which
+  // CHECK:STDERR:        ·             ┃        has a custom witness
+  // CHECK:STDERR:        ·             ┃        [PoisonedImplLookupCustomResult]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return a + o;
+}
+
+impl Meters as Core.AddWith(Cpp.Num) where .Result = i32 {
+  fn Op(self, n: Cpp.Num) -> i32 { return self.value + n.v; }
+}
+
+// --- fail_result_without_cpp_type.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(bool) where .Result = (i32, i32) {
+  fn Op(self, unused b: bool) -> (i32, i32) { return (self.value, 0); }
+}
+
+inline Cpp '''
+template <class T, class U>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(CanAdd<Carbon::Meters, int>);
+static_assert(!CanAdd<Carbon::Meters, bool>);
+
+inline int AddInt(const Carbon::Meters& a) { return a + 1; }
+// C++ can't return a tuple. It must not convert `true` to `int` instead.
+// CHECK:STDERR:        ╭─┤ fail_result_without_cpp_type.carbon:[[@LINE+27]]:56
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(i32) where .Result = i32 {
+// CHECK:STDERR:        ·                                                      ┬
+// CHECK:STDERR:        ·                                                      ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(bool) where .Result = (i32, i32) {
+// CHECK:STDERR:        ·                                                              ┬
+// CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, bool>] has been
+// CHECK:STDERR:        · │ explicitly deleted
+// CHECK:STDERR:        · │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int AddBool(const Carbon::Meters& a) { return a + true; }
+// CHECK:STDERR:        ·                                                      ━ ┳ ━━━━
+// CHECK:STDERR:        ·                                                        ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                           ┃        resolution
+// CHECK:STDERR:        ·                                                           ┃        selected
+// CHECK:STDERR:        ·                                                           ┃        deleted
+// CHECK:STDERR:        ·                                                           ┃        operator '+':
+// CHECK:STDERR:        ·                                                           ┃        C++ can't
+// CHECK:STDERR:        ·                                                           ┃        call this
+// CHECK:STDERR:        ·                                                           ┃        operator of a
+// CHECK:STDERR:        ·                                                           ┃        Carbon impl
+// CHECK:STDERR:        ·                                                           ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int AddBool(const Carbon::Meters& a) { return a + true; }
+''';
+
+// --- operand_class_that_cpp_cannot_complete.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Pair {
+  var values: (i32, i32);
+}
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(Pair) where .Result = (i32, i32) {
+  fn Op(unused self, p: Pair) -> (i32, i32) { return p.values; }
+}
+
+// This has nothing to do with `Pair`.
+inline Cpp '''
+inline int F(const Carbon::Meters& a) { return a + 1; }
+''';
+
+// --- fail_result_without_cpp_type_for_class.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Feet {
+  var value: i32;
+}
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(Feet) where .Result = (i32, i32) {
+  fn Op(self, f: Feet) -> (i32, i32) { return (self.value, f.value); }
+}
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_result_without_cpp_type_for_class.carbon:[[@LINE+16]]:73
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(Feet) where .Result = (i32, i32) {
+// CHECK:STDERR:        ·                                                              ┬
+// CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, Carbon::Main::Feet>] has
+// CHECK:STDERR:        · │ been explicitly deleted
+// CHECK:STDERR:        · │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int F(const Carbon::Meters& a, const Carbon::Feet& b) { return a + b; }
+// CHECK:STDERR:        ·                                                                       ━ ┳ ━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: overload resolution selected deleted operator '+': C++ can't call this
+// CHECK:STDERR:        · ┃        operator of a Carbon impl
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int F(const Carbon::Meters& a, const Carbon::Feet& b) { return a + b; }
+''';
+
+// --- result_type_declared_later.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(bool) where .Result = str {
+  fn Op(unused self, unused b: bool) -> str { return "abc"; }
+}
+
+inline Cpp '''
+template <class T, class U, int>
+concept CanAdd = requires(const T& t, const U& u) { t + u; };
+static_assert(CanAdd<Carbon::Meters, int, 1>);
+static_assert(!CanAdd<Carbon::Meters, bool, 1>);
+''';
+
+inline Cpp '''
+namespace std {
+struct string_view { const char* data; unsigned long size; };
+}
+static_assert(CanAdd<Carbon::Meters, bool, 2>);
+inline unsigned long F(const Carbon::Meters& a) { return (a + true).size; }
+''';
+
+// --- fail_impl_defined_later.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(f64) where .Result = i32;
+
+inline Cpp '''
+// CHECK:STDERR:        ╭─┤ fail_impl_defined_later.carbon:[[@LINE+29]]:55
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(i32) where .Result = i32 {
+// CHECK:STDERR:        ·                                                      ┬
+// CHECK:STDERR:        ·                                                      ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl Meters as Core.AddWith(f64) where .Result = i32;
+// CHECK:STDERR:        ·                                                     ┬
+// CHECK:STDERR:        ·                                                     ╰──┤ candidate function
+// CHECK:STDERR:        ·                                                        │ [with Ts =
+// CHECK:STDERR:        ·                                                        │ <Carbon::Main::Meters,
+// CHECK:STDERR:        ·                                                        │ double>] has been
+// CHECK:STDERR:        ·                                                        │ explicitly deleted
+// CHECK:STDERR:        ·                                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline int Before(const Carbon::Meters& a) { return a + 1.5; }
+// CHECK:STDERR:        ·                                                     ━ ┳ ━━━
+// CHECK:STDERR:        ·                                                       ┗━━┫ error: overload
+// CHECK:STDERR:        ·                                                          ┃        resolution
+// CHECK:STDERR:        ·                                                          ┃        selected
+// CHECK:STDERR:        ·                                                          ┃        deleted
+// CHECK:STDERR:        ·                                                          ┃        operator '+':
+// CHECK:STDERR:        ·                                                          ┃        C++ can't call
+// CHECK:STDERR:        ·                                                          ┃        this operator
+// CHECK:STDERR:        ·                                                          ┃        of a Carbon
+// CHECK:STDERR:        ·                                                          ┃        impl
+// CHECK:STDERR:        ·                                                          ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline int Before(const Carbon::Meters& a) { return a + 1.5; }
+''';
+
+impl Meters as Core.AddWith(f64) where .Result = i32 {
+  fn Op(self, unused n: f64) -> i32 { return self.value; }
+}
+
+inline Cpp '''
+inline int After(const Carbon::Meters& a) { return a + 1.5; }
+''';
+
+// --- carbon_calls_what_cpp_cannot.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Num { int v; operator int() const; };
+''';
+
+class Meters {
+  var value: i32;
+}
+
+impl Meters as Core.AddWith(i32) where .Result = i32 {
+  fn Op(self, n: i32) -> i32 { return self.value + n; }
+}
+impl Meters as Core.AddWith(Cpp.Num) where .Result = (i32, i32) {
+  fn Op(self, n: Cpp.Num) -> (i32, i32) { return (self.value, n.v); }
+}
+
+// Carbon asks C++ first, which would convert `n` to `int` without this `impl`.
+fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
+  return a + n;
 }
 
 // CHECK:STDOUT: --- carbon_after_cpp_use.carbon = $carbon_after_cpp_use
@@ -1612,11 +1933,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %rewrite.elem0.fb9: type = rewrite_target %.Self.a44, @AddWith, @AddWith(%Num), element0 [symbolic_self]
 // CHECK:STDOUT:   %AddWith_where.type.9f0: type = facet_type <@AddWith, @AddWith(%Num) where %rewrite.elem0.fb9 = %Meters> [concrete]
 // CHECK:STDOUT:   %AddWith.impl_witness.6ce: <witness> = impl_witness @Meters.as.AddWith.impl.%AddWith.impl_witness_table [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
@@ -1644,12 +1960,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F, @F(%facet_value) [concrete]
 // CHECK:STDOUT:   %AddInCpp.cpp_overload_set.type: type = cpp_overload_set_type @AddInCpp.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %AddInCpp.cpp_overload_set.value: %AddInCpp.cpp_overload_set.type = cpp_overload_set_value @AddInCpp.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1660,8 +1970,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Num.decl: type = class_decl @Num [concrete = constants.%Num] {} {}
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.6f5a: @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5a), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
 // CHECK:STDOUT:   %MakeNum.cpp_overload_set.value: %MakeNum.cpp_overload_set.type = cpp_overload_set_value @MakeNum.cpp_overload_set [concrete = constants.%MakeNum.cpp_overload_set.value]
@@ -1708,13 +2016,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %sum.patt: %pattern_type.8b4 = value_binding_pattern sum [concrete = constants.%sum.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc35_39.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc35_39.5: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_39.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc35_39.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc35_39.6: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_39.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc35_39.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1861,7 +2162,7 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_carbon_lookup_fixes_set.carbon = $fail_carbon_lookup_fixes_set
+// CHECK:STDOUT: --- late_impl_after_carbon_lookup.carbon = $late_impl_after_carbon_lookup
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1939,11 +2240,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.7df: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %facet_value: %AddWith_where.type.9f0 = facet_value %Meters, (%AddWith.impl_witness.6ce) [concrete]
 // CHECK:STDOUT:   %F.specific_fn.e63: <specific function> = specific_function %F, @F(%facet_value) [concrete]
 // CHECK:STDOUT:   %g.patt: %pattern_type.8b4 = value_binding_pattern g [concrete]
@@ -1952,12 +2248,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %bound_method.09c: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_3.9f3: %i32 = int_value 3 [concrete]
 // CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G, @G(%facet_value) [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT:   %AddInCpp.cpp_overload_set.type: type = cpp_overload_set_type @AddInCpp.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %AddInCpp.cpp_overload_set.value: %AddInCpp.cpp_overload_set.type = cpp_overload_set_value @AddInCpp.cpp_overload_set [concrete]
 // CHECK:STDOUT: }
@@ -1978,8 +2268,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %AddInCpp.cpp_overload_set.value: %AddInCpp.cpp_overload_set.type = cpp_overload_set_value @AddInCpp.cpp_overload_set [concrete = constants.%AddInCpp.cpp_overload_set.value]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2051,19 +2339,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     %g.patt: %pattern_type.8b4 = value_binding_pattern g [concrete = constants.%g.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc35_37.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc35_37.5: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_37.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc35_37.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc35_37.6: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_37.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc35: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc35_37.3)
-// CHECK:STDOUT:   %Destroy.facet.loc34_37.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc34_37.5: %Destroy.type = converted constants.%Num, %Destroy.facet.loc34_37.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc34_37.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc34_37.6: %Destroy.type = converted constants.%Num, %Destroy.facet.loc34_37.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc34: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc34_37.3)
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- converting_constructor.carbon = $converting_constructor
@@ -2076,11 +2351,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
 // CHECK:STDOUT:   %Num: type = class_type @Num [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %Other.1a4: type = class_type @Other [concrete]
 // CHECK:STDOUT:   %ptr.394: type = ptr_type %Other.1a4 [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
@@ -2092,17 +2362,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ptr.1ef: type = ptr_type %Num [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk.type: type = fn_type @Num__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk: %Num__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c68: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %operator_Plus__carbon_thunk.decl: %operator_Plus__carbon_thunk.type = fn_decl @operator_Plus__carbon_thunk [concrete = constants.%operator_Plus__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -2145,13 +2407,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc37_23.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc37_23.8: %Destroy.type = converted constants.%Num, %Destroy.facet.loc37_23.1 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %Destroy.facet.loc37_23.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc37_23.9: %Destroy.type = converted constants.%Num, %Destroy.facet.loc37_23.2 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc37: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc37_23.5)
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- export_beats_template_by_conversion.carbon = $export_beats_template_by_conversion
@@ -2167,11 +2422,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %Other.1a4: type = class_type @Other [concrete]
 // CHECK:STDOUT:   %ptr.394: type = ptr_type %Other.1a4 [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %const.86a: type = const_type %Num [concrete]
 // CHECK:STDOUT:   %ptr.6db: type = ptr_type %const.86a [concrete]
 // CHECK:STDOUT:   %ptr.fc5: type = ptr_type %Meters [concrete]
@@ -2180,17 +2430,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ptr.1ef: type = ptr_type %Num [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk.type: type = fn_type @Num__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk: %Num__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c68: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %operator_Plus__carbon_thunk.decl: %operator_Plus__carbon_thunk.type = fn_decl @operator_Plus__carbon_thunk [concrete = constants.%operator_Plus__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -2232,13 +2474,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc39_23.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc39_23.8: %Destroy.type = converted constants.%Num, %Destroy.facet.loc39_23.1 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %Destroy.facet.loc39_23.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc39_23.9: %Destroy.type = converted constants.%Num, %Destroy.facet.loc39_23.2 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc39: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc39_23.5)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2366,20 +2601,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.7df: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %Meters.Op.type.81c750.1: type = fn_type @Meters.Op.1 [concrete]
 // CHECK:STDOUT:   %Meters.Op.408523.1: %Meters.Op.type.81c750.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.1ef: type = ptr_type %Num [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c68: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT:   %custom_witness.0ef: <witness> = custom_witness (%Meters, %Meters.Op.408523.1), @AddWith, @AddWith(%Other.1a4) [concrete]
 // CHECK:STDOUT:   %facet_value.61f: %AddWith_where.type.673 = facet_value %Meters, (%custom_witness.0ef) [concrete]
 // CHECK:STDOUT:   %AddOther.specific_fn: <specific function> = specific_function %AddOther, @AddOther(%facet_value.61f) [concrete]
@@ -2397,12 +2621,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %custom_witness.f85: <witness> = custom_witness (%Meters, %Meters.Op.408523.2), @AddWith, @AddWith(%Num) [concrete]
 // CHECK:STDOUT:   %facet_value.24a: %AddWith_where.type.9f0 = facet_value %Feet, (%custom_witness.f85) [concrete]
 // CHECK:STDOUT:   %AddNum.specific_fn: <specific function> = specific_function %AddNum, @AddNum(%facet_value.24a) [concrete]
-// CHECK:STDOUT:   %Other.Op.type: type = fn_type @Other.Op [concrete]
-// CHECK:STDOUT:   %Other.Op: %Other.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.62d: <witness> = custom_witness (%Other.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.757: %SubobjectDestroy.type = facet_value %Other.1a4, (%custom_witness.62d) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.059: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.757) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.f3f: %Destroy.type = facet_value %Other.1a4, (%custom_witness.62d, %DestroyImpl.impl_witness.059) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -2423,8 +2641,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %MakeNum.cpp_overload_set.value: %MakeNum.cpp_overload_set.type = cpp_overload_set_value @MakeNum.cpp_overload_set [concrete = constants.%MakeNum.cpp_overload_set.value]
 // CHECK:STDOUT:   %MakeNum__carbon_thunk.decl: %MakeNum__carbon_thunk.type = fn_decl @MakeNum__carbon_thunk [concrete = constants.%MakeNum__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
@@ -2504,19 +2720,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %q.patt: %pattern_type.8b4 = value_binding_pattern q [concrete = constants.%q.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc46_42.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc46_42.5: %Destroy.type = converted constants.%Num, %Destroy.facet.loc46_42.1 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %Destroy.facet.loc46_42.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc46_42.6: %Destroy.type = converted constants.%Num, %Destroy.facet.loc46_42.2 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc46: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc46_42.3)
-// CHECK:STDOUT:   %Destroy.facet.loc45_46.1: %Destroy.type = facet_value constants.%Other.1a4, (constants.%custom_witness.62d, constants.%DestroyImpl.impl_witness.059) [concrete = constants.%Destroy.facet.f3f]
-// CHECK:STDOUT:   %.loc45_46.5: %Destroy.type = converted constants.%Other.1a4, %Destroy.facet.loc45_46.1 [concrete = constants.%Destroy.facet.f3f]
-// CHECK:STDOUT:   %Destroy.facet.loc45_46.2: %Destroy.type = facet_value constants.%Other.1a4, (constants.%custom_witness.62d, constants.%DestroyImpl.impl_witness.059) [concrete = constants.%Destroy.facet.f3f]
-// CHECK:STDOUT:   %.loc45_46.6: %Destroy.type = converted constants.%Other.1a4, %Destroy.facet.loc45_46.2 [concrete = constants.%Destroy.facet.f3f]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc45_46.3)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2641,11 +2844,6 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %Other.1a4: type = class_type @Other [concrete]
 // CHECK:STDOUT:   %ptr.394: type = ptr_type %Other.1a4 [concrete]
 // CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %const.86a: type = const_type %Num [concrete]
 // CHECK:STDOUT:   %ptr.6db: type = ptr_type %const.86a [concrete]
 // CHECK:STDOUT:   %ptr.fc5: type = ptr_type %Meters [concrete]
@@ -2654,17 +2852,9 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %ptr.1ef: type = ptr_type %Num [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk.type: type = fn_type @Num__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Num__carbon_thunk: %Num__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c68: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %operator_Plus__carbon_thunk.decl: %operator_Plus__carbon_thunk.type = fn_decl @operator_Plus__carbon_thunk [concrete = constants.%operator_Plus__carbon_thunk] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
@@ -2707,128 +2897,62 @@ fn Run() -> i32 {
 // CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc35_23.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc35_23.8: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_23.1 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %Destroy.facet.loc35_23.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc35_23.9: %Destroy.type = converted constants.%Num, %Destroy.facet.loc35_23.2 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc35: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc35_23.5)
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- late_impl_loses_to_converted_export.carbon = $late_impl_loses_to_converted_export
+// CHECK:STDOUT: --- late_impl_beats_converted_export.carbon = $late_impl_beats_converted_export
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Meters: type = class_type @Meters [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %pattern_type.8b4: type = pattern_type %Meters [concrete]
-// CHECK:STDOUT:   %Num: type = class_type @Num [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.a6e: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.5b7) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.dfb: %T.as_type.as.DestroyImpl.impl.Op.type.a6e = struct_value () [symbolic]
-// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
 // CHECK:STDOUT:   %Other.1a4: type = class_type @Other [concrete]
 // CHECK:STDOUT:   %AddWith.type.6d7: type = facet_type <@AddWith, @AddWith(%Other.1a4)> [concrete]
+// CHECK:STDOUT:   %AddWith.impl_witness.f1a: <witness> = impl_witness @Meters.as.AddWith.impl.321.%AddWith.impl_witness_table [concrete]
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op.type.a9c: type = fn_type @Meters.as.AddWith.impl.Op.loc29 [concrete]
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op.5f0: %Meters.as.AddWith.impl.Op.type.a9c = struct_value () [concrete]
+// CHECK:STDOUT:   %AddWith.facet.9c4: %AddWith.type.6d7 = facet_value %Meters, (%AddWith.impl_witness.f1a) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.Op.type.f9e: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Other.1a4, %AddWith.facet.9c4) [concrete]
 // CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
 // CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.394: type = ptr_type %Other.1a4 [concrete]
-// CHECK:STDOUT:   %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete]
-// CHECK:STDOUT:   %const.86a: type = const_type %Num [concrete]
-// CHECK:STDOUT:   %ptr.6db: type = ptr_type %const.86a [concrete]
-// CHECK:STDOUT:   %ptr.fc5: type = ptr_type %Meters [concrete]
-// CHECK:STDOUT:   %operator_Plus__carbon_thunk.type: type = fn_type @operator_Plus__carbon_thunk [concrete]
-// CHECK:STDOUT:   %operator_Plus__carbon_thunk: %operator_Plus__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr.1ef: type = ptr_type %Num [concrete]
-// CHECK:STDOUT:   %Num__carbon_thunk.type: type = fn_type @Num__carbon_thunk [concrete]
-// CHECK:STDOUT:   %Num__carbon_thunk: %Num__carbon_thunk.type = struct_value () [concrete]
-// CHECK:STDOUT:   %q.patt: %pattern_type.8b4 = value_binding_pattern q [concrete]
-// CHECK:STDOUT:   %Meters.Op.type: type = fn_type @Meters.Op [concrete]
-// CHECK:STDOUT:   %Meters.Op: %Meters.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Num.Op.type: type = fn_type @Num.Op [concrete]
-// CHECK:STDOUT:   %Num.Op: %Num.Op.type = struct_value () [concrete]
-// CHECK:STDOUT:   %custom_witness.19e: <witness> = custom_witness (%Num.Op), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.facet.f0d: %SubobjectDestroy.type = facet_value %Num, (%custom_witness.19e) [concrete]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness.02d: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.e5f, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.f0d) [concrete]
-// CHECK:STDOUT:   %Destroy.facet.c68: %Destroy.type = facet_value %Num, (%custom_witness.19e, %DestroyImpl.impl_witness.02d) [concrete]
-// CHECK:STDOUT:   %custom_witness.0ef: <witness> = custom_witness (%Meters, %Meters.Op), @AddWith, @AddWith(%Other.1a4) [concrete]
-// CHECK:STDOUT:   %AddWith.facet.a2d: %AddWith.type.6d7 = facet_value %Meters, (%custom_witness.0ef) [concrete]
-// CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G, @G(%AddWith.facet.a2d) [concrete]
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.25a: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.a6e) = import_ref Core//prelude/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.dfb)]
-// CHECK:STDOUT:   %DestroyImpl.impl_witness_table.e5f = impl_witness_table (%Core.import_ref.25a), @T.as_type.as.DestroyImpl.impl [concrete]
-// CHECK:STDOUT:   %operator_Plus__carbon_thunk.decl: %operator_Plus__carbon_thunk.type = fn_decl @operator_Plus__carbon_thunk [concrete = constants.%operator_Plus__carbon_thunk] {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Num__carbon_thunk.decl: %Num__carbon_thunk.type = fn_decl @Num__carbon_thunk [concrete = constants.%Num__carbon_thunk] {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   } {
-// CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %p.patt: %pattern_type.d94 = value_binding_pattern p [concrete]
+// CHECK:STDOUT:   %.fd3: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.f9e, %AddWith.facet.9c4 [concrete]
+// CHECK:STDOUT:   %q.patt: %pattern_type.d94 = value_binding_pattern q [concrete]
+// CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G, @G(%AddWith.facet.9c4) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Run() -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %a.ref.loc45: %Meters = name_ref a, %a
-// CHECK:STDOUT:   %o.ref.loc45: %Other.1a4 = name_ref o, %o
-// CHECK:STDOUT:   %.loc45_21.1: ref %Meters = temporary_storage
-// CHECK:STDOUT:   %.loc45_23.1: ref %Num = temporary_storage
-// CHECK:STDOUT:   %.loc45_23.2: ref %Other.1a4 = value_as_ref %o.ref.loc45
-// CHECK:STDOUT:   %addr.loc45_23.1: %ptr.394 = addr_of %.loc45_23.2
-// CHECK:STDOUT:   %addr.loc45_23.2: %ptr.1ef = addr_of %.loc45_23.1
-// CHECK:STDOUT:   %Num__carbon_thunk.call: init %empty_tuple.type = call imports.%Num__carbon_thunk.decl(%addr.loc45_23.1, %addr.loc45_23.2)
-// CHECK:STDOUT:   %.loc45_23.3: init %Num to %.loc45_23.1 = mark_in_place_init %Num__carbon_thunk.call
-// CHECK:STDOUT:   %.loc45_23.4: init %Num = converted %o.ref.loc45, %.loc45_23.3
-// CHECK:STDOUT:   %.loc45_23.5: ref %Num = temporary %.loc45_23.1, %.loc45_23.4
-// CHECK:STDOUT:   %.loc45_23.6: %Num = acquire_value %.loc45_23.5
-// CHECK:STDOUT:   %.loc45_23.7: ref %Num = value_as_ref %.loc45_23.6
-// CHECK:STDOUT:   %addr.loc45_21.1: %ptr.1ef = addr_of %.loc45_23.7
-// CHECK:STDOUT:   %.loc45_21.2: %ptr.6db = as_compatible %addr.loc45_21.1
-// CHECK:STDOUT:   %.loc45_21.3: %ptr.6db = converted %addr.loc45_21.1, %.loc45_21.2
-// CHECK:STDOUT:   %addr.loc45_21.2: %ptr.fc5 = addr_of %.loc45_21.1
-// CHECK:STDOUT:   %operator_Plus__carbon_thunk.call: init %empty_tuple.type = call imports.%operator_Plus__carbon_thunk.decl(%a.ref.loc45, %.loc45_21.3, %addr.loc45_21.2)
-// CHECK:STDOUT:   %.loc45_21.4: init %Meters to %.loc45_21.1 = mark_in_place_init %operator_Plus__carbon_thunk.call
-// CHECK:STDOUT:   %.loc45_21.5: ref %Meters = temporary %.loc45_21.1, %.loc45_21.4
-// CHECK:STDOUT:   %.loc45_21.6: %Meters = acquire_value %.loc45_21.5
-// CHECK:STDOUT:   %Meters.ref.loc45: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
-// CHECK:STDOUT:   %p: %Meters = wrapper_binding p, %.loc45_21.6
+// CHECK:STDOUT:   %a.ref.loc44: %Meters = name_ref a, %a
+// CHECK:STDOUT:   %o.ref.loc44: %Other.1a4 = name_ref o, %o
+// CHECK:STDOUT:   %impl.elem1.loc44: %.fd3 = impl_witness_access constants.%AddWith.impl_witness.f1a, element1 [concrete = constants.%Meters.as.AddWith.impl.Op.5f0]
+// CHECK:STDOUT:   %bound_method.loc44: <bound method> = bound_method %a.ref.loc44, %impl.elem1.loc44
+// CHECK:STDOUT:   %Meters.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc44(%a.ref.loc44, %o.ref.loc44)
+// CHECK:STDOUT:   %.loc44_18.1: %i32 = value_of_initializer %Meters.as.AddWith.impl.Op.call
+// CHECK:STDOUT:   %.loc44_18.2: %i32 = converted %Meters.as.AddWith.impl.Op.call, %.loc44_18.1
+// CHECK:STDOUT:   %i32.loc44: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %p: %i32 = wrapper_binding p, %.loc44_18.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %p.patt: %pattern_type.8b4 = value_binding_pattern p [concrete = constants.%p.patt]
+// CHECK:STDOUT:     %p.patt: %pattern_type.d94 = value_binding_pattern p [concrete = constants.%p.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.ref: %G.type = name_ref G, file.%G.decl [concrete = constants.%G]
-// CHECK:STDOUT:   %a.ref.loc46: %Meters = name_ref a, %a
-// CHECK:STDOUT:   %o.ref.loc46: %Other.1a4 = name_ref o, %o
-// CHECK:STDOUT:   %impl_witness_assoc_constant: type = impl_witness_assoc_constant file.%Meters.decl [concrete = constants.%Meters]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %AddWith.facet.loc46_25.1: %AddWith.type.6d7 = facet_value constants.%Meters, (constants.%custom_witness.0ef) [concrete = constants.%AddWith.facet.a2d]
-// CHECK:STDOUT:   %.loc46_25.1: %AddWith.type.6d7 = converted constants.%Meters, %AddWith.facet.loc46_25.1 [concrete = constants.%AddWith.facet.a2d]
-// CHECK:STDOUT:   %AddWith.facet.loc46_25.2: %AddWith.type.6d7 = facet_value constants.%Meters, (constants.%custom_witness.0ef) [concrete = constants.%AddWith.facet.a2d]
-// CHECK:STDOUT:   %.loc46_25.2: %AddWith.type.6d7 = converted constants.%Meters, %AddWith.facet.loc46_25.2 [concrete = constants.%AddWith.facet.a2d]
-// CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G.ref, @G(constants.%AddWith.facet.a2d) [concrete = constants.%G.specific_fn]
-// CHECK:STDOUT:   %.loc46_25.3: ref %Meters = temporary_storage
-// CHECK:STDOUT:   %G.call: init %Meters to %.loc46_25.3 = call %G.specific_fn(%a.ref.loc46, %o.ref.loc46)
-// CHECK:STDOUT:   %.loc46_25.4: ref %Meters = temporary %.loc46_25.3, %G.call
-// CHECK:STDOUT:   %.loc46_25.5: %Meters = acquire_value %.loc46_25.4
-// CHECK:STDOUT:   %Meters.ref.loc46: type = name_ref Meters, file.%Meters.decl [concrete = constants.%Meters]
-// CHECK:STDOUT:   %q: %Meters = wrapper_binding q, %.loc46_25.5
+// CHECK:STDOUT:   %a.ref.loc45: %Meters = name_ref a, %a
+// CHECK:STDOUT:   %o.ref.loc45: %Other.1a4 = name_ref o, %o
+// CHECK:STDOUT:   %AddWith.facet.loc45_22.1: %AddWith.type.6d7 = facet_value constants.%Meters, (constants.%AddWith.impl_witness.f1a) [concrete = constants.%AddWith.facet.9c4]
+// CHECK:STDOUT:   %.loc45_22.1: %AddWith.type.6d7 = converted constants.%Meters, %AddWith.facet.loc45_22.1 [concrete = constants.%AddWith.facet.9c4]
+// CHECK:STDOUT:   %AddWith.facet.loc45_22.2: %AddWith.type.6d7 = facet_value constants.%Meters, (constants.%AddWith.impl_witness.f1a) [concrete = constants.%AddWith.facet.9c4]
+// CHECK:STDOUT:   %.loc45_22.2: %AddWith.type.6d7 = converted constants.%Meters, %AddWith.facet.loc45_22.2 [concrete = constants.%AddWith.facet.9c4]
+// CHECK:STDOUT:   %G.specific_fn: <specific function> = specific_function %G.ref, @G(constants.%AddWith.facet.9c4) [concrete = constants.%G.specific_fn]
+// CHECK:STDOUT:   %G.call: init %i32 = call %G.specific_fn(%a.ref.loc45, %o.ref.loc45)
+// CHECK:STDOUT:   %.loc45_22.3: %i32 = value_of_initializer %G.call
+// CHECK:STDOUT:   %.loc45_22.4: %i32 = converted %G.call, %.loc45_22.3
+// CHECK:STDOUT:   %i32.loc45: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %q: %i32 = wrapper_binding q, %.loc45_22.4
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %q.patt: %pattern_type.8b4 = value_binding_pattern q [concrete = constants.%q.patt]
+// CHECK:STDOUT:     %q.patt: %pattern_type.d94 = value_binding_pattern q [concrete = constants.%q.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.1: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc45_23.8: %Destroy.type = converted constants.%Num, %Destroy.facet.loc45_23.1 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %Destroy.facet.loc45_23.2: %Destroy.type = facet_value constants.%Num, (constants.%custom_witness.19e, constants.%DestroyImpl.impl_witness.02d) [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   %.loc45_23.9: %Destroy.type = converted constants.%Num, %Destroy.facet.loc45_23.2 [concrete = constants.%Destroy.facet.c68]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc45: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc45_23.5)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

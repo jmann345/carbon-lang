@@ -95,6 +95,29 @@ fn Call(ref box: Box) -> i32 {
   return ReadGeneric(ref box);
 }
 
+// --- val_result_for_new_object.carbon
+
+library "[[@TEST_NAME]]";
+
+// The interface declares a new object and the impl returns a value. A call
+// through the witness reaches a thunk that copies the value into the caller's
+// return slot.
+interface Make {
+  fn Get(self) -> {.a: i32, .b: i32};
+}
+
+impl {.a: i32, .b: i32} as Make {
+  fn Get(self) -> val {.a: i32, .b: i32} { return self; }
+}
+
+fn GetGeneric[T: Make](x: T) -> i32 {
+  return x.(Make.Get)().b;
+}
+
+fn Call(p: {.a: i32, .b: i32}) -> i32 {
+  return GetGeneric(p);
+}
+
 // --- alias_of_virtual_function.carbon
 
 library "[[@TEST_NAME]]";
@@ -415,6 +438,90 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: !161 = !{!155}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'val_result_for_new_object.carbon'
+// CHECK:STDOUT: source_filename = "val_result_for_new_object.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define ptr @"_CGet.2508ed710019eba8:Make.Main"(ptr %self) #0 !dbg !164 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret ptr %self, !dbg !170
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
+// CHECK:STDOUT: define weak_odr void @"_CGet:thunk:Make.def858e75c3c12ec.Main:2508ed710019eba8:Make.Main"(ptr sret({ i32, i32 }) %return, ptr %self) #1 !dbg !172 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %struct_type.a.b.as.Make.impl.Get.call = call ptr @"_CGet.2508ed710019eba8:Make.Main"(ptr %self), !dbg !175
+// CHECK:STDOUT:   %.loc12_42.1.a = getelementptr inbounds nuw i8, ptr %struct_type.a.b.as.Make.impl.Get.call, i64 0, !dbg !175
+// CHECK:STDOUT:   %.loc12_42.1.a.load = load i32, ptr %.loc12_42.1.a, align 4, !dbg !175
+// CHECK:STDOUT:   %.loc12_42.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !175
+// CHECK:STDOUT:   store i32 %.loc12_42.1.a.load, ptr %.loc12_42.2.a, align 4, !dbg !175
+// CHECK:STDOUT:   %.loc12_42.4.b = getelementptr inbounds nuw i8, ptr %struct_type.a.b.as.Make.impl.Get.call, i64 4, !dbg !175
+// CHECK:STDOUT:   %.loc12_42.4.b.load = load i32, ptr %.loc12_42.4.b, align 4, !dbg !175
+// CHECK:STDOUT:   %.loc12_42.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !175
+// CHECK:STDOUT:   store i32 %.loc12_42.4.b.load, ptr %.loc12_42.5.b, align 4, !dbg !175
+// CHECK:STDOUT:   ret void, !dbg !175
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCall.Main(ptr %p) #0 !dbg !177 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %GetGeneric.call = call i32 @_CGetGeneric.Main.def858e75c3c12ec(ptr %p), !dbg !183
+// CHECK:STDOUT:   ret i32 %GetGeneric.call, !dbg !184
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr i32 @_CGetGeneric.Main.def858e75c3c12ec(ptr %x) #0 !dbg !186 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16_23.1.temp = alloca { i32, i32 }, align 4, !dbg !191
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_23.1.temp), !dbg !191
+// CHECK:STDOUT:   call void @"_CGet:thunk:Make.def858e75c3c12ec.Main:2508ed710019eba8:Make.Main"(ptr %.loc16_23.1.temp, ptr %x), !dbg !191
+// CHECK:STDOUT:   %.loc16_24.1.b = getelementptr inbounds nuw i8, ptr %.loc16_23.1.temp, i64 4, !dbg !191
+// CHECK:STDOUT:   %.loc16_24.2 = load i32, ptr %.loc16_24.1.b, align 4, !dbg !191
+// CHECK:STDOUT:   ret i32 %.loc16_24.2, !dbg !192
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!163}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !23 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !24 = !{!23, !23}
+// CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
+// CHECK:STDOUT: !129 = !{!22, !23}
+// CHECK:STDOUT: !130 = !DISubroutineType(types: !129)
+// CHECK:STDOUT: !162 = !DIFile(filename: "val_result_for_new_object.carbon", directory: "")
+// CHECK:STDOUT: !163 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !162, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.2508ed710019eba8:Make.Main", scope: null, file: !162, line: 12, type: !25, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !171)
+// CHECK:STDOUT: !165 = !DILocalVariable(arg: 1, scope: !164, type: !23)
+// CHECK:STDOUT: !170 = !DILocation(line: 12, column: 44, scope: !164)
+// CHECK:STDOUT: !171 = !{!165}
+// CHECK:STDOUT: !172 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:thunk:Make.def858e75c3c12ec.Main:2508ed710019eba8:Make.Main", scope: null, file: !162, line: 12, type: !25, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !176)
+// CHECK:STDOUT: !173 = !DILocalVariable(arg: 1, scope: !172, type: !23)
+// CHECK:STDOUT: !175 = !DILocation(line: 12, column: 3, scope: !172)
+// CHECK:STDOUT: !176 = !{!173}
+// CHECK:STDOUT: !177 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !162, line: 19, type: !130, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !185)
+// CHECK:STDOUT: !178 = !DILocalVariable(arg: 1, scope: !177, type: !23)
+// CHECK:STDOUT: !183 = !DILocation(line: 20, column: 10, scope: !177)
+// CHECK:STDOUT: !184 = !DILocation(line: 20, column: 3, scope: !177)
+// CHECK:STDOUT: !185 = !{!178}
+// CHECK:STDOUT: !186 = distinct !DISubprogram(name: "GetGeneric", linkageName: "_CGetGeneric.Main.def858e75c3c12ec", scope: null, file: !162, line: 15, type: !130, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !193)
+// CHECK:STDOUT: !187 = !DILocalVariable(arg: 1, scope: !186, type: !23)
+// CHECK:STDOUT: !191 = !DILocation(line: 16, column: 10, scope: !186)
+// CHECK:STDOUT: !192 = !DILocation(line: 16, column: 3, scope: !186)
+// CHECK:STDOUT: !193 = !{!187}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'alias_of_virtual_function.carbon'
 // CHECK:STDOUT: source_filename = "alias_of_virtual_function.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
@@ -423,34 +530,34 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.V.Main to i64), i64 ptrtoint (ptr @"_CV.Main.$vtable" to i64)) to i32)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !164 {
+// CHECK:STDOUT: define void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !196 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc8_44.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !169
-// CHECK:STDOUT:   %.loc8_44.2 = load i32, ptr %.loc8_44.1.a, align 4, !dbg !169
-// CHECK:STDOUT:   %.loc8_46.2.b = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !170
-// CHECK:STDOUT:   store i32 %.loc8_44.2, ptr %.loc8_46.2.b, align 4, !dbg !170
-// CHECK:STDOUT:   ret void, !dbg !171
+// CHECK:STDOUT:   %.loc8_44.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !201
+// CHECK:STDOUT:   %.loc8_44.2 = load i32, ptr %.loc8_44.1.a, align 4, !dbg !201
+// CHECK:STDOUT:   %.loc8_46.2.b = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !202
+// CHECK:STDOUT:   store i32 %.loc8_44.2, ptr %.loc8_46.2.b, align 4, !dbg !202
+// CHECK:STDOUT:   ret void, !dbg !203
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CG.V.Main(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr sret({ i32 }) %return, ptr %self) #1 !dbg !173 {
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr sret({ i32 }) %return, ptr %self) #1 !dbg !205 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc20_9.1.temp = alloca { i32 }, align 4, !dbg !176
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_9.1.temp), !dbg !176
-// CHECK:STDOUT:   %V.G.call.vtable = load ptr, ptr %self, align 8, !dbg !176
-// CHECK:STDOUT:   %V.G.call = call ptr @llvm.load.relative.i32(ptr %V.G.call.vtable, i32 0), !dbg !176
-// CHECK:STDOUT:   call void %V.G.call(ptr sret({ i32 }) %.loc20_9.1.temp, ptr %self), !dbg !176
-// CHECK:STDOUT:   call void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %return, ptr %.loc20_9.1.temp), !dbg !176
-// CHECK:STDOUT:   ret void, !dbg !176
+// CHECK:STDOUT:   %.loc20_9.1.temp = alloca { i32 }, align 4, !dbg !208
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_9.1.temp), !dbg !208
+// CHECK:STDOUT:   %V.G.call.vtable = load ptr, ptr %self, align 8, !dbg !208
+// CHECK:STDOUT:   %V.G.call = call ptr @llvm.load.relative.i32(ptr %V.G.call.vtable, i32 0), !dbg !208
+// CHECK:STDOUT:   call void %V.G.call(ptr sret({ i32 }) %.loc20_9.1.temp, ptr %self), !dbg !208
+// CHECK:STDOUT:   call void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %return, ptr %.loc20_9.1.temp), !dbg !208
+// CHECK:STDOUT:   ret void, !dbg !208
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CTest.Main(ptr sret({ i32 }) %return, ptr %v) #0 !dbg !178 {
+// CHECK:STDOUT: define void @_CTest.Main(ptr sret({ i32 }) %return, ptr %v) #0 !dbg !210 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr %return, ptr %v), !dbg !183
-// CHECK:STDOUT:   ret void, !dbg !184
+// CHECK:STDOUT:   call void @"_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main"(ptr %return, ptr %v), !dbg !215
+// CHECK:STDOUT:   ret void, !dbg !216
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -464,7 +571,7 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!163}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!195}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -472,21 +579,21 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: !23 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !24 = !{!23, !23}
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
-// CHECK:STDOUT: !162 = !DIFile(filename: "alias_of_virtual_function.carbon", directory: "")
-// CHECK:STDOUT: !163 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !162, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core", scope: null, file: !162, line: 8, type: !25, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !172)
-// CHECK:STDOUT: !165 = !DILocalVariable(arg: 1, scope: !164, type: !23)
-// CHECK:STDOUT: !169 = !DILocation(line: 8, column: 40, scope: !164)
-// CHECK:STDOUT: !170 = !DILocation(line: 8, column: 34, scope: !164)
-// CHECK:STDOUT: !171 = !DILocation(line: 8, column: 27, scope: !164)
-// CHECK:STDOUT: !172 = !{!165}
-// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main", scope: null, file: !162, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !177)
-// CHECK:STDOUT: !174 = !DILocalVariable(arg: 1, scope: !173, type: !23)
-// CHECK:STDOUT: !176 = !DILocation(line: 20, column: 9, scope: !173)
-// CHECK:STDOUT: !177 = !{!174}
-// CHECK:STDOUT: !178 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !162, line: 25, type: !25, spFlags: DISPFlagDefinition, unit: !163, retainedNodes: !185)
-// CHECK:STDOUT: !179 = !DILocalVariable(arg: 1, scope: !178, type: !23)
-// CHECK:STDOUT: !183 = !DILocation(line: 26, column: 10, scope: !178)
-// CHECK:STDOUT: !184 = !DILocation(line: 26, column: 3, scope: !178)
-// CHECK:STDOUT: !185 = !{!179}
+// CHECK:STDOUT: !194 = !DIFile(filename: "alias_of_virtual_function.carbon", directory: "")
+// CHECK:STDOUT: !195 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !194, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !196 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core", scope: null, file: !194, line: 8, type: !25, spFlags: DISPFlagDefinition, unit: !195, retainedNodes: !204)
+// CHECK:STDOUT: !197 = !DILocalVariable(arg: 1, scope: !196, type: !23)
+// CHECK:STDOUT: !201 = !DILocation(line: 8, column: 40, scope: !196)
+// CHECK:STDOUT: !202 = !DILocation(line: 8, column: 34, scope: !196)
+// CHECK:STDOUT: !203 = !DILocation(line: 8, column: 27, scope: !196)
+// CHECK:STDOUT: !204 = !{!197}
+// CHECK:STDOUT: !205 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.bbbfa46da20d47d9.Main:V.Main", scope: null, file: !194, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !195, retainedNodes: !209)
+// CHECK:STDOUT: !206 = !DILocalVariable(arg: 1, scope: !205, type: !23)
+// CHECK:STDOUT: !208 = !DILocation(line: 20, column: 9, scope: !205)
+// CHECK:STDOUT: !209 = !{!206}
+// CHECK:STDOUT: !210 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !194, line: 25, type: !25, spFlags: DISPFlagDefinition, unit: !195, retainedNodes: !217)
+// CHECK:STDOUT: !211 = !DILocalVariable(arg: 1, scope: !210, type: !23)
+// CHECK:STDOUT: !215 = !DILocation(line: 26, column: 10, scope: !210)
+// CHECK:STDOUT: !216 = !DILocation(line: 26, column: 3, scope: !210)
+// CHECK:STDOUT: !217 = !{!211}
 // CHECK:STDOUT:

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: OUTPUT-MISMATCH a tuple in a generic choice loses the copy and destruction of its element
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   103

@@ -72,18 +72,10 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !45 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call = call i32 @"_CAt.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !50
-// CHECK:STDOUT:   store i32 %Ramp.as.IndexWith.impl.At.call, ptr %_1, align 4, !dbg !49
-// CHECK:STDOUT:   ret void, !dbg !50
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !52 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %IndexInCpp__carbon_thunk.call = call i32 @_Z10IndexInCppii.carbon_thunk.__(i32 40, i32 2), !dbg !55
-// CHECK:STDOUT:   ret i32 %IndexInCpp__carbon_thunk.call, !dbg !56
+// CHECK:STDOUT:   %IndexInCpp__carbon_thunk.call = call i32 @_Z10IndexInCppii.carbon_thunk.__(i32 40, i32 2), !dbg !48
+// CHECK:STDOUT:   ret i32 %IndexInCpp__carbon_thunk.call, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -131,6 +123,14 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: unreachable:                                      ; preds = %catch
 // CHECK:STDOUT:   unreachable
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr noundef nonnull align 4 dereferenceable(4) %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !50 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %Ramp.as.IndexWith.impl.At.call = call i32 @"_CAt.Ramp.Main:IndexWith.55456748a8a2eb70.Core"(ptr %self, i32 %_), !dbg !55
+// CHECK:STDOUT:   store i32 %Ramp.as.IndexWith.impl.At.call, ptr %_1, align 4, !dbg !54
+// CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress uwtable
@@ -229,10 +229,10 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
 // CHECK:STDOUT: !12 = !{null, !6, !7}
 // CHECK:STDOUT: !13 = !DISubroutineType(types: !12)
-// CHECK:STDOUT: !14 = !{null, !7, !6, !6}
+// CHECK:STDOUT: !14 = !{!6}
 // CHECK:STDOUT: !15 = !DISubroutineType(types: !14)
-// CHECK:STDOUT: !16 = !{!6}
-// CHECK:STDOUT: !17 = !DISubroutineType(types: !16)
+// CHECK:STDOUT: !18 = !{null, !7, !6, !6}
+// CHECK:STDOUT: !19 = !DISubroutineType(types: !18)
 // CHECK:STDOUT: !20 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Ramp.Main", scope: null, file: !4, line: 7, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
 // CHECK:STDOUT: !21 = !DILocalVariable(arg: 1, scope: !20, type: !6)
 // CHECK:STDOUT: !26 = !DILocation(line: 7, column: 36, scope: !20)
@@ -249,16 +249,16 @@ fn Run() -> i32 { return Cpp.IndexInCpp(40, 2); }
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 2, scope: !40, type: !7)
 // CHECK:STDOUT: !43 = !DILocation(line: 7, column: 3, scope: !40)
 // CHECK:STDOUT: !44 = !{!41, !42}
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "At", linkageName: "_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
-// CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !7)
-// CHECK:STDOUT: !47 = !DILocalVariable(arg: 2, scope: !45, type: !6)
-// CHECK:STDOUT: !48 = !DILocalVariable(arg: 3, scope: !45, type: !6)
-// CHECK:STDOUT: !49 = !DILocation(line: 10, column: 1, scope: !45)
-// CHECK:STDOUT: !50 = !DILocation(line: 11, column: 3, scope: !45)
-// CHECK:STDOUT: !51 = !{!46, !47, !48}
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 21, type: !17, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !55 = !DILocation(line: 21, column: 26, scope: !52)
-// CHECK:STDOUT: !56 = !DILocation(line: 21, column: 19, scope: !52)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 21, type: !15, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !48 = !DILocation(line: 21, column: 26, scope: !45)
+// CHECK:STDOUT: !49 = !DILocation(line: 21, column: 19, scope: !45)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "At", linkageName: "_CAt:cpp_thunk.Ramp.Main:IndexWith.55456748a8a2eb70.Core", scope: null, file: !4, line: 10, type: !19, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
+// CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !7)
+// CHECK:STDOUT: !52 = !DILocalVariable(arg: 2, scope: !50, type: !6)
+// CHECK:STDOUT: !53 = !DILocalVariable(arg: 3, scope: !50, type: !6)
+// CHECK:STDOUT: !54 = !DILocation(line: 10, column: 1, scope: !50)
+// CHECK:STDOUT: !55 = !DILocation(line: 11, column: 3, scope: !50)
+// CHECK:STDOUT: !56 = !{!51, !52, !53}
 // CHECK:STDOUT: !57 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !58 = !{!"omnipotent char", !57, i64 0}
 // CHECK:STDOUT: !59 = !{!"int", !58, i64 0}

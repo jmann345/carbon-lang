@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "common/map.h"
+#include "llvm/ADT/SmallBitVector.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
@@ -53,6 +54,10 @@ struct ChoiceAlternative : public Printable<ChoiceAlternative> {
   // one. Alternative patterns take parentheses exactly when this is true
   // (proposal p2188's parens-iff-parameter-list rule).
   bool has_parameters = false;
+
+  // Set for a parameter whose type has no proof of Copy in the choice
+  // definition. Its requirements are checked in the concrete specific.
+  llvm::SmallBitVector unchecked_parts = {};
 };
 
 // Class-specific fields.
@@ -67,11 +72,12 @@ struct ClassFields {
   };
 
   // The following members always have values, and do not change throughout the
-  // lifetime of the class.
+  // lifetime of the class, except for `inheritance_kind`.
 
   // The class type, which is the type of `Self` in the class definition.
   TypeId self_type_id;
-  // The kind of inheritance that this class supports.
+  // The kind of inheritance that this class supports. Only the definition can
+  // have a modifier for it, so this is `Final` for a class without one.
   // TODO: The rules here are not yet decided. See #3384.
   InheritanceKind inheritance_kind;
 
@@ -174,6 +180,8 @@ struct Class : public EntityWithParamsBase,
   // at the definition for diagnostics.
   auto MergeDefinition(const Class& definition) -> void {
     EntityWithParamsBase::MergeBaseDefinition(definition);
+    // Only the definition can have the modifier `base` or `abstract`.
+    inheritance_kind = definition.inheritance_kind;
     scope_id = definition.scope_id;
     body_block_id = definition.body_block_id;
     adapt_id = definition.adapt_id;
@@ -229,6 +237,17 @@ auto LookupClassFieldByStructField(const File& sem_ir,
                                    const NameScope& class_scope,
                                    const StructTypeField& struct_field)
     -> std::optional<InstStore::GetAsWithIdResult<SemIR::FieldDecl>>;
+
+// Returns whether an entity with the given parent scope is in a function,
+// directly or as a member of another entity.
+auto IsInFunction(const File& sem_ir, NameScopeId parent_scope_id) -> bool;
+
+// Returns whether the file that defines the class is the only one that defines
+// its vtable, if it has one with Carbon's layout. A use of the vtable in
+// another file is then only a reference. Otherwise, each file that uses the
+// vtable defines it, and lowers the functions of specifics that it refers to.
+auto DefiningFileOwnsVtable(const File& sem_ir, const Class& class_info)
+    -> bool;
 
 }  // namespace Carbon::SemIR
 

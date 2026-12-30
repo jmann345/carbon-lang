@@ -56,8 +56,8 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 // If the name scope has already been exported, returns the existing context.
 // Otherwise, creates a new C++ declaration context and returns it. Returns
 // nullptr if the name scope could not be exported and an error was diagnosed,
-// unless `diagnose` is false. A class is completed here, and errors from that
-// are always diagnosed.
+// unless `diagnose` is false. The definition of a class has started then, so
+// that Clang can add members to it, but the class can be incomplete.
 auto ExportNameScopeToCpp(
     Context& context, SemIR::LocId loc_id, SemIR::NameScopeId name_scope_id,
     SemIR::SpecificId scope_specific_id = SemIR::SpecificId::None,
@@ -69,7 +69,7 @@ auto ExportNameScopeToCpp(
 // If the class has already been exported, returns the existing C++ class.
 // Otherwise, creates a new C++ class and returns it. Returns nullptr if the
 // class could not be exported and an error was diagnosed, unless `diagnose` is
-// false. Errors from completing an enclosing class are always diagnosed.
+// false.
 auto ExportClassToCpp(Context& context, SemIR::ClassType class_type,
                       bool diagnose = true) -> clang::TagDecl*;
 
@@ -83,8 +83,7 @@ auto ExportAndCompleteClassToCpp(Context& context, SemIR::ClassType class_type)
 // If the parameterized class has already been exported, returns the existing
 // C++ class template.  Otherwise, creates a new C++ class template and
 // returns it. Returns nullptr if the class could not be exported and an
-// error was diagnosed, unless `diagnose` is false. Errors from completing an
-// enclosing class are always diagnosed.
+// error was diagnosed, unless `diagnose` is false.
 auto ExportParameterizedClassToCpp(
     Context& context, SemIR::ParameterizedClassType param_class_type,
     bool diagnose = true) -> clang::ClassTemplateDecl*;
@@ -238,6 +237,9 @@ struct ExportedOperator {
 
   // The C++ class that has the operator as a member.
   clang::CXXRecordDecl* record_decl;
+
+  // Whether this replaces another member that has the same C++ signature.
+  bool is_replacement = false;
 };
 
 // The operands of an exported operator without `self`.
@@ -249,16 +251,21 @@ struct ExportedOperatorOperands {
 };
 
 // Returns the operands of an exported operator, or `nullopt` if the type of one
-// or that of the result has no C++ type.
+// or that of the result has no C++ type. That is no error.
 auto MapOperatorOperandsToCpp(Context& context, SemIR::LocId loc_id,
                               const ExportedOperator& op)
     -> std::optional<ExportedOperatorOperands>;
 
-// Creates the C++ function of an operator, which calls the Carbon function.
-// Returns nullptr if an error occurs.
+// Declares the C++ function of an operator. Returns nullptr if an error occurs.
 auto ExportOperatorFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                  const ExportedOperator& op)
     -> clang::FunctionDecl*;
+
+// Defines a function that `ExportOperatorFunctionToCpp` returned. It calls the
+// Carbon function. This needs the complete type of the result.
+auto DefineExportedOperatorFunction(Context& context, SemIR::LocId loc_id,
+                                    const ExportedOperator& op,
+                                    clang::FunctionDecl* function_decl) -> void;
 
 }  // namespace Carbon::Check
 

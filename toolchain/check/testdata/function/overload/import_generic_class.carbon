@@ -97,7 +97,6 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %Box.Add.4c613a.2: %Box.Add.type.780ce2.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %Box.Get.type.1bc: type = fn_type @Box.Get, @Box(%Copy.facet.46e) [concrete]
 // CHECK:STDOUT:   %Box.Get.1ba: %Box.Get.type.1bc = struct_value () [concrete]
-// CHECK:STDOUT:   %struct_type.tag.total.f41: type = struct_type {.tag: %i64, .total: %i32} [concrete]
 // CHECK:STDOUT:   %pattern_type.a7f: type = pattern_type %Box.a7f [concrete]
 // CHECK:STDOUT:   %b.patt.c65: %pattern_type.a7f = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %b.var_patt: %pattern_type.a7f = var_pattern %b.patt.c65 [concrete]
@@ -255,7 +254,5 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.4(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.5(%self.param: ref %struct_type.tag.total.f41) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.6(%self.param: ref %Box.a7f) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.5(%self.param: ref %Box.a7f) = "no_op";
 // CHECK:STDOUT:

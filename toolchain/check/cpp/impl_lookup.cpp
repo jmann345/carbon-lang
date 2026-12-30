@@ -321,28 +321,6 @@ static auto BuildCppSubobjectDestroyWitness(
                             query_specific_interface, {fn_id});
 }
 
-// Attempts to build a witness a trivially destructible C++ type. Returns
-// `SemIR::InstId::None` if the type isn't trivially destructible.
-static auto BuildCppTrivialDestroyWitness(
-    Context& context, SemIR::LocId loc_id,
-    SemIR::ConstantId query_self_const_id,
-    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
-  auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
-  if (!tag_decl) {
-    return SemIR::InstId::None;
-  }
-
-  const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
-  // All non-class types have trivial destruction.
-  if (!class_decl) {
-    return BuildCustomWitness(context, loc_id, query_self_const_id,
-                              query_specific_interface, {});
-  }
-
-  // TODO: handle class types that are trivially destructible.
-  return SemIR::InstId::None;
-}
-
 // Returns the category in which a C++ operator lookup models the object of an
 // interface whose `Op` takes `ref self`. A class, struct or union imported from
 // C++ is a non-const lvalue, the object that `ref self` binds, so a member
@@ -903,8 +881,15 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
           context, loc_id, query_self_const_id, query_specific_interface);
 
     case SemIR::CoreInterface::TrivialDestroyImpl:
-      return BuildCppTrivialDestroyWitness(context, loc_id, query_self_const_id,
-                                           query_specific_interface);
+      // MakeTrivialDestroyWitness checks both SubobjectDestroy (provided
+      // above) and the selected DestroyImpl, which can be user-defined even
+      // for a C++ enum.
+      return SemIR::InstId::None;
+
+    case SemIR::CoreInterface::MovableImpl:
+      // LookupMovableWitness asks Clang about a C++ class wherever it occurs in
+      // a type.
+      return SemIR::InstId::None;
 
     case SemIR::CoreInterface::CppRangeForIterate:
       return BuildCppRangeForIterateWitness(

@@ -112,10 +112,19 @@ impl Meters as Core.AddAssignWith(i32) {}
 inline Cpp '''
 inline void AddWithBrokenImpl() {
   Carbon::Meters m = Carbon::Meters::Make(1);
-  // CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+6]]:5
+  // CHECK:STDERR:        ╭─┤ fail_impl_missing_op.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ impl Meters as Core.AddAssignWith(i32) {}
+  // CHECK:STDERR:        ·                                        ┬
+  // CHECK:STDERR:        ·                                        ╰──┤ candidate function [with T0 =
+  // CHECK:STDERR:        ·                                           │ Carbon::Main::Meters, Ts = <int>]
+  // CHECK:STDERR:        ·                                           │ has been explicitly deleted
+  // CHECK:STDERR:        ·                                           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   m += 2;
   // CHECK:STDERR:        ·   ━ ┳  ━
-  // CHECK:STDERR:        ·     ┗━━┫ error: no viable overloaded '+=' [CppInteropParseError]
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '+=': C++ can't
+  // CHECK:STDERR:        ·        ┃        call this operator of a Carbon impl
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   m += 2;

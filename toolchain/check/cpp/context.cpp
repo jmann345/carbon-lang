@@ -7,12 +7,15 @@
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/Mangle.h"
 #include "clang/Frontend/CompilerInstance.h"
+#include "toolchain/check/cpp/export_operators.h"
 
 namespace Carbon::Check {
 
 CppContext::CppContext(SemIR::CppDomain& domain,
                        std::unique_ptr<CppDiagnosticListener> listener)
-    : domain_(&domain), diagnostic_listener_(std::move(listener)) {}
+    : domain_(&domain),
+      exported_operators_(std::make_unique<ExportedOperators>()),
+      diagnostic_listener_(std::move(listener)) {}
 
 CppContext::~CppContext() = default;
 

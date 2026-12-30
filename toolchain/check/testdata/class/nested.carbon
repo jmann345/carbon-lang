@@ -119,7 +119,7 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:   %Copy.impl_witness.b91: <witness> = impl_witness imports.%Copy.impl_witness_table.661, @ptr.as.Copy.impl(%Outer) [concrete]
 // CHECK:STDOUT:   %Copy.facet.c00: %Copy.type = facet_value %ptr.286, (%Copy.impl_witness.b91) [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.a03: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.c00) [concrete]
-// CHECK:STDOUT:   %.483: type = fn_type_with_self_type %Copy.WithSelf.Op.type.a03, %Copy.facet.c00 [concrete]
+// CHECK:STDOUT:   %.4831c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.a03, %Copy.facet.c00 [concrete]
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.type.4e1: type = fn_type @ptr.as.Copy.impl.Op, @ptr.as.Copy.impl(%Outer) [concrete]
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.e67: %ptr.as.Copy.impl.Op.type.4e1 = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.as.Copy.impl.Op.specific_fn.b36: <specific function> = specific_function %ptr.as.Copy.impl.Op.e67, @ptr.as.Copy.impl.Op(%Outer) [concrete]
@@ -341,13 +341,9 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_5.2(%self.param: ref %ptr.286) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_5.3(%self.param: ref %struct_type.pi.po.qi) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_5.3(%self.param: ref %Inner) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_5.4(%self.param: ref %Inner) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_5.1(%self.param: ref %struct_type.po.qo.pi) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_5.2(%self.param: ref %Outer) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %Outer) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%a.param: %ptr.286) {
 // CHECK:STDOUT: !entry:
@@ -370,7 +366,7 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:   %po.ref.loc48: %Outer.elem.3ef = name_ref po, @Outer.%field_decl.loc40 [concrete = @Outer.%field_decl.loc40]
 // CHECK:STDOUT:   %.loc48_4.2: ref %ptr.286 = class_element_access %.loc48_4.1, element0
 // CHECK:STDOUT:   %a.ref.loc48_11: %ptr.286 = name_ref a, %a
-// CHECK:STDOUT:   %impl.elem0.loc48: %.483 = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
+// CHECK:STDOUT:   %impl.elem0.loc48: %.4831c = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
 // CHECK:STDOUT:   %bound_method.loc48_11.1: <bound method> = bound_method %a.ref.loc48_11, %impl.elem0.loc48
 // CHECK:STDOUT:   %specific_fn.loc48: <specific function> = specific_function %impl.elem0.loc48, @ptr.as.Copy.impl.Op(constants.%Outer) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn.b36]
 // CHECK:STDOUT:   %bound_method.loc48_11.2: <bound method> = bound_method %a.ref.loc48_11, %specific_fn.loc48
@@ -381,7 +377,7 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:   %qo.ref: %Outer.elem.3ef = name_ref qo, @Outer.%field_decl.loc41 [concrete = @Outer.%field_decl.loc41]
 // CHECK:STDOUT:   %.loc49_4.2: ref %ptr.286 = class_element_access %.loc49_4.1, element1
 // CHECK:STDOUT:   %a.ref.loc49_11: %ptr.286 = name_ref a, %a
-// CHECK:STDOUT:   %impl.elem0.loc49: %.483 = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
+// CHECK:STDOUT:   %impl.elem0.loc49: %.4831c = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
 // CHECK:STDOUT:   %bound_method.loc49_11.1: <bound method> = bound_method %a.ref.loc49_11, %impl.elem0.loc49
 // CHECK:STDOUT:   %specific_fn.loc49: <specific function> = specific_function %impl.elem0.loc49, @ptr.as.Copy.impl.Op(constants.%Outer) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn.b36]
 // CHECK:STDOUT:   %bound_method.loc49_11.2: <bound method> = bound_method %a.ref.loc49_11, %specific_fn.loc49
@@ -407,7 +403,7 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:   %po.ref.loc51: %Inner.elem.c96 = name_ref po, @Inner.%field_decl.loc24 [concrete = @Inner.%field_decl.loc24]
 // CHECK:STDOUT:   %.loc51_4.2: ref %ptr.286 = class_element_access %.loc51_4.1, element1
 // CHECK:STDOUT:   %a.ref.loc51: %ptr.286 = name_ref a, %a
-// CHECK:STDOUT:   %impl.elem0.loc51: %.483 = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
+// CHECK:STDOUT:   %impl.elem0.loc51: %.4831c = impl_witness_access constants.%Copy.impl_witness.b91, element0 [concrete = constants.%ptr.as.Copy.impl.Op.e67]
 // CHECK:STDOUT:   %bound_method.loc51_11.1: <bound method> = bound_method %a.ref.loc51, %impl.elem0.loc51
 // CHECK:STDOUT:   %specific_fn.loc51: <specific function> = specific_function %impl.elem0.loc51, @ptr.as.Copy.impl.Op(constants.%Outer) [concrete = constants.%ptr.as.Copy.impl.Op.specific_fn.b36]
 // CHECK:STDOUT:   %bound_method.loc51_11.2: <bound method> = bound_method %a.ref.loc51, %specific_fn.loc51

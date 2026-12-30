@@ -2,7 +2,7 @@
 # Exceptions. See /LICENSE for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-load("//bazel/cc_rules:defs.bzl", "cc_library")
+load("//bazel/cc_rules:defs.bzl", "cc_library", "cc_test")
 load("//testing/fuzzing:rules.bzl", "cc_fuzz_test")
 
 package(default_visibility = ["//visibility:public"])
@@ -301,6 +301,26 @@ cc_library(
         "@llvm-project//clang:frontend",
         "@llvm-project//clang:sema",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "type_completion_test",
+    size = "small",
+    srcs = ["type_completion_test.cpp"],
+    deps = [
+        ":check",
+        ":context",
+        ":emitter",
+        "//testing/base:gtest_main",
+        "//toolchain/diagnostics:emitter",
+        "//toolchain/diagnostics:renderer",
+        "//toolchain/parse",
+        "//toolchain/parse:tree",
+        "//toolchain/sem_ir:file",
+        "//toolchain/sem_ir:typed_insts",
+        "//toolchain/testing:compile_helper",
+        "@googletest//:gtest",
     ],
 )
 

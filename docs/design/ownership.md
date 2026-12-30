@@ -72,10 +72,13 @@ allow that its destructor runs or does not run, and that it is assigned to.
     -   An arm of an `if` expression and the right side of `and` and `or` have a
         scope of their own, which ends in the block that evaluated them. A
         pointer that an arm gets from a temporary dangles, where rule 3 keeps
-        the object. Upstream has the same limit and a TODO for it
-        (`BeginConditionalExprOperand` in `control_flow.h`). An arm that is an
-        initializing expression initializes the result, outside of its scope,
-        or the program is an error. The value of an arm can also refer to an
+        the object alive. The fork introduced this early end and has a TODO
+        to move cleanup to the end of the full expression
+        (`BeginConditionalExprOperand` in `control_flow.h`).
+        [Upstream's TODO](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/toolchain/check/handle_if_expr.cpp#L26-L30)
+        says to run a cleanup only if its arm ran. An arm that is an
+        initializing expression initializes the result outside its scope, or
+        the program is an error. The value of an arm can also refer to an
         object that outlives it, such as a variable.
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
@@ -183,7 +186,7 @@ each trivial, calling Carbon, or deleted.
 | 1 | upstream: [object destruction](values.md#object-destruction) |
 | 2 | upstream for [fields](classes.md); the fork for temporaries (F-046, F-064 in the [decision log](/fork/decision-log.md)) |
 | 3 | upstream's leads, informally, for statements, conditions and declarations ([#7513](https://github.com/carbon-language/carbon-lang/pull/7513)); the fork for patterns and conditional code |
-| 4 | a limit of the toolchain, upstream's too |
+| 4 | implementation limits of the fork |
 | 5 | upstream's leads ([#686](https://github.com/carbon-language/carbon-lang/issues/686)), described in [assignment](assignment.md#tuples-structs-choice-types-and-data-classes); upstream has no design page for it yet ([#2489](https://github.com/carbon-language/carbon-lang/issues/2489)) |
 | 6 | upstream: [initializing expressions](values.md#initializing-expressions) and [value bindings](values.md#value-expressions); the C++ ABI |
 | 7 | the fork |

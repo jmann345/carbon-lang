@@ -115,6 +115,60 @@ class Node { var next: Own(Node); var v: (); }
 // CHECK:STDERR:
 fn F() { Node as Core.Destroy; }
 
+// --- fail_owning_pointer_nested.carbon
+library "[[@TEST_NAME]]";
+
+// Only the cycle is reported, not an error for each type that contains `Node`.
+// The second query reuses the failed lookup for `Node` and reports nothing.
+class Own(T: type) { var p: T*; }
+impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class Node { var next: Own(Node); var prev: Own(Node); var v: (); }
+class Outer { var a: (); var n: Node; }
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_owning_pointer_nested.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused re...
+  // CHECK:STDERR:        · ─────────────────────────────┬────────────────────────────
+  // CHECK:STDERR:        ·                              ╰──┤ determining if this impl clause matches
+  // CHECK:STDERR:        ·                                 │ [ImplLookupCycleNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Outer as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cycle found in search for impl of `Core.SubobjectDestroy` for type
+  // CHECK:STDERR:        ·      ┃        `Node`
+  // CHECK:STDERR:        ·      ┃        [ImplLookupCycle]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Outer as Core.Destroy;
+  ((), Node) as Core.Destroy;
+}
+
+// --- fail_owning_pointer_mutual.carbon
+library "[[@TEST_NAME]]";
+
+class Own(T: type) { var p: T*; }
+impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class B;
+class A { var b: Own(B); }
+class B { var a: Own(A); }
+
+// CHECK:STDERR:        ╭─┤ fail_owning_pointer_mutual.carbon:[[@LINE+15]]:10
+// CHECK:STDERR:        │ impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused re...
+// CHECK:STDERR:        · ─────────────────────────────┬────────────────────────────
+// CHECK:STDERR:        ·                              ╰──┤ determining if this impl clause matches
+// CHECK:STDERR:        ·                              │  │ [ImplLookupCycleNote]
+// CHECK:STDERR:        ·                              ╰────┤ determining if this impl clause matches
+// CHECK:STDERR:        ·                                   │ [ImplLookupCycleNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F() { A as Core.Destroy; }
+// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: cycle found in search for impl of `Core.Destroy` for type
+// CHECK:STDERR:        ·             ┃        `A`
+// CHECK:STDERR:        ·             ┃        [ImplLookupCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F() { A as Core.Destroy; }
+
 // --- self_pointer.carbon
 library "[[@TEST_NAME]]";
 

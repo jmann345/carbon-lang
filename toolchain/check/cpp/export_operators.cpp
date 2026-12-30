@@ -138,11 +138,11 @@ class MissingCppTypeFinder {
                                 const SemIR::Impl& impl)
       : context_(&context), file_(&file), impl_(&impl) {}
 
-  // Returns whether the import of the operator impl needs one.
+  // Returns whether the operator needs one: the import of the impl, or of `Op`.
   auto IsNeededForOperator() -> bool {
     VisitType(impl_->self_id);
-    // The result type is an associated constant. The operator itself can have
-    // other types than these, but it is only imported if something calls it.
+    // `Op` has the result type, which is an associated constant of the impl.
+    // The types in the body of `Op` are not needed.
     if (auto witness = TryGetConstant<SemIR::ImplWitness>(impl_->witness_id)) {
       auto table =
           TryGetConstant<SemIR::ImplWitnessTable>(witness->witness_table_id);
@@ -268,8 +268,8 @@ struct ImplWithMissingType {
 // with the file they are in. Only the impls in this IR or in the class's own IR
 // are found, so the result does not depend on which other impls happen to be
 // imported. Those in the class's own IR are imported here, so they are found
-// however the class reached this IR. Those of them that have a type which this
-// file's C++ code doesn't declare go to `missing` instead.
+// however the class reached this IR. Those of them with a type that this file's
+// C++ code doesn't declare go to `missing`. If this IR has one, it is in both.
 static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>

@@ -418,13 +418,12 @@ struct Meters {
 inline int Half(int n) { return n / 2; }
 ''';
 
-fn Run() -> i32 {
+fn Run() {
   let m: Cpp.Meters = 5.5;
   // The conversion function returns `5.5`, which C++ converts to `int`.
   let n: i32 = m;
   Core.Print(n);
   Core.Print(Cpp.Half(m));
-  return 0;
 }
 ```
 

@@ -15,9 +15,9 @@
 // a struct literal takes the designated single-field initialization of a
 // native union (`ConvertStructToUnion`: one `class_element_access` and a
 // one-element `class_init`, never a `struct_value` of a union type with a
-// byte-array representation — only the empty union's `StructType{}` folds), the
-// copy keeps C++'s copy constructor (D-UN-5's `is_cpp_scope` exclusion), and
-// by-value crossings in both directions follow function/import/union.carbon.
+// byte-array representation). A copy uses the C++ copy constructor and
+// by-value calls in both directions follow function/import/union.carbon.
+// Only an initializer with a designated member needs that member's bytes.
 // The negative pins are in fail_union_init.carbon.
 
 // --- pair.h
@@ -50,10 +50,10 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "empty.h";
 
-// An empty aggregate keeps its landed `StructType{}` representation, so `{}`
-// stays accepted (the union arm sits inside the `CustomLayoutType` branch) and
-// its `class_init` still folds: the fold suppression keys on the byte-array
-// representation, not on `is_union` alone.
+// An empty aggregate keeps the size and alignment of the C++ union in
+// its custom layout. There is no designated member to initialize, so
+// empty braces still produce a constant. This also exercises the path
+// for a union that occupies one byte even though it has no fields.
 fn F() {
   //@dump-sem-ir-begin
   var unused b: Cpp.Bar = {};
@@ -201,10 +201,10 @@ fn F() -> i32 {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Bar: type = class_type @Bar [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %pattern_type.3db: type = pattern_type %Bar [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.3db = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %b.var_patt: %pattern_type.3db = var_pattern %b.patt [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %Bar.val: %Bar = struct_value () [concrete]
 // CHECK:STDOUT: }

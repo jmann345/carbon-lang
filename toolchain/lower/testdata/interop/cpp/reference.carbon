@@ -136,7 +136,7 @@ fn GetRefs() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.loc19_20 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.loc19_20 = internal constant [1 x i8] zeroinitializer
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `TakeCRef`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [76 x i8] c"carbon: C++ exception escaped into Carbon through `TakeCRRef`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [80 x i8] c"carbon: C++ exception escaped into Carbon through `TakeConstCRef`; terminating\0A\00", align 1
@@ -147,8 +147,8 @@ fn GetRefs() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CPassRefs.Main() #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !33
-// CHECK:STDOUT:   %_.var.1 = alloca {}, align 1, !dbg !38
+// CHECK:STDOUT:   %c.var = alloca [1 x i8], align 1, !dbg !33
+// CHECK:STDOUT:   %_.var.1 = alloca [1 x i8], align 1, !dbg !38
 // CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !42
 // CHECK:STDOUT:   %_.var.2 = alloca i32, align 4, !dbg !47
 // CHECK:STDOUT:   %.loc25_23.2.temp = alloca i32, align 4, !dbg !49
@@ -182,7 +182,7 @@ fn GetRefs() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !52 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret([1 x i8]) %return) #2 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %return), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
@@ -456,7 +456,7 @@ fn GetRefs() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.0b911a9e2c5be898"(ptr sret({}) %return) #0 !dbg !55 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.0b911a9e2c5be898"(ptr sret([1 x i8]) %return) #0 !dbg !55 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr %return), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
@@ -571,8 +571,8 @@ fn GetRefs() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $__clang_call_terminate = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val = internal constant {} zeroinitializer
-// CHECK:STDOUT: @C.val.loc20_20.1 = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val = internal constant [1 x i8] zeroinitializer
+// CHECK:STDOUT: @C.val.loc20_20.1 = internal constant [1 x i8] zeroinitializer
 // CHECK:STDOUT: @.str = private unnamed_addr constant [75 x i8] c"carbon: C++ exception escaped into Carbon through `TakeCRef`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [76 x i8] c"carbon: C++ exception escaped into Carbon through `TakeCRRef`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [80 x i8] c"carbon: C++ exception escaped into Carbon through `TakeConstCRef`; terminating\0A\00", align 1
@@ -583,8 +583,8 @@ fn GetRefs() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CPassRefs.Main() #0 !dbg !79 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !80
-// CHECK:STDOUT:   %.loc20_18.2.temp = alloca {}, align 1, !dbg !85
+// CHECK:STDOUT:   %c.var = alloca [1 x i8], align 1, !dbg !80
+// CHECK:STDOUT:   %.loc20_18.2.temp = alloca [1 x i8], align 1, !dbg !85
 // CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !89
 // CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !94
 // CHECK:STDOUT:   %.loc26_23.2.temp = alloca i32, align 4, !dbg !96
@@ -618,7 +618,7 @@ fn GetRefs() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !99 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret([1 x i8]) %return) #2 !dbg !99 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %return), !dbg !101
 // CHECK:STDOUT:   ret void, !dbg !101
@@ -898,7 +898,7 @@ fn GetRefs() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.0b911a9e2c5be898"(ptr sret({}) %return) #0 !dbg !102 {
+// CHECK:STDOUT: define linkonce_odr void @"_COp.b71acf8f520c2a8b:DefaultOrUnformed.Core.0b911a9e2c5be898"(ptr sret([1 x i8]) %return) #0 !dbg !102 {
 // CHECK:STDOUT:   call void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr %return), !dbg !105
 // CHECK:STDOUT:   ret void, !dbg !106
 // CHECK:STDOUT: }

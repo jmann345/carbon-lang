@@ -521,8 +521,12 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.9bc: type = pattern_type %i16 [concrete]
 // CHECK:STDOUT:   %x.param_patt.77a: %pattern_type.9bc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.9b0: %pattern_type.9bc = wrapper_binding_pattern x, %x.param_patt.77a [concrete]
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.26519c.1: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.1: <witness> = complete_type_witness %.26519c.1 [concrete]
+// CHECK:STDOUT:   %.26519c.2: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.2: <witness> = complete_type_witness %.26519c.2 [concrete]
+// CHECK:STDOUT:   %.26519c.3: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d4708f.3: <witness> = complete_type_witness %.26519c.3 [concrete]
 // CHECK:STDOUT:   %i16.builtin: type = int_type signed, %int_16 [concrete]
 // CHECK:STDOUT:   %complete_type.2da: <witness> = complete_type_witness %i16.builtin [concrete]
 // CHECK:STDOUT:   %T.5b7: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
@@ -2146,9 +2150,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.2da
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.aad
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.c92
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.cba
@@ -2193,9 +2197,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.2da
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.191
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.c67
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.354
@@ -2240,9 +2244,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.2da
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.13c
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.717
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.3c3
@@ -2287,9 +2291,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.2da
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.279
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.ab0
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.8d0
@@ -2334,9 +2338,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.2da
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.8ee
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.cbd
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.169
@@ -2381,8 +2385,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.425
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.220
@@ -2428,8 +2432,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.800
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.7ea
@@ -2475,8 +2479,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.422
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.92d
@@ -2522,8 +2526,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.5f6
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.f5b
@@ -2569,8 +2573,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.b25
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.9a6
@@ -2616,9 +2620,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c1
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.b17
@@ -2663,9 +2667,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.3ad
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.3908
@@ -2710,9 +2714,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c9
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.fa7
@@ -2757,9 +2761,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.402
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.579
@@ -2804,9 +2808,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.1
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.5f9
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.503
@@ -2851,9 +2855,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.aad
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.c92
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.864
@@ -2898,9 +2902,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.191
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.c67
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.f10
@@ -2945,9 +2949,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.13c
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.717
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.5f8
@@ -2992,9 +2996,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.279
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.ab0
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.8a2
@@ -3039,9 +3043,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.890
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.8ee
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.cbd
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.841
@@ -3086,9 +3090,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c1
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.d6b
@@ -3133,9 +3137,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.3ad
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.fc10
@@ -3180,9 +3184,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c9
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.f6e
@@ -3227,9 +3231,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.402
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.4db
@@ -3274,9 +3278,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.5f9
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.6aa
@@ -3321,9 +3325,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.069
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.189
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.c3d
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.f2f
@@ -3368,9 +3372,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.069
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.623
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.e23
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.276
@@ -3415,9 +3419,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.069
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.34f
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.cf2
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.8e4
@@ -3462,9 +3466,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.069
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.ee8
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.668
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.099
@@ -3509,9 +3513,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.069
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.3
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.0a2
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.73f
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.129
@@ -3556,9 +3560,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc124_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc124_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc124_27 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc124_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc126 => constants.%complete_type.c70
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c1
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%custom_witness.16b
@@ -3603,9 +3607,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc135_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc135_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc135_27 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc135_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc137 => constants.%complete_type.d79
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.3ad
 // CHECK:STDOUT:   %SubWith.lookup_impl_witness => constants.%custom_witness.21a
@@ -3650,9 +3654,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc146_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc146_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc146_27 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc146_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc148 => constants.%complete_type.7e8
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.4c9
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%custom_witness.798
@@ -3697,9 +3701,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc157_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc157_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc157_27 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc157_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc159 => constants.%complete_type.3d5
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.402
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%custom_witness.37f
@@ -3744,9 +3748,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc168_33.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc168_16 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc168_27 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc168_33 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc170 => constants.%complete_type.ab7
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.5f9
 // CHECK:STDOUT:   %ModWith.lookup_impl_witness => constants.%custom_witness.981
@@ -3854,7 +3858,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc225_64.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.76c
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.82a
@@ -3882,7 +3886,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc231_64.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.7e2
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.ecb
@@ -3910,7 +3914,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc237_64.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.0a3
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.89a
@@ -3938,7 +3942,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc243_64.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.5a4
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.fae
@@ -3966,7 +3970,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc249_64.2 => constants.%y.patt.a3a
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.2da
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.94e
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.725
@@ -3994,8 +3998,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc225_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.82f
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.c4c
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.b7e
@@ -4022,8 +4026,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc231_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.15a
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.2e9
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.576
@@ -4050,8 +4054,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc237_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.619
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.cbc
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.9a2
@@ -4078,8 +4082,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc243_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.595
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.776
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.a841
@@ -4106,8 +4110,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc249_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.c02
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.7d0
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.85e
@@ -4134,8 +4138,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc225_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc225_53 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc225_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc227 => constants.%complete_type.82f
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.c4c
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.b7e
@@ -4162,8 +4166,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc231_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc231_53 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc231_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc233 => constants.%complete_type.15a
 // CHECK:STDOUT:   %SubAssignWith.assoc_type => constants.%SubAssignWith.assoc_type.2e9
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.576
@@ -4190,8 +4194,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc237_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc237_53 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc237_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc239 => constants.%complete_type.619
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.cbc
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.9a2
@@ -4218,8 +4222,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc243_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc243_53 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc243_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc245 => constants.%complete_type.595
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.776
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.a841
@@ -4246,8 +4250,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %y.patt.loc249_64.2 => constants.%y.patt.9e1
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc249_53 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc249_64 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %require_complete.loc251 => constants.%complete_type.c02
 // CHECK:STDOUT:   %ModAssignWith.assoc_type => constants.%ModAssignWith.assoc_type.7d0
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.85e
@@ -4302,7 +4306,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.param_patt.loc278_25.2 => constants.%x.param_patt.0c7
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %Inc.WithSelf.Op.type => constants.%Inc.WithSelf.Op.type.b11
 // CHECK:STDOUT:   %.loc280 => constants.%.7d4
 // CHECK:STDOUT:   %Inc.lookup_impl_witness => constants.%custom_witness.15f
@@ -4319,7 +4323,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.param_patt.loc284_25.2 => constants.%x.param_patt.0c7
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %Dec.WithSelf.Op.type => constants.%Dec.WithSelf.Op.type.c96
 // CHECK:STDOUT:   %.loc286 => constants.%.ac7
 // CHECK:STDOUT:   %Dec.lookup_impl_witness => constants.%custom_witness.021
@@ -4344,8 +4348,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.loc294_22.2 => constants.%x.patt.869
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.d4708f.3
+// CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.d4708f.1
 // CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.499
 // CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.208
 // CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.3bc
@@ -4372,8 +4376,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %x.patt.loc294_22.2 => constants.%x.patt.740
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.357
-// CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete.loc294_11 => constants.%complete_type.d4708f.2
+// CHECK:STDOUT:   %require_complete.loc294_22 => constants.%complete_type.d4708f.2
 // CHECK:STDOUT:   %Negate.lookup_impl_witness => constants.%custom_witness.eaa
 // CHECK:STDOUT:   %Negate.facet => constants.%Negate.facet.d74
 // CHECK:STDOUT:   %Negate.WithSelf.Op.type => constants.%Negate.WithSelf.Op.type.916

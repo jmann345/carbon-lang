@@ -44,11 +44,11 @@ fn G() -> i32 {
 // CHECK:STDOUT:   %a.var = alloca [3 x i32], align 4, !dbg !30
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !30
 // CHECK:STDOUT:   %F.call = call i32 @_CF.Main(), !dbg !31
-// CHECK:STDOUT:   %.loc29_36.2.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !32
-// CHECK:STDOUT:   store i32 %F.call, ptr %.loc29_36.2.array.index, align 4, !dbg !32
-// CHECK:STDOUT:   %.loc29_36.5.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !32
+// CHECK:STDOUT:   %.loc29_36.1.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !32
+// CHECK:STDOUT:   store i32 %F.call, ptr %.loc29_36.1.array.index, align 4, !dbg !32
+// CHECK:STDOUT:   %.loc29_36.4.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !32
 // CHECK:STDOUT:   %.loc29_36.8.array.index = getelementptr inbounds i8, ptr %a.var, i64 8, !dbg !32
-// CHECK:STDOUT:   store i32 2, ptr %.loc29_36.5.array.index, align 4, !dbg !32
+// CHECK:STDOUT:   store i32 2, ptr %.loc29_36.4.array.index, align 4, !dbg !32
 // CHECK:STDOUT:   store i32 3, ptr %.loc29_36.8.array.index, align 4, !dbg !32
 // CHECK:STDOUT:   %.loc30_13.1.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !34
 // CHECK:STDOUT:   %.loc30_13.2 = load i32, ptr %.loc30_13.1.array.index, align 4, !dbg !34

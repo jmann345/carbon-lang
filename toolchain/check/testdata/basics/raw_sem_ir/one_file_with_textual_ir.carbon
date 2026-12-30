@@ -142,7 +142,7 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT:     inst50000038:    {kind: TupleInit, arg0: inst_block_empty, arg1: inst50000037, type: type(inst5000000F)}
 // CHECK:STDOUT:     inst50000039:    {kind: Converted, arg0: inst50000031, arg1: inst50000038, type: type(inst5000000F)}
 // CHECK:STDOUT:     inst5000003A:    {kind: InPlaceInit, arg0: inst50000039, arg1: inst50000037, type: type(inst5000000F)}
-// CHECK:STDOUT:     inst5000003B:    {kind: TupleInit, arg0: inst_block50000012, arg1: inst5000002B, type: type(inst5000001B)}
+// CHECK:STDOUT:     inst5000003B:    {kind: TupleInit, arg0: inst_block50000013, arg1: inst5000002B, type: type(inst5000001B)}
 // CHECK:STDOUT:     inst5000003C:    {kind: Converted, arg0: inst50000032, arg1: inst5000003B, type: type(inst5000001B)}
 // CHECK:STDOUT:     inst5000003D:    {kind: ReturnExpr, arg0: inst5000003C, arg1: inst5000002B}
 // CHECK:STDOUT:   bundles:         {}
@@ -240,12 +240,12 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT:       11:              inst5000002C
 // CHECK:STDOUT:     inst_block50000010:
 // CHECK:STDOUT:       0:               inst50000030
-// CHECK:STDOUT:       1:               inst50000031
-// CHECK:STDOUT:       2:               inst50000032
-// CHECK:STDOUT:       3:               inst50000033
-// CHECK:STDOUT:       4:               inst50000034
-// CHECK:STDOUT:       5:               inst50000035
-// CHECK:STDOUT:       6:               inst50000036
+// CHECK:STDOUT:       1:               inst50000033
+// CHECK:STDOUT:       2:               inst50000034
+// CHECK:STDOUT:       3:               inst50000035
+// CHECK:STDOUT:       4:               inst50000036
+// CHECK:STDOUT:       5:               inst50000031
+// CHECK:STDOUT:       6:               inst50000032
 // CHECK:STDOUT:       7:               inst50000037
 // CHECK:STDOUT:       8:               inst50000038
 // CHECK:STDOUT:       9:               inst50000039
@@ -256,10 +256,11 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT:     inst_block50000011:
 // CHECK:STDOUT:       0:               inst50000030
 // CHECK:STDOUT:       1:               inst50000031
-// CHECK:STDOUT:     inst_block50000012:
+// CHECK:STDOUT:     inst_block50000012: {}
+// CHECK:STDOUT:     inst_block50000013:
 // CHECK:STDOUT:       0:               inst50000036
 // CHECK:STDOUT:       1:               inst5000003A
-// CHECK:STDOUT:     inst_block50000013:
+// CHECK:STDOUT:     inst_block50000014:
 // CHECK:STDOUT:       0:               inst(Package)
 // CHECK:STDOUT:       1:               inst5000002D
 // CHECK:STDOUT:   value_stores:
@@ -322,18 +323,18 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT: fn @Foo(%n.param: %empty_tuple.type) -> out %return.param: %tuple.type {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %n.ref: %empty_tuple.type = name_ref n, %n
-// CHECK:STDOUT:   %.loc17_15.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc17_16.1: %tuple.type = tuple_literal (%n.ref, %.loc17_15.1)
 // CHECK:STDOUT:   %tuple.elem0: ref %empty_tuple.type = tuple_access %return.param, element0
 // CHECK:STDOUT:   %.loc17_11: init %empty_tuple.type to %tuple.elem0 = tuple_init () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc17_16.2: init %empty_tuple.type = converted %n.ref, %.loc17_11 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc17_16.3: init %empty_tuple.type to %tuple.elem0 = in_place_init %.loc17_16.2 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc17_16.1: init %empty_tuple.type = converted %n.ref, %.loc17_11 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc17_16.2: init %empty_tuple.type to %tuple.elem0 = in_place_init %.loc17_16.1 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc17_15.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc17_16.3: %tuple.type = tuple_literal (%n.ref, %.loc17_15.1)
 // CHECK:STDOUT:   %tuple.elem1: ref %empty_tuple.type = tuple_access %return.param, element1
 // CHECK:STDOUT:   %.loc17_15.2: init %empty_tuple.type to %tuple.elem1 = tuple_init () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %.loc17_16.4: init %empty_tuple.type = converted %.loc17_15.1, %.loc17_15.2 [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %.loc17_16.5: init %empty_tuple.type to %tuple.elem1 = in_place_init %.loc17_16.4 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc17_16.6: init %tuple.type to %return.param = tuple_init (%.loc17_16.3, %.loc17_16.5) [concrete = constants.%tuple]
-// CHECK:STDOUT:   %.loc17_17: init %tuple.type = converted %.loc17_16.1, %.loc17_16.6 [concrete = constants.%tuple]
+// CHECK:STDOUT:   %.loc17_16.6: init %tuple.type to %return.param = tuple_init (%.loc17_16.2, %.loc17_16.5) [concrete = constants.%tuple]
+// CHECK:STDOUT:   %.loc17_17: init %tuple.type = converted %.loc17_16.3, %.loc17_16.6 [concrete = constants.%tuple]
 // CHECK:STDOUT:   return %.loc17_17 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -2354,16 +2354,16 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Q.ref.loc10_26: %Q.overload_set.type = name_ref Q, file.%Q.overload_set.value [concrete = constants.%Q.overload_set.value]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc10_33.1: %tuple.type.f94 = tuple_literal (%int_1, %int_2) [concrete = constants.%tuple.ad8]
-// CHECK:STDOUT:   %Q.ref.loc10_34: %Q.type.8dd0ec.2 = name_ref Q, file.%Q.decl.loc8 [concrete = constants.%Q.539c4f.2]
 // CHECK:STDOUT:   %impl.elem0.loc10_33.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc10_33.1: <bound method> = bound_method %int_1, %impl.elem0.loc10_33.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc10_33.1: <specific function> = specific_function %impl.elem0.loc10_33.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_33.2: <bound method> = bound_method %int_1, %specific_fn.loc10_33.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_33.1: init %i32 = call %bound_method.loc10_33.2(%int_1) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc10_33.2: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_33.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc10_33.3: %i32 = converted %int_1, %.loc10_33.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc10_33.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_33.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc10_33.2: %i32 = converted %int_1, %.loc10_33.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc10_33.3: %tuple.type.f94 = tuple_literal (%int_1, %int_2) [concrete = constants.%tuple.ad8]
+// CHECK:STDOUT:   %Q.ref.loc10_34: %Q.type.8dd0ec.2 = name_ref Q, file.%Q.decl.loc8 [concrete = constants.%Q.539c4f.2]
 // CHECK:STDOUT:   %impl.elem0.loc10_33.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc10_33.3: <bound method> = bound_method %int_2, %impl.elem0.loc10_33.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc10_33.2: <specific function> = specific_function %impl.elem0.loc10_33.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -2371,8 +2371,8 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_33.2: init %i32 = call %bound_method.loc10_33.4(%int_2) [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc10_33.4: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_33.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc10_33.5: %i32 = converted %int_2, %.loc10_33.4 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %tuple: %tuple.type.35f = tuple_value (%.loc10_33.3, %.loc10_33.5) [concrete = constants.%tuple.380]
-// CHECK:STDOUT:   %.loc10_33.6: %tuple.type.35f = converted %.loc10_33.1, %tuple [concrete = constants.%tuple.380]
+// CHECK:STDOUT:   %tuple: %tuple.type.35f = tuple_value (%.loc10_33.2, %.loc10_33.5) [concrete = constants.%tuple.380]
+// CHECK:STDOUT:   %.loc10_33.6: %tuple.type.35f = converted %.loc10_33.3, %tuple [concrete = constants.%tuple.380]
 // CHECK:STDOUT:   %Q.call: init %i32 = call %Q.ref.loc10_34(%.loc10_33.6)
 // CHECK:STDOUT:   return %Q.call
 // CHECK:STDOUT: }

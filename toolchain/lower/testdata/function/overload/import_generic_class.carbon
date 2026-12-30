@@ -79,10 +79,10 @@ fn Use() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Box.Main.34f9222d416b9325(ptr sret({ i64, i32 }) %return, i32 %x, i64 %t) #0 !dbg !31 {
-// CHECK:STDOUT:   %tag = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !40
-// CHECK:STDOUT:   store i64 %t, ptr %tag, align 8, !dbg !40
-// CHECK:STDOUT:   %total = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !40
-// CHECK:STDOUT:   store i32 %x, ptr %total, align 4, !dbg !40
+// CHECK:STDOUT:   %tag = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !39
+// CHECK:STDOUT:   store i64 %t, ptr %tag, align 8, !dbg !39
+// CHECK:STDOUT:   %total = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !39
+// CHECK:STDOUT:   store i32 %x, ptr %total, align 4, !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !41
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -153,7 +153,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT: !31 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Box.Main.34f9222d416b9325", scope: null, file: !4, line: 7, type: !19, spFlags: DISPFlagDefinition, unit: !8, retainedNodes: !42)
 // CHECK:STDOUT: !32 = !DILocalVariable(arg: 1, scope: !31, type: !6)
 // CHECK:STDOUT: !33 = !DILocalVariable(arg: 2, scope: !31, type: !9)
-// CHECK:STDOUT: !40 = !DILocation(line: 7, column: 44, scope: !31)
+// CHECK:STDOUT: !39 = !DILocation(line: 7, column: 44, scope: !31)
 // CHECK:STDOUT: !41 = !DILocation(line: 7, column: 37, scope: !31)
 // CHECK:STDOUT: !42 = !{!32, !33}
 // CHECK:STDOUT: !43 = distinct !DISubprogram(name: "Add", linkageName: "_CAdd:overload0.Box.Main.34f9222d416b9325", scope: null, file: !4, line: 8, type: !23, spFlags: DISPFlagDefinition, unit: !8, retainedNodes: !52)

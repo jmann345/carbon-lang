@@ -62,12 +62,15 @@ auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
 auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id) -> void;
 
 // Deduces the return type of the current function, which must have an
-// undeduced return type, from the `return` statements in its body, and
-// completes the initialization of their return values. Called at the end of the
-// function body. Returns false if there are no `return` statements to deduce
-// from, after diagnosing that.
+// undeduced return type, from the `return` statements in its body. Diagnose
+// and return false if there is no return to deduce the type from.
 auto DeduceReturnTypeAtEndOfBody(Context& context,
                                  SemIR::FunctionId function_id) -> bool;
+
+// Complete the pending returns in the function's region once its return
+// type is known, including when the first `returned var` supplied that type.
+auto CompletePendingReturns(Context& context, SemIR::FunctionId function_id)
+    -> void;
 
 }  // namespace Carbon::Check
 

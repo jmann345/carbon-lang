@@ -41,7 +41,7 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CB.Main(ptr sret([2 x i32]) %return) #0 !dbg !35 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14_39.3.array.index = getelementptr inbounds i8, ptr %return, i64 0, !dbg !38
+// CHECK:STDOUT:   %.loc14_39.2.array.index = getelementptr inbounds i8, ptr %return, i64 0, !dbg !38
 // CHECK:STDOUT:   %.loc14_39.6.array.index = getelementptr inbounds i8, ptr %return, i64 4, !dbg !38
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @array.loc14_40, i64 8, i1 false), !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !39

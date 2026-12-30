@@ -98,12 +98,12 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc38_24.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !52
 // CHECK:STDOUT:   %.loc38_24.2 = load i32, ptr %.loc38_24.1.a, align 4, !dbg !52
-// CHECK:STDOUT:   %.loc38_37.1.b = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !53
-// CHECK:STDOUT:   %.loc38_37.2 = load i32, ptr %.loc38_37.1.b, align 4, !dbg !53
-// CHECK:STDOUT:   %.loc38_39.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !54
-// CHECK:STDOUT:   store i32 %.loc38_24.2, ptr %.loc38_39.2.a, align 4, !dbg !54
-// CHECK:STDOUT:   %.loc38_39.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !54
-// CHECK:STDOUT:   store i32 %.loc38_37.2, ptr %.loc38_39.4.b, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc38_39.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !53
+// CHECK:STDOUT:   store i32 %.loc38_24.2, ptr %.loc38_39.1.a, align 4, !dbg !53
+// CHECK:STDOUT:   %.loc38_37.1.b = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !54
+// CHECK:STDOUT:   %.loc38_37.2 = load i32, ptr %.loc38_37.1.b, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc38_39.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !53
+// CHECK:STDOUT:   store i32 %.loc38_37.2, ptr %.loc38_39.4.b, align 4, !dbg !53
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -287,8 +287,8 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Op", linkageName: "_COp.X.Main:Copy.Main", scope: null, file: !20, line: 37, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !56)
 // CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !25)
 // CHECK:STDOUT: !52 = !DILocation(line: 38, column: 20, scope: !47)
-// CHECK:STDOUT: !53 = !DILocation(line: 38, column: 33, scope: !47)
-// CHECK:STDOUT: !54 = !DILocation(line: 38, column: 14, scope: !47)
+// CHECK:STDOUT: !53 = !DILocation(line: 38, column: 14, scope: !47)
+// CHECK:STDOUT: !54 = !DILocation(line: 38, column: 33, scope: !47)
 // CHECK:STDOUT: !55 = !DILocation(line: 38, column: 7, scope: !47)
 // CHECK:STDOUT: !56 = !{!48}
 // CHECK:STDOUT: !57 = distinct !DISubprogram(name: "F_X", linkageName: "_CF_X.Main", scope: null, file: !20, line: 43, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !65)

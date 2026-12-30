@@ -210,16 +210,16 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWritePart.Main() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc15_41.2.temp = alloca { { i32 }, { i32, { i32 } } }, align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_41.2.temp)
-// CHECK:STDOUT:   %.loc15_41.3.base = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 0
-// CHECK:STDOUT:   %.loc15_20.3.n = getelementptr inbounds nuw i8, ptr %.loc15_41.3.base, i64 0
-// CHECK:STDOUT:   %.loc15_41.6.t = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 4
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_41.6.t, i64 0
-// CHECK:STDOUT:   %tuple.elem1.loc15_40.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_41.6.t, i64 4
+// CHECK:STDOUT:   %.loc15_41.1.temp = alloca { { i32 }, { i32, { i32 } } }, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_41.1.temp)
+// CHECK:STDOUT:   %.loc15_41.2.base = getelementptr inbounds nuw i8, ptr %.loc15_41.1.temp, i64 0
+// CHECK:STDOUT:   %.loc15_20.3.n = getelementptr inbounds nuw i8, ptr %.loc15_41.2.base, i64 0
+// CHECK:STDOUT:   %.loc15_41.4.t = getelementptr inbounds nuw i8, ptr %.loc15_41.1.temp, i64 4
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_41.4.t, i64 0
+// CHECK:STDOUT:   %tuple.elem1.loc15_40.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_41.4.t, i64 4
 // CHECK:STDOUT:   %.loc15_39.3.n = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc15_40.tuple.elem, i64 0
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc15_41.2.temp, ptr align 4 @Derived.val.loc15_43.1, i64 12, i1 false)
-// CHECK:STDOUT:   %.loc15_54.t = getelementptr inbounds nuw i8, ptr %.loc15_41.2.temp, i64 4
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc15_41.1.temp, ptr align 4 @Derived.val.loc15_43.1, i64 12, i1 false)
+// CHECK:STDOUT:   %.loc15_54.t = getelementptr inbounds nuw i8, ptr %.loc15_41.1.temp, i64 4
 // CHECK:STDOUT:   %tuple.elem1.loc15_56.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc15_54.t, i64 4
 // CHECK:STDOUT:   call void @_CWrite.Base.Main(ptr %tuple.elem1.loc15_56.tuple.elem)
 // CHECK:STDOUT:   ret void
@@ -228,16 +228,16 @@ fn TakeAddress() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CWriteBase.Main() #0 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc19_41.2.temp = alloca { { i32 }, { i32, { i32 } } }, align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_41.2.temp)
-// CHECK:STDOUT:   %.loc19_41.3.base = getelementptr inbounds nuw i8, ptr %.loc19_41.2.temp, i64 0
-// CHECK:STDOUT:   %.loc19_20.3.n = getelementptr inbounds nuw i8, ptr %.loc19_41.3.base, i64 0
-// CHECK:STDOUT:   %.loc19_41.6.t = getelementptr inbounds nuw i8, ptr %.loc19_41.2.temp, i64 4
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_41.6.t, i64 0
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_41.6.t, i64 4
+// CHECK:STDOUT:   %.loc19_41.1.temp = alloca { { i32 }, { i32, { i32 } } }, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc19_41.1.temp)
+// CHECK:STDOUT:   %.loc19_41.2.base = getelementptr inbounds nuw i8, ptr %.loc19_41.1.temp, i64 0
+// CHECK:STDOUT:   %.loc19_20.3.n = getelementptr inbounds nuw i8, ptr %.loc19_41.2.base, i64 0
+// CHECK:STDOUT:   %.loc19_41.4.t = getelementptr inbounds nuw i8, ptr %.loc19_41.1.temp, i64 4
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_41.4.t, i64 0
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc19_41.4.t, i64 4
 // CHECK:STDOUT:   %.loc19_39.3.n = getelementptr inbounds nuw i8, ptr %tuple.elem1.tuple.elem, i64 0
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc19_41.2.temp, ptr align 4 @Derived.val.loc15_43.1, i64 12, i1 false)
-// CHECK:STDOUT:   %.loc19_43.3.base = getelementptr inbounds nuw i8, ptr %.loc19_41.2.temp, i64 0
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc19_41.1.temp, ptr align 4 @Derived.val.loc15_43.1, i64 12, i1 false)
+// CHECK:STDOUT:   %.loc19_43.3.base = getelementptr inbounds nuw i8, ptr %.loc19_41.1.temp, i64 0
 // CHECK:STDOUT:   call void @_CWrite.Base.Main(ptr %.loc19_43.3.base)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -296,17 +296,17 @@ fn TakeAddress() {
 // CHECK:STDOUT: define void @_CHoldAddress.Main() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_28.3.temp = alloca { i32 }, align 4
-// CHECK:STDOUT:   %.loc23_53.2.temp = alloca { ptr, i32 }, align 8
+// CHECK:STDOUT:   %.loc23_53.1.temp = alloca { ptr, i32 }, align 8
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.3.temp)
 // CHECK:STDOUT:   %.loc23_28.4.n = getelementptr inbounds nuw i8, ptr %.loc23_28.3.temp, i64 0
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc23_28.3.temp, ptr align 4 @C.val.loc18_28.1, i64 4, i1 false)
 // CHECK:STDOUT:   %C.Address.call = call ptr @_CAddress.C.Main(ptr %.loc23_28.3.temp)
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_53.2.temp)
-// CHECK:STDOUT:   %.loc23_53.3.p = getelementptr inbounds nuw i8, ptr %.loc23_53.2.temp, i64 0
-// CHECK:STDOUT:   store ptr %C.Address.call, ptr %.loc23_53.3.p, align 8
-// CHECK:STDOUT:   %.loc23_53.6.n = getelementptr inbounds nuw i8, ptr %.loc23_53.2.temp, i64 8
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_53.1.temp)
+// CHECK:STDOUT:   %.loc23_53.2.p = getelementptr inbounds nuw i8, ptr %.loc23_53.1.temp, i64 0
+// CHECK:STDOUT:   store ptr %C.Address.call, ptr %.loc23_53.2.p, align 8
+// CHECK:STDOUT:   %.loc23_53.6.n = getelementptr inbounds nuw i8, ptr %.loc23_53.1.temp, i64 8
 // CHECK:STDOUT:   store i32 1, ptr %.loc23_53.6.n, align 4
-// CHECK:STDOUT:   call void @_CTakeHolder.Main(ptr %.loc23_53.2.temp)
+// CHECK:STDOUT:   call void @_CTakeHolder.Main(ptr %.loc23_53.1.temp)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

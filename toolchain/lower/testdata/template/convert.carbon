@@ -995,8 +995,8 @@ fn Test(c: C, s: {.a: i32, .b: i32}) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc9_63.1.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !353
 // CHECK:STDOUT:   %.loc9_63.2 = load i32, ptr %.loc9_63.1.n, align 4, !dbg !353
-// CHECK:STDOUT:   %.loc9_73.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !354
-// CHECK:STDOUT:   store i32 %.loc9_63.2, ptr %.loc9_73.2.a, align 4, !dbg !354
+// CHECK:STDOUT:   %.loc9_73.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !354
+// CHECK:STDOUT:   store i32 %.loc9_63.2, ptr %.loc9_73.1.a, align 4, !dbg !354
 // CHECK:STDOUT:   %.loc9_73.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !354
 // CHECK:STDOUT:   store i32 1, ptr %.loc9_73.5.b, align 4, !dbg !354
 // CHECK:STDOUT:   ret void, !dbg !355

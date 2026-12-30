@@ -44,9 +44,9 @@ fn G(s: Core.Slice(i32), i: i64) -> i32 {
 // CHECK:STDOUT:   %a.var = alloca [4 x i32], align 4, !dbg !16
 // CHECK:STDOUT:   %.loc22_56.1.temp = alloca { ptr, i64 }, align 8, !dbg !21
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !16
-// CHECK:STDOUT:   %.loc21_37.3.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !17
-// CHECK:STDOUT:   %.loc21_37.6.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !17
-// CHECK:STDOUT:   %.loc21_37.9.array.index = getelementptr inbounds i8, ptr %a.var, i64 8, !dbg !17
+// CHECK:STDOUT:   %.loc21_37.2.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !17
+// CHECK:STDOUT:   %.loc21_37.5.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !17
+// CHECK:STDOUT:   %.loc21_37.8.array.index = getelementptr inbounds i8, ptr %a.var, i64 8, !dbg !17
 // CHECK:STDOUT:   %.loc21_37.12.array.index = getelementptr inbounds i8, ptr %a.var, i64 12, !dbg !17
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %a.var, ptr align 4 @array.loc21_3, i64 16, i1 false), !dbg !16
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc22_56.1.temp), !dbg !21

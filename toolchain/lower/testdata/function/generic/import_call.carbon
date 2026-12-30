@@ -239,11 +239,11 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT:   %.loc23_25.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !55
 // CHECK:STDOUT:   %.loc23_25.2 = load ptr, ptr %.loc23_25.1.p, align 8, !dbg !55
 // CHECK:STDOUT:   %.loc23_20.2 = load i32, ptr %.loc23_25.2, align 4, !dbg !56
-// CHECK:STDOUT:   %.loc23_43.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !57
-// CHECK:STDOUT:   store i32 %.loc23_20.2, ptr %.loc23_43.2.a, align 4, !dbg !57
-// CHECK:STDOUT:   %.loc23_43.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !57
+// CHECK:STDOUT:   %.loc23_43.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !57
+// CHECK:STDOUT:   store i32 %.loc23_20.2, ptr %.loc23_43.1.a, align 4, !dbg !57
+// CHECK:STDOUT:   %.loc23_43.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !57
 // CHECK:STDOUT:   %.loc23_43.8.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !57
-// CHECK:STDOUT:   store i32 2, ptr %.loc23_43.5.b, align 4, !dbg !57
+// CHECK:STDOUT:   store i32 2, ptr %.loc23_43.4.b, align 4, !dbg !57
 // CHECK:STDOUT:   store i32 3, ptr %.loc23_43.8.c, align 4, !dbg !57
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
@@ -476,8 +476,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeImportedConstBig.Main(ptr sret({ i32, i32, i32 }) %return) #0 !dbg !204 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14_36.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !207
-// CHECK:STDOUT:   %.loc14_36.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !207
+// CHECK:STDOUT:   %.loc14_36.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !207
+// CHECK:STDOUT:   %.loc14_36.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !207
 // CHECK:STDOUT:   %.loc14_36.9.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !207
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Big.val.561.loc14_37, i64 12, i1 false), !dbg !208
 // CHECK:STDOUT:   ret void, !dbg !208
@@ -486,8 +486,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeStaticConst.ImportedMaker.Main(ptr sret({ i32, i32, i32 }) %return) #0 !dbg !209 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc27_38.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !212
-// CHECK:STDOUT:   %.loc27_38.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !212
+// CHECK:STDOUT:   %.loc27_38.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !212
+// CHECK:STDOUT:   %.loc27_38.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !212
 // CHECK:STDOUT:   %.loc27_38.9.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !212
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Big.val.b90.loc27_39, i64 12, i1 false), !dbg !213
 // CHECK:STDOUT:   ret void, !dbg !213
@@ -530,8 +530,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakeLocalConstBig.Main(ptr sret({ i32, i32, i32 }) %return) #0 !dbg !216 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc11_36.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !219
-// CHECK:STDOUT:   %.loc11_36.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !219
+// CHECK:STDOUT:   %.loc11_36.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !219
+// CHECK:STDOUT:   %.loc11_36.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !219
 // CHECK:STDOUT:   %.loc11_36.9.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !219
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Big.val.loc11_37, i64 12, i1 false), !dbg !220
 // CHECK:STDOUT:   ret void, !dbg !220
@@ -625,19 +625,19 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBuildOuter.Main.41c1860a5806f8d0(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !272 {
 // CHECK:STDOUT:   %1 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %x), !dbg !277
-// CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !278
-// CHECK:STDOUT:   call void @_CMakeImportedConstBig.Main(ptr %const_big), !dbg !279
 // CHECK:STDOUT:   %runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !278
 // CHECK:STDOUT:   store i32 %1, ptr %runtime_val, align 4, !dbg !278
+// CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !278
+// CHECK:STDOUT:   call void @_CMakeImportedConstBig.Main(ptr %const_big), !dbg !279
 // CHECK:STDOUT:   ret void, !dbg !280
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBuildOuterLocal.Main.41c1860a5806f8d0(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !282 {
 // CHECK:STDOUT:   %1 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %x), !dbg !287
-// CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !288
 // CHECK:STDOUT:   %runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !288
 // CHECK:STDOUT:   store i32 %1, ptr %runtime_val, align 4, !dbg !288
+// CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !288
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %const_big, ptr align 4 @const.anon, i64 12, i1 false), !dbg !288
 // CHECK:STDOUT:   ret void, !dbg !289
 // CHECK:STDOUT: }
@@ -659,10 +659,10 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CBuildTemplateOuter.Main.e2f71c3e03c0c53b(ptr sret({ i32, { i32, i32, i32 } }) %return, i32 %x) #0 !dbg !311 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.15a388.1.const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !318
-// CHECK:STDOUT:   call void @_CMakeStaticConst.ImportedMaker.Main(ptr %.15a388.1.const_big), !dbg !317
-// CHECK:STDOUT:   %.loc22_61.2.runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !318
-// CHECK:STDOUT:   store i32 %x, ptr %.loc22_61.2.runtime_val, align 4, !dbg !318
+// CHECK:STDOUT:   %.loc22_61.1.runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !317
+// CHECK:STDOUT:   store i32 %x, ptr %.loc22_61.1.runtime_val, align 4, !dbg !317
+// CHECK:STDOUT:   %.15a388.1.const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !317
+// CHECK:STDOUT:   call void @_CMakeStaticConst.ImportedMaker.Main(ptr %.15a388.1.const_big), !dbg !318
 // CHECK:STDOUT:   ret void, !dbg !319
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -688,13 +688,13 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: define linkonce_odr void @_CMakeFromSource.ImportedMaker.Main.41c1860a5806f8d0(ptr sret({ i32, i32, i32 }) %return, ptr %self, ptr %src) #0 !dbg !330 {
 // CHECK:STDOUT:   %v = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !337
 // CHECK:STDOUT:   %1 = load i32, ptr %v, align 4, !dbg !337
-// CHECK:STDOUT:   %2 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %src), !dbg !338
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !339
-// CHECK:STDOUT:   store i32 %1, ptr %a, align 4, !dbg !339
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !339
-// CHECK:STDOUT:   store i32 %2, ptr %b, align 4, !dbg !339
-// CHECK:STDOUT:   %c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !339
-// CHECK:STDOUT:   store i32 3, ptr %c, align 4, !dbg !339
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !338
+// CHECK:STDOUT:   store i32 %1, ptr %a, align 4, !dbg !338
+// CHECK:STDOUT:   %2 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %src), !dbg !339
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !338
+// CHECK:STDOUT:   store i32 %2, ptr %b, align 4, !dbg !338
+// CHECK:STDOUT:   %c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !338
+// CHECK:STDOUT:   store i32 3, ptr %c, align 4, !dbg !338
 // CHECK:STDOUT:   ret void, !dbg !340
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -779,8 +779,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !310 = !{!301, !302}
 // CHECK:STDOUT: !311 = distinct !DISubprogram(name: "BuildTemplateOuter", linkageName: "_CBuildTemplateOuter.Main.e2f71c3e03c0c53b", scope: null, file: !221, line: 21, type: !256, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !320)
 // CHECK:STDOUT: !312 = !DILocalVariable(arg: 1, scope: !311, type: !22)
-// CHECK:STDOUT: !317 = !DILocation(line: 22, column: 42, scope: !311)
-// CHECK:STDOUT: !318 = !DILocation(line: 22, column: 10, scope: !311)
+// CHECK:STDOUT: !317 = !DILocation(line: 22, column: 10, scope: !311)
+// CHECK:STDOUT: !318 = !DILocation(line: 22, column: 42, scope: !311)
 // CHECK:STDOUT: !319 = !DILocation(line: 22, column: 3, scope: !311)
 // CHECK:STDOUT: !320 = !{!312}
 // CHECK:STDOUT: !321 = distinct !DISubprogram(name: "MakeGenericBig", linkageName: "_CMakeGenericBig.Main.55456748a8a2eb70", scope: null, file: !200, line: 17, type: !256, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !329)
@@ -792,8 +792,8 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !331 = !DILocalVariable(arg: 1, scope: !330, type: !25)
 // CHECK:STDOUT: !332 = !DILocalVariable(arg: 2, scope: !330, type: !25)
 // CHECK:STDOUT: !337 = !DILocation(line: 24, column: 18, scope: !330)
-// CHECK:STDOUT: !338 = !DILocation(line: 24, column: 31, scope: !330)
-// CHECK:STDOUT: !339 = !DILocation(line: 24, column: 12, scope: !330)
+// CHECK:STDOUT: !338 = !DILocation(line: 24, column: 12, scope: !330)
+// CHECK:STDOUT: !339 = !DILocation(line: 24, column: 31, scope: !330)
 // CHECK:STDOUT: !340 = !DILocation(line: 24, column: 5, scope: !330)
 // CHECK:STDOUT: !341 = !{!331, !332}
 // CHECK:STDOUT:

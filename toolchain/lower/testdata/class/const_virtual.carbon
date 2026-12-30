@@ -83,9 +83,9 @@ fn Make() -> i32 {
 // CHECK:STDOUT:   %.loc31_30.5.a = getelementptr inbounds nuw i8, ptr %b.var, i64 8, !dbg !38
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %b.var, ptr align 8 @struct.582.loc31_3, i64 16, i1 false), !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !40
-// CHECK:STDOUT:   %.loc32_51.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
-// CHECK:STDOUT:   %.loc32_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 0, !dbg !42
-// CHECK:STDOUT:   %.loc32_42.5.a = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 8, !dbg !42
+// CHECK:STDOUT:   %.loc32_51.1.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc32_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.1.base, i64 0, !dbg !42
+// CHECK:STDOUT:   %.loc32_42.5.a = getelementptr inbounds nuw i8, ptr %.loc32_51.1.base, i64 8, !dbg !42
 // CHECK:STDOUT:   %.loc32_51.6.b = getelementptr inbounds nuw i8, ptr %d.var, i64 16, !dbg !41
 // CHECK:STDOUT:   %.loc32_51.9.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
 // CHECK:STDOUT:   %.loc32_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.9.base, i64 0, !dbg !41

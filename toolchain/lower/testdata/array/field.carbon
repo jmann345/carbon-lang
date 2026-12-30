@@ -36,9 +36,9 @@ class A {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CInit.A.Main(ptr sret({ [2 x i32] }) %return) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_39.2.v = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !33
-// CHECK:STDOUT:   %.loc16_38.3.array.index = getelementptr inbounds i8, ptr %.loc16_39.2.v, i64 0, !dbg !34
-// CHECK:STDOUT:   %.loc16_38.6.array.index = getelementptr inbounds i8, ptr %.loc16_39.2.v, i64 4, !dbg !34
+// CHECK:STDOUT:   %.loc16_39.1.v = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !33
+// CHECK:STDOUT:   %.loc16_38.2.array.index = getelementptr inbounds i8, ptr %.loc16_39.1.v, i64 0, !dbg !34
+// CHECK:STDOUT:   %.loc16_38.6.array.index = getelementptr inbounds i8, ptr %.loc16_39.1.v, i64 4, !dbg !34
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @A.val.loc16_40, i64 8, i1 false), !dbg !35
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }

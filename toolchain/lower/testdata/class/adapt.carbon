@@ -68,7 +68,7 @@ fn DoStuff(a: Int) -> Int {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.PairOfInts.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !30 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_27.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !33
+// CHECK:STDOUT:   %.loc9_27.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !33
 // CHECK:STDOUT:   %.loc9_27.6.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !33
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @PairOfInts.val.loc9_28, i64 8, i1 false), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !34

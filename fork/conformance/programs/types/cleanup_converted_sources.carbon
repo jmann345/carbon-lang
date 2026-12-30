@@ -7,20 +7,21 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   102
-//   101
-//   3
-//   1
 //   2
+//   101
+//   1
+//   3
 //   9
+//   -3
 //   -2
 //   -1
-//   -3
 //   -101
 //   -102
 //
-// Source adapters 102 and 101 are evaluated in written order. After
-// object 3, the two conversions construct 1 and 2 in field order. The
-// completed argument dies before 3 and both sources outlive it.
+// Each conversion finishes before the next field is evaluated. Source
+// 102 constructs the second field first. Object 3 is created after the
+// whole argument and dies first. The pair destroys second then first
+// in reverse declaration order. Both sources outlive the pair.
 
 import Core library "io";
 

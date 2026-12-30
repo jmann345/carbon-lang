@@ -1438,16 +1438,16 @@ fn F(p: (i32, i32)) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %t.var: ref %tuple.type.35f = var_storage %t.var_patt
 // CHECK:STDOUT:   %int_1.loc8: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc8_28.1: %tuple.type.f94 = tuple_literal (%int_1.loc8, %int_2) [concrete = constants.%tuple.ad8]
 // CHECK:STDOUT:   %impl.elem0.loc8_28.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc8_28.1: <bound method> = bound_method %int_1.loc8, %impl.elem0.loc8_28.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc8_28.1: <specific function> = specific_function %impl.elem0.loc8_28.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_28.2: <bound method> = bound_method %int_1.loc8, %specific_fn.loc8_28.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_28.1: init %i32 = call %bound_method.loc8_28.2(%int_1.loc8) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc8_28.2: init %i32 = converted %int_1.loc8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_28.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc8_28.1: init %i32 = converted %int_1.loc8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_28.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %tuple.elem0.loc8: ref %i32 = tuple_access %t.var, element0
-// CHECK:STDOUT:   %.loc8_28.3: init %i32 to %tuple.elem0.loc8 = in_place_init %.loc8_28.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc8_28.2: init %i32 to %tuple.elem0.loc8 = in_place_init %.loc8_28.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc8_28.3: %tuple.type.f94 = tuple_literal (%int_1.loc8, %int_2) [concrete = constants.%tuple.ad8]
 // CHECK:STDOUT:   %impl.elem0.loc8_28.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc8_28.3: <bound method> = bound_method %int_2, %impl.elem0.loc8_28.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc8_28.2: <specific function> = specific_function %impl.elem0.loc8_28.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -1456,8 +1456,8 @@ fn F(p: (i32, i32)) -> i32 {
 // CHECK:STDOUT:   %.loc8_28.4: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_28.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %tuple.elem1.loc8: ref %i32 = tuple_access %t.var, element1
 // CHECK:STDOUT:   %.loc8_28.5: init %i32 to %tuple.elem1.loc8 = in_place_init %.loc8_28.4 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc8_28.6: init %tuple.type.35f to %t.var = tuple_init (%.loc8_28.3, %.loc8_28.5) [concrete = constants.%tuple.380]
-// CHECK:STDOUT:   %.loc8_3: init %tuple.type.35f = converted %.loc8_28.1, %.loc8_28.6 [concrete = constants.%tuple.380]
+// CHECK:STDOUT:   %.loc8_28.6: init %tuple.type.35f to %t.var = tuple_init (%.loc8_28.2, %.loc8_28.5) [concrete = constants.%tuple.380]
+// CHECK:STDOUT:   %.loc8_3: init %tuple.type.35f = converted %.loc8_28.3, %.loc8_28.6 [concrete = constants.%tuple.380]
 // CHECK:STDOUT:   assign %t.var, %.loc8_3
 // CHECK:STDOUT:   %.loc8_19.1: type = splice_block %.loc8_19.3 [concrete = constants.%tuple.type.35f] {
 // CHECK:STDOUT:     %i32.loc8_11: type = type_literal constants.%i32 [concrete = constants.%i32]

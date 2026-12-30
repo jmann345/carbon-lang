@@ -11,6 +11,7 @@
 #include "llvm/ADT/Sequence.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
+#include "toolchain/check/pending_block.h"
 
 namespace Carbon::Check {
 
@@ -29,9 +30,26 @@ auto RecordOperandEnd(Context& context, SemIR::InstId operand_id) -> void {
   }
   context.operand_ends().Update(
       operand_id,
-      OperandEnd{.last_inst_id = inst_ids.back(),
+      OperandEnd{.operand_id = operand_id,
+                 .last_inst_id = inst_ids.back(),
                  .num_insts = static_cast<int32_t>(context.insts().size()),
                  .cleanup_depth = context.scope_stack().cleanup_scope_depth()});
+}
+
+// The last operand needs no end, even when it has a trailing comma. Remove
+// all the ends, including any that an incomplete list can't use.
+static auto TakeRecordedEnds(Context& context,
+                             llvm::ArrayRef<SemIR::InstId> operand_ids)
+    -> llvm::SmallVector<OperandEnd> {
+  llvm::SmallVector<OperandEnd> ends;
+  context.operand_ends().Erase(operand_ids.back());
+  for (auto operand_id : operand_ids.drop_back()) {
+    if (auto end = context.operand_ends().Lookup(operand_id)) {
+      ends.push_back(end.value());
+      context.operand_ends().Erase(operand_id);
+    }
+  }
+  return ends;
 }
 
 auto SetCallOperands(Context& context, SemIR::InstId callee_id,
@@ -46,30 +64,31 @@ auto SetCallOperands(Context& context, SemIR::InstId callee_id,
     return;
   }
 
-  // Nothing follows the last operand.
-  context.operand_ends().Erase(operands.operand_ids.back());
-  for (auto operand_id : operands.operand_ids) {
-    if (auto end = context.operand_ends().Lookup(operand_id)) {
-      operands.ends.push_back(end.value());
-      context.operand_ends().Erase(operand_id);
-    }
-  }
+  operands.ends = TakeRecordedEnds(context, operands.operand_ids);
   if (operands.ends.size() + 1 == operands.operand_ids.size()) {
     context.call_operands() = std::move(operands);
   }
 }
 
-// The conversion of an operand, taken out of the block that it was added to.
-struct OperandConversion {
-  OperandEnd end;
-  // The instructions that follow `end.last_inst_id`.
-  llvm::SmallVector<SemIR::InstId> inst_ids;
-  // If the conversion branches, the other blocks. The last one is where its
-  // paths converge, and is not finished. It has `last_block_inst_ids`.
-  llvm::SmallVector<SemIR::InstBlockId> block_ids;
-  llvm::SmallVector<SemIR::InstId> last_block_inst_ids;
-  llvm::SmallVector<SemIR::InstId> cleanup_ids;
-};
+auto SetLiteralOperands(Context& context, SemIR::InstId literal_id,
+                        SemIR::InstBlockId elements_id) -> void {
+  auto elements = context.inst_blocks().Get(elements_id);
+  if (elements.empty()) {
+    return;
+  }
+  LiteralOperands operands = {.ends = TakeRecordedEnds(context, elements)};
+  if (operands.ends.size() + 1 != elements.size()) {
+    return;
+  }
+  if (auto first = context.literal_operands().Lookup(elements.front())) {
+    operands.first_end = first.value().first_end;
+  } else if (!operands.ends.empty()) {
+    operands.first_end = operands.ends.front();
+  } else {
+    return;
+  }
+  context.literal_operands().Insert(literal_id, std::move(operands));
+}
 
 // Takes the ends of the operands from `context.call_operands()`, without one
 // for the last operand. Returns none if they are not for this list.
@@ -102,7 +121,9 @@ static auto TakeConversion(Context& context, OperandEnd end,
   blocks.Push(first_block_id);
   convert();
 
-  conversion.block_ids = context.region_stack().TakeBlocksSince(num_blocks);
+  if (context.region_stack().PeekRegion().size() != num_blocks) {
+    conversion.block_ids = context.region_stack().TakeBlocksSince(num_blocks);
+  }
   auto& last_inst_ids = conversion.block_ids.empty()
                             ? conversion.inst_ids
                             : conversion.last_block_inst_ids;
@@ -123,9 +144,10 @@ static auto TakeConversion(Context& context, OperandEnd end,
   return conversion;
 }
 
-// Adds the instructions and blocks of a conversion at the end of its operand.
+// Insert after the operand's last instruction, or before a return splice.
 static auto InsertConversion(Context& context,
-                             const OperandConversion& conversion) -> void {
+                             const OperandConversion& conversion,
+                             bool before_anchor = false) -> void {
   if (conversion.inst_ids.empty()) {
     return;
   }
@@ -154,6 +176,9 @@ static auto InsertConversion(Context& context,
                  conversion.end.last_inst_id);
   }
 
+  if (before_anchor) {
+    --end;
+  }
   bool is_current = !block_id.has_value();
   llvm::SmallVector<SemIR::InstId> tail(llvm::drop_begin(inst_ids, end));
   inst_ids.truncate(end);
@@ -186,25 +211,148 @@ static auto InsertConversion(Context& context,
   context.region_stack().InsertAfter(block_id, conversion.block_ids);
 }
 
+OperandConversions::OperandConversions(Context& context,
+                                       llvm::SmallVector<OperandEnd> ends)
+    : context_(&context), operands_{.ends = std::move(ends)} {
+  if (!operands_.ends.empty()) {
+    conversions_.resize(operands_.ends.size() + 1);
+  }
+}
+
+OperandConversions::OperandConversions(Context& context,
+                                       SemIR::InstId literal_id, bool diagnose)
+    : context_(&context) {
+  // A probe must leave the ends for the selected conversion. The ends in a
+  // template body aren't positions in the blocks of a delayed action.
+  if (!diagnose || context.emitter().is_trapped() ||
+      context.delayed_action_specific().specific_id.has_value()) {
+    return;
+  }
+  if (auto literal = context.literal_operands().Lookup(literal_id)) {
+    operands_ = std::move(literal.value());
+    context.literal_operands().Erase(literal_id);
+    conversions_.resize(operands_.ends.size() + 1);
+  }
+}
+
+auto OperandConversions::PlaceStorage(PendingBlock& block) -> void {
+  conversions_.front().push_back(TakeConversion(*context_, *operands_.first_end,
+                                                [&] { block.InsertHere(); }));
+}
+
+auto OperandConversions::Convert(size_t index,
+                                 llvm::function_ref<auto()->void> convert)
+    -> void {
+  if (conversions_.empty()) {
+    convert();
+    return;
+  }
+  auto& current = conversions_[index];
+  auto* outer = std::exchange(context_->operand_conversions(), &current);
+  if (index < operands_.ends.size()) {
+    // The elements of this operand come before its own conversion.
+    auto conversion = TakeConversion(*context_, operands_.ends[index], convert);
+    current.push_back(std::move(conversion));
+  } else {
+    convert();
+  }
+  context_->operand_conversions() = outer;
+}
+
+OperandConversions::~OperandConversions() {
+  if (auto* outer = context_->operand_conversions()) {
+    for (auto& list : conversions_) {
+      for (auto& conversion : list) {
+        outer->push_back(std::move(conversion));
+      }
+    }
+    return;
+  }
+
+  // From the last one, so that an insertion doesn't move the end of another
+  // one. Two operands can have the same last instruction.
+  for (const auto& list : llvm::reverse(conversions_)) {
+    for (const auto& conversion : llvm::reverse(list)) {
+      InsertConversion(*context_, conversion);
+      context_->scope_stack().InsertCleanups(conversion.end.cleanup_depth,
+                                             conversion.cleanup_ids);
+    }
+  }
+}
+
+auto ConvertPendingReturn(Context& context,
+                          const ScopeStack::PendingReturn& pending,
+                          llvm::function_ref<auto()->void> convert)
+    -> SemIR::InstBlockId {
+  // The function's region is still open. A statement expansion has its own
+  // region, which lowering follows through its branches.
+  auto& regions = context.region_stack();
+  if (!pending.expansion_blocks.empty()) {
+    llvm::ArrayRef<SemIR::InstBlockId> blocks = pending.expansion_blocks;
+    regions.PushRegion(blocks.front());
+    regions.AddToRegion(blocks.drop_front());
+  }
+
+  auto& scopes = context.scope_stack();
+  auto base = scopes.cleanup_scope_depth();
+  auto splice =
+      OperandEnd{.operand_id = pending.expr_id,
+                 .last_inst_id = pending.splice_id,
+                 .num_insts = static_cast<int32_t>(context.insts().size()),
+                 .cleanup_depth = base};
+  OperandConversionList elements;
+  auto result = TakeConversion(context, splice, [&] {
+    // Only the expression's temporaries live here. The original return
+    // already has the cleanups of its locals, after the splice.
+    scopes.PushForSameRegion(ScopeStack::CleanupScopeKind::Owned);
+    for (auto id : pending.temporary_ids) {
+      scopes.PushCleanupFor(id);
+    }
+
+    // Collect the element conversions until the original blocks are visible.
+    auto* outer = std::exchange(context.operand_conversions(), &elements);
+    convert();
+    context.operand_conversions() = outer;
+
+    // Insert from the back so the offsets of earlier elements stay valid,
+    // even for equal depths.
+    for (const auto& element : llvm::reverse(elements)) {
+      if (element.cleanup_ids.empty()) {
+        continue;
+      }
+      auto offset =
+          element.end.cleanup_depth.index - pending.cleanup_base.index;
+      scopes.InsertCleanups(ScopeStack::CleanupScopeDepth(base.index + offset),
+                            element.cleanup_ids);
+    }
+    AddAndDiscardTemporaryCleanups(context);
+    scopes.Pop();
+  });
+
+  // An unreachable return was still checked, but its block was discarded.
+  if (pending.reachable) {
+    // A splice holds only a straight-line block. Split at the placeholder
+    // when the final conversion or a cleanup branches.
+    if (!result.block_ids.empty()) {
+      InsertConversion(context, result, /*before_anchor=*/true);
+    }
+    for (const auto& element : llvm::reverse(elements)) {
+      InsertConversion(context, element);
+    }
+  }
+  if (!pending.expansion_blocks.empty()) {
+    regions.PopAndDiscardRegion();
+  }
+  return result.block_ids.empty() ? context.inst_blocks().Add(result.inst_ids)
+                                  : SemIR::InstBlockId::Empty;
+}
+
 auto ConvertOperands(Context& context,
                      llvm::ArrayRef<SemIR::InstId> operand_ids,
                      llvm::function_ref<auto(size_t)->void> convert) -> void {
-  auto ends = TakeEnds(context, operand_ids);
-  llvm::SmallVector<OperandConversion, 0> conversions;
+  OperandConversions conversions(context, TakeEnds(context, operand_ids));
   for (size_t i : llvm::seq(operand_ids.size())) {
-    if (i < ends.size()) {
-      conversions.push_back(
-          TakeConversion(context, ends[i], [&] { convert(i); }));
-    } else {
-      convert(i);
-    }
-  }
-  // From the last one, so that an insertion doesn't move the end of another
-  // one. Two operands can have the same last instruction.
-  for (const auto& conversion : llvm::reverse(conversions)) {
-    InsertConversion(context, conversion);
-    context.scope_stack().InsertCleanups(conversion.end.cleanup_depth,
-                                         conversion.cleanup_ids);
+    conversions.Convert(i, [&] { convert(i); });
   }
 }
 

@@ -4,12 +4,17 @@
 
 #include "toolchain/check/return.h"
 
+#include <utility>
+
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -275,12 +280,25 @@ static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
   }
 }
 
-// Builds a `return` statement in a function whose return type has not been
-// deduced yet. Immediately builds control flow and cleanups, but defers the
-// conversion of the returned expression to the return type until the return
-// type is known; see `CompletePendingReturns`.
+// Build the return and the cleanups of its enclosing scopes here. Save the
+// temporaries of the expression to destroy together with those of its
+// conversion, once the return type is known.
 static auto BuildPendingReturn(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId expr_id) -> void {
+  auto& scopes = context.scope_stack();
+  auto base = scopes.ambient_cleanup_scope_depth();
+  llvm::SmallVector<SemIR::InstId, 0> temporaries(
+      scopes.GetCleanupsSince(base));
+  scopes.DiscardCleanupsSince(base);
+
+  llvm::SmallVector<SemIR::InstBlockId, 0> expansion_blocks;
+  auto region = context.region_stack().PeekRegion();
+  const auto& expansions = context.pack_expansion_stack();
+  if (!expansions.empty() && !region.empty() &&
+      expansions.back().body_block_id == region.front()) {
+    llvm::append_range(expansion_blocks, region);
+  }
+
   // The conversion will be spliced in here. Until then, this placeholder is an
   // identity conversion. Because it precedes the cleanups, the return value is
   // initialized before any local variables are destroyed.
@@ -292,15 +310,18 @@ static auto BuildPendingReturn(Context& context, SemIR::LocId loc_id,
   auto return_id = AddReturnInstWithCleanups(
       context, loc_id,
       SemIR::ReturnExpr{.expr_id = splice_id, .dest_id = SemIR::InstId::None});
-  context.scope_stack().AddPendingReturn({.expr_id = expr_id,
-                                          .splice_id = splice_id,
-                                          .return_inst_id = return_id});
+  scopes.AddPendingReturn(
+      {.expr_id = expr_id,
+       .splice_id = splice_id,
+       .return_inst_id = return_id,
+       .cleanup_base = base,
+       .temporary_ids = std::move(temporaries),
+       .expansion_blocks = std::move(expansion_blocks),
+       .reachable = context.inst_block_stack().is_current_block_reachable()});
 }
 
-// Completes the `return` statements built by `BuildPendingReturn` in the
-// current function, once its return type has been deduced.
-static auto CompletePendingReturns(Context& context,
-                                   SemIR::FunctionId function_id) -> void {
+auto CompletePendingReturns(Context& context, SemIR::FunctionId function_id)
+    -> void {
   auto pending_returns = context.scope_stack().TakePendingReturns();
   if (pending_returns.empty()) {
     return;
@@ -323,19 +344,11 @@ static auto CompletePendingReturns(Context& context,
   for (const auto& pending_return : pending_returns) {
     auto loc_id = SemIR::LocId(pending_return.return_inst_id);
 
-    // Convert in a separate block that we splice in place of the placeholder,
-    // with its own cleanup scope for any temporaries.
-    context.inst_block_stack().Push();
-    context.scope_stack().PushForSameRegion(
-        ScopeStack::CleanupScopeKind::Owned);
-    auto converted =
-        ConvertReturnExpr(context, loc_id, function, pending_return.expr_id);
-    // Destroy only the temporaries of the conversion. Temporaries of the
-    // `return` statement itself may still be on the cleanup stack below this
-    // scope, and `BuildPendingReturn` already destroyed them.
-    AddAndDiscardTemporaryCleanups(context);
-    context.scope_stack().Pop();
-    auto block_id = context.inst_block_stack().Pop();
+    auto converted = ConvertedReturnExpr{.expr_id = SemIR::ErrorInst::InstId};
+    auto block_id = ConvertPendingReturn(context, pending_return, [&] {
+      converted =
+          ConvertReturnExpr(context, loc_id, function, pending_return.expr_id);
+    });
 
     ReplaceInstBeforeConstantUse(
         context, pending_return.splice_id,
@@ -361,11 +374,9 @@ auto RegisterReturnedVar(Context& context, Parse::NodeId returned_node,
   auto function_id = GetCurrentFunctionIdForReturn(context);
   auto& function = context.functions().Get(function_id);
   if (function.has_pending_deduced_return_type()) {
-    // In a function with a deduced return type, the first `returned var`
-    // determines the return type, and any earlier `return`s are converted to
-    // it.
+    // The first `returned var` determines the type. Complete earlier returns
+    // at the end of the body, outside the pattern's expression region.
     SetDeducedReturnType(context, function_id, type_node, type_id);
-    CompletePendingReturns(context, function_id);
   }
 
   auto return_type_id = function.GetDeclaredReturnType(context.sem_ir());
@@ -574,7 +585,6 @@ auto DeduceReturnTypeAtEndOfBody(Context& context,
       context, function_id,
       first_expr_id.has_value() ? SemIR::LocId(first_expr_id) : decl_loc_id,
       return_type_id);
-  CompletePendingReturns(context, function_id);
   return true;
 }
 

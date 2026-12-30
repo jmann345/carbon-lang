@@ -32,8 +32,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %a.var = alloca { i32, i32, i32 }, align 4, !dbg !28
 // CHECK:STDOUT:   %b.var = alloca { i32, i32 }, align 4, !dbg !31
 // CHECK:STDOUT:   %tuple.loc16_43 = alloca { i32, i32, i32 }, align 4, !dbg !34
-// CHECK:STDOUT:   %tuple.loc16_46 = alloca { i32, i32 }, align 4, !dbg !35
-// CHECK:STDOUT:   %tuple.loc16_47 = alloca { ptr, ptr }, align 8, !dbg !36
+// CHECK:STDOUT:   %tuple.loc16_46 = alloca { i32, i32 }, align 4, !dbg !36
+// CHECK:STDOUT:   %tuple.loc16_47 = alloca { ptr, ptr }, align 8, !dbg !35
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !28
 // CHECK:STDOUT:   %tuple.elem0.loc14.tuple.elem = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !29
 // CHECK:STDOUT:   %tuple.elem1.loc14.tuple.elem = getelementptr inbounds nuw i8, ptr %a.var, i64 4, !dbg !29
@@ -56,20 +56,20 @@ fn F() -> i32 {
 // CHECK:STDOUT:   store i32 %.loc16_43.2, ptr %tuple.loc16_432, align 4, !dbg !34
 // CHECK:STDOUT:   %tuple.loc16_433 = getelementptr inbounds nuw i8, ptr %tuple.loc16_43, i64 8, !dbg !34
 // CHECK:STDOUT:   store i32 %.loc16_43.3, ptr %tuple.loc16_433, align 4, !dbg !34
-// CHECK:STDOUT:   %tuple.elem0.loc16_46.tuple.elem = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !35
-// CHECK:STDOUT:   %.loc16_46.1 = load i32, ptr %tuple.elem0.loc16_46.tuple.elem, align 4, !dbg !35
-// CHECK:STDOUT:   %tuple.elem1.loc16_46.tuple.elem = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !35
-// CHECK:STDOUT:   %.loc16_46.2 = load i32, ptr %tuple.elem1.loc16_46.tuple.elem, align 4, !dbg !35
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc16_46), !dbg !35
-// CHECK:STDOUT:   %tuple.loc16_464 = getelementptr inbounds nuw i8, ptr %tuple.loc16_46, i64 0, !dbg !35
-// CHECK:STDOUT:   store i32 %.loc16_46.1, ptr %tuple.loc16_464, align 4, !dbg !35
-// CHECK:STDOUT:   %tuple.loc16_465 = getelementptr inbounds nuw i8, ptr %tuple.loc16_46, i64 4, !dbg !35
-// CHECK:STDOUT:   store i32 %.loc16_46.2, ptr %tuple.loc16_465, align 4, !dbg !35
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc16_47), !dbg !36
-// CHECK:STDOUT:   %tuple.loc16_476 = getelementptr inbounds nuw i8, ptr %tuple.loc16_47, i64 0, !dbg !36
-// CHECK:STDOUT:   store ptr %tuple.loc16_43, ptr %tuple.loc16_476, align 8, !dbg !36
-// CHECK:STDOUT:   %tuple.loc16_477 = getelementptr inbounds nuw i8, ptr %tuple.loc16_47, i64 8, !dbg !36
-// CHECK:STDOUT:   store ptr %tuple.loc16_46, ptr %tuple.loc16_477, align 8, !dbg !36
+// CHECK:STDOUT:   %tuple.elem0.loc16_46.tuple.elem = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !36
+// CHECK:STDOUT:   %.loc16_46.1 = load i32, ptr %tuple.elem0.loc16_46.tuple.elem, align 4, !dbg !36
+// CHECK:STDOUT:   %tuple.elem1.loc16_46.tuple.elem = getelementptr inbounds nuw i8, ptr %b.var, i64 4, !dbg !36
+// CHECK:STDOUT:   %.loc16_46.2 = load i32, ptr %tuple.elem1.loc16_46.tuple.elem, align 4, !dbg !36
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc16_46), !dbg !36
+// CHECK:STDOUT:   %tuple.loc16_464 = getelementptr inbounds nuw i8, ptr %tuple.loc16_46, i64 0, !dbg !36
+// CHECK:STDOUT:   store i32 %.loc16_46.1, ptr %tuple.loc16_464, align 4, !dbg !36
+// CHECK:STDOUT:   %tuple.loc16_465 = getelementptr inbounds nuw i8, ptr %tuple.loc16_46, i64 4, !dbg !36
+// CHECK:STDOUT:   store i32 %.loc16_46.2, ptr %tuple.loc16_465, align 4, !dbg !36
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %tuple.loc16_47), !dbg !35
+// CHECK:STDOUT:   %tuple.loc16_476 = getelementptr inbounds nuw i8, ptr %tuple.loc16_47, i64 0, !dbg !35
+// CHECK:STDOUT:   store ptr %tuple.loc16_43, ptr %tuple.loc16_476, align 8, !dbg !35
+// CHECK:STDOUT:   %tuple.loc16_477 = getelementptr inbounds nuw i8, ptr %tuple.loc16_47, i64 8, !dbg !35
+// CHECK:STDOUT:   store ptr %tuple.loc16_46, ptr %tuple.loc16_477, align 8, !dbg !35
 // CHECK:STDOUT:   %tuple.elem1.loc17_11.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.loc16_47, i64 8, !dbg !39
 // CHECK:STDOUT:   %tuple.elem1.loc17_11.tuple.elem.load = load ptr, ptr %tuple.elem1.loc17_11.tuple.elem, align 8, !dbg !39
 // CHECK:STDOUT:   %tuple.elem1.loc17_13.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem1.loc17_11.tuple.elem.load, i64 4, !dbg !39
@@ -106,8 +106,8 @@ fn F() -> i32 {
 // CHECK:STDOUT: !31 = !DILocation(line: 15, column: 3, scope: !25)
 // CHECK:STDOUT: !32 = !DILocation(line: 15, column: 23, scope: !25)
 // CHECK:STDOUT: !34 = !DILocation(line: 16, column: 43, scope: !25)
-// CHECK:STDOUT: !35 = !DILocation(line: 16, column: 46, scope: !25)
-// CHECK:STDOUT: !36 = !DILocation(line: 16, column: 42, scope: !25)
+// CHECK:STDOUT: !35 = !DILocation(line: 16, column: 42, scope: !25)
+// CHECK:STDOUT: !36 = !DILocation(line: 16, column: 46, scope: !25)
 // CHECK:STDOUT: !39 = !DILocation(line: 17, column: 10, scope: !25)
 // CHECK:STDOUT: !40 = !DILocation(line: 17, column: 3, scope: !25)
 // CHECK:STDOUT:

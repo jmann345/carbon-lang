@@ -174,8 +174,8 @@ fn Run(n: i32) {
 // CHECK:STDOUT:   %_.var = alloca { ptr, {} }, align 8, !dbg !55
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !53
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !55
-// CHECK:STDOUT:   %.loc15_33.2.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
-// CHECK:STDOUT:   store ptr %o.var, ptr %.loc15_33.2.a, align 8, !dbg !58
+// CHECK:STDOUT:   %.loc15_33.1.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
+// CHECK:STDOUT:   store ptr %o.var, ptr %.loc15_33.1.a, align 8, !dbg !58
 // CHECK:STDOUT:   %.loc15_33.4.b = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !58
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc15_33.4.b, ptr align 1 @Other.val.loc15_33.5, i64 0, i1 false), !dbg !58
 // CHECK:STDOUT:   ret i32 0, !dbg !60
@@ -224,8 +224,8 @@ fn Run(n: i32) {
 // CHECK:STDOUT:   %_.var = alloca { ptr, { i32 } }, align 8, !dbg !66
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o.var), !dbg !64
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !66
-// CHECK:STDOUT:   %.loc17_40.2.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !69
-// CHECK:STDOUT:   store ptr %o.var, ptr %.loc17_40.2.a, align 8, !dbg !69
+// CHECK:STDOUT:   %.loc17_40.1.a = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !69
+// CHECK:STDOUT:   store ptr %o.var, ptr %.loc17_40.1.a, align 8, !dbg !69
 // CHECK:STDOUT:   %.loc17_40.4.b = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !69
 // CHECK:STDOUT:   %.loc17_39.3.v = getelementptr inbounds nuw i8, ptr %.loc17_40.4.b, i64 0, !dbg !70
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc17_40.4.b, ptr align 4 @Other.val.loc17_40.5, i64 4, i1 false), !dbg !69
@@ -276,23 +276,23 @@ fn Run(n: i32) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main(i32 %n) #0 !dbg !81 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc26_32.9.temp = alloca { i32, { i32, i32 } }, align 4, !dbg !85
-// CHECK:STDOUT:   %.loc27_64.8.temp = alloca { { i32, { i32, i32 } }, { i32, i32 } }, align 4, !dbg !90
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_32.9.temp), !dbg !85
-// CHECK:STDOUT:   %.loc26_32.10.inner = getelementptr inbounds nuw i8, ptr %.loc26_32.9.temp, i64 4, !dbg !85
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc26_32.10.inner), !dbg !86
-// CHECK:STDOUT:   %.loc26_32.3.n = getelementptr inbounds nuw i8, ptr %.loc26_32.9.temp, i64 0, !dbg !85
-// CHECK:STDOUT:   store i32 %n, ptr %.loc26_32.3.n, align 4, !dbg !85
-// CHECK:STDOUT:   call void @_CTake.Main(ptr %.loc26_32.9.temp), !dbg !87
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc27_64.8.temp), !dbg !90
-// CHECK:STDOUT:   %.loc27_64.9.outer = getelementptr inbounds nuw i8, ptr %.loc27_64.8.temp, i64 0, !dbg !90
-// CHECK:STDOUT:   %.loc27_46.7.inner = getelementptr inbounds nuw i8, ptr %.loc27_64.9.outer, i64 4, !dbg !89
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc27_46.7.inner), !dbg !91
-// CHECK:STDOUT:   %.loc27_64.1.inner = getelementptr inbounds nuw i8, ptr %.loc27_64.8.temp, i64 12, !dbg !90
-// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc27_64.1.inner), !dbg !92
-// CHECK:STDOUT:   %.loc27_46.3.n = getelementptr inbounds nuw i8, ptr %.loc27_64.9.outer, i64 0, !dbg !89
-// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.3.n, align 4, !dbg !89
-// CHECK:STDOUT:   call void @_CTakeNest.Main(ptr %.loc27_64.8.temp), !dbg !93
+// CHECK:STDOUT:   %.loc26_32.1.temp = alloca { i32, { i32, i32 } }, align 4, !dbg !85
+// CHECK:STDOUT:   %.loc27_64.1.temp = alloca { { i32, { i32, i32 } }, { i32, i32 } }, align 4, !dbg !89
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_32.1.temp), !dbg !85
+// CHECK:STDOUT:   %.loc26_32.2.n = getelementptr inbounds nuw i8, ptr %.loc26_32.1.temp, i64 0, !dbg !85
+// CHECK:STDOUT:   store i32 %n, ptr %.loc26_32.2.n, align 4, !dbg !85
+// CHECK:STDOUT:   %.loc26_32.4.inner = getelementptr inbounds nuw i8, ptr %.loc26_32.1.temp, i64 4, !dbg !85
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc26_32.4.inner), !dbg !86
+// CHECK:STDOUT:   call void @_CTake.Main(ptr %.loc26_32.1.temp), !dbg !87
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc27_64.1.temp), !dbg !89
+// CHECK:STDOUT:   %.loc27_64.2.outer = getelementptr inbounds nuw i8, ptr %.loc27_64.1.temp, i64 0, !dbg !89
+// CHECK:STDOUT:   %.loc27_46.1.n = getelementptr inbounds nuw i8, ptr %.loc27_64.2.outer, i64 0, !dbg !90
+// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.1.n, align 4, !dbg !90
+// CHECK:STDOUT:   %.loc27_46.3.inner = getelementptr inbounds nuw i8, ptr %.loc27_64.2.outer, i64 4, !dbg !90
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc27_46.3.inner), !dbg !91
+// CHECK:STDOUT:   %.loc27_64.4.inner = getelementptr inbounds nuw i8, ptr %.loc27_64.1.temp, i64 12, !dbg !89
+// CHECK:STDOUT:   call void @_CMake.Main(ptr %.loc27_64.4.inner), !dbg !92
+// CHECK:STDOUT:   call void @_CTakeNest.Main(ptr %.loc27_64.1.temp), !dbg !93
 // CHECK:STDOUT:   ret i32 0, !dbg !94
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -320,8 +320,8 @@ fn Run(n: i32) {
 // CHECK:STDOUT: !85 = !DILocation(line: 26, column: 8, scope: !81)
 // CHECK:STDOUT: !86 = !DILocation(line: 26, column: 26, scope: !81)
 // CHECK:STDOUT: !87 = !DILocation(line: 26, column: 3, scope: !81)
-// CHECK:STDOUT: !89 = !DILocation(line: 27, column: 22, scope: !81)
-// CHECK:STDOUT: !90 = !DILocation(line: 27, column: 12, scope: !81)
+// CHECK:STDOUT: !89 = !DILocation(line: 27, column: 12, scope: !81)
+// CHECK:STDOUT: !90 = !DILocation(line: 27, column: 22, scope: !81)
 // CHECK:STDOUT: !91 = !DILocation(line: 27, column: 40, scope: !81)
 // CHECK:STDOUT: !92 = !DILocation(line: 27, column: 58, scope: !81)
 // CHECK:STDOUT: !93 = !DILocation(line: 27, column: 3, scope: !81)

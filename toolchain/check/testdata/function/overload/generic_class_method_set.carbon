@@ -485,15 +485,15 @@ fn Use() {
 // CHECK:STDOUT:   fn(%x.param: %i32, %t.param: @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501)) -> out %return.param: @Box.Make.%Box.loc8_33.1 (%Box.84d) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %t.ref: @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) = name_ref t, %t
-// CHECK:STDOUT:     %x.ref: %i32 = name_ref x, %x
-// CHECK:STDOUT:     %.loc8_65.1: @Box.Make.%struct_type.tag.total (%struct_type.tag.total.bf0) = struct_literal (%t.ref, %x.ref)
 // CHECK:STDOUT:     %impl.elem0.loc8_52.1: @Box.Make.%.loc8_52 (%.544) = impl_witness_access constants.%Copy.lookup_impl_witness.765, element0 [symbolic = %impl.elem0.loc8_52.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:     %bound_method.loc8_52.1: <bound method> = bound_method %t.ref, %impl.elem0.loc8_52.1
 // CHECK:STDOUT:     %specific_impl_fn.loc8_52.1: <specific function> = specific_impl_function %impl.elem0.loc8_52.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc8_52.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:     %bound_method.loc8_52.2: <bound method> = bound_method %t.ref, %specific_impl_fn.loc8_52.1
-// CHECK:STDOUT:     %.loc8_65.2: ref @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) = class_element_access %return.param, element0
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) to %.loc8_65.2 = call %bound_method.loc8_52.2(%t.ref)
-// CHECK:STDOUT:     %.loc8_65.3: init @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) to %.loc8_65.2 = in_place_init %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %.loc8_65.1: ref @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) = class_element_access %return.param, element0
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) to %.loc8_65.1 = call %bound_method.loc8_52.2(%t.ref)
+// CHECK:STDOUT:     %.loc8_65.2: init @Box.Make.%T.as_type.loc8_22.1 (%T.as_type.501) to %.loc8_65.1 = in_place_init %Copy.WithSelf.Op.call
+// CHECK:STDOUT:     %x.ref: %i32 = name_ref x, %x
+// CHECK:STDOUT:     %.loc8_65.3: @Box.Make.%struct_type.tag.total (%struct_type.tag.total.bf0) = struct_literal (%t.ref, %x.ref)
 // CHECK:STDOUT:     %impl.elem0.loc8_64: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:     %bound_method.loc8_64.1: <bound method> = bound_method %x.ref, %impl.elem0.loc8_64
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0.loc8_64, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn.e71]
@@ -501,8 +501,8 @@ fn Use() {
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc8_64.2(%x.ref)
 // CHECK:STDOUT:     %.loc8_65.4: ref %i32 = class_element_access %return.param, element1
 // CHECK:STDOUT:     %.loc8_65.5: init %i32 to %.loc8_65.4 = in_place_init %Int.as.Copy.impl.Op.call
-// CHECK:STDOUT:     %.loc8_65.6: init @Box.Make.%Box.loc8_33.1 (%Box.84d) to %return.param = class_init (%.loc8_65.3, %.loc8_65.5)
-// CHECK:STDOUT:     %.loc8_66: init @Box.Make.%Box.loc8_33.1 (%Box.84d) = converted %.loc8_65.1, %.loc8_65.6
+// CHECK:STDOUT:     %.loc8_65.6: init @Box.Make.%Box.loc8_33.1 (%Box.84d) to %return.param = class_init (%.loc8_65.2, %.loc8_65.5)
+// CHECK:STDOUT:     %.loc8_66: init @Box.Make.%Box.loc8_33.1 (%Box.84d) = converted %.loc8_65.3, %.loc8_65.6
 // CHECK:STDOUT:     return %.loc8_66 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

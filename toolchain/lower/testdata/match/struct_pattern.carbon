@@ -85,7 +85,7 @@ fn VarScrutinee() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %s.var = alloca { i32, i32 }, align 4, !dbg !35
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !35
-// CHECK:STDOUT:   %.loc30_46.3.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !36
+// CHECK:STDOUT:   %.loc30_46.2.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !36
 // CHECK:STDOUT:   %.loc30_46.6.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !36
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %s.var, ptr align 4 @struct.940.loc30_3, i64 8, i1 false), !dbg !35
 // CHECK:STDOUT:   %.loc31_10.1.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !38

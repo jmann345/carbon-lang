@@ -35,17 +35,17 @@ fn F() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !14 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_43.3.temp = alloca [6 x i32], align 4, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.1.temp = alloca [6 x i32], align 4, !dbg !15
 // CHECK:STDOUT:   %var = alloca i32, align 4, !dbg !20
 // CHECK:STDOUT:   %.loc17_19.1.temp = alloca { i32, i1 }, align 4, !dbg !20
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_43.3.temp), !dbg !15
-// CHECK:STDOUT:   %.loc16_43.4.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 0, !dbg !15
-// CHECK:STDOUT:   %.loc16_43.7.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 4, !dbg !15
-// CHECK:STDOUT:   %.loc16_43.10.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 8, !dbg !15
-// CHECK:STDOUT:   %.loc16_43.13.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 12, !dbg !15
-// CHECK:STDOUT:   %.loc16_43.16.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 16, !dbg !15
-// CHECK:STDOUT:   %.loc16_43.19.array.index = getelementptr inbounds i8, ptr %.loc16_43.3.temp, i64 20, !dbg !15
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc16_43.3.temp, ptr align 4 @array.loc16_43.22, i64 24, i1 false), !dbg !15
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_43.1.temp), !dbg !15
+// CHECK:STDOUT:   %.loc16_43.3.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 0, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.6.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 4, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.9.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 8, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.12.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 12, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.15.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 16, !dbg !15
+// CHECK:STDOUT:   %.loc16_43.19.array.index = getelementptr inbounds i8, ptr %.loc16_43.1.temp, i64 20, !dbg !15
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc16_43.1.temp, ptr align 4 @array.loc16_43.22, i64 24, i1 false), !dbg !15
 // CHECK:STDOUT:   %Array.as.Iterate.impl.NewCursor.call = call i32 @"_CNewCursor.Array.bf8e1a1b849f0170.Core:Iterate.Core.db3a56f288540be6"(ptr @array.loc16_43.22), !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %var), !dbg !20
 // CHECK:STDOUT:   store i32 %Array.as.Iterate.impl.NewCursor.call, ptr %var, align 4, !dbg !20

@@ -612,15 +612,15 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:   fn(%start.param: @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1), %end.param: @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1)) -> out %return.param: @IntRange.Make.%IntRange (%IntRange.12e) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %start.ref: @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = name_ref start, %start
-// CHECK:STDOUT:     %end.ref: @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = name_ref end, %end
-// CHECK:STDOUT:     %.loc6_39.1: @IntRange.Make.%struct_type.start.end (%struct_type.start.end.bc4) = struct_literal (%start.ref, %end.ref)
 // CHECK:STDOUT:     %impl.elem0.loc6_22.1: @IntRange.Make.%.loc6_22 (%.7a7) = impl_witness_access constants.%Copy.lookup_impl_witness.a8f, element0 [symbolic = %impl.elem0.loc6_22.2 (constants.%impl.elem0.b1b)]
 // CHECK:STDOUT:     %bound_method.loc6_22.1: <bound method> = bound_method %start.ref, %impl.elem0.loc6_22.1
 // CHECK:STDOUT:     %specific_impl_fn.loc6_22.1: <specific function> = specific_impl_function %impl.elem0.loc6_22.1, @Copy.WithSelf.Op(constants.%Copy.facet.720) [symbolic = %specific_impl_fn.loc6_22.2 (constants.%specific_impl_fn.3a0)]
 // CHECK:STDOUT:     %bound_method.loc6_22.2: <bound method> = bound_method %start.ref, %specific_impl_fn.loc6_22.1
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc6_22: init @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = call %bound_method.loc6_22.2(%start.ref)
-// CHECK:STDOUT:     %.loc6_39.2: ref @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = class_element_access %return.param, element0
-// CHECK:STDOUT:     %.loc6_39.3: init @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) to %.loc6_39.2 = in_place_init %Copy.WithSelf.Op.call.loc6_22
+// CHECK:STDOUT:     %.loc6_39.1: ref @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = class_element_access %return.param, element0
+// CHECK:STDOUT:     %.loc6_39.2: init @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) to %.loc6_39.1 = in_place_init %Copy.WithSelf.Op.call.loc6_22
+// CHECK:STDOUT:     %end.ref: @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = name_ref end, %end
+// CHECK:STDOUT:     %.loc6_39.3: @IntRange.Make.%struct_type.start.end (%struct_type.start.end.bc4) = struct_literal (%start.ref, %end.ref)
 // CHECK:STDOUT:     %impl.elem0.loc6_36: @IntRange.Make.%.loc6_22 (%.7a7) = impl_witness_access constants.%Copy.lookup_impl_witness.a8f, element0 [symbolic = %impl.elem0.loc6_22.2 (constants.%impl.elem0.b1b)]
 // CHECK:STDOUT:     %bound_method.loc6_36.1: <bound method> = bound_method %end.ref, %impl.elem0.loc6_36
 // CHECK:STDOUT:     %specific_impl_fn.loc6_36: <specific function> = specific_impl_function %impl.elem0.loc6_36, @Copy.WithSelf.Op(constants.%Copy.facet.720) [symbolic = %specific_impl_fn.loc6_22.2 (constants.%specific_impl_fn.3a0)]
@@ -628,8 +628,8 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc6_36: init @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = call %bound_method.loc6_36.2(%end.ref)
 // CHECK:STDOUT:     %.loc6_39.4: ref @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) = class_element_access %return.param, element1
 // CHECK:STDOUT:     %.loc6_39.5: init @IntRange.Make.%Int.loc5_28.1 (%Int.f670f2.1) to %.loc6_39.4 = in_place_init %Copy.WithSelf.Op.call.loc6_36
-// CHECK:STDOUT:     %.loc6_39.6: init @IntRange.Make.%IntRange (%IntRange.12e) to %return.param = class_init (%.loc6_39.3, %.loc6_39.5)
-// CHECK:STDOUT:     %.loc6_40: init @IntRange.Make.%IntRange (%IntRange.12e) = converted %.loc6_39.1, %.loc6_39.6
+// CHECK:STDOUT:     %.loc6_39.6: init @IntRange.Make.%IntRange (%IntRange.12e) to %return.param = class_init (%.loc6_39.2, %.loc6_39.5)
+// CHECK:STDOUT:     %.loc6_40: init @IntRange.Make.%IntRange (%IntRange.12e) = converted %.loc6_39.3, %.loc6_39.6
 // CHECK:STDOUT:     return %.loc6_40 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

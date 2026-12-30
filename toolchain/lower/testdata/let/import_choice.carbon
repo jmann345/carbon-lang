@@ -339,7 +339,7 @@ let t: (i32, i32) = MakePair();
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMakePt.Main(ptr sret({ i32, i32 }) %return) #0 !dbg !66 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc9_45.3.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !69
+// CHECK:STDOUT:   %.loc9_45.2.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !69
 // CHECK:STDOUT:   %.loc9_45.6.y = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !69
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Pt.val.loc9_46, i64 8, i1 false), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70

@@ -710,12 +710,12 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   fn(%x.param: @Dup.%T.loc4_18.1 (%T.d9fe7a.1)) -> out %return.param: @Dup.%tuple.type (%tuple.type.39d) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc5_11: @Dup.%T.loc4_18.1 (%T.d9fe7a.1) = name_ref x, %x
+// CHECK:STDOUT:     %.loc5_15.1: @Dup.%T.loc4_18.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.6 [template = %.loc5_15.7 (constants.%.af3991.1)]
 // CHECK:STDOUT:     %x.ref.loc5_14: @Dup.%T.loc4_18.1 (%T.d9fe7a.1) = name_ref x, %x
-// CHECK:STDOUT:     %.loc5_15.1: @Dup.%tuple.type (%tuple.type.39d) = tuple_literal (%x.ref.loc5_11, %x.ref.loc5_14)
-// CHECK:STDOUT:     %.loc5_15.2: @Dup.%T.loc4_18.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.6 [template = %.loc5_15.7 (constants.%.af3991.1)]
+// CHECK:STDOUT:     %.loc5_15.2: @Dup.%tuple.type (%tuple.type.39d) = tuple_literal (%x.ref.loc5_11, %x.ref.loc5_14)
 // CHECK:STDOUT:     %.loc5_15.3: @Dup.%T.loc4_18.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.8 [template = %.loc5_15.9 (constants.%.af3991.2)]
-// CHECK:STDOUT:     %.loc5_15.4: init @Dup.%tuple.type (%tuple.type.39d) to %return.param = tuple_init (%.loc5_15.2, %.loc5_15.3) [template = %tuple.loc5 (constants.%tuple.168)]
-// CHECK:STDOUT:     %.loc5_16: init @Dup.%tuple.type (%tuple.type.39d) = converted %.loc5_15.1, %.loc5_15.4 [template = %tuple.loc5 (constants.%tuple.168)]
+// CHECK:STDOUT:     %.loc5_15.4: init @Dup.%tuple.type (%tuple.type.39d) to %return.param = tuple_init (%.loc5_15.1, %.loc5_15.3) [template = %tuple.loc5 (constants.%tuple.168)]
+// CHECK:STDOUT:     %.loc5_16: init @Dup.%tuple.type (%tuple.type.39d) = converted %.loc5_15.2, %.loc5_15.4 [template = %tuple.loc5 (constants.%tuple.168)]
 // CHECK:STDOUT:     %.loc5_15.5: %empty_tuple.type = splice_inst %.loc5_15.10 [template = %.loc5_15.11 (constants.%.3f7)]
 // CHECK:STDOUT:     return %.loc5_16 to %return.param
 // CHECK:STDOUT:   }
@@ -1077,9 +1077,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %x.ref: @G.%T.loc8_16.1 (%T.d9fe7a.1) = name_ref x, %x
 // CHECK:STDOUT:     %.loc9_17.1: type = type_of_inst %.loc9_17.3 [template = %.loc9_17.4 (constants.%.2f5)]
 // CHECK:STDOUT:     %.loc9_17.2: @G.%.loc9_17.4 (%.2f5) = splice_inst %.loc9_17.3 [template = %.loc9_17.5 (constants.%.91b)]
+// CHECK:STDOUT:     %.loc9_21.1: @G.%tuple.type.loc8_45.1 (%tuple.type.39d) = splice_inst %.loc9_21.7 [template = %.loc9_21.8 (constants.%.269)]
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:     %.loc9_21.1: @G.%tuple.type.loc9 (%tuple.type.cb4) = tuple_literal (%.loc9_17.2, %int_1) [template = %tuple.loc9_21.1 (constants.%tuple.66d)]
-// CHECK:STDOUT:     %.loc9_21.2: @G.%tuple.type.loc8_45.1 (%tuple.type.39d) = splice_inst %.loc9_21.7 [template = %.loc9_21.8 (constants.%.269)]
+// CHECK:STDOUT:     %.loc9_21.2: @G.%tuple.type.loc9 (%tuple.type.cb4) = tuple_literal (%.loc9_17.2, %int_1) [template = %tuple.loc9_21.1 (constants.%tuple.66d)]
 // CHECK:STDOUT:     %impl.elem0: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:     %bound_method.loc9_21.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -1088,8 +1088,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:     %.loc9_21.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:     %tuple.elem1: ref %i32 = tuple_access %return.param, element1
 // CHECK:STDOUT:     %.loc9_21.4: init %i32 to %tuple.elem1 = in_place_init %.loc9_21.3 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:     %.loc9_21.5: init @G.%tuple.type.loc8_45.2 (%tuple.type.eec) to %return.param = tuple_init (%.loc9_21.2, %.loc9_21.4) [template = %tuple.loc9_21.2 (constants.%tuple.c57)]
-// CHECK:STDOUT:     %.loc9_22: init @G.%tuple.type.loc8_45.2 (%tuple.type.eec) = converted %.loc9_21.1, %.loc9_21.5 [template = %tuple.loc9_21.2 (constants.%tuple.c57)]
+// CHECK:STDOUT:     %.loc9_21.5: init @G.%tuple.type.loc8_45.2 (%tuple.type.eec) to %return.param = tuple_init (%.loc9_21.1, %.loc9_21.4) [template = %tuple.loc9_21.2 (constants.%tuple.c57)]
+// CHECK:STDOUT:     %.loc9_22: init @G.%tuple.type.loc8_45.2 (%tuple.type.eec) = converted %.loc9_21.2, %.loc9_21.5 [template = %tuple.loc9_21.2 (constants.%tuple.c57)]
 // CHECK:STDOUT:     %.loc9_21.6: %empty_tuple.type = splice_inst %.loc9_21.9 [template = %.loc9_21.10 (constants.%.7d3)]
 // CHECK:STDOUT:     return %.loc9_22 to %return.param
 // CHECK:STDOUT:   }
@@ -1924,12 +1924,12 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   fn(%x.param: @M.%T.loc4_16.1 (%T.d9fe7a.1)) -> out %return.param: @M.%tuple.type.loc4 (%tuple.type.39d) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @M.%T.loc4_16.1 (%T.d9fe7a.1) = name_ref x, %x
+// CHECK:STDOUT:     %.loc5_15.1: @M.%T.loc4_16.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.6 [template = %.loc5_15.7 (constants.%.af3991.1)]
 // CHECK:STDOUT:     %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:     %.loc5_15.1: @M.%tuple.type.loc5 (%tuple.type.fd5) = tuple_literal (%x.ref, %int_1)
-// CHECK:STDOUT:     %.loc5_15.2: @M.%T.loc4_16.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.6 [template = %.loc5_15.7 (constants.%.af3991.1)]
+// CHECK:STDOUT:     %.loc5_15.2: @M.%tuple.type.loc5 (%tuple.type.fd5) = tuple_literal (%x.ref, %int_1)
 // CHECK:STDOUT:     %.loc5_15.3: @M.%T.loc4_16.1 (%T.d9fe7a.1) = splice_inst %.loc5_15.8 [template = %.loc5_15.9 (constants.%.af3991.2)]
-// CHECK:STDOUT:     %.loc5_15.4: init @M.%tuple.type.loc4 (%tuple.type.39d) to %return.param = tuple_init (%.loc5_15.2, %.loc5_15.3) [template = %tuple.loc5 (constants.%tuple.168)]
-// CHECK:STDOUT:     %.loc5_16: init @M.%tuple.type.loc4 (%tuple.type.39d) = converted %.loc5_15.1, %.loc5_15.4 [template = %tuple.loc5 (constants.%tuple.168)]
+// CHECK:STDOUT:     %.loc5_15.4: init @M.%tuple.type.loc4 (%tuple.type.39d) to %return.param = tuple_init (%.loc5_15.1, %.loc5_15.3) [template = %tuple.loc5 (constants.%tuple.168)]
+// CHECK:STDOUT:     %.loc5_16: init @M.%tuple.type.loc4 (%tuple.type.39d) = converted %.loc5_15.2, %.loc5_15.4 [template = %tuple.loc5 (constants.%tuple.168)]
 // CHECK:STDOUT:     %.loc5_15.5: %empty_tuple.type = splice_inst %.loc5_15.10 [template = %.loc5_15.11 (constants.%.3f7)]
 // CHECK:STDOUT:     return %.loc5_16 to %return.param
 // CHECK:STDOUT:   }

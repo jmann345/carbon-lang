@@ -20,7 +20,8 @@ auto HandleParseNode(Context& context, Parse::TupleLiteralStartId node_id)
 auto HandleParseNode(Context& context, Parse::TupleLiteralCommaId /*node_id*/)
     -> bool {
   context.param_and_arg_refs_stack().ApplyComma();
-  if (context.node_stack().PeekIs(Parse::NodeKind::CallExprStart)) {
+  if (context.node_stack().PeekIs(Parse::NodeKind::CallExprStart) ||
+      context.node_stack().PeekIs(Parse::NodeKind::TupleLiteralStart)) {
     RecordOperandEnd(
         context,
         context.param_and_arg_refs_stack().PeekCurrentBlockContents().back());
@@ -61,6 +62,7 @@ auto HandleParseNode(Context& context, Parse::TupleLiteralId node_id) -> bool {
 
   auto value_id = AddInst<SemIR::TupleLiteral>(
       context, node_id, {.type_id = type_id, .elements_id = refs_id});
+  SetLiteralOperands(context, value_id, refs_id);
   context.node_stack().Push(node_id, value_id);
   return true;
 }

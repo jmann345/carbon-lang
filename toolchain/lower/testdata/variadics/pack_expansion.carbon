@@ -727,8 +727,8 @@ fn Call() -> i64 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ i32, i1 }) %return, i32 %a) #0 !dbg !275 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_67.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !281
-// CHECK:STDOUT:   store i32 %a, ptr %.loc7_67.2.a, align 4, !dbg !281
+// CHECK:STDOUT:   %.loc7_67.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !281
+// CHECK:STDOUT:   store i32 %a, ptr %.loc7_67.1.a, align 4, !dbg !281
 // CHECK:STDOUT:   %.loc7_67.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !281
 // CHECK:STDOUT:   store i8 1, ptr %.loc7_67.4.b, align 1, !dbg !281
 // CHECK:STDOUT:   ret void, !dbg !282

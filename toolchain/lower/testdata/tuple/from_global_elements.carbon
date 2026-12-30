@@ -81,12 +81,12 @@ fn FromTemporary() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CFromTemporary.Main() #0 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc32_30.3.temp = alloca { i32, i32 }, align 4, !dbg !42
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_30.3.temp), !dbg !42
-// CHECK:STDOUT:   %.loc32_30.4.x = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 0, !dbg !42
-// CHECK:STDOUT:   %.loc32_30.7.y = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 4, !dbg !42
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc32_30.3.temp, ptr align 4 @C.val.loc32_32.1, i64 8, i1 false), !dbg !42
-// CHECK:STDOUT:   %.loc32_37.1.y = getelementptr inbounds nuw i8, ptr %.loc32_30.3.temp, i64 4, !dbg !43
+// CHECK:STDOUT:   %.loc32_30.1.temp = alloca { i32, i32 }, align 4, !dbg !42
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc32_30.1.temp), !dbg !42
+// CHECK:STDOUT:   %.loc32_30.3.x = getelementptr inbounds nuw i8, ptr %.loc32_30.1.temp, i64 0, !dbg !42
+// CHECK:STDOUT:   %.loc32_30.7.y = getelementptr inbounds nuw i8, ptr %.loc32_30.1.temp, i64 4, !dbg !42
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc32_30.1.temp, ptr align 4 @C.val.loc32_32.1, i64 8, i1 false), !dbg !42
+// CHECK:STDOUT:   %.loc32_37.1.y = getelementptr inbounds nuw i8, ptr %.loc32_30.1.temp, i64 4, !dbg !43
 // CHECK:STDOUT:   call void @_CTakeTuple.Main(ptr @tuple.05e.loc32_42.4), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }

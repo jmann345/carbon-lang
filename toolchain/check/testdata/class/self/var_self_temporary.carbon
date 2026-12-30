@@ -415,11 +415,11 @@ fn F() {
 // CHECK:STDOUT:     %.loc15_10.2: @F.%.loc15_10.4 (%.05388c.2) = splice_inst %.loc15_10.3 [template = %.loc15_10.5 (constants.%.71b3b1.2)]
 // CHECK:STDOUT:     %.loc15_11.1: type = type_of_inst %Get.loc15 [template = %.loc15_11.3 (constants.%.1c31c2.2)]
 // CHECK:STDOUT:     %.loc15_11.2: @F.%.loc15_11.3 (%.1c31c2.2) = splice_inst %Get.loc15 [template = %.loc15_11.4 (constants.%.3a7b25.2)]
+// CHECK:STDOUT:     %.loc15_18.1: @F.%.loc15_11.3 (%.1c31c2.2) = splice_inst %.loc15_18.5 [template = %.loc15_18.6 (constants.%.feb)]
 // CHECK:STDOUT:     %int_5: Core.IntLiteral = int_value 5 [concrete = constants.%int_5]
-// CHECK:STDOUT:     %.loc15_18.1: @F.%tuple.type (%tuple.type.300) = tuple_literal (%.loc15_11.2, %int_5) [template = %tuple.loc15_18.2 (constants.%tuple.310)]
-// CHECK:STDOUT:     %.loc15_18.2: @F.%.loc15_11.3 (%.1c31c2.2) = splice_inst %.loc15_18.5 [template = %.loc15_18.6 (constants.%.feb)]
-// CHECK:STDOUT:     %tuple.loc15_18.1: @F.%tuple.type (%tuple.type.300) = tuple_value (%.loc15_18.2, %int_5) [template = %tuple.loc15_18.3 (constants.%tuple.f28)]
-// CHECK:STDOUT:     %.loc15_18.3: @F.%tuple.type (%tuple.type.300) = converted %.loc15_18.1, %tuple.loc15_18.1 [template = %tuple.loc15_18.3 (constants.%tuple.f28)]
+// CHECK:STDOUT:     %.loc15_18.2: @F.%tuple.type (%tuple.type.300) = tuple_literal (%.loc15_11.2, %int_5) [template = %tuple.loc15_18.2 (constants.%tuple.310)]
+// CHECK:STDOUT:     %tuple.loc15_18.1: @F.%tuple.type (%tuple.type.300) = tuple_value (%.loc15_18.1, %int_5) [template = %tuple.loc15_18.3 (constants.%tuple.f28)]
+// CHECK:STDOUT:     %.loc15_18.3: @F.%tuple.type (%tuple.type.300) = converted %.loc15_18.2, %tuple.loc15_18.1 [template = %tuple.loc15_18.3 (constants.%tuple.f28)]
 // CHECK:STDOUT:     %.loc15_18.4: %empty_tuple.type = splice_inst %.loc15_18.7 [template = %.loc15_18.8 (constants.%.efc)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }

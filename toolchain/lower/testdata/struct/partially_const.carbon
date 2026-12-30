@@ -23,12 +23,12 @@ fn Make(n: i32) -> {.a: i32, .b: i32, .c: i32} {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ i32, i32, i32 }) %return, i32 %n) #0 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc14_33.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !32
-// CHECK:STDOUT:   %.loc14_33.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !32
-// CHECK:STDOUT:   store i32 %n, ptr %.loc14_33.5.b, align 4, !dbg !32
-// CHECK:STDOUT:   %.loc14_33.8.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !32
-// CHECK:STDOUT:   store i32 0, ptr %.loc14_33.3.a, align 4, !dbg !32
-// CHECK:STDOUT:   store i32 0, ptr %.loc14_33.8.c, align 4, !dbg !32
+// CHECK:STDOUT:   %.loc14_33.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !31
+// CHECK:STDOUT:   %.loc14_33.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !31
+// CHECK:STDOUT:   store i32 %n, ptr %.loc14_33.4.b, align 4, !dbg !31
+// CHECK:STDOUT:   %.loc14_33.8.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !31
+// CHECK:STDOUT:   store i32 0, ptr %.loc14_33.2.a, align 4, !dbg !31
+// CHECK:STDOUT:   store i32 0, ptr %.loc14_33.8.c, align 4, !dbg !31
 // CHECK:STDOUT:   ret void, !dbg !33
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -47,7 +47,7 @@ fn Make(n: i32) -> {.a: i32, .b: i32, .c: i32} {
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
 // CHECK:STDOUT: !26 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main", scope: null, file: !20, line: 13, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !34)
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !22)
-// CHECK:STDOUT: !32 = !DILocation(line: 14, column: 10, scope: !26)
+// CHECK:STDOUT: !31 = !DILocation(line: 14, column: 10, scope: !26)
 // CHECK:STDOUT: !33 = !DILocation(line: 14, column: 3, scope: !26)
 // CHECK:STDOUT: !34 = !{!27}
 // CHECK:STDOUT:

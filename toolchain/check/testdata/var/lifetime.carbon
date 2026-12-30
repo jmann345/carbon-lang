@@ -73,6 +73,8 @@ fn F() {
 // CHECK:STDOUT:   %.loc15_23.2: ref %A = temporary_storage
 // CHECK:STDOUT:   %.loc15_23.3: init %A to %.loc15_23.2 = class_init () [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc15_25.1: init %A = converted %.loc15_23.1, %.loc15_23.3 [concrete = constants.%A.val]
+// CHECK:STDOUT:   %.loc15_25.2: ref %A = temporary %.loc15_23.2, %.loc15_25.1 [concrete = constants.%.367]
+// CHECK:STDOUT:   %.loc15_25.3: %A = acquire_value %.loc15_25.2 [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc15_32.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %A.ref.loc15_37: type = name_ref A, file.%A.decl [concrete = constants.%A]
 // CHECK:STDOUT:   %.loc15_32.2: ref %A = temporary_storage
@@ -80,8 +82,6 @@ fn F() {
 // CHECK:STDOUT:   %.loc15_34.1: init %A = converted %.loc15_32.1, %.loc15_32.3 [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc15_38.1: %tuple.type.777 = tuple_literal (%.loc15_25.1, %.loc15_34.1) [concrete = constants.%tuple.cc9]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc15_25.2: ref %A = temporary %.loc15_23.2, %.loc15_25.1 [concrete = constants.%.367]
-// CHECK:STDOUT:   %.loc15_25.3: %A = acquire_value %.loc15_25.2 [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc15_34.2: ref %A = temporary %.loc15_32.2, %.loc15_34.1 [concrete = constants.%.367]
 // CHECK:STDOUT:   %.loc15_34.3: %A = acquire_value %.loc15_34.2 [concrete = constants.%A.val]
 // CHECK:STDOUT:   %tuple: %tuple.type.777 = tuple_value (%.loc15_25.3, %.loc15_34.3) [concrete = constants.%tuple.cc9]

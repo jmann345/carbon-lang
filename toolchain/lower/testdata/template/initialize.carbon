@@ -859,10 +859,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CDup.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !45
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.tuple.elem, align 4, !dbg !45
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !45
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !45
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !44
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.tuple.elem, align 4, !dbg !44
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !44
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !44
 // CHECK:STDOUT:   ret void, !dbg !46
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -886,7 +886,7 @@ fn Use() {
 // CHECK:STDOUT: !37 = !DILocation(line: 8, column: 3, scope: !31)
 // CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Dup", linkageName: "_CDup.Main.55456748a8a2eb70", scope: null, file: !27, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !47)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !6)
-// CHECK:STDOUT: !45 = !DILocation(line: 4, column: 10, scope: !38)
+// CHECK:STDOUT: !44 = !DILocation(line: 4, column: 10, scope: !38)
 // CHECK:STDOUT: !46 = !DILocation(line: 4, column: 3, scope: !38)
 // CHECK:STDOUT: !47 = !{!39}
 // CHECK:STDOUT:
@@ -908,12 +908,12 @@ fn Use() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.60d510.2.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !63
 // CHECK:STDOUT:   %.9219c8.2 = load i32, ptr %.60d510.2.a, align 4, !dbg !63
-// CHECK:STDOUT:   %.60d510.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !64
-// CHECK:STDOUT:   %.9219c8.1 = load i32, ptr %.60d510.1.a, align 4, !dbg !64
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !65
-// CHECK:STDOUT:   store i32 %.9219c8.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !65
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !65
-// CHECK:STDOUT:   store i32 %.9219c8.1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !65
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !64
+// CHECK:STDOUT:   store i32 %.9219c8.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !64
+// CHECK:STDOUT:   %.60d510.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !65
+// CHECK:STDOUT:   %.9219c8.1 = load i32, ptr %.60d510.1.a, align 4, !dbg !65
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !64
+// CHECK:STDOUT:   store i32 %.9219c8.1, ptr %tuple.elem1.tuple.elem, align 4, !dbg !64
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -937,8 +937,8 @@ fn Use() {
 // CHECK:STDOUT: !58 = distinct !DISubprogram(name: "Both", linkageName: "_CBoth.H.Main.55456748a8a2eb70", scope: null, file: !48, line: 5, type: !9, spFlags: DISPFlagDefinition, unit: !49, retainedNodes: !67)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !7)
 // CHECK:STDOUT: !63 = !DILocation(line: 5, column: 37, scope: !58)
-// CHECK:STDOUT: !64 = !DILocation(line: 5, column: 45, scope: !58)
-// CHECK:STDOUT: !65 = !DILocation(line: 5, column: 36, scope: !58)
+// CHECK:STDOUT: !64 = !DILocation(line: 5, column: 36, scope: !58)
+// CHECK:STDOUT: !65 = !DILocation(line: 5, column: 45, scope: !58)
 // CHECK:STDOUT: !66 = !DILocation(line: 5, column: 29, scope: !58)
 // CHECK:STDOUT: !67 = !{!59}
 // CHECK:STDOUT:
@@ -968,10 +968,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CPair.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !85 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.a48.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !92
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a48.tuple.elem, align 4, !dbg !92
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !92
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !92
+// CHECK:STDOUT:   %tuple.elem0.a48.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !91
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a48.tuple.elem, align 4, !dbg !91
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !91
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !91
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1001,7 +1001,7 @@ fn Use() {
 // CHECK:STDOUT: !84 = !{!76}
 // CHECK:STDOUT: !85 = distinct !DISubprogram(name: "Pair", linkageName: "_CPair.Main.55456748a8a2eb70", scope: null, file: !68, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !69, retainedNodes: !94)
 // CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !6)
-// CHECK:STDOUT: !92 = !DILocation(line: 4, column: 10, scope: !85)
+// CHECK:STDOUT: !91 = !DILocation(line: 4, column: 10, scope: !85)
 // CHECK:STDOUT: !93 = !DILocation(line: 4, column: 3, scope: !85)
 // CHECK:STDOUT: !94 = !{!86}
 // CHECK:STDOUT:
@@ -1066,10 +1066,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CPair.Main.55456748a8a2eb70(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !121 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !128
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.tuple.elem, align 4, !dbg !128
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !128
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !128
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !127
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.tuple.elem, align 4, !dbg !127
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !127
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !127
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1108,7 +1108,7 @@ fn Use() {
 // CHECK:STDOUT: !120 = !{!107}
 // CHECK:STDOUT: !121 = distinct !DISubprogram(name: "Pair", linkageName: "_CPair.Main.55456748a8a2eb70", scope: null, file: !95, line: 8, type: !36, spFlags: DISPFlagDefinition, unit: !96, retainedNodes: !130)
 // CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !6)
-// CHECK:STDOUT: !128 = !DILocation(line: 9, column: 10, scope: !121)
+// CHECK:STDOUT: !127 = !DILocation(line: 9, column: 10, scope: !121)
 // CHECK:STDOUT: !129 = !DILocation(line: 9, column: 3, scope: !121)
 // CHECK:STDOUT: !130 = !{!122}
 // CHECK:STDOUT:
@@ -1566,10 +1566,10 @@ fn Use() {
 // CHECK:STDOUT:   %t.var = alloca { i32, i32 }, align 4, !dbg !333
 // CHECK:STDOUT:   %.417.assign.temp = alloca { i32, i32 }, align 4, !dbg !338
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !333
-// CHECK:STDOUT:   %tuple.elem0.9ef.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !336
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.9ef.tuple.elem, align 4, !dbg !336
-// CHECK:STDOUT:   %tuple.elem1.a4e.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !336
-// CHECK:STDOUT:   store i32 %y, ptr %tuple.elem1.a4e.tuple.elem, align 4, !dbg !336
+// CHECK:STDOUT:   %tuple.elem0.9ef.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !335
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.9ef.tuple.elem, align 4, !dbg !335
+// CHECK:STDOUT:   %tuple.elem1.a4e.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !335
+// CHECK:STDOUT:   store i32 %y, ptr %tuple.elem1.a4e.tuple.elem, align 4, !dbg !335
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.417.assign.temp), !dbg !338
 // CHECK:STDOUT:   %tuple.elem0.4a1.tuple.elem = getelementptr inbounds nuw i8, ptr %.417.assign.temp, i64 0, !dbg !340
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.4a1.tuple.elem, align 4, !dbg !340
@@ -1628,7 +1628,7 @@ fn Use() {
 // CHECK:STDOUT: !327 = !DILocalVariable(arg: 1, scope: !326, type: !6)
 // CHECK:STDOUT: !328 = !DILocalVariable(arg: 2, scope: !326, type: !6)
 // CHECK:STDOUT: !333 = !DILocation(line: 4, column: 3, scope: !326)
-// CHECK:STDOUT: !336 = !DILocation(line: 4, column: 19, scope: !326)
+// CHECK:STDOUT: !335 = !DILocation(line: 4, column: 19, scope: !326)
 // CHECK:STDOUT: !338 = !DILocation(line: 5, column: 3, scope: !326)
 // CHECK:STDOUT: !340 = !DILocation(line: 5, column: 7, scope: !326)
 // CHECK:STDOUT: !341 = !DILocation(line: 6, column: 10, scope: !326)
@@ -1655,15 +1655,13 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.55456748a8a2eb70(ptr sret({ { i32, i32 }, i32 }) %return, i32 %x) #0 !dbg !358 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.a50d84.2.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   %tuple.elem0.b07.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.a50d84.2.tuple.elem, i64 0, !dbg !364
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.b07.tuple.elem, align 4, !dbg !364
-// CHECK:STDOUT:   %tuple.elem0.a50d84.1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   %tuple.elem1.529.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.a50d84.1.tuple.elem, i64 4, !dbg !364
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !365
-// CHECK:STDOUT:   store i32 2, ptr %tuple.elem1.529.tuple.elem, align 4, !dbg !364
-// CHECK:STDOUT:   %tuple.elem1.af4.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !365
-// CHECK:STDOUT:   store i32 3, ptr %tuple.elem1.af4.tuple.elem, align 4, !dbg !365
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !364
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem1 = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 0, !dbg !365
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.tuple.elem1, align 4, !dbg !365
+// CHECK:STDOUT:   %tuple.elem1.529.tuple.elem = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 4, !dbg !365
+// CHECK:STDOUT:   store i32 2, ptr %tuple.elem1.529.tuple.elem, align 4, !dbg !365
+// CHECK:STDOUT:   %tuple.elem1.af4.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !364
+// CHECK:STDOUT:   store i32 3, ptr %tuple.elem1.af4.tuple.elem, align 4, !dbg !364
 // CHECK:STDOUT:   ret void, !dbg !366
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1687,8 +1685,8 @@ fn Use() {
 // CHECK:STDOUT: !357 = !DILocation(line: 8, column: 3, scope: !353)
 // CHECK:STDOUT: !358 = distinct !DISubprogram(name: "M", linkageName: "_CM.Main.55456748a8a2eb70", scope: null, file: !351, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !352, retainedNodes: !367)
 // CHECK:STDOUT: !359 = !DILocalVariable(arg: 1, scope: !358, type: !6)
-// CHECK:STDOUT: !364 = !DILocation(line: 4, column: 11, scope: !358)
-// CHECK:STDOUT: !365 = !DILocation(line: 4, column: 10, scope: !358)
+// CHECK:STDOUT: !364 = !DILocation(line: 4, column: 10, scope: !358)
+// CHECK:STDOUT: !365 = !DILocation(line: 4, column: 11, scope: !358)
 // CHECK:STDOUT: !366 = !DILocation(line: 4, column: 3, scope: !358)
 // CHECK:STDOUT: !367 = !{!359}
 // CHECK:STDOUT:
@@ -1708,10 +1706,10 @@ fn Use() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CM.Main.e5213e63d0e37a17(ptr sret({ i32, i32 }) %return, i32 %x) #0 !dbg !375 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !381
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !381
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !381
-// CHECK:STDOUT:   store i32 3, ptr %tuple.elem0.tuple.elem, align 4, !dbg !381
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !380
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !380
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.tuple.elem, align 4, !dbg !380
+// CHECK:STDOUT:   store i32 3, ptr %tuple.elem0.tuple.elem, align 4, !dbg !380
 // CHECK:STDOUT:   ret void, !dbg !382
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1735,7 +1733,7 @@ fn Use() {
 // CHECK:STDOUT: !374 = !DILocation(line: 8, column: 3, scope: !370)
 // CHECK:STDOUT: !375 = distinct !DISubprogram(name: "M", linkageName: "_CM.Main.e5213e63d0e37a17", scope: null, file: !368, line: 3, type: !36, spFlags: DISPFlagDefinition, unit: !369, retainedNodes: !383)
 // CHECK:STDOUT: !376 = !DILocalVariable(arg: 1, scope: !375, type: !6)
-// CHECK:STDOUT: !381 = !DILocation(line: 4, column: 10, scope: !375)
+// CHECK:STDOUT: !380 = !DILocation(line: 4, column: 10, scope: !375)
 // CHECK:STDOUT: !382 = !DILocation(line: 4, column: 3, scope: !375)
 // CHECK:STDOUT: !383 = !{!376}
 // CHECK:STDOUT:
@@ -2141,7 +2139,7 @@ fn Use() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %s.var = alloca { { [3 x i32], i32 }, i32 }, align 4, !dbg !539
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !539
-// CHECK:STDOUT:   %.d2a.c = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !544
+// CHECK:STDOUT:   %.d2a.c = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !543
 // CHECK:STDOUT:   %.084.a = getelementptr inbounds nuw i8, ptr %.d2a.c, i64 0, !dbg !542
 // CHECK:STDOUT:   %.f53.array.index = getelementptr inbounds i8, ptr %.084.a, i64 0, !dbg !541
 // CHECK:STDOUT:   store i32 %x, ptr %.f53.array.index, align 4, !dbg !541
@@ -2151,8 +2149,8 @@ fn Use() {
 // CHECK:STDOUT:   store i32 3, ptr %.375.array.index, align 4, !dbg !541
 // CHECK:STDOUT:   %.60a.n = getelementptr inbounds nuw i8, ptr %.d2a.c, i64 12, !dbg !542
 // CHECK:STDOUT:   store i32 3, ptr %.60a.n, align 4, !dbg !542
-// CHECK:STDOUT:   %.loc9_72.3.d = getelementptr inbounds nuw i8, ptr %s.var, i64 16, !dbg !544
-// CHECK:STDOUT:   store i32 %x, ptr %.loc9_72.3.d, align 4, !dbg !544
+// CHECK:STDOUT:   %.loc9_72.3.d = getelementptr inbounds nuw i8, ptr %s.var, i64 16, !dbg !543
+// CHECK:STDOUT:   store i32 %x, ptr %.loc9_72.3.d, align 4, !dbg !543
 // CHECK:STDOUT:   %.bd9.d = getelementptr inbounds nuw i8, ptr %s.var, i64 16, !dbg !546
 // CHECK:STDOUT:   %.454 = load i32, ptr %.bd9.d, align 4, !dbg !546
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.dd758749afe6c9e4(ptr %s.var), !dbg !539
@@ -2194,7 +2192,7 @@ fn Use() {
 // CHECK:STDOUT: !539 = !DILocation(line: 9, column: 3, scope: !534)
 // CHECK:STDOUT: !541 = !DILocation(line: 9, column: 46, scope: !534)
 // CHECK:STDOUT: !542 = !DILocation(line: 9, column: 40, scope: !534)
-// CHECK:STDOUT: !544 = !DILocation(line: 9, column: 34, scope: !534)
+// CHECK:STDOUT: !543 = !DILocation(line: 9, column: 34, scope: !534)
 // CHECK:STDOUT: !546 = !DILocation(line: 10, column: 10, scope: !534)
 // CHECK:STDOUT: !547 = !DILocation(line: 10, column: 3, scope: !534)
 // CHECK:STDOUT: !548 = !{!535}
@@ -2221,7 +2219,7 @@ fn Use() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %t.var = alloca { { [3 x i32], i32 }, i32 }, align 4, !dbg !568
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !568
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !573
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !572
 // CHECK:STDOUT:   %.6cc.a = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 0, !dbg !571
 // CHECK:STDOUT:   %.031.array.index = getelementptr inbounds i8, ptr %.6cc.a, i64 0, !dbg !570
 // CHECK:STDOUT:   %.e7a.array.index = getelementptr inbounds i8, ptr %.6cc.a, i64 4, !dbg !570
@@ -2231,8 +2229,8 @@ fn Use() {
 // CHECK:STDOUT:   store i32 2, ptr %.e7a.array.index, align 4, !dbg !570
 // CHECK:STDOUT:   %.ece.n = getelementptr inbounds nuw i8, ptr %tuple.elem0.tuple.elem, i64 12, !dbg !571
 // CHECK:STDOUT:   store i32 3, ptr %.ece.n, align 4, !dbg !571
-// CHECK:STDOUT:   %tuple.elem1.loc9.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 16, !dbg !573
-// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.loc9.tuple.elem, align 4, !dbg !573
+// CHECK:STDOUT:   %tuple.elem1.loc9.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 16, !dbg !572
+// CHECK:STDOUT:   store i32 %x, ptr %tuple.elem1.loc9.tuple.elem, align 4, !dbg !572
 // CHECK:STDOUT:   %tuple.elem1.loc10.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 16, !dbg !575
 // CHECK:STDOUT:   %.loc10 = load i32, ptr %tuple.elem1.loc10.tuple.elem, align 4, !dbg !575
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.05bef0150439ed3f(ptr %t.var), !dbg !568
@@ -2274,7 +2272,7 @@ fn Use() {
 // CHECK:STDOUT: !568 = !DILocation(line: 9, column: 3, scope: !563)
 // CHECK:STDOUT: !570 = !DILocation(line: 9, column: 33, scope: !563)
 // CHECK:STDOUT: !571 = !DILocation(line: 9, column: 27, scope: !563)
-// CHECK:STDOUT: !573 = !DILocation(line: 9, column: 26, scope: !563)
+// CHECK:STDOUT: !572 = !DILocation(line: 9, column: 26, scope: !563)
 // CHECK:STDOUT: !575 = !DILocation(line: 10, column: 10, scope: !563)
 // CHECK:STDOUT: !576 = !DILocation(line: 10, column: 3, scope: !563)
 // CHECK:STDOUT: !577 = !{!564}

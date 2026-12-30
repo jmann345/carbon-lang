@@ -222,10 +222,10 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CUnsafeMake.Slice.Core.6847e608ef688165(ptr sret({ ptr, i64 }) %return, ptr %p, i64 %size) #0 !dbg !59 {
-// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !68
-// CHECK:STDOUT:   store ptr %p, ptr %ptr, align 8, !dbg !68
-// CHECK:STDOUT:   %size1 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !68
-// CHECK:STDOUT:   store i64 %size, ptr %size1, align 8, !dbg !68
+// CHECK:STDOUT:   %ptr = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !67
+// CHECK:STDOUT:   store ptr %p, ptr %ptr, align 8, !dbg !67
+// CHECK:STDOUT:   %size1 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !67
+// CHECK:STDOUT:   store i64 %size, ptr %size1, align 8, !dbg !67
 // CHECK:STDOUT:   ret void, !dbg !69
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -320,7 +320,7 @@ fn G() -> Core.Slice(i32) {
 // CHECK:STDOUT: !59 = distinct !DISubprogram(name: "UnsafeMake", linkageName: "_CUnsafeMake.Slice.Core.6847e608ef688165", scope: null, file: !28, line: 31, type: !40, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !70)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !8)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 2, scope: !59, type: !7)
-// CHECK:STDOUT: !68 = !DILocation(line: 32, column: 12, scope: !59)
+// CHECK:STDOUT: !67 = !DILocation(line: 32, column: 12, scope: !59)
 // CHECK:STDOUT: !69 = !DILocation(line: 32, column: 5, scope: !59)
 // CHECK:STDOUT: !70 = !{!60, !61}
 // CHECK:STDOUT: !71 = !{!"Simple C++ TBAA"}

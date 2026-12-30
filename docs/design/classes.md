@@ -765,25 +765,42 @@ for it. That could occur for any specific of the class we monomorphize? Or only
 specifics of the static member variable that are referenced? Answering this is
 left as future work.
 
-**Fork proposal (F-084).** The declaration of a static member variable and its
-concrete enclosing class type identify one object. For example, if `G(T)`
-declares `static var n: i32;`, then `G(i32).n` and `G(i64).n` have different
-addresses. All files that name `G(i32).n` refer to the same object, including
-through an alias or a re-export. For a nested class, the enclosing type includes
-the arguments of the outer classes.
+**Fork rule (F-084).** A static member variable belongs to its concrete
+enclosing class type. If `G(T)` declares `static var n: i32;`, then `G(i32).n`
+and `G(i64).n` have different addresses. All files that name `G(i32).n` refer
+to the same object, including through aliases and re-exports. The type
+includes the arguments of enclosing classes and functions. A class declared in
+`F(generic T: type)` can have no parameters of its own and still have a
+different static variable for each `T`.
 
-Reading the variable, writing it or taking its address in a concrete body or
-initializer requires storage, even in an untaken run-time branch. Merely naming
-the class type, inspecting the variable in `typeof` or checking a generic body
-before instantiation requires no storage. Apply the same rule to the
-initializers of required variables.
+A read, write or address of the variable in a concrete body or initializer
+requires storage, even in an untaken run-time branch. Merely naming the class
+type, inspecting the variable in `typeof` or checking a generic body before
+instantiation requires no storage. Apply the same rule to the initializers of
+required variables.
 
-Each file that requires a variable requests its initialization at startup. A
-declaration in that file keeps its place among the file's global initializers.
-The file requests imported variables before its own, in declaration order within
-each imported file. Only the first request for each declaration and concrete
-class type runs the initializer, even when a pattern binds several names.
-Different specifics of one declaration have no prescribed order. The
+Each file that requires a variable requests its initialization at startup. For
+a declaration in that file, keep its place among the file's initializers. For
+an imported declaration with an argument from the requesting file, make
+the request just before the first initializer in that file that needs it, or
+after the file's initializers if none does. For example, if `Holder(C).n`
+calls `C.Make()`, the call can read a global declared before the first use of
+`Holder(C).n` in the file that defines `C`. Request other imported variables
+before the file's own initializers.
+
+Only the first request for a declaration and concrete class type starts
+initialization, even when the declaration binds several names. Mark it as
+started before following dependencies. First run any earlier initializers in
+the declaring file that have yet to start. Then request the static variables
+needed by this initializer, including those declared in other libraries,
+before evaluating it. For example, given `var seed: i32 = Seven();` before `G`
+and `static var n: i32 = seed;` in `G`, even a request from an implementation
+file that starts first must initialize `seed` before `G(i32).n`.
+
+A repeated request for an initializer already in progress does not run it
+again. Programs cannot depend on the order within a cycle or between otherwise
+unordered specifics. If following dependencies requires an unbounded sequence
+of distinct specializations, the compiler diagnoses the expansion. The
 [fork rules](/fork/decision-log.md) for object lifetime (F-048) and library
 initialization order (F-079) still apply.
 

@@ -118,13 +118,13 @@ class X(T: type) { var b: Box(X(W(T))*); }
 // CHECK:STDERR:
 fn F() { X(()) as Core.Destroy; }
 
-// --- todo_fail_self_pointer.carbon
+// --- fail_todo_self_pointer.carbon
 library "[[@TEST_NAME]]";
 
 // TODO: Accept this.
 class N { var next: N*; }
 
-// CHECK:STDERR:        ╭─┤ todo_fail_self_pointer.carbon:[[@LINE+30]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+30]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: looking for `N*` as `DestroyImpl` considers an `impl` again
@@ -138,7 +138,7 @@ class N { var next: N*; }
 // CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_self_pointer.carbon:[[@LINE+16]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: `inst44000015` declares a custom implementation for
@@ -146,7 +146,7 @@ class N { var next: N*; }
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_self_pointer.carbon:[[@LINE+8]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `N` into type implementing
@@ -156,12 +156,12 @@ class N { var next: N*; }
 // CHECK:STDERR:
 fn F() { N as Core.Destroy; }
 
-// --- todo_fail_pointer_with_destroyed_field.carbon
+// --- fail_todo_pointer_with_destroyed_field.carbon
 library "[[@TEST_NAME]]";
 
 class Loud {
   var v: ();
-  // CHECK:STDERR:        ╭─┤ todo_fail_pointer_with_destroyed_field.carbon:[[@LINE+7]]:36
+  // CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+7]]:36
   // CHECK:STDERR: ->     │   impl as Core.DestroyImpl { fn Op(ref self) {} }
   // CHECK:STDERR:        ·                                    ━━━━┳━━━
   // CHECK:STDERR:        ·                                        ┗━━┫ warning: binding `self` unused
@@ -173,7 +173,7 @@ class Loud {
 // TODO: Accept this.
 class Q { var next: Q*; var l: Loud; }
 
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_with_destroyed_field.carbon:[[@LINE+30]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+30]]:10
 // CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: looking for `Q*` as `DestroyImpl` considers an `impl` again
@@ -187,7 +187,7 @@ class Q { var next: Q*; var l: Loud; }
 // CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_with_destroyed_field.carbon:[[@LINE+16]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: `inst64000059` declares a custom implementation for
@@ -195,7 +195,7 @@ class Q { var next: Q*; var l: Loud; }
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_with_destroyed_field.carbon:[[@LINE+8]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Q` into type implementing
@@ -205,14 +205,14 @@ class Q { var next: Q*; var l: Loud; }
 // CHECK:STDERR:
 fn F() { Q as Core.Destroy; }
 
-// --- todo_fail_pointer_in_generic_class.carbon
+// --- fail_todo_pointer_in_generic_class.carbon
 library "[[@TEST_NAME]]";
 
 class Link(T: type) { var value: T*; }
 // TODO: Accept this.
 class Node { var next: Link(Node); }
 
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_in_generic_class.carbon:[[@LINE+30]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+30]]:10
 // CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: looking for `Node*` as `DestroyImpl` considers an `impl`
@@ -226,7 +226,7 @@ class Node { var next: Link(Node); }
 // CHECK:STDERR:        ·                │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_in_generic_class.carbon:[[@LINE+16]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: `inst54000038` declares a custom implementation for
@@ -234,7 +234,7 @@ class Node { var next: Link(Node); }
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_pointer_in_generic_class.carbon:[[@LINE+8]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Node` into type implementing
@@ -244,11 +244,11 @@ class Node { var next: Link(Node); }
 // CHECK:STDERR:
 fn F() { Node as Core.Destroy; }
 
-// --- todo_fail_user_impl_with_pointer.carbon
+// --- fail_todo_user_impl_with_pointer.carbon
 library "[[@TEST_NAME]]";
 
 class Box(T: type) { var p: Box(T)*; }
-// CHECK:STDERR:        ╭─┤ todo_fail_user_impl_with_pointer.carbon:[[@LINE+9]]:58
+// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+9]]:58
 // CHECK:STDERR: ->     │ impl forall [T: type] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
 // CHECK:STDERR:        ·                                                          ┳━━━━━━━
 // CHECK:STDERR:        ·                                                          ┗━━┫ warning: binding
@@ -261,7 +261,7 @@ impl forall [T: type] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
 // TODO: Accept this.
 class N { var b: Box(N); var next: N*; }
 
-// CHECK:STDERR:        ╭─┤ todo_fail_user_impl_with_pointer.carbon:[[@LINE+30]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+30]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: looking for `Box(N)*` as `DestroyImpl` considers an `impl`
@@ -275,7 +275,7 @@ class N { var b: Box(N); var next: N*; }
 // CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_user_impl_with_pointer.carbon:[[@LINE+16]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: `inst7400008A` declares a custom implementation for
@@ -283,7 +283,7 @@ class N { var b: Box(N); var next: N*; }
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ todo_fail_user_impl_with_pointer.carbon:[[@LINE+8]]:10
+// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `N` into type implementing

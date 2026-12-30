@@ -44,6 +44,7 @@ toolchain/check/testdata/interop/cpp/class/import/base.carbon a09c54b54dcc error
 toolchain/check/testdata/interop/cpp/const/access.carbon 3a90838deb41 errors -ConversionFailure*1 # one error less for the same assignment
 toolchain/check/testdata/interop/cpp/function/export/alias.carbon 41407ad0d548 errors +CppInteropParseNote*3 # F-054: C++ sees a name that it cannot use as deleted
 toolchain/check/testdata/interop/cpp/function/export/array.carbon a795b9165325 errors -CppInteropFixItReplacement*2 -CppInteropParseError*2 -CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
+toolchain/check/testdata/interop/cpp/function/export/constructor.carbon a36efde37d57 errors -CppInteropParseNote*3 # F-083: a class with a constructor has no implicit default constructor, so no note names one
 toolchain/check/testdata/interop/cpp/function/export/deduced_return.carbon db0c5621b52f errors +CppInteropParseNote*1 # F-054: C++ sees a name that it cannot use as deleted
 toolchain/check/testdata/interop/cpp/function/export/function.carbon 2323302bb6da errors -CallArgCountMismatch*1 -InImport*1 # explicit generic parameters are exported
 toolchain/check/testdata/interop/cpp/function/export/generic.carbon 339056cce98f errors +CppInteropParseNote*2 -CppInteropParseError*2 -SemanticsTodo*1 # integer parameters are exported; F-054

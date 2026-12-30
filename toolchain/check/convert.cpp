@@ -356,23 +356,18 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
                                                .init_id = init_id});
 }
 
-// Discards the initializer `init_id`. If `init_id` intrinsically writes to
-// memory, this materializes a temporary for it and starts its lifetime.
-//
-// TODO: We should probably start its lifetime unconditionally, because
-// types with by-copy representations can still have nontrivial destructors.
+// Even without a storage argument, a discarded result can need destruction.
 static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId init_id) -> void {
   auto& sem_ir = context.sem_ir();
-  auto storage_id = FindStorageArgForInitializer(sem_ir, init_id);
-  if (!storage_id.has_value()) {
+  if (!FindStorageArgForInitializer(sem_ir, init_id).has_value()) {
     CARBON_CHECK(SemIR::GetExprCategory(sem_ir, init_id) ==
                  SemIR::ExprCategory::ReprInitializing);
-    return;
+    auto type_id = sem_ir.insts().Get(init_id).type_id();
+    if (HasNoDestroyImplWithWork(context, loc_id, type_id)) {
+      return;
+    }
   }
-
-  // init_id writes to temporary storage, so we need to materialize a temporary
-  // for it.
   MaterializeTemporary(context, loc_id, init_id);
 }
 
@@ -2751,6 +2746,11 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
     // value right out of it.
     if (value_cat == SemIR::ExprCategory::ReprInitializing &&
         CanUseValueOfInitializer(sem_ir, value_type_id, target.kind)) {
+      // Leave a nontrivial object intact. Category conversion materializes
+      // it once and registers the cleanup before acquiring its value.
+      if (!HasNoDestroyImplWithWork(context, loc_id, value_type_id)) {
+        return value_id;
+      }
       return AddInst<SemIR::ValueOfInitializer>(
           context, loc_id, {.type_id = value_type_id, .init_id = value_id});
     }
@@ -3482,7 +3482,8 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
   if (expr_id != SemIR::ErrorInst::InstId &&
       SemIR::GetExprCategory(context.sem_ir(), expr_id) ==
           SemIR::ExprCategory::ReprInitializing &&
-      CanUseValueOfInitializer(context.sem_ir(), target.type_id, target.kind)) {
+      CanUseValueOfInitializer(context.sem_ir(), target.type_id, target.kind) &&
+      HasNoDestroyImplWithWork(context, loc_id, target.type_id)) {
     expr_id = AddInst<SemIR::ValueOfInitializer>(
         context, loc_id, {.type_id = target.type_id, .init_id = expr_id});
   }

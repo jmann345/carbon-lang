@@ -44,9 +44,10 @@ struct ExportedOperators {
   llvm::SmallVector<Undefined> undefined;
 
   // The functions for operands of exactly the types of an impl, by the types of
-  // the operands: the type `void(X&, Operand&)`.
+  // the operands: the type `void(X&, Operand&)`. Each has the member that it
+  // calls, which is null if it is deleted.
   Map<std::pair<const clang::Type*, clang::OverloadedOperatorKind>,
-      clang::FunctionTemplateDecl*>
+      std::pair<clang::FunctionTemplateDecl*, clang::CXXMethodDecl*>>
       templates;
   // The types of the operands of the impls that each of these functions is for.
   using OperandLists = llvm::SmallVector<llvm::SmallVector<SemIR::TypeId>>;

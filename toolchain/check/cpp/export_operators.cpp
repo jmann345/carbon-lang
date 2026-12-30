@@ -315,8 +315,8 @@ class MissingCppTypeFinder {
   Set<SemIR::ClassId> seen_class_ids_;
 };
 
-// An impl in the file of its class with a type that this file's C++ code
-// doesn't declare, and the name of the type.
+// An impl with a type that this file's C++ code doesn't declare, and the name
+// of the type. It is in the file of its class, or of another operand's class.
 struct ImplWithMissingType {
   SemIR::ImportIRId ir_id;
   SemIR::ImplId impl_id;
@@ -547,20 +547,22 @@ static auto ExportOperatorTemplate(
   auto& state = context.cpp_context()->exported_operators();
   for (auto kind : op_kinds) {
     std::pair key(signature.getTypePtr(), kind);
-    auto& template_decl = state.templates.Insert(key, nullptr).value();
+    auto& [template_decl, old_callee] =
+        state.templates.Insert(key, {nullptr, nullptr}).value();
     ExportedOperators::OperandLists operands;
     if (template_decl) {
       operands = state.operands_of_templates.Lookup(template_decl).value();
     }
-    if (!template_decl ||
-        (callee && template_decl->getTemplatedDecl()->isDeleted())) {
+    if (!template_decl || (callee && callee != old_callee)) {
       if (template_decl) {
-        // C++ couldn't call it before.
+        // C++ couldn't call it before, or has another impl for these types now.
         template_decl->getDeclContext()->removeDecl(template_decl);
       }
       template_decl = CreateOperatorTemplate(context, loc, kind, signature,
                                              callee, deleted_message);
-      if (callee && IsRefSelfOperator(kind)) {
+      bool is_first_callee = callee && !old_callee;
+      old_callee = callee;
+      if (is_first_callee && IsRefSelfOperator(kind)) {
         cpp_types.front().addVolatile();
         CreateOperatorTemplate(
             context, loc, kind, GetSignature(ast_context, cpp_types),
@@ -746,9 +748,6 @@ class OperatorFinder {
     return unseen_impl_ids_;
   }
 
-  // Returns whether there are impls in the files of other operands' classes.
-  auto has_other_operands() const -> bool { return has_other_operands_; }
-
   // Returns whether there are impls with a type that this file's C++ code
   // doesn't declare.
   auto has_missing() const -> bool { return has_missing_; }
@@ -783,7 +782,6 @@ class OperatorFinder {
   llvm::SmallVector<SemIR::ImplId> unseen_impl_ids_;
   llvm::SmallVector<ImplWithMissingType> missing_;
   bool has_missing_ = false;
-  bool has_other_operands_ = false;
 };
 }  // namespace
 
@@ -939,7 +937,6 @@ auto OperatorFinder::ImportImplsForOtherOperands(SemIR::ClassId class_id)
           !IsForKnownClasses(file, impl, known_classes)) {
         continue;
       }
-      has_other_operands_ = true;
       if (auto impl_id = ImportImpl(ir_id, file_impl_id, /*is_exact=*/true);
           impl_id.has_value()) {
         impl_ids.push_back(impl_id);
@@ -981,7 +978,11 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
   }
   auto fn_type = TryGetImplMemberFunction(*context_, impl, assoc_entity->index);
   if (!fn_type) {
-    ExportOperatorTemplate(*context_, impl_id, op_kind_);
+    // C++20 uses the `==` for a `!=` that the impl doesn't have.
+    if (op_kind_ != clang::OO_ExclaimEqual ||
+        !context_->ast_context().getLangOpts().CPlusPlus20) {
+      ExportOperatorTemplate(*context_, impl_id, op_kind_);
+    }
     return std::nullopt;
   }
 
@@ -1164,14 +1165,6 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
            finder.has_missing() ? -1 : static_cast<int>(context.impls().size()),
        .unseen_impl_ids = llvm::to_vector(finder.unseen_impl_ids()),
        .num_classes = num_classes});
-  if (op_kind == clang::OO_EqualEqual && finder.has_other_operands()) {
-    // Without its `!=`, C++ would also use a `==` with the operands exchanged.
-    ExportOperatorsToCpp(context, record_decl, clang::OO_ExclaimEqual);
-    // Clang didn't get the members.
-    state.answers.Erase(
-        std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>(
-            record_decl, clang::OO_ExclaimEqual));
-  }
   return exported;
 }
 

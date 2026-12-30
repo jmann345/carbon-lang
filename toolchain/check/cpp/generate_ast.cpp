@@ -673,6 +673,14 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       record_decl &&
       !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    if (decl_name.getCXXOverloadedOperator() == clang::OO_EqualEqual) {
+      // The `==` can be a function. Without its `!=`, C++ would also use it
+      // with the operands exchanged.
+      ExportOperatorsForName(
+          record_decl,
+          context_->ast_context().DeclarationNames.getCXXOperatorName(
+              clang::OO_ExclaimEqual));
+    }
     return ExportOperatorsForName(record_decl, decl_name);
   }
 

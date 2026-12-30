@@ -576,7 +576,9 @@ deliberations are archived in git history at commit `cb7821735`.
     use only changes if C++ had none for these types. Where a template with a
     pack or a `volatile` parameter loses against it, as above, it also loses in
     the file of the impl, and both files call the impl. Such an impl is only
-    looked for if C++ knows all classes that it names.
+    looked for if C++ knows all classes that it names. A call of the function by
+    its name, such as `operator+(x, own)`, only finds it after an operator `+`
+    with an `X`.
 -   Limits of that: only the file of the impl finds the operator for an object
     of a class derived from `X` or `Own`
     (`interop/cpp_operator_in_third_file_derived`), and only that file finds
@@ -654,7 +656,8 @@ deliberations are archived in git history at commit `cb7821735`.
     ordered operator that an impl does not write is not exported either.
 -   An impl that writes `NotEqual` exports `operator!=` beside `operator==`, so
     C++20 uses that `operator==` neither reversed nor rewritten, for C++ callers
-    and for Carbon's own C++ operator lookups alike. With only `Equal` written,
+    and for Carbon's own C++ operator lookups alike. That is also so for the
+    functions that other files get (F-035). With only `Equal` written,
     C++ uses the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`)
     and rewritten (`x != m`). Carbon's `x == m` and `x != m` then drop the
     reversed winner, which needs no conversion, and Carbon's own lookup on

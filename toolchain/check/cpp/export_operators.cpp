@@ -511,7 +511,6 @@ static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
 // Returns the operands that C++ has for an operator impl of another file, or
 // `nullopt` if one has no C++ type. Adds their Carbon types to `type_ids`.
 //
-//
 // TODO: Importing the type of an operand is an error if this is the missing
 // type. No object has it here, but some operands can convert to it: a list in
 // braces, a class with a conversion function template, and a function template.

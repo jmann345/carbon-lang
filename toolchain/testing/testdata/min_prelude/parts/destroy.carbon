@@ -70,3 +70,12 @@ match_first {
     fn Op(ref self) = "no_op";
   }
 }
+
+// The toolchain decides which types implement this. A program can't.
+// TODO: rename to `Movable` when `require impls` adds a witness table entry.
+interface MovableImpl {}
+
+constraint Movable {
+  extend require impls MovableImpl;
+  require impls Destroy;
+}

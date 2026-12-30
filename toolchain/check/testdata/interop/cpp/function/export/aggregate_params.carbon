@@ -10,7 +10,7 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/function/export/aggregate_params.carbon
 
-// C++ has a parameter for each part of a tuple or struct pattern (F-085).
+// C++ has a parameter for each part of a tuple or struct pattern.
 
 // --- call.carbon
 
@@ -67,7 +67,7 @@ inline void Call() {
 }
 ''';
 
-// --- fail_no_default_value.carbon
+// --- fail_todo_default_value.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -80,7 +80,7 @@ fn Parts((unused a: i32 = 1, unused b: i32 = 2)) {}
 inline Cpp '''c++
 inline void Call() {
   Carbon::Whole(1, 2);
-  // CHECK:STDERR:        ╭─┤ fail_no_default_value.carbon:[[@LINE+13]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_default_value.carbon:[[@LINE+13]]:17
   // CHECK:STDERR:        │ fn Whole((unused a: i32, unused b: i32) = (1, 2)) {}
   // CHECK:STDERR:        ·                                                   ┬
   // CHECK:STDERR:        ·                                                   ╰──┤ 'Whole' declared here
@@ -94,7 +94,7 @@ inline void Call() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Carbon::Whole();
-  // CHECK:STDERR:        ╭─┤ fail_no_default_value.carbon:[[@LINE+13]]:18
+  // CHECK:STDERR:        ╭─┤ fail_todo_default_value.carbon:[[@LINE+13]]:18
   // CHECK:STDERR:        │ fn Parts((unused a: i32 = 1, unused b: i32 = 2)) {}
   // CHECK:STDERR:        ·                                                  ┬
   // CHECK:STDERR:        ·                                                  ╰──┤ 'Parts' declared here

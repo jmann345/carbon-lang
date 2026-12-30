@@ -360,6 +360,40 @@ static auto ResolveDeferredAlternative(Context& context,
   return true;
 }
 
+auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
+    -> bool {
+  auto const_id = context.constant_values().Get(cond_value_id);
+  if (!const_id.is_concrete()) {
+    return false;
+  }
+  auto literal =
+      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
+  return literal && literal->value == SemIR::BoolValue::True;
+}
+
+auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
+                           SemIR::LocId loc_id, SemIR::InstId cond_id,
+                           ScopeStack::CleanupScopeDepth depth,
+                           SemIR::InstBlockId& failure_id) -> void {
+  auto then_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
+  if (!failure_id.has_value()) {
+    failure_id =
+        AddDominatedBlockAndBranchWithCleanups(context, node_id, depth);
+  } else {
+    // A cleanup cannot split a BranchIf and its following Branch.
+    if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
+      auto cleanup_id = AddDominatedBlockAndBranch(context, node_id);
+      context.inst_block_stack().Pop();
+      context.inst_block_stack().Push(cleanup_id);
+      context.region_stack().AddToRegion(cleanup_id, node_id);
+    }
+    AddBranchWithCleanups(context, loc_id, failure_id, depth);
+  }
+  context.inst_block_stack().Pop();
+  context.inst_block_stack().Push(then_id);
+  context.region_stack().AddToRegion(then_id, node_id);
+}
+
 auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
                               SemIR::InstId pattern_id,
                               SemIR::InstId scrutinee_id, bool warn_irrefutable)

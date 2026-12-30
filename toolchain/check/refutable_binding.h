@@ -9,6 +9,7 @@
 
 #include "llvm/ADT/StringRef.h"
 #include "toolchain/check/context.h"
+#include "toolchain/check/scope_stack.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/ids.h"
@@ -131,6 +132,17 @@ auto ResolvePendingAlternative(Context& context, Parse::NodeId node_id,
 auto PerformAlternativeAccess(Context& context, Parse::NodeId node_id,
                               SemIR::TypeId scrutinee_type_id,
                               SemIR::NameId name_id) -> SemIR::InstId;
+
+// A symbolic condition cannot decide the loop edges for every specific.
+auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
+    -> bool;
+
+// Continue on success. On failure, unwind to `depth` and branch to the
+// shared target. Create the target if the caller didn't supply one.
+auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
+                           SemIR::LocId loc_id, SemIR::InstId cond_id,
+                           ScopeStack::CleanupScopeDepth depth,
+                           SemIR::InstBlockId& failure_id) -> void;
 
 // Test pass. `pattern_id` is the finished root; resolves a pending
 // alternative against the scrutinee's type, attaches the pattern block to a

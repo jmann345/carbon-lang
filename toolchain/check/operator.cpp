@@ -262,36 +262,50 @@ auto ProbeBinaryOperatorImpl(Context& context, SemIR::LocId loc_id,
              : OperatorImplProbe::Missing;
 }
 
-auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
-                               CoreIdentifier interface_name,
-                               SemIR::TypeId self_type_id,
-                               SemIR::TypeId arg_type_id, bool const_self)
-    -> bool {
+// Find the selected implementation only if its declaration is in Core.
+static auto LookupCoreOperatorImpl(Context& context, SemIR::LocId loc_id,
+                                   CoreIdentifier interface_name,
+                                   SemIR::TypeId self_type_id,
+                                   SemIR::TypeId arg_type_id) -> SemIR::ImplId {
   auto result = LookupOperatorImplWitnesses(context, loc_id, interface_name,
                                             self_type_id, arg_type_id);
   if (!result || !result->has_value() || result->has_error_value()) {
-    return false;
+    return SemIR::ImplId::None;
   }
   auto witnesses = context.inst_blocks().Get(result->inst_block_id());
   if (witnesses.size() != 1) {
-    return false;
+    return SemIR::ImplId::None;
   }
   auto witness = context.insts().TryGetAs<SemIR::ImplWitness>(
       context.constant_values().GetConstantInstId(witnesses[0]));
   if (!witness) {
-    return false;
+    return SemIR::ImplId::None;
   }
   auto table = context.insts().TryGetAs<SemIR::ImplWitnessTable>(
       witness->witness_table_id);
   if (!table || !table->impl_id.has_value()) {
-    return false;
+    return SemIR::ImplId::None;
   }
   const auto& impl = context.impls().Get(table->impl_id);
   // Any file can hold the prelude's impls, as imports.
   if (SemIR::GetCanonicalFileAndInstId(&context.sem_ir(), impl.first_decl_id())
           .first->package_id() != PackageNameId::Core) {
+    return SemIR::ImplId::None;
+  }
+  return table->impl_id;
+}
+
+auto IsOperatorImplCoreBlanket(Context& context, SemIR::LocId loc_id,
+                               CoreIdentifier interface_name,
+                               SemIR::TypeId self_type_id,
+                               SemIR::TypeId arg_type_id, bool const_self)
+    -> bool {
+  auto impl_id = LookupCoreOperatorImpl(context, loc_id, interface_name,
+                                        self_type_id, arg_type_id);
+  if (!impl_id.has_value()) {
     return false;
   }
+  const auto& impl = context.impls().Get(impl_id);
   auto self_inst_id = context.constant_values().GetConstantInstId(impl.self_id);
   if (const_self) {
     auto const_type =

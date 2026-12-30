@@ -39,27 +39,10 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
   return loop_header_id;
 }
 
-// Returns whether `cond_value_id`, a `bool` value, is a template constant equal
-// to `true`. A symbolic constant is not one: the blocks of a generic are the
-// same for all of its specifics.
-static auto IsConstantTrue(Context& context, SemIR::InstId cond_value_id)
-    -> bool {
-  auto const_id = context.constant_values().Get(cond_value_id);
-  if (!const_id.is_concrete()) {
-    return false;
-  }
-  auto literal =
-      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
-  return literal && literal->value == SemIR::BoolValue::True;
-}
-
-// Starts emitting the loop body for a `while`-like looping construct. Converts
-// `cond_value_id` to bool and branches to the loop body if it is `true` and to
-// the loop exit if it is `false`.
-static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
-                                   SemIR::InstBlockId loop_header_id,
-                                   ScopeStack::CleanupScopeDepth continue_depth,
-                                   SemIR::InstId cond_value_id) -> void {
+// Start the body of a loop with a single test. Return its exit block.
+static auto BranchOnLoopCondition(Context& context, Parse::NodeId node_id,
+                                  SemIR::InstId cond_value_id)
+    -> SemIR::InstBlockId {
   cond_value_id = ConvertToBoolValue(context, node_id, cond_value_id);
 
   // Destroy any temporaries created computing the loop condition.
@@ -70,7 +53,7 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
   // block is made by the first `break` that reaches it.
   SemIR::InstBlockId loop_body_id = SemIR::InstBlockId::None;
   SemIR::InstBlockId loop_exit_id = SemIR::InstBlockId::Unreachable;
-  if (IsConstantTrue(context, cond_value_id)) {
+  if (IsLoopConditionAlwaysTrue(context, cond_value_id)) {
     loop_body_id = AddDominatedBlockAndBranch(context, node_id);
   } else {
     loop_body_id =
@@ -82,6 +65,14 @@ static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
   // Start emitting the loop body.
   context.inst_block_stack().Push(loop_body_id);
   context.region_stack().AddToRegion(loop_body_id, node_id);
+  return loop_exit_id;
+}
+
+static auto BranchAndStartLoopBody(Context& context, Parse::NodeId node_id,
+                                   SemIR::InstBlockId loop_header_id,
+                                   ScopeStack::CleanupScopeDepth continue_depth,
+                                   SemIR::InstId cond_value_id) -> void {
+  auto loop_exit_id = BranchOnLoopCondition(context, node_id, cond_value_id);
 
   // Allow `break` and `continue` in this scope. `continue` will destroy
   // temporaries in the loop header, `break` will not, as the loop exit block

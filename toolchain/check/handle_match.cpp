@@ -1158,14 +1158,7 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
   return true;
 }
 
-// Branches on a guard condition: into a new dominated body block on success,
-// and to `else_block_id` on failure, destroying the arm's objects on the
-// failure edge (which leaves the arm's scope). Destroy insts cannot sit inside
-// a block's `BranchIf` + `Branch` terminator sequence, so when the arm owns
-// cleanups — on-demand `var` case-binding storage is the first such object —
-// the failure edge gets its own block; a cleanup-free failure edge ends in the
-// two-terminator `BranchIf` + `Branch` sequence. Pops the current block and
-// leaves the body block pushed.
+// A failed guard also leaves the arm, with all its bindings live.
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,
                           SemIR::InstBlockId else_block_id) -> void {
@@ -1175,18 +1168,9 @@ static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
       (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
     MarkCoverageMaybeInvalidated(match);
   }
-  auto body_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
-  auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
-  if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
-    auto fail_block_id = AddDominatedBlockAndBranch(context, node_id);
-    context.inst_block_stack().Pop();
-    context.inst_block_stack().Push(fail_block_id);
-    context.region_stack().AddToRegion(fail_block_id, node_id);
-  }
-  AddBranchWithCleanups(context, guard_loc_id, else_block_id, depth);
-  context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(body_block_id);
-  context.region_stack().AddToRegion(body_block_id, node_id);
+  BranchOnRefutableTest(context, node_id, guard_loc_id, cond_id,
+                        context.scope_stack().enclosing_cleanup_scope_depth(),
+                        else_block_id);
 }
 
 auto HandleParseNode(Context& context, Parse::MatchCaseGuardId node_id)

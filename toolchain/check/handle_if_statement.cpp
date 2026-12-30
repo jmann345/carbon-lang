@@ -74,21 +74,10 @@ auto HandleParseNode(Context& context, Parse::IfConditionId node_id) -> bool {
       return false;
     }
 
-    // Create the then block and the else block, and branch on the pattern's
-    // condition, exactly as for a boolean condition.
-    auto then_block_id =
-        AddDominatedBlockAndBranchIf(context, node_id, result->test.cond_id);
-    // The initializer's temporaries live until the end of the `then` block, or
-    // are destroyed on the way to the `else` block.
-    auto else_block_id = AddDominatedBlockAndBranchWithCleanups(
-        context, node_id,
-        context.scope_stack().enclosing_cleanup_scope_depth());
-
-    // Start emitting the `then` block, and bind the pattern there: the
-    // bindings are initialized only where the pattern matched.
-    context.inst_block_stack().Pop();
-    context.inst_block_stack().Push(then_block_id);
-    context.region_stack().AddToRegion(then_block_id, node_id);
+    auto else_block_id = SemIR::InstBlockId::None;
+    BranchOnRefutableTest(
+        context, node_id, SemIR::LocId(node_id), result->test.cond_id,
+        context.scope_stack().enclosing_cleanup_scope_depth(), else_block_id);
     EmitRefutableBindingBind(context, node_id, result->pattern_id,
                              result->scrutinee_id, result->test);
     context.full_pattern_stack().PopFullPattern();

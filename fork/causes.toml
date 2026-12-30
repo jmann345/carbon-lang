@@ -513,6 +513,15 @@ programs = [
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
+[default-value-not-constant]
+what = "A pattern whose default value is converted at run time isn't constant, and code that uses the constant value of a pattern has none"
+where = "check/eval.cpp for a tuple pattern around it, check/import_ref.cpp TryResolveInstCanonical, check/merge.cpp CheckRedeclParam"
+needs = []
+programs = [
+    "code_org/default_value_converted_in_library/main.carbon",
+    "functions/default_value_converted_in_tuple_pattern.carbon",
+]
+
 # cpp_vtable_new_function_returns_class also passes a record argument.
 [cpp-vtable-carbon-result]
 what = "A virtual function that Carbon adds to a C++ vtable has only the C++ entry. A Carbon call passes a return slot for a small class that the C++ entry returns in registers. The method can also take the address of the result for its receiver and write through it"
@@ -571,6 +580,7 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
+    "functions/struct_pattern_initializes_var.carbon",
     "generics/impl_for_partial_of_const_argument.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
@@ -592,6 +602,7 @@ programs = [
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
     "types/adapter_of_partial_class_completed_in_two_steps.carbon",
+    "types/override_with_default_value.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",

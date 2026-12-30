@@ -791,8 +791,10 @@ static auto DiagnosePositionalParams(Context& context,
 // For the top-level parameter patterns list, and for any level of nested tuple
 // patterns, ensure that if a subpattern provides a default value, all
 // subsequent patterns at that level of nesting must provide a default value as
-// well. Returns the number of default values provided at the top level of the
-// function parameter, useful for efficient arity checking in callers later on.
+// well. The fields of a struct pattern have no such order, because they are
+// matched by name, but one of them can hold a tuple pattern. Returns the number
+// of default values provided at the top level of the function parameter, useful
+// for efficient arity checking in callers later on.
 //
 // TODO: per https://github.com/carbon-language/carbon-lang/issues/7529, this
 // should also consider automatically supplied defaults for fully-specified
@@ -810,6 +812,9 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
     // The inst ids of the subpatterns on this level of tuple subpattern
     // nesting, treated as a work list, so in reverse order of declaration.
     llvm::SmallVector<SemIR::InstId> subpattern_ids;
+
+    // False if the subpatterns are the fields of a struct pattern.
+    bool is_ordered = true;
 
     // If patterns at this level of nesting have default values, this refers
     // to the first instruction to specify a default, useful for diagnostics.
@@ -886,13 +891,19 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
                 pack_expansion_pattern.subpattern_id);
             break;
           }
-          case CARBON_KIND(SemIR::TuplePattern tuple_pattern): {
-            auto elements =
-                context.inst_blocks().Get(tuple_pattern.elements_id);
+          case CARBON_KIND_ANY(SemIR::AnyVarPattern, var_pattern): {
+            state->pattern_work_list.push_back(var_pattern.subpattern_id);
+            break;
+          }
+          case SemIR::StructPattern::Kind:
+          case SemIR::TuplePattern::Kind: {
+            auto elements = context.inst_blocks().GetOrEmpty(
+                GetAggregatePatternElements(context, state->current_id));
             if (!elements.empty()) {
-              // Start a new state for the nested tuple pattern elements.
+              // Start a new state for the nested elements.
               level_state_stack.push_back({});
               state = &level_state_stack.back();
+              state->is_ordered = inst.kind() == SemIR::TuplePattern::Kind;
               llvm::append_range(state->subpattern_ids,
                                  llvm::reverse(elements));
             }
@@ -912,7 +923,7 @@ static auto CheckDefaults(Context& context, SemIR::Function& function)
       if (state->current_pattern_has_default &&
           !state->first_pattern_with_default.has_value()) {
         state->first_pattern_with_default = state->current_id;
-      } else if (!state->current_pattern_has_default &&
+      } else if (!state->current_pattern_has_default && state->is_ordered &&
                  state->first_pattern_with_default.has_value()) {
         state->patterns_missing_defaults.push_back(state->current_id);
       }

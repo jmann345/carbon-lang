@@ -30,12 +30,22 @@ fn Call() {
   Nested(((3, 4), 5));
 }
 
-// --- todo_fail_missing_default.carbon
+// --- fail_missing_default.carbon
 
 library "[[@TEST_NAME]]";
 
-// TODO: `b` has to have a default value, because `a` before it has one. The
-// check doesn't look into a `var` pattern.
+// CHECK:STDERR:        ╭─┤ fail_missing_default.carbon:[[@LINE+12]]:37
+// CHECK:STDERR: ->     │ fn F(var (unused a: i32 = 1, unused b: i32)) {}
+// CHECK:STDERR:        ·                  ───┬──             ┳━━━━━
+// CHECK:STDERR:        ·                     │               ┗━━┫ error: this pattern is missing a
+// CHECK:STDERR:        ·                     │                  ┃        required default value
+// CHECK:STDERR:        ·                     │                  ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                     ╰────────────────────┤ all patterns to the right of this
+// CHECK:STDERR:        ·                                          │ first pattern with a default value
+// CHECK:STDERR:        ·                                          │ must also specify a default value
+// CHECK:STDERR:        ·                                          │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F(var (unused a: i32 = 1, unused b: i32)) {}
 
 fn Call() {

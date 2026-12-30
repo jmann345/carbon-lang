@@ -3186,12 +3186,12 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
 
     llvm::SmallVector<SemIR::TypeId> type_ids;
     AddPartsOfAggregate(context, type_id, type_ids);
-    for (auto [i, element_type_id] : llvm::reverse(llvm::enumerate(type_ids))) {
+    for (auto i = static_cast<int32_t>(type_ids.size()) - 1; i >= 0; --i) {
       worklist.push_back({.dest_id = part_dest_id,
                           .source_id = part_source_id,
                           .role = TransferRole::Complete,
-                          .element_type_id = element_type_id,
-                          .element_index = static_cast<int32_t>(i)});
+                          .element_type_id = type_ids[i],
+                          .element_index = i});
     }
   }
 

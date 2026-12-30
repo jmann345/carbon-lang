@@ -348,12 +348,12 @@ fn UseTemplate() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !61
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.1), !dbg !62
 // CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.1), !dbg !63
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !64
+// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.1, ptr %tuple.elem0.tuple.elem), !dbg !64
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.2), !dbg !62
-// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.2), !dbg !64
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !65
-// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.1, ptr %tuple.elem0.tuple.elem), !dbg !65
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 1, !dbg !65
-// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.2, ptr %tuple.elem1.tuple.elem), !dbg !65
+// CHECK:STDOUT:   call void @_ZN1A4MakeEv.carbon_thunk.(ptr %_.var.2), !dbg !65
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 1, !dbg !64
+// CHECK:STDOUT:   call void @_ZN1BC1E1A.carbon_thunk.v(ptr %_.var.2, ptr %tuple.elem1.tuple.elem), !dbg !64
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.1cc488a032313c30(ptr %_.var.2), !dbg !62
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.1cc488a032313c30(ptr %_.var.1), !dbg !62
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.84c52bbf355f8a39(ptr %t.var), !dbg !61
@@ -610,8 +610,8 @@ fn UseTemplate() {
 // CHECK:STDOUT: !61 = !DILocation(line: 9, column: 3, scope: !60)
 // CHECK:STDOUT: !62 = !DILocation(line: 5, column: 15, scope: !60)
 // CHECK:STDOUT: !63 = !DILocation(line: 9, column: 35, scope: !60)
-// CHECK:STDOUT: !64 = !DILocation(line: 9, column: 49, scope: !60)
-// CHECK:STDOUT: !65 = !DILocation(line: 9, column: 34, scope: !60)
+// CHECK:STDOUT: !64 = !DILocation(line: 9, column: 34, scope: !60)
+// CHECK:STDOUT: !65 = !DILocation(line: 9, column: 49, scope: !60)
 // CHECK:STDOUT: !67 = !DILocation(line: 8, column: 1, scope: !60)
 // CHECK:STDOUT: !68 = distinct !DISubprogram(name: "Op", linkageName: "_COp.a956580e57c9c127:core.SubobjectDestroy.Core", scope: null, file: !58, line: 9, type: !10, spFlags: DISPFlagDefinition, unit: !59, retainedNodes: !71)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !8)

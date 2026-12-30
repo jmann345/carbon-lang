@@ -262,10 +262,10 @@ fn Run() {
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Main.e43630e9a6c38c3f(ptr sret({ i32, ptr }) %return) #0 !dbg !81 {
 // CHECK:STDOUT:   %assign.temp = alloca { i32, ptr }, align 8, !dbg !87
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %assign.temp), !dbg !87
-// CHECK:STDOUT:   %data = getelementptr inbounds nuw i8, ptr %assign.temp, i64 0, !dbg !90
-// CHECK:STDOUT:   %next = getelementptr inbounds nuw i8, ptr %assign.temp, i64 8, !dbg !90
-// CHECK:STDOUT:   store ptr %return, ptr %next, align 8, !dbg !90
-// CHECK:STDOUT:   store i32 42, ptr %data, align 4, !dbg !90
+// CHECK:STDOUT:   %data = getelementptr inbounds nuw i8, ptr %assign.temp, i64 0, !dbg !88
+// CHECK:STDOUT:   %next = getelementptr inbounds nuw i8, ptr %assign.temp, i64 8, !dbg !88
+// CHECK:STDOUT:   store ptr %return, ptr %next, align 8, !dbg !88
+// CHECK:STDOUT:   store i32 42, ptr %data, align 4, !dbg !88
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %return, ptr align 8 %assign.temp, i64 16, i1 false), !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !91
 // CHECK:STDOUT: }
@@ -295,6 +295,6 @@ fn Run() {
 // CHECK:STDOUT: !80 = !DILocation(line: 6, column: 1, scope: !76)
 // CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.e43630e9a6c38c3f", scope: null, file: !72, line: 9, type: !79, spFlags: DISPFlagDefinition, unit: !75)
 // CHECK:STDOUT: !87 = !DILocation(line: 11, column: 3, scope: !81)
-// CHECK:STDOUT: !90 = !DILocation(line: 11, column: 7, scope: !81)
+// CHECK:STDOUT: !88 = !DILocation(line: 11, column: 7, scope: !81)
 // CHECK:STDOUT: !91 = !DILocation(line: 12, column: 3, scope: !81)
 // CHECK:STDOUT:

@@ -93,13 +93,13 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define void @_CInitDirectly.Main() #0 !dbg !15 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca [16 x i8], align 8, !dbg !16
-// CHECK:STDOUT:   %.loc13_50.3.temp = alloca [3 x i32], align 4, !dbg !17
+// CHECK:STDOUT:   %.loc13_50.1.temp = alloca [3 x i32], align 4, !dbg !17
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_50.3.temp), !dbg !17
-// CHECK:STDOUT:   %.loc13_50.4.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 0, !dbg !17
-// CHECK:STDOUT:   %.loc13_50.7.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 4, !dbg !17
-// CHECK:STDOUT:   %.loc13_50.10.array.index = getelementptr inbounds i8, ptr %.loc13_50.3.temp, i64 8, !dbg !17
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc13_50.3.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !17
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_50.1.temp), !dbg !17
+// CHECK:STDOUT:   %.loc13_50.3.array.index = getelementptr inbounds i8, ptr %.loc13_50.1.temp, i64 0, !dbg !17
+// CHECK:STDOUT:   %.loc13_50.6.array.index = getelementptr inbounds i8, ptr %.loc13_50.1.temp, i64 4, !dbg !17
+// CHECK:STDOUT:   %.loc13_50.10.array.index = getelementptr inbounds i8, ptr %.loc13_50.1.temp, i64 8, !dbg !17
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc13_50.1.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !17
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !16
 // CHECK:STDOUT:   store ptr @array.loc13_50.13, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !16
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.size = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !16
@@ -112,20 +112,20 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define void @_CInitVectorLike.Main() #0 !dbg !21 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca [1 x i8], align 1, !dbg !22
-// CHECK:STDOUT:   %.loc18_36.3.temp = alloca [16 x i8], align 8, !dbg !23
-// CHECK:STDOUT:   %.loc18_36.5.temp = alloca [3 x i32], align 4, !dbg !23
+// CHECK:STDOUT:   %.loc18_36.1.temp = alloca [3 x i32], align 4, !dbg !23
+// CHECK:STDOUT:   %.loc18_36.10.temp = alloca [16 x i8], align 8, !dbg !23
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !22
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_36.3.temp), !dbg !23
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_36.5.temp), !dbg !23
-// CHECK:STDOUT:   %.loc18_36.6.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 0, !dbg !23
-// CHECK:STDOUT:   %.loc18_36.9.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 4, !dbg !23
-// CHECK:STDOUT:   %.loc18_36.12.array.index = getelementptr inbounds i8, ptr %.loc18_36.5.temp, i64 8, !dbg !23
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc18_36.5.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !23
-// CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc18_36.3.temp, i64 0, !dbg !23
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_36.1.temp), !dbg !23
+// CHECK:STDOUT:   %.loc18_36.3.array.index = getelementptr inbounds i8, ptr %.loc18_36.1.temp, i64 0, !dbg !23
+// CHECK:STDOUT:   %.loc18_36.6.array.index = getelementptr inbounds i8, ptr %.loc18_36.1.temp, i64 4, !dbg !23
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc18_36.10.temp), !dbg !23
+// CHECK:STDOUT:   %.loc18_36.12.array.index = getelementptr inbounds i8, ptr %.loc18_36.1.temp, i64 8, !dbg !23
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc18_36.1.temp, ptr align 4 @array.loc13_50.13, i64 12, i1 false), !dbg !23
+// CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc18_36.10.temp, i64 0, !dbg !23
 // CHECK:STDOUT:   store ptr @array.loc13_50.13, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !23
-// CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.size = getelementptr inbounds nuw i8, ptr %.loc18_36.3.temp, i64 8, !dbg !23
+// CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.size = getelementptr inbounds nuw i8, ptr %.loc18_36.10.temp, i64 8, !dbg !23
 // CHECK:STDOUT:   store i64 3, ptr %initializer_list.initializer_list.call.init_list.size, align 8, !dbg !23
-// CHECK:STDOUT:   call void @_ZN11vector_likeC1ESt16initializer_listIiE.carbon_thunk._(ptr %.loc18_36.3.temp, ptr %_.var), !dbg !22
+// CHECK:STDOUT:   call void @_ZN11vector_likeC1ESt16initializer_listIiE.carbon_thunk._(ptr %.loc18_36.10.temp, ptr %_.var), !dbg !22
 // CHECK:STDOUT:   call void @_CWithinLifetime.Main(), !dbg !25
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.48d421b686a35ee4(ptr %_.var), !dbg !22
 // CHECK:STDOUT:   ret void, !dbg !26
@@ -197,21 +197,21 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define void @_CInitNontrivialDtor.Main() #0 !dbg !27 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca [16 x i8], align 8, !dbg !28
-// CHECK:STDOUT:   %.loc23_69.19.temp = alloca [3 x [1 x i8]], align 1, !dbg !29
+// CHECK:STDOUT:   %.loc23_69.1.temp = alloca [3 x [1 x i8]], align 1, !dbg !29
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !28
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_69.19.temp), !dbg !29
-// CHECK:STDOUT:   %.loc23_69.20.array.index = getelementptr inbounds i8, ptr %.loc23_69.19.temp, i64 0, !dbg !29
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_69.1.temp), !dbg !29
+// CHECK:STDOUT:   %.loc23_69.20.array.index = getelementptr inbounds i8, ptr %.loc23_69.1.temp, i64 0, !dbg !29
 // CHECK:STDOUT:   call void @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple.(ptr %.loc23_69.20.array.index), !dbg !29
-// CHECK:STDOUT:   %.loc23_69.18.array.index = getelementptr inbounds i8, ptr %.loc23_69.19.temp, i64 1, !dbg !29
+// CHECK:STDOUT:   %.loc23_69.19.array.index = getelementptr inbounds i8, ptr %.loc23_69.1.temp, i64 1, !dbg !29
+// CHECK:STDOUT:   call void @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple.(ptr %.loc23_69.19.array.index), !dbg !29
+// CHECK:STDOUT:   %.loc23_69.18.array.index = getelementptr inbounds i8, ptr %.loc23_69.1.temp, i64 2, !dbg !29
 // CHECK:STDOUT:   call void @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple.(ptr %.loc23_69.18.array.index), !dbg !29
-// CHECK:STDOUT:   %.loc23_69.17.array.index = getelementptr inbounds i8, ptr %.loc23_69.19.temp, i64 2, !dbg !29
-// CHECK:STDOUT:   call void @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple.(ptr %.loc23_69.17.array.index), !dbg !29
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.begin = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !28
-// CHECK:STDOUT:   store ptr %.loc23_69.19.temp, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !28
+// CHECK:STDOUT:   store ptr %.loc23_69.1.temp, ptr %initializer_list.initializer_list.call.init_list.begin, align 8, !dbg !28
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.init_list.size = getelementptr inbounds nuw i8, ptr %_.var, i64 8, !dbg !28
 // CHECK:STDOUT:   store i64 3, ptr %initializer_list.initializer_list.call.init_list.size, align 8, !dbg !28
 // CHECK:STDOUT:   call void @_CWithinLifetime.Main(), !dbg !31
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ec673161ad23b5ac(ptr %.loc23_69.19.temp), !dbg !29
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ec673161ad23b5ac(ptr %.loc23_69.1.temp), !dbg !29
 // CHECK:STDOUT:   ret void, !dbg !32
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

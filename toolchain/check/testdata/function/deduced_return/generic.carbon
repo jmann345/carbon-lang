@@ -618,16 +618,16 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:   fn(%x.param: @F.%T.as_type.loc6_23.1 (%T.as_type)) -> out %return.param: @F.%tuple.type (%tuple.type.4a6b62.1) [deduced] {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref.loc6_44: @F.%T.as_type.loc6_23.1 (%T.as_type) = name_ref x, %x
+// CHECK:STDOUT:     %impl.elem0.loc6_44.1: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access constants.%Copy.lookup_impl_witness.765302.1, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
+// CHECK:STDOUT:     %bound_method.loc6_44.1: <bound method> = bound_method %x.ref.loc6_44, %impl.elem0.loc6_44.1
+// CHECK:STDOUT:     %specific_impl_fn.loc6_44.1: <specific function> = specific_impl_function %impl.elem0.loc6_44.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
+// CHECK:STDOUT:     %bound_method.loc6_44.2: <bound method> = bound_method %x.ref.loc6_44, %specific_impl_fn.loc6_44.1
+// CHECK:STDOUT:     %tuple.elem0: ref @F.%T.as_type.loc6_23.1 (%T.as_type) = tuple_access %return.param, element0
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call.loc6_44: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = call %bound_method.loc6_44.2(%x.ref.loc6_44)
+// CHECK:STDOUT:     %.loc6_48.1: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = in_place_init %Copy.WithSelf.Op.call.loc6_44
 // CHECK:STDOUT:     %x.ref.loc6_47: @F.%T.as_type.loc6_23.1 (%T.as_type) = name_ref x, %x
-// CHECK:STDOUT:     %.loc6_48.1: @F.%tuple.type (%tuple.type.4a6b62.1) = tuple_literal (%x.ref.loc6_44, %x.ref.loc6_47)
+// CHECK:STDOUT:     %.loc6_48.2: @F.%tuple.type (%tuple.type.4a6b62.1) = tuple_literal (%x.ref.loc6_44, %x.ref.loc6_47)
 // CHECK:STDOUT:     %.loc6_49.1: init @F.%tuple.type (%tuple.type.4a6b62.1) = splice_block %.loc6_49.2 {
-// CHECK:STDOUT:       %impl.elem0.loc6_44.1: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access constants.%Copy.lookup_impl_witness.765302.1, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
-// CHECK:STDOUT:       %bound_method.loc6_44.1: <bound method> = bound_method %x.ref.loc6_44, %impl.elem0.loc6_44.1
-// CHECK:STDOUT:       %specific_impl_fn.loc6_44.1: <specific function> = specific_impl_function %impl.elem0.loc6_44.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
-// CHECK:STDOUT:       %bound_method.loc6_44.2: <bound method> = bound_method %x.ref.loc6_44, %specific_impl_fn.loc6_44.1
-// CHECK:STDOUT:       %tuple.elem0: ref @F.%T.as_type.loc6_23.1 (%T.as_type) = tuple_access %return.param, element0
-// CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_44: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = call %bound_method.loc6_44.2(%x.ref.loc6_44)
-// CHECK:STDOUT:       %.loc6_48.2: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem0 = in_place_init %Copy.WithSelf.Op.call.loc6_44
 // CHECK:STDOUT:       %impl.elem0.loc6_47: @F.%.loc6_44 (%.5449ea.1) = impl_witness_access constants.%Copy.lookup_impl_witness.765302.1, element0 [symbolic = %impl.elem0.loc6_44.2 (constants.%impl.elem0.cfd688.1)]
 // CHECK:STDOUT:       %bound_method.loc6_47.1: <bound method> = bound_method %x.ref.loc6_47, %impl.elem0.loc6_47
 // CHECK:STDOUT:       %specific_impl_fn.loc6_47: <specific function> = specific_impl_function %impl.elem0.loc6_47, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc6_44.2 (constants.%specific_impl_fn.a4edf9.1)]
@@ -635,8 +635,8 @@ fn F[T: Core.Copy](x: T, b: bool) -> auto {
 // CHECK:STDOUT:       %tuple.elem1: ref @F.%T.as_type.loc6_23.1 (%T.as_type) = tuple_access %return.param, element1
 // CHECK:STDOUT:       %Copy.WithSelf.Op.call.loc6_47: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem1 = call %bound_method.loc6_47.2(%x.ref.loc6_47)
 // CHECK:STDOUT:       %.loc6_48.3: init @F.%T.as_type.loc6_23.1 (%T.as_type) to %tuple.elem1 = in_place_init %Copy.WithSelf.Op.call.loc6_47
-// CHECK:STDOUT:       %.loc6_48.4: init @F.%tuple.type (%tuple.type.4a6b62.1) to %return.param = tuple_init (%.loc6_48.2, %.loc6_48.3)
-// CHECK:STDOUT:       %.loc6_49.2: init @F.%tuple.type (%tuple.type.4a6b62.1) = converted %.loc6_48.1, %.loc6_48.4
+// CHECK:STDOUT:       %.loc6_48.4: init @F.%tuple.type (%tuple.type.4a6b62.1) to %return.param = tuple_init (%.loc6_48.1, %.loc6_48.3)
+// CHECK:STDOUT:       %.loc6_49.2: init @F.%tuple.type (%tuple.type.4a6b62.1) = converted %.loc6_48.2, %.loc6_48.4
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return %.loc6_49.1 to %return.param
 // CHECK:STDOUT:   }

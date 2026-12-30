@@ -756,17 +756,17 @@ fn F() {
 // CHECK:STDOUT:     %.loc24_19.6: ref %Source = temporary_storage
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Make.call.loc24_19: init %Source to %.loc24_19.1 = call %Make.ref.loc24_14()
+// CHECK:STDOUT:   %impl.elem0.loc24_33.1: %.662 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:   %bound_method.loc24_33.1: <bound method> = bound_method %Make.call.loc24_19, %impl.elem0.loc24_33.1
+// CHECK:STDOUT:   %.loc24_33.1: ref %Part = class_element_access %w.var, element0
+// CHECK:STDOUT:   %.loc24_19.2: ref %Source = temporary %.loc24_19.1, %Make.call.loc24_19
+// CHECK:STDOUT:   %.loc24_19.3: %Source = acquire_value %.loc24_19.2
+// CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert.call.loc24_33.1: init %Part to %.loc24_33.1 = call %bound_method.loc24_33.1(%.loc24_19.3)
+// CHECK:STDOUT:   %.loc24_33.2: init %Part = converted %Make.call.loc24_19, %Source.as.ImplicitAs.impl.Convert.call.loc24_33.1
 // CHECK:STDOUT:   %Make.ref.loc24_27: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %.loc24_32.1: ref %Source = temporary_storage
 // CHECK:STDOUT:   %Make.call.loc24_32: init %Source to %.loc24_32.1 = call %Make.ref.loc24_27()
-// CHECK:STDOUT:   %.loc24_33.1: %struct_type.a.b.184 = struct_literal (%Make.call.loc24_19, %Make.call.loc24_32)
-// CHECK:STDOUT:   %impl.elem0.loc24_33.1: %.662 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
-// CHECK:STDOUT:   %bound_method.loc24_33.1: <bound method> = bound_method %Make.call.loc24_19, %impl.elem0.loc24_33.1
-// CHECK:STDOUT:   %.loc24_33.2: ref %Part = class_element_access %w.var, element0
-// CHECK:STDOUT:   %.loc24_19.2: ref %Source = temporary %.loc24_19.1, %Make.call.loc24_19
-// CHECK:STDOUT:   %.loc24_19.3: %Source = acquire_value %.loc24_19.2
-// CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert.call.loc24_33.1: init %Part to %.loc24_33.2 = call %bound_method.loc24_33.1(%.loc24_19.3)
-// CHECK:STDOUT:   %.loc24_33.3: init %Part = converted %Make.call.loc24_19, %Source.as.ImplicitAs.impl.Convert.call.loc24_33.1
+// CHECK:STDOUT:   %.loc24_33.3: %struct_type.a.b.184 = struct_literal (%Make.call.loc24_19, %Make.call.loc24_32)
 // CHECK:STDOUT:   %impl.elem0.loc24_33.2: %.662 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%Source.as.ImplicitAs.impl.Convert]
 // CHECK:STDOUT:   %bound_method.loc24_33.2: <bound method> = bound_method %Make.call.loc24_32, %impl.elem0.loc24_33.2
 // CHECK:STDOUT:   %.loc24_33.4: ref %Part = class_element_access %w.var, element1
@@ -774,8 +774,8 @@ fn F() {
 // CHECK:STDOUT:   %.loc24_32.3: %Source = acquire_value %.loc24_32.2
 // CHECK:STDOUT:   %Source.as.ImplicitAs.impl.Convert.call.loc24_33.2: init %Part to %.loc24_33.4 = call %bound_method.loc24_33.2(%.loc24_32.3)
 // CHECK:STDOUT:   %.loc24_33.5: init %Part = converted %Make.call.loc24_32, %Source.as.ImplicitAs.impl.Convert.call.loc24_33.2
-// CHECK:STDOUT:   %.loc24_33.6: init %Whole to %w.var = class_init (%.loc24_33.3, %.loc24_33.5)
-// CHECK:STDOUT:   %.loc19_9.1: init %Whole = converted %.loc24_33.1, %.loc24_33.6
+// CHECK:STDOUT:   %.loc24_33.6: init %Whole to %w.var = class_init (%.loc24_33.2, %.loc24_33.5)
+// CHECK:STDOUT:   %.loc19_9.1: init %Whole = converted %.loc24_33.3, %.loc24_33.6
 // CHECK:STDOUT:   assign %w.var, %.loc19_9.1
 // CHECK:STDOUT:   %Take.call: init %empty_tuple.type = call %Take.ref(%w.var)
 // CHECK:STDOUT:   %Destroy.facet.loc19_9.1: %Destroy.type = facet_value constants.%Whole, (constants.%DestroyImpl.impl_witness.3df, constants.%custom_witness.d60edf.2) [concrete = constants.%Destroy.facet.a97]

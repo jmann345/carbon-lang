@@ -310,11 +310,6 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %ax.ref.loc10_11: ref %X = name_ref ax, %ax
 // CHECK:STDOUT:   %x.ref: %X.elem = name_ref x, @X.%field_decl [concrete = @X.%field_decl]
 // CHECK:STDOUT:   %.loc10_13.1: ref %i32 = class_element_access %ax.ref.loc10_11, element0
-// CHECK:STDOUT:   %ax.ref.loc10_17: ref %X = name_ref ax, %ax
-// CHECK:STDOUT:   %g.ref: %X.g.cpp_overload_set.type = name_ref g, imports.%X.g.cpp_overload_set.value [concrete = constants.%X.g.cpp_overload_set.value]
-// CHECK:STDOUT:   %bound_method.loc10_19: <bound method> = bound_method %ax.ref.loc10_17, %g.ref
-// CHECK:STDOUT:   %g__carbon_thunk.call: init %i32 = call imports.%g__carbon_thunk.decl(%ax.ref.loc10_17)
-// CHECK:STDOUT:   %.loc10_23.1: %tuple.type.35f = tuple_literal (%.loc10_13.1, %g__carbon_thunk.call)
 // CHECK:STDOUT:   %.loc10_13.2: %i32 = acquire_value %.loc10_13.1
 // CHECK:STDOUT:   %impl.elem0.loc10: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:   %bound_method.loc10_13.1: <bound method> = bound_method %.loc10_13.2, %impl.elem0.loc10
@@ -322,11 +317,16 @@ fn UseZ() -> Cpp.A.Z {
 // CHECK:STDOUT:   %bound_method.loc10_13.2: <bound method> = bound_method %.loc10_13.2, %specific_fn.loc10
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc10_13.2(%.loc10_13.2)
 // CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %return.param, element0
-// CHECK:STDOUT:   %.loc10_23.2: init %i32 to %tuple.elem0 = in_place_init %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:   %.loc10_23.1: init %i32 to %tuple.elem0 = in_place_init %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:   %ax.ref.loc10_17: ref %X = name_ref ax, %ax
+// CHECK:STDOUT:   %g.ref: %X.g.cpp_overload_set.type = name_ref g, imports.%X.g.cpp_overload_set.value [concrete = constants.%X.g.cpp_overload_set.value]
+// CHECK:STDOUT:   %bound_method.loc10_19: <bound method> = bound_method %ax.ref.loc10_17, %g.ref
+// CHECK:STDOUT:   %g__carbon_thunk.call: init %i32 = call imports.%g__carbon_thunk.decl(%ax.ref.loc10_17)
+// CHECK:STDOUT:   %.loc10_23.2: %tuple.type.35f = tuple_literal (%.loc10_13.1, %g__carbon_thunk.call)
 // CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %return.param, element1
 // CHECK:STDOUT:   %.loc10_23.3: init %i32 to %tuple.elem1 = in_place_init %g__carbon_thunk.call
-// CHECK:STDOUT:   %.loc10_23.4: init %tuple.type.35f to %return.param = tuple_init (%.loc10_23.2, %.loc10_23.3)
-// CHECK:STDOUT:   %.loc10_24: init %tuple.type.35f = converted %.loc10_23.1, %.loc10_23.4
+// CHECK:STDOUT:   %.loc10_23.4: init %tuple.type.35f to %return.param = tuple_init (%.loc10_23.1, %.loc10_23.3)
+// CHECK:STDOUT:   %.loc10_24: init %tuple.type.35f = converted %.loc10_23.2, %.loc10_23.4
 // CHECK:STDOUT:   return %.loc10_24 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

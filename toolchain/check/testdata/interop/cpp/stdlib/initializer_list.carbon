@@ -191,33 +191,33 @@ fn F() {
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %int_1.loc8_43: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc8_46: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %int_3.loc8_49: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %.loc8_50.1: %tuple.type = tuple_literal (%int_1.loc8_43, %int_2.loc8_46, %int_3.loc8_49) [concrete = constants.%tuple]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %int_3.loc8_50: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %Array.loc8: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
-// CHECK:STDOUT:   %.loc8_50.2: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
-// CHECK:STDOUT:   %.loc8_50.3: ref %initializer_list = temporary_storage
+// CHECK:STDOUT:   %.loc8_50.1: ref %Array.95c = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc8_50.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc8_50.1: <bound method> = bound_method %int_1.loc8_43, %impl.elem0.loc8_50.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc8_50.1: <specific function> = specific_function %impl.elem0.loc8_50.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_50.2: <bound method> = bound_method %int_1.loc8_43, %specific_fn.loc8_50.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.1: init %i32 = call %bound_method.loc8_50.2(%int_1.loc8_43) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc8_50.4: init %i32 = converted %int_1.loc8_43, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc8_50.5: ref %Array.95c = temporary_storage
+// CHECK:STDOUT:   %.loc8_50.2: init %i32 = converted %int_1.loc8_43, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %int_0.loc8: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc8_50.6: ref %i32 = array_index %.loc8_50.5, %int_0.loc8
-// CHECK:STDOUT:   %.loc8_50.7: init %i32 to %.loc8_50.6 = in_place_init %.loc8_50.4 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc8_50.3: ref %i32 = array_index %.loc8_50.1, %int_0.loc8
+// CHECK:STDOUT:   %.loc8_50.4: init %i32 to %.loc8_50.3 = in_place_init %.loc8_50.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2.loc8_46: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc8_50.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc8_50.3: <bound method> = bound_method %int_2.loc8_46, %impl.elem0.loc8_50.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc8_50.2: <specific function> = specific_function %impl.elem0.loc8_50.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc8_50.4: <bound method> = bound_method %int_2.loc8_46, %specific_fn.loc8_50.2 [concrete = constants.%bound_method.7df]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.2: init %i32 = call %bound_method.loc8_50.4(%int_2.loc8_46) [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc8_50.8: init %i32 = converted %int_2.loc8_46, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.2 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc8_50.5: init %i32 = converted %int_2.loc8_46, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %int_1.loc8_50: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc8_50.9: ref %i32 = array_index %.loc8_50.5, %int_1.loc8_50
-// CHECK:STDOUT:   %.loc8_50.10: init %i32 to %.loc8_50.9 = in_place_init %.loc8_50.8 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc8_50.6: ref %i32 = array_index %.loc8_50.1, %int_1.loc8_50
+// CHECK:STDOUT:   %.loc8_50.7: init %i32 to %.loc8_50.6 = in_place_init %.loc8_50.5 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %int_3.loc8_49: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %.loc8_50.8: %tuple.type = tuple_literal (%int_1.loc8_43, %int_2.loc8_46, %int_3.loc8_49) [concrete = constants.%tuple]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %int_3.loc8_50: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %Array.loc8: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
+// CHECK:STDOUT:   %.loc8_50.9: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
+// CHECK:STDOUT:   %.loc8_50.10: ref %initializer_list = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc8_50.3: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc8_50.5: <bound method> = bound_method %int_3.loc8_49, %impl.elem0.loc8_50.3 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.345]
 // CHECK:STDOUT:   %specific_fn.loc8_50.3: <specific function> = specific_function %impl.elem0.loc8_50.3, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -225,15 +225,15 @@ fn F() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.3: init %i32 = call %bound_method.loc8_50.6(%int_3.loc8_49) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %.loc8_50.11: init %i32 = converted %int_3.loc8_49, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc8_50.3 [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %int_2.loc8_50: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc8_50.12: ref %i32 = array_index %.loc8_50.5, %int_2.loc8_50
+// CHECK:STDOUT:   %.loc8_50.12: ref %i32 = array_index %.loc8_50.1, %int_2.loc8_50
 // CHECK:STDOUT:   %.loc8_50.13: init %i32 to %.loc8_50.12 = in_place_init %.loc8_50.11 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc8_50.14: init %Array.95c to %.loc8_50.5 = array_init (%.loc8_50.7, %.loc8_50.10, %.loc8_50.13) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc8_50.15: init %Array.95c = converted %.loc8_50.1, %.loc8_50.14 [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc8_50.16: ref %Array.95c = temporary %.loc8_50.5, %.loc8_50.15 [concrete = constants.%.c07]
+// CHECK:STDOUT:   %.loc8_50.14: init %Array.95c to %.loc8_50.1 = array_init (%.loc8_50.4, %.loc8_50.7, %.loc8_50.13) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc8_50.15: init %Array.95c = converted %.loc8_50.8, %.loc8_50.14 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc8_50.16: ref %Array.95c = temporary %.loc8_50.1, %.loc8_50.15 [concrete = constants.%.c07]
 // CHECK:STDOUT:   %.loc8_50.17: %Array.95c = acquire_value %.loc8_50.16 [concrete = constants.%array]
-// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc8: init %initializer_list to %.loc8_50.3 = call generated.%initializer_list.initializer_list.decl.131c68.1(%.loc8_50.17)
-// CHECK:STDOUT:   %.loc8_50.18: init %initializer_list = converted %.loc8_50.1, %initializer_list.initializer_list.call.loc8
-// CHECK:STDOUT:   %.loc8_50.19: ref %initializer_list = temporary %.loc8_50.3, %.loc8_50.18
+// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc8: init %initializer_list to %.loc8_50.10 = call generated.%initializer_list.initializer_list.decl.131c68.1(%.loc8_50.17)
+// CHECK:STDOUT:   %.loc8_50.18: init %initializer_list = converted %.loc8_50.8, %initializer_list.initializer_list.call.loc8
+// CHECK:STDOUT:   %.loc8_50.19: ref %initializer_list = temporary %.loc8_50.10, %.loc8_50.18
 // CHECK:STDOUT:   %.loc8_50.20: %initializer_list = acquire_value %.loc8_50.19
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %_.loc8: %initializer_list = wrapper_binding _, %.loc8_50.20
@@ -243,33 +243,33 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %Consume.ref: %Consume.cpp_overload_set.type = name_ref Consume, imports.%Consume.cpp_overload_set.value [concrete = constants.%Consume.cpp_overload_set.value]
 // CHECK:STDOUT:   %int_1.loc10_16: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc10_19: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %int_3.loc10_22: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %.loc10_23.1: %tuple.type = tuple_literal (%int_1.loc10_16, %int_2.loc10_19, %int_3.loc10_22) [concrete = constants.%tuple]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %int_3.loc10_23: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %Array.loc10: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
-// CHECK:STDOUT:   %.loc10_23.2: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
-// CHECK:STDOUT:   %.loc10_23.3: ref %initializer_list = temporary_storage
+// CHECK:STDOUT:   %.loc10_23.1: ref %Array.95c = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc10_23.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc10_23.1: <bound method> = bound_method %int_1.loc10_16, %impl.elem0.loc10_23.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc10_23.1: <specific function> = specific_function %impl.elem0.loc10_23.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_23.2: <bound method> = bound_method %int_1.loc10_16, %specific_fn.loc10_23.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.1: init %i32 = call %bound_method.loc10_23.2(%int_1.loc10_16) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc10_23.4: init %i32 = converted %int_1.loc10_16, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc10_23.5: ref %Array.95c = temporary_storage
+// CHECK:STDOUT:   %.loc10_23.2: init %i32 = converted %int_1.loc10_16, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %int_0.loc10: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc10_23.6: ref %i32 = array_index %.loc10_23.5, %int_0.loc10
-// CHECK:STDOUT:   %.loc10_23.7: init %i32 to %.loc10_23.6 = in_place_init %.loc10_23.4 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc10_23.3: ref %i32 = array_index %.loc10_23.1, %int_0.loc10
+// CHECK:STDOUT:   %.loc10_23.4: init %i32 to %.loc10_23.3 = in_place_init %.loc10_23.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2.loc10_19: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc10_23.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc10_23.3: <bound method> = bound_method %int_2.loc10_19, %impl.elem0.loc10_23.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc10_23.2: <specific function> = specific_function %impl.elem0.loc10_23.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc10_23.4: <bound method> = bound_method %int_2.loc10_19, %specific_fn.loc10_23.2 [concrete = constants.%bound_method.7df]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.2: init %i32 = call %bound_method.loc10_23.4(%int_2.loc10_19) [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc10_23.8: init %i32 = converted %int_2.loc10_19, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.2 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc10_23.5: init %i32 = converted %int_2.loc10_19, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %int_1.loc10_23: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc10_23.9: ref %i32 = array_index %.loc10_23.5, %int_1.loc10_23
-// CHECK:STDOUT:   %.loc10_23.10: init %i32 to %.loc10_23.9 = in_place_init %.loc10_23.8 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc10_23.6: ref %i32 = array_index %.loc10_23.1, %int_1.loc10_23
+// CHECK:STDOUT:   %.loc10_23.7: init %i32 to %.loc10_23.6 = in_place_init %.loc10_23.5 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %int_3.loc10_22: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %.loc10_23.8: %tuple.type = tuple_literal (%int_1.loc10_16, %int_2.loc10_19, %int_3.loc10_22) [concrete = constants.%tuple]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %int_3.loc10_23: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %Array.loc10: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
+// CHECK:STDOUT:   %.loc10_23.9: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
+// CHECK:STDOUT:   %.loc10_23.10: ref %initializer_list = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc10_23.3: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc10_23.5: <bound method> = bound_method %int_3.loc10_22, %impl.elem0.loc10_23.3 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.345]
 // CHECK:STDOUT:   %specific_fn.loc10_23.3: <specific function> = specific_function %impl.elem0.loc10_23.3, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -277,48 +277,48 @@ fn F() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.3: init %i32 = call %bound_method.loc10_23.6(%int_3.loc10_22) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %.loc10_23.11: init %i32 = converted %int_3.loc10_22, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc10_23.3 [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %int_2.loc10_23: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc10_23.12: ref %i32 = array_index %.loc10_23.5, %int_2.loc10_23
+// CHECK:STDOUT:   %.loc10_23.12: ref %i32 = array_index %.loc10_23.1, %int_2.loc10_23
 // CHECK:STDOUT:   %.loc10_23.13: init %i32 to %.loc10_23.12 = in_place_init %.loc10_23.11 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc10_23.14: init %Array.95c to %.loc10_23.5 = array_init (%.loc10_23.7, %.loc10_23.10, %.loc10_23.13) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc10_23.15: init %Array.95c = converted %.loc10_23.1, %.loc10_23.14 [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc10_23.16: ref %Array.95c = temporary %.loc10_23.5, %.loc10_23.15 [concrete = constants.%.c07]
+// CHECK:STDOUT:   %.loc10_23.14: init %Array.95c to %.loc10_23.1 = array_init (%.loc10_23.4, %.loc10_23.7, %.loc10_23.13) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc10_23.15: init %Array.95c = converted %.loc10_23.8, %.loc10_23.14 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc10_23.16: ref %Array.95c = temporary %.loc10_23.1, %.loc10_23.15 [concrete = constants.%.c07]
 // CHECK:STDOUT:   %.loc10_23.17: %Array.95c = acquire_value %.loc10_23.16 [concrete = constants.%array]
-// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc10: init %initializer_list to %.loc10_23.3 = call generated.%initializer_list.initializer_list.decl.131c68.2(%.loc10_23.17)
-// CHECK:STDOUT:   %.loc10_23.18: init %initializer_list = converted %.loc10_23.1, %initializer_list.initializer_list.call.loc10
-// CHECK:STDOUT:   %.loc10_23.19: ref %initializer_list = temporary %.loc10_23.3, %.loc10_23.18
+// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc10: init %initializer_list to %.loc10_23.10 = call generated.%initializer_list.initializer_list.decl.131c68.2(%.loc10_23.17)
+// CHECK:STDOUT:   %.loc10_23.18: init %initializer_list = converted %.loc10_23.8, %initializer_list.initializer_list.call.loc10
+// CHECK:STDOUT:   %.loc10_23.19: ref %initializer_list = temporary %.loc10_23.10, %.loc10_23.18
 // CHECK:STDOUT:   %.loc10_23.20: %initializer_list = acquire_value %.loc10_23.19
 // CHECK:STDOUT:   %.loc10_23.21: ref %initializer_list = value_as_ref %.loc10_23.20
 // CHECK:STDOUT:   %addr.loc10: %ptr.fac = addr_of %.loc10_23.21
 // CHECK:STDOUT:   %Consume__carbon_thunk.call: init %empty_tuple.type = call imports.%Consume__carbon_thunk.decl(%addr.loc10)
 // CHECK:STDOUT:   %int_1.loc12_37: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2.loc12_40: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %int_3.loc12_43: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %.loc12_44.1: %tuple.type = tuple_literal (%int_1.loc12_37, %int_2.loc12_40, %int_3.loc12_43) [concrete = constants.%tuple]
-// CHECK:STDOUT:   %.loc12_44.2: ref %InitListConstructor = temporary_storage
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %int_3.loc12_44: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %Array.loc12: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
-// CHECK:STDOUT:   %.loc12_44.3: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
-// CHECK:STDOUT:   %.loc12_44.4: ref %initializer_list = temporary_storage
+// CHECK:STDOUT:   %.loc12_44.1: ref %Array.95c = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc12_44.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc12_44.1: <bound method> = bound_method %int_1.loc12_37, %impl.elem0.loc12_44.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc12_44.1: <specific function> = specific_function %impl.elem0.loc12_44.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc12_44.2: <bound method> = bound_method %int_1.loc12_37, %specific_fn.loc12_44.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.1: init %i32 = call %bound_method.loc12_44.2(%int_1.loc12_37) [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc12_44.5: init %i32 = converted %int_1.loc12_37, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc12_44.6: ref %Array.95c = temporary_storage
+// CHECK:STDOUT:   %.loc12_44.2: init %i32 = converted %int_1.loc12_37, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.1 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %int_0.loc12: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc12_44.7: ref %i32 = array_index %.loc12_44.6, %int_0.loc12
-// CHECK:STDOUT:   %.loc12_44.8: init %i32 to %.loc12_44.7 = in_place_init %.loc12_44.5 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc12_44.3: ref %i32 = array_index %.loc12_44.1, %int_0.loc12
+// CHECK:STDOUT:   %.loc12_44.4: init %i32 to %.loc12_44.3 = in_place_init %.loc12_44.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2.loc12_40: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
 // CHECK:STDOUT:   %impl.elem0.loc12_44.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc12_44.3: <bound method> = bound_method %int_2.loc12_40, %impl.elem0.loc12_44.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc12_44.2: <specific function> = specific_function %impl.elem0.loc12_44.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc12_44.4: <bound method> = bound_method %int_2.loc12_40, %specific_fn.loc12_44.2 [concrete = constants.%bound_method.7df]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.2: init %i32 = call %bound_method.loc12_44.4(%int_2.loc12_40) [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc12_44.9: init %i32 = converted %int_2.loc12_40, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.2 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc12_44.5: init %i32 = converted %int_2.loc12_40, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.2 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %int_1.loc12_44: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc12_44.10: ref %i32 = array_index %.loc12_44.6, %int_1.loc12_44
-// CHECK:STDOUT:   %.loc12_44.11: init %i32 to %.loc12_44.10 = in_place_init %.loc12_44.9 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %.loc12_44.6: ref %i32 = array_index %.loc12_44.1, %int_1.loc12_44
+// CHECK:STDOUT:   %.loc12_44.7: init %i32 to %.loc12_44.6 = in_place_init %.loc12_44.5 [concrete = constants.%int_2.2e0]
+// CHECK:STDOUT:   %int_3.loc12_43: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %.loc12_44.8: %tuple.type = tuple_literal (%int_1.loc12_37, %int_2.loc12_40, %int_3.loc12_43) [concrete = constants.%tuple]
+// CHECK:STDOUT:   %.loc12_44.9: ref %InitListConstructor = temporary_storage
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %int_3.loc12_44: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:   %Array.loc12: type = class_type @Array, @Array(constants.%i32, constants.%int_3.1ba) [concrete = constants.%Array.95c]
+// CHECK:STDOUT:   %.loc12_44.10: Core.Form = init_form imports.%initializer_list.decl [concrete = constants.%.0ee]
+// CHECK:STDOUT:   %.loc12_44.11: ref %initializer_list = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc12_44.3: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc12_44.5: <bound method> = bound_method %int_3.loc12_43, %impl.elem0.loc12_44.3 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.345]
 // CHECK:STDOUT:   %specific_fn.loc12_44.3: <specific function> = specific_function %impl.elem0.loc12_44.3, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -326,23 +326,23 @@ fn F() {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.3: init %i32 = call %bound_method.loc12_44.6(%int_3.loc12_43) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %.loc12_44.12: init %i32 = converted %int_3.loc12_43, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc12_44.3 [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:   %int_2.loc12_44: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc12_44.13: ref %i32 = array_index %.loc12_44.6, %int_2.loc12_44
+// CHECK:STDOUT:   %.loc12_44.13: ref %i32 = array_index %.loc12_44.1, %int_2.loc12_44
 // CHECK:STDOUT:   %.loc12_44.14: init %i32 to %.loc12_44.13 = in_place_init %.loc12_44.12 [concrete = constants.%int_3.9f3]
-// CHECK:STDOUT:   %.loc12_44.15: init %Array.95c to %.loc12_44.6 = array_init (%.loc12_44.8, %.loc12_44.11, %.loc12_44.14) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc12_44.16: init %Array.95c = converted %.loc12_44.1, %.loc12_44.15 [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc12_44.17: ref %Array.95c = temporary %.loc12_44.6, %.loc12_44.16 [concrete = constants.%.c07]
+// CHECK:STDOUT:   %.loc12_44.15: init %Array.95c to %.loc12_44.1 = array_init (%.loc12_44.4, %.loc12_44.7, %.loc12_44.14) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc12_44.16: init %Array.95c = converted %.loc12_44.8, %.loc12_44.15 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc12_44.17: ref %Array.95c = temporary %.loc12_44.1, %.loc12_44.16 [concrete = constants.%.c07]
 // CHECK:STDOUT:   %.loc12_44.18: %Array.95c = acquire_value %.loc12_44.17 [concrete = constants.%array]
-// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc12: init %initializer_list to %.loc12_44.4 = call generated.%initializer_list.initializer_list.decl.131c68.3(%.loc12_44.18)
-// CHECK:STDOUT:   %.loc12_44.19: init %initializer_list = converted %.loc12_44.1, %initializer_list.initializer_list.call.loc12
-// CHECK:STDOUT:   %.loc12_44.20: ref %initializer_list = temporary %.loc12_44.4, %.loc12_44.19
+// CHECK:STDOUT:   %initializer_list.initializer_list.call.loc12: init %initializer_list to %.loc12_44.11 = call generated.%initializer_list.initializer_list.decl.131c68.3(%.loc12_44.18)
+// CHECK:STDOUT:   %.loc12_44.19: init %initializer_list = converted %.loc12_44.8, %initializer_list.initializer_list.call.loc12
+// CHECK:STDOUT:   %.loc12_44.20: ref %initializer_list = temporary %.loc12_44.11, %.loc12_44.19
 // CHECK:STDOUT:   %.loc12_44.21: %initializer_list = acquire_value %.loc12_44.20
 // CHECK:STDOUT:   %.loc12_44.22: ref %initializer_list = value_as_ref %.loc12_44.21
 // CHECK:STDOUT:   %addr.loc12_44.1: %ptr.fac = addr_of %.loc12_44.22
-// CHECK:STDOUT:   %addr.loc12_44.2: %ptr.cbb = addr_of %.loc12_44.2
+// CHECK:STDOUT:   %addr.loc12_44.2: %ptr.cbb = addr_of %.loc12_44.9
 // CHECK:STDOUT:   %InitListConstructor__carbon_thunk.call: init %empty_tuple.type = call imports.%InitListConstructor__carbon_thunk.decl(%addr.loc12_44.1, %addr.loc12_44.2)
-// CHECK:STDOUT:   %.loc12_44.23: init %InitListConstructor to %.loc12_44.2 = mark_in_place_init %InitListConstructor__carbon_thunk.call
-// CHECK:STDOUT:   %.loc12_44.24: init %InitListConstructor = converted %.loc12_44.1, %.loc12_44.23
-// CHECK:STDOUT:   %.loc12_44.25: ref %InitListConstructor = temporary %.loc12_44.2, %.loc12_44.24
+// CHECK:STDOUT:   %.loc12_44.23: init %InitListConstructor to %.loc12_44.9 = mark_in_place_init %InitListConstructor__carbon_thunk.call
+// CHECK:STDOUT:   %.loc12_44.24: init %InitListConstructor = converted %.loc12_44.8, %.loc12_44.23
+// CHECK:STDOUT:   %.loc12_44.25: ref %InitListConstructor = temporary %.loc12_44.9, %.loc12_44.24
 // CHECK:STDOUT:   %.loc12_44.26: %InitListConstructor = acquire_value %.loc12_44.25
 // CHECK:STDOUT:   %.loc12_13: type = splice_block %InitListConstructor.ref [concrete = constants.%InitListConstructor] {
 // CHECK:STDOUT:     %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]

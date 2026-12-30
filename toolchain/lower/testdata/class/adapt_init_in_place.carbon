@@ -44,8 +44,8 @@ fn MakeConst(n: i32) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca { i32, i64 }, align 8, !dbg !15
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !15
-// CHECK:STDOUT:   %.loc27_46.2.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !17
-// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.2.id, align 4, !dbg !17
+// CHECK:STDOUT:   %.loc27_46.1.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !17
+// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.1.id, align 4, !dbg !17
 // CHECK:STDOUT:   %.loc27_46.5.padding = getelementptr inbounds nuw i8, ptr %a.var, i64 8, !dbg !17
 // CHECK:STDOUT:   store i64 0, ptr %.loc27_46.5.padding, align 8, !dbg !17
 // CHECK:STDOUT:   %.loc28_18.1.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !21
@@ -58,8 +58,8 @@ fn MakeConst(n: i32) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a.var = alloca { i32, i64 }, align 8, !dbg !29
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !29
-// CHECK:STDOUT:   %.loc32_52.2.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !31
-// CHECK:STDOUT:   store i32 %n, ptr %.loc32_52.2.id, align 4, !dbg !31
+// CHECK:STDOUT:   %.loc32_52.1.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !31
+// CHECK:STDOUT:   store i32 %n, ptr %.loc32_52.1.id, align 4, !dbg !31
 // CHECK:STDOUT:   %.loc32_52.5.padding = getelementptr inbounds nuw i8, ptr %a.var, i64 8, !dbg !31
 // CHECK:STDOUT:   store i64 0, ptr %.loc32_52.5.padding, align 8, !dbg !31
 // CHECK:STDOUT:   %.loc33_24.id = getelementptr inbounds nuw i8, ptr %a.var, i64 0, !dbg !35

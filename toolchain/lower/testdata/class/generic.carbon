@@ -127,8 +127,8 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCreateDerived.Create(ptr sret({ { i32 }, i32 }) %return) #0 !dbg !42 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc7_35.2.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !45
-// CHECK:STDOUT:   %.loc7_26.3.b = getelementptr inbounds nuw i8, ptr %.loc7_35.2.base, i64 0, !dbg !46
+// CHECK:STDOUT:   %.loc7_35.1.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !45
+// CHECK:STDOUT:   %.loc7_26.3.b = getelementptr inbounds nuw i8, ptr %.loc7_35.1.base, i64 0, !dbg !46
 // CHECK:STDOUT:   %.loc7_35.6.d = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !45
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Derived.val.loc7_36, i64 8, i1 false), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !47
@@ -197,28 +197,28 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Main.4c62b41e2276f61e(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_25.2.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !87
-// CHECK:STDOUT:   store i32 %x, ptr %.loc10_25.2.x, align 4, !dbg !87
-// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !87
-// CHECK:STDOUT:   store i32 %y, ptr %.loc10_25.4.y, align 4, !dbg !87
+// CHECK:STDOUT:   %.loc10_25.1.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !86
+// CHECK:STDOUT:   store i32 %x, ptr %.loc10_25.1.x, align 4, !dbg !86
+// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !86
+// CHECK:STDOUT:   store i32 %y, ptr %.loc10_25.4.y, align 4, !dbg !86
 // CHECK:STDOUT:   ret void, !dbg !88
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Main.84e05790ead84fe1(ptr sret({ {}, {} }) %return) #0 !dbg !90 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_25.2.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !97
-// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !97
+// CHECK:STDOUT:   %.loc10_25.1.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !96
+// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !96
 // CHECK:STDOUT:   ret void, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMake.Main.1ba0f674933a9622(ptr sret({ { i32, i32 }, { i32, i32 } }) %return, ptr %x, ptr %y) #0 !dbg !99 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_25.2.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !108
-// CHECK:STDOUT:   call void @"_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799"(ptr %.loc10_25.2.x, ptr %x), !dbg !106
-// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !108
-// CHECK:STDOUT:   call void @"_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799"(ptr %.loc10_25.4.y, ptr %y), !dbg !107
+// CHECK:STDOUT:   %.loc10_25.1.x = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !107
+// CHECK:STDOUT:   call void @"_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799"(ptr %.loc10_25.1.x, ptr %x), !dbg !106
+// CHECK:STDOUT:   %.loc10_25.4.y = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !107
+// CHECK:STDOUT:   call void @"_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799"(ptr %.loc10_25.4.y, ptr %y), !dbg !110
 // CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -227,10 +227,10 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !118
 // CHECK:STDOUT:   %tuple.elem.load = load i32, ptr %tuple.elem, align 4, !dbg !118
 // CHECK:STDOUT:   %tuple.elem1 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !119
+// CHECK:STDOUT:   store i32 %tuple.elem.load, ptr %tuple.elem1, align 4, !dbg !119
 // CHECK:STDOUT:   %tuple.elem2 = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !120
 // CHECK:STDOUT:   %tuple.elem.load3 = load i32, ptr %tuple.elem2, align 4, !dbg !120
 // CHECK:STDOUT:   %tuple.elem4 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !119
-// CHECK:STDOUT:   store i32 %tuple.elem.load, ptr %tuple.elem1, align 4, !dbg !119
 // CHECK:STDOUT:   store i32 %tuple.elem.load3, ptr %tuple.elem4, align 4, !dbg !119
 // CHECK:STDOUT:   ret void, !dbg !121
 // CHECK:STDOUT: }
@@ -268,23 +268,23 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: !78 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.4c62b41e2276f61e", scope: null, file: !53, line: 9, type: !60, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !89)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !6)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 2, scope: !78, type: !6)
-// CHECK:STDOUT: !87 = !DILocation(line: 10, column: 10, scope: !78)
+// CHECK:STDOUT: !86 = !DILocation(line: 10, column: 10, scope: !78)
 // CHECK:STDOUT: !88 = !DILocation(line: 10, column: 3, scope: !78)
 // CHECK:STDOUT: !89 = !{!79, !80}
 // CHECK:STDOUT: !90 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.84e05790ead84fe1", scope: null, file: !53, line: 9, type: !41, spFlags: DISPFlagDefinition, unit: !54)
-// CHECK:STDOUT: !97 = !DILocation(line: 10, column: 10, scope: !90)
+// CHECK:STDOUT: !96 = !DILocation(line: 10, column: 10, scope: !90)
 // CHECK:STDOUT: !98 = !DILocation(line: 10, column: 3, scope: !90)
 // CHECK:STDOUT: !99 = distinct !DISubprogram(name: "Make", linkageName: "_CMake.Main.1ba0f674933a9622", scope: null, file: !53, line: 9, type: !76, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !112)
 // CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !39)
 // CHECK:STDOUT: !101 = !DILocalVariable(arg: 2, scope: !99, type: !39)
 // CHECK:STDOUT: !106 = !DILocation(line: 10, column: 16, scope: !99)
-// CHECK:STDOUT: !107 = !DILocation(line: 10, column: 24, scope: !99)
-// CHECK:STDOUT: !108 = !DILocation(line: 10, column: 10, scope: !99)
-// CHECK:STDOUT: !109 = !{!39, !39}
-// CHECK:STDOUT: !110 = !DISubroutineType(types: !109)
+// CHECK:STDOUT: !107 = !DILocation(line: 10, column: 10, scope: !99)
+// CHECK:STDOUT: !108 = !{!39, !39}
+// CHECK:STDOUT: !109 = !DISubroutineType(types: !108)
+// CHECK:STDOUT: !110 = !DILocation(line: 10, column: 24, scope: !99)
 // CHECK:STDOUT: !111 = !DILocation(line: 10, column: 3, scope: !99)
 // CHECK:STDOUT: !112 = !{!100, !101}
-// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799", scope: null, file: !12, line: 52, type: !110, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !122)
+// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "Op", linkageName: "_COp.c2e5d8d9d8be432b:Copy.Core.90cf89d6b09cf799", scope: null, file: !12, line: 52, type: !109, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !122)
 // CHECK:STDOUT: !114 = !DILocalVariable(arg: 1, scope: !113, type: !39)
 // CHECK:STDOUT: !118 = !DILocation(line: 53, column: 13, scope: !113)
 // CHECK:STDOUT: !119 = !DILocation(line: 53, column: 12, scope: !113)
@@ -307,7 +307,7 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca { i1, i32 }, align 4, !dbg !132
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !132
-// CHECK:STDOUT:   %.loc16_37.2.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !133
+// CHECK:STDOUT:   %.loc16_37.1.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !133
 // CHECK:STDOUT:   %.loc16_37.5.w = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !133
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c.var, ptr align 4 @C.val.3f5.loc16_3, i64 8, i1 false), !dbg !132
 // CHECK:STDOUT:   %C.GetBool.call = call i1 @_CGetBool.C.Main.4c62b41e2276f61e(ptr %c.var), !dbg !135
@@ -319,7 +319,7 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca { i1, i32 }, align 4, !dbg !140
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !140
-// CHECK:STDOUT:   %.loc21_37.2.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !141
+// CHECK:STDOUT:   %.loc21_37.1.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !141
 // CHECK:STDOUT:   %.loc21_37.5.w = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !141
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c.var, ptr align 4 @C.val.3f5.loc16_3, i64 8, i1 false), !dbg !140
 // CHECK:STDOUT:   %C.GetT.call = call i32 @_CGetT.C.Main.4c62b41e2276f61e(ptr %c.var), !dbg !143
@@ -331,7 +331,7 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca { i1, {} }, align 1, !dbg !150
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !150
-// CHECK:STDOUT:   %.loc26_37.2.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !151
+// CHECK:STDOUT:   %.loc26_37.1.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !151
 // CHECK:STDOUT:   %.loc26_37.4.w = getelementptr inbounds nuw i8, ptr %c.var, i64 1, !dbg !151
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @C.val.8dc.loc26_3, i64 1, i1 false), !dbg !150
 // CHECK:STDOUT:   call void @_CGetT.C.Main.84e05790ead84fe1(ptr %c.var), !dbg !153
@@ -343,11 +343,11 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca { i1, { i32, i32, i32 } }, align 4, !dbg !160
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !160
-// CHECK:STDOUT:   %.loc31_57.2.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !161
-// CHECK:STDOUT:   %.loc31_57.4.w = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !161
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.4.w, i64 0, !dbg !162
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.4.w, i64 4, !dbg !162
-// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.4.w, i64 8, !dbg !162
+// CHECK:STDOUT:   %.loc31_57.1.v = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !161
+// CHECK:STDOUT:   %.loc31_57.3.w = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !161
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.3.w, i64 0, !dbg !162
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.3.w, i64 4, !dbg !162
+// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc31_57.3.w, i64 8, !dbg !162
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %c.var, ptr align 4 @C.val.1fc.loc31_3, i64 16, i1 false), !dbg !160
 // CHECK:STDOUT:   call void @_CGetT.C.Main.43058417adca0701(ptr %return, ptr %c.var), !dbg !164
 // CHECK:STDOUT:   ret void, !dbg !165
@@ -396,14 +396,14 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !203
 // CHECK:STDOUT:   %tuple.elem.load = load i32, ptr %tuple.elem, align 4, !dbg !203
 // CHECK:STDOUT:   %tuple.elem1 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !204
+// CHECK:STDOUT:   store i32 %tuple.elem.load, ptr %tuple.elem1, align 4, !dbg !204
 // CHECK:STDOUT:   %tuple.elem2 = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !205
 // CHECK:STDOUT:   %tuple.elem.load3 = load i32, ptr %tuple.elem2, align 4, !dbg !205
 // CHECK:STDOUT:   %tuple.elem4 = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !204
+// CHECK:STDOUT:   store i32 %tuple.elem.load3, ptr %tuple.elem4, align 4, !dbg !204
 // CHECK:STDOUT:   %tuple.elem5 = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !206
 // CHECK:STDOUT:   %tuple.elem.load6 = load i32, ptr %tuple.elem5, align 4, !dbg !206
 // CHECK:STDOUT:   %tuple.elem7 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !204
-// CHECK:STDOUT:   store i32 %tuple.elem.load, ptr %tuple.elem1, align 4, !dbg !204
-// CHECK:STDOUT:   store i32 %tuple.elem.load3, ptr %tuple.elem4, align 4, !dbg !204
 // CHECK:STDOUT:   store i32 %tuple.elem.load6, ptr %tuple.elem7, align 4, !dbg !204
 // CHECK:STDOUT:   ret void, !dbg !207
 // CHECK:STDOUT: }
@@ -425,8 +425,8 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: !39 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !40 = !{!39}
 // CHECK:STDOUT: !41 = !DISubroutineType(types: !40)
-// CHECK:STDOUT: !109 = !{!39, !39}
-// CHECK:STDOUT: !110 = !DISubroutineType(types: !109)
+// CHECK:STDOUT: !108 = !{!39, !39}
+// CHECK:STDOUT: !109 = !DISubroutineType(types: !108)
 // CHECK:STDOUT: !123 = !DIFile(filename: "access.carbon", directory: "")
 // CHECK:STDOUT: !124 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !123, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !125 = !{!6}
@@ -458,7 +458,7 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: !162 = !DILocation(line: 31, column: 48, scope: !157)
 // CHECK:STDOUT: !164 = !DILocation(line: 32, column: 10, scope: !157)
 // CHECK:STDOUT: !165 = !DILocation(line: 32, column: 3, scope: !157)
-// CHECK:STDOUT: !166 = distinct !DISubprogram(name: "GetBool", linkageName: "_CGetBool.C.Main.4c62b41e2276f61e", scope: null, file: !123, line: 5, type: !110, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !173)
+// CHECK:STDOUT: !166 = distinct !DISubprogram(name: "GetBool", linkageName: "_CGetBool.C.Main.4c62b41e2276f61e", scope: null, file: !123, line: 5, type: !109, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !173)
 // CHECK:STDOUT: !167 = !DILocalVariable(arg: 1, scope: !166, type: !39)
 // CHECK:STDOUT: !171 = !DILocation(line: 6, column: 12, scope: !166)
 // CHECK:STDOUT: !172 = !DILocation(line: 6, column: 5, scope: !166)
@@ -473,12 +473,12 @@ fn AccessTuple() -> (i32, i32, i32) {
 // CHECK:STDOUT: !187 = !DILocation(line: 9, column: 12, scope: !182)
 // CHECK:STDOUT: !188 = !DILocation(line: 9, column: 5, scope: !182)
 // CHECK:STDOUT: !189 = !{!183}
-// CHECK:STDOUT: !190 = distinct !DISubprogram(name: "GetT", linkageName: "_CGetT.C.Main.43058417adca0701", scope: null, file: !123, line: 8, type: !110, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !197)
+// CHECK:STDOUT: !190 = distinct !DISubprogram(name: "GetT", linkageName: "_CGetT.C.Main.43058417adca0701", scope: null, file: !123, line: 8, type: !109, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !197)
 // CHECK:STDOUT: !191 = !DILocalVariable(arg: 1, scope: !190, type: !39)
 // CHECK:STDOUT: !195 = !DILocation(line: 9, column: 12, scope: !190)
 // CHECK:STDOUT: !196 = !DILocation(line: 9, column: 5, scope: !190)
 // CHECK:STDOUT: !197 = !{!191}
-// CHECK:STDOUT: !198 = distinct !DISubprogram(name: "Op", linkageName: "_COp.bee7686049e2699a:Copy.Core.f16c24440f907ef5", scope: null, file: !12, line: 58, type: !110, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !208)
+// CHECK:STDOUT: !198 = distinct !DISubprogram(name: "Op", linkageName: "_COp.bee7686049e2699a:Copy.Core.f16c24440f907ef5", scope: null, file: !12, line: 58, type: !109, spFlags: DISPFlagDefinition, unit: !124, retainedNodes: !208)
 // CHECK:STDOUT: !199 = !DILocalVariable(arg: 1, scope: !198, type: !39)
 // CHECK:STDOUT: !203 = !DILocation(line: 59, column: 13, scope: !198)
 // CHECK:STDOUT: !204 = !DILocation(line: 59, column: 12, scope: !198)

@@ -116,8 +116,6 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %G.ref: %G.type = name_ref G, file.%G.decl [concrete = constants.%G]
 // CHECK:STDOUT:   %.loc18_26.1: ref %struct_type.x.y.z = temporary_storage
 // CHECK:STDOUT:   %G.call: init %struct_type.x.y.z to %.loc18_26.1 = call %G.ref()
-// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
-// CHECK:STDOUT:   %.loc18_35.1: %struct_type.a.b.c.d0f = struct_literal (%int_1, %G.call, %int_3)
 // CHECK:STDOUT:   %.loc18_26.2: ref %struct_type.x.y.z = temporary %.loc18_26.1, %G.call
 // CHECK:STDOUT:   %.loc18_26.3: ref %i32 = struct_access %.loc18_26.2, element0
 // CHECK:STDOUT:   %.loc18_26.4: %i32 = acquire_value %.loc18_26.3
@@ -126,9 +124,11 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %.loc18_26.7: ref %i32 = struct_access %.loc18_26.2, element2
 // CHECK:STDOUT:   %.loc18_26.8: %i32 = acquire_value %.loc18_26.7
 // CHECK:STDOUT:   %struct.loc18_26: %struct_type.x.y.z = struct_value (%.loc18_26.4, %.loc18_26.6, %.loc18_26.8)
-// CHECK:STDOUT:   %.loc18_35.2: %struct_type.x.y.z = converted %G.call, %struct.loc18_26
-// CHECK:STDOUT:   %struct.loc18_35: %struct_type.a.b.c.d0f = struct_value (%int_1, %.loc18_35.2, %int_3)
-// CHECK:STDOUT:   %.loc18_35.3: %struct_type.a.b.c.d0f = converted %.loc18_35.1, %struct.loc18_35
+// CHECK:STDOUT:   %.loc18_35.1: %struct_type.x.y.z = converted %G.call, %struct.loc18_26
+// CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3]
+// CHECK:STDOUT:   %.loc18_35.2: %struct_type.a.b.c.d0f = struct_literal (%int_1, %G.call, %int_3)
+// CHECK:STDOUT:   %struct.loc18_35: %struct_type.a.b.c.d0f = struct_value (%int_1, %.loc18_35.1, %int_3)
+// CHECK:STDOUT:   %.loc18_35.3: %struct_type.a.b.c.d0f = converted %.loc18_35.2, %struct.loc18_35
 // CHECK:STDOUT:   %.loc18_36: %struct_type.x.y.z = struct_access %.loc18_35.3, element1
 // CHECK:STDOUT:   %.loc18_38: %i32 = struct_access %.loc18_36, element1
 // CHECK:STDOUT:   %impl.elem0: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]

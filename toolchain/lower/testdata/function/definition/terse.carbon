@@ -141,8 +141,8 @@ fn Test(c: C) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CMakePair.Main.90cf89d6b09cf799(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc10_71.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !83
-// CHECK:STDOUT:   store i32 %x, ptr %.loc10_71.3.a, align 4, !dbg !83
+// CHECK:STDOUT:   %.loc10_71.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !83
+// CHECK:STDOUT:   store i32 %x, ptr %.loc10_71.1.a, align 4, !dbg !83
 // CHECK:STDOUT:   %.loc10_71.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !83
 // CHECK:STDOUT:   store i32 %y, ptr %.loc10_71.5.b, align 4, !dbg !83
 // CHECK:STDOUT:   ret void, !dbg !83

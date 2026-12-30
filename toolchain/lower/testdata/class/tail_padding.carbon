@@ -86,7 +86,7 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc23_28.1.assign.temp = alloca { i64, i32 }, align 8, !dbg !33
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc23_28.1.assign.temp), !dbg !33
-// CHECK:STDOUT:   %.loc23_45.3.a = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 0, !dbg !34
+// CHECK:STDOUT:   %.loc23_45.2.a = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 0, !dbg !34
 // CHECK:STDOUT:   %.loc23_45.6.b = getelementptr inbounds nuw i8, ptr %.loc23_28.1.assign.temp, i64 8, !dbg !34
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc23_28.1.assign.temp, ptr align 8 @Padded.val.loc23_28.2, i64 16, i1 false), !dbg !33
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %p, ptr align 8 %.loc23_28.1.assign.temp, i64 16, i1 false), !dbg !33
@@ -148,12 +148,12 @@ fn MakeConstant() -> {.a: Core.Int(264)} { return {.a = 5}; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_6.1.assign.temp = alloca [2 x { i64, i32 }], align 8, !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc10_6.1.assign.temp), !dbg !43
-// CHECK:STDOUT:   %.loc10_43.2.array.index = getelementptr inbounds i8, ptr %.loc10_6.1.assign.temp, i64 0, !dbg !44
-// CHECK:STDOUT:   %.loc10_24.3.a = getelementptr inbounds nuw i8, ptr %.loc10_43.2.array.index, i64 0, !dbg !45
-// CHECK:STDOUT:   %.loc10_24.6.b = getelementptr inbounds nuw i8, ptr %.loc10_43.2.array.index, i64 8, !dbg !45
-// CHECK:STDOUT:   %.loc10_43.4.array.index = getelementptr inbounds i8, ptr %.loc10_6.1.assign.temp, i64 16, !dbg !44
-// CHECK:STDOUT:   %.loc10_42.3.a = getelementptr inbounds nuw i8, ptr %.loc10_43.4.array.index, i64 0, !dbg !46
-// CHECK:STDOUT:   %.loc10_42.6.b = getelementptr inbounds nuw i8, ptr %.loc10_43.4.array.index, i64 8, !dbg !46
+// CHECK:STDOUT:   %.loc10_43.1.array.index = getelementptr inbounds i8, ptr %.loc10_6.1.assign.temp, i64 0, !dbg !44
+// CHECK:STDOUT:   %.loc10_24.2.a = getelementptr inbounds nuw i8, ptr %.loc10_43.1.array.index, i64 0, !dbg !45
+// CHECK:STDOUT:   %.loc10_24.6.b = getelementptr inbounds nuw i8, ptr %.loc10_43.1.array.index, i64 8, !dbg !45
+// CHECK:STDOUT:   %.loc10_43.3.array.index = getelementptr inbounds i8, ptr %.loc10_6.1.assign.temp, i64 16, !dbg !44
+// CHECK:STDOUT:   %.loc10_42.2.a = getelementptr inbounds nuw i8, ptr %.loc10_43.3.array.index, i64 0, !dbg !46
+// CHECK:STDOUT:   %.loc10_42.6.b = getelementptr inbounds nuw i8, ptr %.loc10_43.3.array.index, i64 8, !dbg !46
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %.loc10_6.1.assign.temp, ptr align 8 @array.loc10_6.2, i64 32, i1 false), !dbg !43
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %p, ptr align 8 %.loc10_6.1.assign.temp, i64 32, i1 false), !dbg !43
 // CHECK:STDOUT:   ret void, !dbg !47

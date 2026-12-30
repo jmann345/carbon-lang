@@ -175,18 +175,18 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.loc7_3: ref %tuple.type.35f = deref %t.ref
 // CHECK:STDOUT:   %y.ref: %ptr.a17 = name_ref y, %y
 // CHECK:STDOUT:   %.loc7_9.1: ref %i32 = deref %y.ref
-// CHECK:STDOUT:   %x.ref: %ptr.a17 = name_ref x, %x
-// CHECK:STDOUT:   %.loc7_13.1: ref %i32 = deref %x.ref
-// CHECK:STDOUT:   %.loc7_15.1: %tuple.type.35f = tuple_literal (%.loc7_9.1, %.loc7_13.1)
+// CHECK:STDOUT:   %.loc7_6.1: ref %tuple.type.35f = assign_storage %.loc7_3
 // CHECK:STDOUT:   %.loc7_9.2: %i32 = acquire_value %.loc7_9.1
 // CHECK:STDOUT:   %impl.elem0.loc7_9: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:   %bound_method.loc7_9.1: <bound method> = bound_method %.loc7_9.2, %impl.elem0.loc7_9
 // CHECK:STDOUT:   %specific_fn.loc7_9: <specific function> = specific_function %impl.elem0.loc7_9, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc7_9.2: <bound method> = bound_method %.loc7_9.2, %specific_fn.loc7_9
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc7_9: init %i32 = call %bound_method.loc7_9.2(%.loc7_9.2)
-// CHECK:STDOUT:   %.loc7_6.1: ref %tuple.type.35f = assign_storage %.loc7_3
 // CHECK:STDOUT:   %tuple.elem0: ref %i32 = tuple_access %.loc7_6.1, element0
-// CHECK:STDOUT:   %.loc7_15.2: init %i32 to %tuple.elem0 = in_place_init %Int.as.Copy.impl.Op.call.loc7_9
+// CHECK:STDOUT:   %.loc7_15.1: init %i32 to %tuple.elem0 = in_place_init %Int.as.Copy.impl.Op.call.loc7_9
+// CHECK:STDOUT:   %x.ref: %ptr.a17 = name_ref x, %x
+// CHECK:STDOUT:   %.loc7_13.1: ref %i32 = deref %x.ref
+// CHECK:STDOUT:   %.loc7_15.2: %tuple.type.35f = tuple_literal (%.loc7_9.1, %.loc7_13.1)
 // CHECK:STDOUT:   %.loc7_13.2: %i32 = acquire_value %.loc7_13.1
 // CHECK:STDOUT:   %impl.elem0.loc7_13: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:   %bound_method.loc7_13.1: <bound method> = bound_method %.loc7_13.2, %impl.elem0.loc7_13
@@ -195,8 +195,8 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc7_13: init %i32 = call %bound_method.loc7_13.2(%.loc7_13.2)
 // CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc7_6.1, element1
 // CHECK:STDOUT:   %.loc7_15.3: init %i32 to %tuple.elem1 = in_place_init %Int.as.Copy.impl.Op.call.loc7_13
-// CHECK:STDOUT:   %.loc7_15.4: init %tuple.type.35f to %.loc7_6.1 = tuple_init (%.loc7_15.2, %.loc7_15.3)
-// CHECK:STDOUT:   %.loc7_6.2: init %tuple.type.35f = converted %.loc7_15.1, %.loc7_15.4
+// CHECK:STDOUT:   %.loc7_15.4: init %tuple.type.35f to %.loc7_6.1 = tuple_init (%.loc7_15.1, %.loc7_15.3)
+// CHECK:STDOUT:   %.loc7_6.2: init %tuple.type.35f = converted %.loc7_15.2, %.loc7_15.4
 // CHECK:STDOUT:   assign %.loc7_6.1, %.loc7_6.2
 // CHECK:STDOUT:   finish_assign %.loc7_3, %.loc7_6.1
 // CHECK:STDOUT:   <elided>
@@ -236,7 +236,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.adf35d.1: %C = splice_inst @Assign.%.loc22_9.3 [template]
 // CHECK:STDOUT:   %.aed: %C = splice_inst @Assign.%.loc22_5.4 [template]
 // CHECK:STDOUT:   %.fac: %empty_tuple.type = splice_inst @Assign.%.loc22_5.6 [template]
-// CHECK:STDOUT:   %.adf35d.2: %C = splice_inst @Assign.%.loc23_27.3 [template]
+// CHECK:STDOUT:   %.adf35d.2: %C = splice_inst @Assign.%.loc23_27.2 [template]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
@@ -249,7 +249,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.722: ref <instruction> = splice_block %.da6f51.2 {
-// CHECK:STDOUT:       %.da6f51.2: ref %C = class_element_access @Assign.%.loc23_5.2, element1
+// CHECK:STDOUT:       %.da6f51.2: ref %C = class_element_access @Assign.%.loc23_5.1, element1
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.6da: %C = splice_inst @Assign.%.loc23_31.7 [template]
@@ -294,7 +294,7 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:       %bound_method.735e0d.1: <bound method> = bound_method %.bc6781.1, %impl.elem0.e65c4b.1
 // CHECK:STDOUT:       %specific_fn.027f8f.1: <specific function> = specific_function %impl.elem0.e65c4b.1, @T.as_type.as.As.impl.Convert(%C, %ImplicitAs.facet) [concrete = %T.as_type.as.As.impl.Convert.specific_fn]
 // CHECK:STDOUT:       %bound_method.49d849.1: <bound method> = bound_method %.bc6781.1, %specific_fn.027f8f.1
-// CHECK:STDOUT:       %.da6f51.1: ref %C = class_element_access @Assign.%.loc23_5.2, element1
+// CHECK:STDOUT:       %.da6f51.1: ref %C = class_element_access @Assign.%.loc23_5.1, element1
 // CHECK:STDOUT:       %T.as_type.as.As.impl.Convert.call.aa3: init %C to %.da6f51.1 = call %bound_method.49d849.1(%.bc6781.1)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -324,11 +324,11 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.loc22_5.5: %C = splice_inst %.loc22_5.4 [template = %.loc22_5.5 (constants.%.aed)]
 // CHECK:STDOUT:   %.loc22_5.6: <instruction> = destroy_temporaries_action (%.loc22_5.4, %.loc22_9.3), invalid [template]
 // CHECK:STDOUT:   %.loc22_5.7: %empty_tuple.type = splice_inst %.loc22_5.6 [template = %.loc22_5.7 (constants.%.fac)]
-// CHECK:STDOUT:   %.loc23_27.3: <instruction> = convert_action %x.ref.loc23, constants.%C, explicit_as [template]
-// CHECK:STDOUT:   %.loc23_27.4: %C = splice_inst %.loc23_27.3 [template = %.loc23_27.4 (constants.%.adf35d.2)]
+// CHECK:STDOUT:   %.loc23_27.2: <instruction> = convert_action %x.ref.loc23, constants.%C, explicit_as [template]
+// CHECK:STDOUT:   %.loc23_27.3: %C = splice_inst %.loc23_27.2 [template = %.loc23_27.3 (constants.%.adf35d.2)]
 // CHECK:STDOUT:   %.loc23_31.7: <instruction> = initialize_action %.loc23_27.1, constants.%C, <unexpected>.inst{{[0-9A-F]+}}.loc23_31, constants.%inst.splice_block.426619.1, true [template]
 // CHECK:STDOUT:   %.loc23_31.8: %C = splice_inst %.loc23_31.7 [template = %.loc23_31.8 (constants.%.6da)]
-// CHECK:STDOUT:   %.loc23_31.9: <instruction> = destroy_temporaries_action (%.loc23_31.7, %.loc23_27.3), invalid [template]
+// CHECK:STDOUT:   %.loc23_31.9: <instruction> = destroy_temporaries_action (%.loc23_31.7, %.loc23_27.2), invalid [template]
 // CHECK:STDOUT:   %.loc23_31.10: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.672)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @Assign.%T.loc20_21.1 (%T.d9fe7a.1), %c.param: ref %C, %d.param: ref %D) {
@@ -350,26 +350,24 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:     %.loc23_14: ref %C = class_element_access %d.ref.loc23_13, element1
 // CHECK:STDOUT:     %n.ref: %C.elem = name_ref n, @C.%field_decl [concrete = @C.%field_decl]
 // CHECK:STDOUT:     %.loc23_16.1: ref %i32 = class_element_access %.loc23_14, element0
-// CHECK:STDOUT:     %x.ref.loc23: @Assign.%T.loc20_21.1 (%T.d9fe7a.1) = name_ref x, %x
-// CHECK:STDOUT:     %C.ref.loc23: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %.loc23_27.1: %C = splice_block %.loc23_27.2 [template = %.loc23_27.4 (constants.%.adf35d.2)] {
-// CHECK:STDOUT:       %.loc23_5.2: ref %D = assign_storage %d.ref.loc23_3
-// CHECK:STDOUT:       %.loc23_27.2: %C = splice_inst %.loc23_27.3 [template = %.loc23_27.4 (constants.%.adf35d.2)]
-// CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc23_31.1: %struct_type.n.c.269 = struct_literal (%.loc23_16.1, %.loc23_27.1)
+// CHECK:STDOUT:     %.loc23_5.1: ref %D = assign_storage %d.ref.loc23_3
 // CHECK:STDOUT:     %.loc23_16.2: %i32 = acquire_value %.loc23_16.1
 // CHECK:STDOUT:     %impl.elem0: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:     %bound_method.loc23_16.1: <bound method> = bound_method %.loc23_16.2, %impl.elem0
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc23_16.2: <bound method> = bound_method %.loc23_16.2, %specific_fn
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc23_16.2(%.loc23_16.2)
-// CHECK:STDOUT:     %.loc23_31.2: ref %i32 = class_element_access %.loc23_5.2, element0
-// CHECK:STDOUT:     %.loc23_31.3: init %i32 to %.loc23_31.2 = in_place_init %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:     %.loc23_31.1: ref %i32 = class_element_access %.loc23_5.1, element0
+// CHECK:STDOUT:     %.loc23_31.2: init %i32 to %.loc23_31.1 = in_place_init %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:     %x.ref.loc23: @Assign.%T.loc20_21.1 (%T.d9fe7a.1) = name_ref x, %x
+// CHECK:STDOUT:     %C.ref.loc23: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %.loc23_27.1: %C = splice_inst %.loc23_27.2 [template = %.loc23_27.3 (constants.%.adf35d.2)]
+// CHECK:STDOUT:     %.loc23_31.3: %struct_type.n.c.269 = struct_literal (%.loc23_16.1, %.loc23_27.1)
 // CHECK:STDOUT:     %.loc23_31.4: %C = splice_inst %.loc23_31.7 [template = %.loc23_31.8 (constants.%.6da)]
-// CHECK:STDOUT:     %.loc23_31.5: init %D to %.loc23_5.2 = class_init (%.loc23_31.3, %.loc23_31.4)
-// CHECK:STDOUT:     %.loc23_5.1: init %D = converted %.loc23_31.1, %.loc23_31.5
-// CHECK:STDOUT:     assign %.loc23_5.2, %.loc23_5.1
-// CHECK:STDOUT:     finish_assign %d.ref.loc23_3, %.loc23_5.2
+// CHECK:STDOUT:     %.loc23_31.5: init %D to %.loc23_5.1 = class_init (%.loc23_31.2, %.loc23_31.4)
+// CHECK:STDOUT:     %.loc23_5.2: init %D = converted %.loc23_31.3, %.loc23_31.5
+// CHECK:STDOUT:     assign %.loc23_5.1, %.loc23_5.2
+// CHECK:STDOUT:     finish_assign %d.ref.loc23_3, %.loc23_5.1
 // CHECK:STDOUT:     %.loc23_31.6: %empty_tuple.type = splice_inst %.loc23_31.9 [template = %.loc23_31.10 (constants.%.672)]
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -406,8 +404,8 @@ fn Swap(ref t: (C, C)) {
 // CHECK:STDOUT:   %.loc22_5.5 => <not constant>
 // CHECK:STDOUT:   %.loc22_5.6 => constants.%inst.splice_block.426619.4
 // CHECK:STDOUT:   %.loc22_5.7 => constants.%empty_tuple
-// CHECK:STDOUT:   %.loc23_27.3 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc23_27.4 => <not constant>
+// CHECK:STDOUT:   %.loc23_27.2 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc23_27.3 => <not constant>
 // CHECK:STDOUT:   %.loc23_31.7 => constants.%inst.splice_block.426619.6
 // CHECK:STDOUT:   %.loc23_31.8 => <not constant>
 // CHECK:STDOUT:   %.loc23_31.9 => constants.%inst.splice_block.426619.7

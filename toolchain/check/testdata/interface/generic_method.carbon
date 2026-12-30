@@ -521,15 +521,15 @@ fn CallIndirect() {
 // CHECK:STDOUT:   fn(%u.param: @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1)) -> out %return.param: @Y.as.A.impl.F.%tuple.type.loc16 (%tuple.type.4cb) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %.loc17_14.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %.loc17_18.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %u.ref: @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1) = name_ref u, %u
-// CHECK:STDOUT:     %.loc17_22.1: @Y.as.A.impl.F.%tuple.type.loc17 (%tuple.type.f88) = tuple_literal (%.loc17_14.1, %.loc17_18.1, %u.ref)
 // CHECK:STDOUT:     %tuple.elem0: ref %X = tuple_access %return.param, element0
 // CHECK:STDOUT:     %.loc17_14.2: init %X to %tuple.elem0 = class_init () [concrete = constants.%X.val]
-// CHECK:STDOUT:     %.loc17_22.2: init %X = converted %.loc17_14.1, %.loc17_14.2 [concrete = constants.%X.val]
+// CHECK:STDOUT:     %.loc17_22.1: init %X = converted %.loc17_14.1, %.loc17_14.2 [concrete = constants.%X.val]
+// CHECK:STDOUT:     %.loc17_18.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %tuple.elem1: ref %Y = tuple_access %return.param, element1
 // CHECK:STDOUT:     %.loc17_18.2: init %Y to %tuple.elem1 = class_init () [concrete = constants.%Y.val]
-// CHECK:STDOUT:     %.loc17_22.3: init %Y = converted %.loc17_18.1, %.loc17_18.2 [concrete = constants.%Y.val]
+// CHECK:STDOUT:     %.loc17_22.2: init %Y = converted %.loc17_18.1, %.loc17_18.2 [concrete = constants.%Y.val]
+// CHECK:STDOUT:     %u.ref: @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1) = name_ref u, %u
+// CHECK:STDOUT:     %.loc17_22.3: @Y.as.A.impl.F.%tuple.type.loc17 (%tuple.type.f88) = tuple_literal (%.loc17_14.1, %.loc17_18.1, %u.ref)
 // CHECK:STDOUT:     %impl.elem0.loc17_21.1: @Y.as.A.impl.F.%.loc17_21 (%.ab9) = impl_witness_access constants.%Copy.lookup_impl_witness.959, element0 [symbolic = %impl.elem0.loc17_21.2 (constants.%impl.elem0.2d4)]
 // CHECK:STDOUT:     %bound_method.loc17_21.1: <bound method> = bound_method %u.ref, %impl.elem0.loc17_21.1
 // CHECK:STDOUT:     %specific_impl_fn.loc17_21.1: <specific function> = specific_impl_function %impl.elem0.loc17_21.1, @Copy.WithSelf.Op(constants.%Copy.facet.1dc) [symbolic = %specific_impl_fn.loc17_21.2 (constants.%specific_impl_fn.e53)]
@@ -537,8 +537,8 @@ fn CallIndirect() {
 // CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1) = call %bound_method.loc17_21.2(%u.ref)
 // CHECK:STDOUT:     %tuple.elem2: ref @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1) = tuple_access %return.param, element2
 // CHECK:STDOUT:     %.loc17_22.4: init @Y.as.A.impl.F.%ptr.loc16_29.1 (%ptr.4f0b5c.1) to %tuple.elem2 = in_place_init %Copy.WithSelf.Op.call
-// CHECK:STDOUT:     %.loc17_22.5: init @Y.as.A.impl.F.%tuple.type.loc16 (%tuple.type.4cb) to %return.param = tuple_init (%.loc17_22.2, %.loc17_22.3, %.loc17_22.4)
-// CHECK:STDOUT:     %.loc17_23: init @Y.as.A.impl.F.%tuple.type.loc16 (%tuple.type.4cb) = converted %.loc17_22.1, %.loc17_22.5
+// CHECK:STDOUT:     %.loc17_22.5: init @Y.as.A.impl.F.%tuple.type.loc16 (%tuple.type.4cb) to %return.param = tuple_init (%.loc17_22.1, %.loc17_22.2, %.loc17_22.4)
+// CHECK:STDOUT:     %.loc17_23: init @Y.as.A.impl.F.%tuple.type.loc16 (%tuple.type.4cb) = converted %.loc17_22.3, %.loc17_22.5
 // CHECK:STDOUT:     return %.loc17_23 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

@@ -506,20 +506,20 @@ fn CallGetE() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %copy.var), !dbg !158
 // CHECK:STDOUT:   %.loc12_29.1.n = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !159
 // CHECK:STDOUT:   %.loc12_29.2 = load i32, ptr %.loc12_29.1.n, align 4, !dbg !159
-// CHECK:STDOUT:   %.loc12_39.1.t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !160
-// CHECK:STDOUT:   %.loc12_39.2 = load ptr, ptr %.loc12_39.1.t, align 8, !dbg !160
-// CHECK:STDOUT:   %.loc12_41.2.n = getelementptr inbounds nuw i8, ptr %copy.var, i64 0, !dbg !161
-// CHECK:STDOUT:   store i32 %.loc12_29.2, ptr %.loc12_41.2.n, align 4, !dbg !161
-// CHECK:STDOUT:   %.loc12_41.4.t = getelementptr inbounds nuw i8, ptr %copy.var, i64 8, !dbg !161
-// CHECK:STDOUT:   store ptr %.loc12_39.2, ptr %.loc12_41.4.t, align 8, !dbg !161
+// CHECK:STDOUT:   %.loc12_41.1.n = getelementptr inbounds nuw i8, ptr %copy.var, i64 0, !dbg !160
+// CHECK:STDOUT:   store i32 %.loc12_29.2, ptr %.loc12_41.1.n, align 4, !dbg !160
+// CHECK:STDOUT:   %.loc12_39.1.t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !161
+// CHECK:STDOUT:   %.loc12_39.2 = load ptr, ptr %.loc12_39.1.t, align 8, !dbg !161
+// CHECK:STDOUT:   %.loc12_41.4.t = getelementptr inbounds nuw i8, ptr %copy.var, i64 8, !dbg !160
+// CHECK:STDOUT:   store ptr %.loc12_39.2, ptr %.loc12_41.4.t, align 8, !dbg !160
 // CHECK:STDOUT:   %.loc13_22.1.n = getelementptr inbounds nuw i8, ptr %copy.var, i64 0, !dbg !163
-// CHECK:STDOUT:   %.loc13_35.1.t = getelementptr inbounds nuw i8, ptr %copy.var, i64 8, !dbg !164
 // CHECK:STDOUT:   %.loc13_22.2 = load i32, ptr %.loc13_22.1.n, align 4, !dbg !163
-// CHECK:STDOUT:   %.loc13_37.2.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !165
-// CHECK:STDOUT:   store i32 %.loc13_22.2, ptr %.loc13_37.2.n, align 4, !dbg !165
-// CHECK:STDOUT:   %.loc13_35.2 = load ptr, ptr %.loc13_35.1.t, align 8, !dbg !164
-// CHECK:STDOUT:   %.loc13_37.4.t = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !165
-// CHECK:STDOUT:   store ptr %.loc13_35.2, ptr %.loc13_37.4.t, align 8, !dbg !165
+// CHECK:STDOUT:   %.loc13_37.1.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !164
+// CHECK:STDOUT:   store i32 %.loc13_22.2, ptr %.loc13_37.1.n, align 4, !dbg !164
+// CHECK:STDOUT:   %.loc13_35.1.t = getelementptr inbounds nuw i8, ptr %copy.var, i64 8, !dbg !165
+// CHECK:STDOUT:   %.loc13_35.2 = load ptr, ptr %.loc13_35.1.t, align 8, !dbg !165
+// CHECK:STDOUT:   %.loc13_37.4.t = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !164
+// CHECK:STDOUT:   store ptr %.loc13_35.2, ptr %.loc13_37.4.t, align 8, !dbg !164
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.ebf806f9029a1c05(ptr %copy.var), !dbg !158
 // CHECK:STDOUT:   ret void, !dbg !166
 // CHECK:STDOUT: }
@@ -565,11 +565,11 @@ fn CallGetE() {
 // CHECK:STDOUT: !153 = !DILocalVariable(arg: 2, scope: !151, type: !37)
 // CHECK:STDOUT: !158 = !DILocation(line: 12, column: 5, scope: !151)
 // CHECK:STDOUT: !159 = !DILocation(line: 12, column: 28, scope: !151)
-// CHECK:STDOUT: !160 = !DILocation(line: 12, column: 38, scope: !151)
-// CHECK:STDOUT: !161 = !DILocation(line: 12, column: 22, scope: !151)
+// CHECK:STDOUT: !160 = !DILocation(line: 12, column: 22, scope: !151)
+// CHECK:STDOUT: !161 = !DILocation(line: 12, column: 38, scope: !151)
 // CHECK:STDOUT: !163 = !DILocation(line: 13, column: 18, scope: !151)
-// CHECK:STDOUT: !164 = !DILocation(line: 13, column: 31, scope: !151)
-// CHECK:STDOUT: !165 = !DILocation(line: 13, column: 12, scope: !151)
+// CHECK:STDOUT: !164 = !DILocation(line: 13, column: 12, scope: !151)
+// CHECK:STDOUT: !165 = !DILocation(line: 13, column: 31, scope: !151)
 // CHECK:STDOUT: !166 = !DILocation(line: 13, column: 5, scope: !151)
 // CHECK:STDOUT: !167 = !{!152, !153}
 // CHECK:STDOUT: !168 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ebf806f9029a1c05", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !135, retainedNodes: !174)
@@ -612,20 +612,20 @@ fn CallGetE() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !190
 // CHECK:STDOUT:   %n = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !191
 // CHECK:STDOUT:   %2 = load i32, ptr %n, align 4, !dbg !191
-// CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !192
-// CHECK:STDOUT:   %3 = load ptr, ptr %t, align 8, !dbg !192
-// CHECK:STDOUT:   %n1 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !193
-// CHECK:STDOUT:   store i32 %2, ptr %n1, align 4, !dbg !193
-// CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !193
-// CHECK:STDOUT:   store ptr %3, ptr %t2, align 8, !dbg !193
+// CHECK:STDOUT:   %n1 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !192
+// CHECK:STDOUT:   store i32 %2, ptr %n1, align 4, !dbg !192
+// CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !193
+// CHECK:STDOUT:   %3 = load ptr, ptr %t, align 8, !dbg !193
+// CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !192
+// CHECK:STDOUT:   store ptr %3, ptr %t2, align 8, !dbg !192
 // CHECK:STDOUT:   %n3 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !195
-// CHECK:STDOUT:   %t4 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !196
 // CHECK:STDOUT:   %4 = load i32, ptr %n3, align 4, !dbg !195
-// CHECK:STDOUT:   %n5 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !197
-// CHECK:STDOUT:   store i32 %4, ptr %n5, align 4, !dbg !197
-// CHECK:STDOUT:   %5 = load ptr, ptr %t4, align 8, !dbg !196
-// CHECK:STDOUT:   %t6 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !197
-// CHECK:STDOUT:   store ptr %5, ptr %t6, align 8, !dbg !197
+// CHECK:STDOUT:   %n4 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !196
+// CHECK:STDOUT:   store i32 %4, ptr %n4, align 4, !dbg !196
+// CHECK:STDOUT:   %t5 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !197
+// CHECK:STDOUT:   %5 = load ptr, ptr %t5, align 8, !dbg !197
+// CHECK:STDOUT:   %t6 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !196
+// CHECK:STDOUT:   store ptr %5, ptr %t6, align 8, !dbg !196
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.ebf806f9029a1c05(ptr %1), !dbg !190
 // CHECK:STDOUT:   ret void, !dbg !198
 // CHECK:STDOUT: }
@@ -675,11 +675,11 @@ fn CallGetE() {
 // CHECK:STDOUT: !185 = !DILocalVariable(arg: 2, scope: !183, type: !37)
 // CHECK:STDOUT: !190 = !DILocation(line: 12, column: 5, scope: !183)
 // CHECK:STDOUT: !191 = !DILocation(line: 12, column: 28, scope: !183)
-// CHECK:STDOUT: !192 = !DILocation(line: 12, column: 38, scope: !183)
-// CHECK:STDOUT: !193 = !DILocation(line: 12, column: 22, scope: !183)
+// CHECK:STDOUT: !192 = !DILocation(line: 12, column: 22, scope: !183)
+// CHECK:STDOUT: !193 = !DILocation(line: 12, column: 38, scope: !183)
 // CHECK:STDOUT: !195 = !DILocation(line: 13, column: 18, scope: !183)
-// CHECK:STDOUT: !196 = !DILocation(line: 13, column: 31, scope: !183)
-// CHECK:STDOUT: !197 = !DILocation(line: 13, column: 12, scope: !183)
+// CHECK:STDOUT: !196 = !DILocation(line: 13, column: 12, scope: !183)
+// CHECK:STDOUT: !197 = !DILocation(line: 13, column: 31, scope: !183)
 // CHECK:STDOUT: !198 = !DILocation(line: 13, column: 5, scope: !183)
 // CHECK:STDOUT: !199 = !{!184, !185}
 // CHECK:STDOUT: !200 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ebf806f9029a1c05", scope: null, file: !12, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !176, retainedNodes: !206)
@@ -717,20 +717,20 @@ fn CallGetE() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !222
 // CHECK:STDOUT:   %n = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !223
 // CHECK:STDOUT:   %2 = load i32, ptr %n, align 4, !dbg !223
-// CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !224
-// CHECK:STDOUT:   %3 = load ptr, ptr %t, align 8, !dbg !224
-// CHECK:STDOUT:   %n1 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !225
-// CHECK:STDOUT:   store i32 %2, ptr %n1, align 4, !dbg !225
-// CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !225
-// CHECK:STDOUT:   store ptr %3, ptr %t2, align 8, !dbg !225
+// CHECK:STDOUT:   %n1 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !224
+// CHECK:STDOUT:   store i32 %2, ptr %n1, align 4, !dbg !224
+// CHECK:STDOUT:   %t = getelementptr inbounds nuw i8, ptr %d, i64 8, !dbg !225
+// CHECK:STDOUT:   %3 = load ptr, ptr %t, align 8, !dbg !225
+// CHECK:STDOUT:   %t2 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !224
+// CHECK:STDOUT:   store ptr %3, ptr %t2, align 8, !dbg !224
 // CHECK:STDOUT:   %n3 = getelementptr inbounds nuw i8, ptr %1, i64 0, !dbg !227
-// CHECK:STDOUT:   %t4 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !228
 // CHECK:STDOUT:   %4 = load i32, ptr %n3, align 4, !dbg !227
-// CHECK:STDOUT:   %n5 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !229
-// CHECK:STDOUT:   store i32 %4, ptr %n5, align 4, !dbg !229
-// CHECK:STDOUT:   %5 = load ptr, ptr %t4, align 8, !dbg !228
-// CHECK:STDOUT:   %t6 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !229
-// CHECK:STDOUT:   store ptr %5, ptr %t6, align 8, !dbg !229
+// CHECK:STDOUT:   %n4 = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !228
+// CHECK:STDOUT:   store i32 %4, ptr %n4, align 4, !dbg !228
+// CHECK:STDOUT:   %t5 = getelementptr inbounds nuw i8, ptr %1, i64 8, !dbg !229
+// CHECK:STDOUT:   %5 = load ptr, ptr %t5, align 8, !dbg !229
+// CHECK:STDOUT:   %t6 = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !228
+// CHECK:STDOUT:   store ptr %5, ptr %t6, align 8, !dbg !228
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.ebf806f9029a1c05(ptr %1), !dbg !222
 // CHECK:STDOUT:   ret void, !dbg !230
 // CHECK:STDOUT: }
@@ -796,11 +796,11 @@ fn CallGetE() {
 // CHECK:STDOUT: !217 = !DILocalVariable(arg: 2, scope: !215, type: !37)
 // CHECK:STDOUT: !222 = !DILocation(line: 12, column: 5, scope: !215)
 // CHECK:STDOUT: !223 = !DILocation(line: 12, column: 28, scope: !215)
-// CHECK:STDOUT: !224 = !DILocation(line: 12, column: 38, scope: !215)
-// CHECK:STDOUT: !225 = !DILocation(line: 12, column: 22, scope: !215)
+// CHECK:STDOUT: !224 = !DILocation(line: 12, column: 22, scope: !215)
+// CHECK:STDOUT: !225 = !DILocation(line: 12, column: 38, scope: !215)
 // CHECK:STDOUT: !227 = !DILocation(line: 13, column: 18, scope: !215)
-// CHECK:STDOUT: !228 = !DILocation(line: 13, column: 31, scope: !215)
-// CHECK:STDOUT: !229 = !DILocation(line: 13, column: 12, scope: !215)
+// CHECK:STDOUT: !228 = !DILocation(line: 13, column: 12, scope: !215)
+// CHECK:STDOUT: !229 = !DILocation(line: 13, column: 31, scope: !215)
 // CHECK:STDOUT: !230 = !DILocation(line: 13, column: 5, scope: !215)
 // CHECK:STDOUT: !231 = !{!216, !217}
 // CHECK:STDOUT: !232 = distinct !DISubprogram(name: "G", linkageName: "_CG.E.Main.6944efcfbb6a8360", scope: null, file: !207, line: 7, type: !39, spFlags: DISPFlagDefinition, unit: !208, retainedNodes: !239)

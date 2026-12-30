@@ -94,9 +94,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %r.var = alloca { { ptr, { i32 } }, i32 }, align 8, !dbg !48
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %r.var), !dbg !48
-// CHECK:STDOUT:   %.loc40_51.2.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !49
-// CHECK:STDOUT:   %.loc40_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc40_51.2.base, i64 0, !dbg !50
-// CHECK:STDOUT:   %.loc40_42.4.tag = getelementptr inbounds nuw i8, ptr %.loc40_51.2.base, i64 8, !dbg !50
+// CHECK:STDOUT:   %.loc40_51.1.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !49
+// CHECK:STDOUT:   %.loc40_42.2.vptr = getelementptr inbounds nuw i8, ptr %.loc40_51.1.base, i64 0, !dbg !50
+// CHECK:STDOUT:   %.loc40_42.4.tag = getelementptr inbounds nuw i8, ptr %.loc40_51.1.base, i64 8, !dbg !50
 // CHECK:STDOUT:   %.loc40_41.3.n = getelementptr inbounds nuw i8, ptr %.loc40_42.4.tag, i64 0, !dbg !51
 // CHECK:STDOUT:   %.loc40_51.6.w = getelementptr inbounds nuw i8, ptr %r.var, i64 16, !dbg !49
 // CHECK:STDOUT:   %.loc40_51.9.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !49

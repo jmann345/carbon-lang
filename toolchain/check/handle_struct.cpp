@@ -6,6 +6,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/check/struct.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/unused.h"
@@ -40,6 +41,9 @@ auto HandleParseNode(Context& context,
 auto HandleParseNode(Context& context, Parse::StructLiteralCommaId /*node_id*/)
     -> bool {
   context.param_and_arg_refs_stack().ApplyComma();
+  RecordOperandEnd(
+      context,
+      context.param_and_arg_refs_stack().PeekCurrentBlockContents().back());
   return true;
 }
 
@@ -104,6 +108,7 @@ auto HandleParseNode(Context& context, Parse::StructLiteralId node_id) -> bool {
 
     auto value_id = AddInst<SemIR::StructLiteral>(
         context, node_id, {.type_id = type_id, .elements_id = elements_id});
+    SetLiteralOperands(context, value_id, elements_id);
     context.node_stack().Push(node_id, value_id);
   }
 

@@ -147,6 +147,8 @@ static auto AppendPendingObjects(Context& context,
     auto inst_id = worklist.pop_back_val();
     if (auto literal =
             context.insts().TryGetAs<SemIR::AnyCompoundLiteral>(inst_id)) {
+      // Like the enclosing operand, its elements are converted after the exit.
+      context.literal_operands().Erase(inst_id);
       llvm::append_range(
           worklist,
           llvm::reverse(context.inst_blocks().Get(literal->elements_id)));

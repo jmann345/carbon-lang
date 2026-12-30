@@ -55,33 +55,33 @@ fn Test() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !13 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc25_53.1.temp = alloca [16 x i8], align 8, !dbg !14
-// CHECK:STDOUT:   %.loc25_52.3.temp = alloca [4 x i32], align 4, !dbg !15
-// CHECK:STDOUT:   %.loc26_47.1.temp = alloca [16 x i8], align 8, !dbg !17
-// CHECK:STDOUT:   %.loc26_46.3.temp = alloca [4 x i32], align 4, !dbg !18
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_53.1.temp), !dbg !14
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_52.3.temp), !dbg !15
-// CHECK:STDOUT:   %.loc25_52.4.array.index = getelementptr inbounds i8, ptr %.loc25_52.3.temp, i64 0, !dbg !15
-// CHECK:STDOUT:   %.loc25_52.7.array.index = getelementptr inbounds i8, ptr %.loc25_52.3.temp, i64 4, !dbg !15
-// CHECK:STDOUT:   %.loc25_52.10.array.index = getelementptr inbounds i8, ptr %.loc25_52.3.temp, i64 8, !dbg !15
-// CHECK:STDOUT:   %.loc25_52.13.array.index = getelementptr inbounds i8, ptr %.loc25_52.3.temp, i64 12, !dbg !15
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc25_52.3.temp, ptr align 4 @array.loc25_52.16, i64 16, i1 false), !dbg !15
-// CHECK:STDOUT:   %MakePointerPointer.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc25_53.1.temp, i64 0, !dbg !14
-// CHECK:STDOUT:   store ptr @array.loc25_52.16, ptr %MakePointerPointer.call.init_list.begin, align 8, !dbg !14
-// CHECK:STDOUT:   %MakePointerPointer.call.init_list.end = getelementptr inbounds nuw i8, ptr %.loc25_53.1.temp, i64 8, !dbg !14
-// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc25_52.16, i64 16), ptr %MakePointerPointer.call.init_list.end, align 8, !dbg !14
+// CHECK:STDOUT:   %.loc25_52.1.temp = alloca [4 x i32], align 4, !dbg !14
+// CHECK:STDOUT:   %.loc25_53.1.temp = alloca [16 x i8], align 8, !dbg !15
+// CHECK:STDOUT:   %.loc26_46.1.temp = alloca [4 x i32], align 4, !dbg !17
+// CHECK:STDOUT:   %.loc26_47.1.temp = alloca [16 x i8], align 8, !dbg !18
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_52.1.temp), !dbg !14
+// CHECK:STDOUT:   %.loc25_52.3.array.index = getelementptr inbounds i8, ptr %.loc25_52.1.temp, i64 0, !dbg !14
+// CHECK:STDOUT:   %.loc25_52.6.array.index = getelementptr inbounds i8, ptr %.loc25_52.1.temp, i64 4, !dbg !14
+// CHECK:STDOUT:   %.loc25_52.9.array.index = getelementptr inbounds i8, ptr %.loc25_52.1.temp, i64 8, !dbg !14
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc25_53.1.temp), !dbg !15
+// CHECK:STDOUT:   %.loc25_52.13.array.index = getelementptr inbounds i8, ptr %.loc25_52.1.temp, i64 12, !dbg !14
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc25_52.1.temp, ptr align 4 @array.loc25_52.16, i64 16, i1 false), !dbg !14
+// CHECK:STDOUT:   %MakePointerPointer.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc25_53.1.temp, i64 0, !dbg !15
+// CHECK:STDOUT:   store ptr @array.loc25_52.16, ptr %MakePointerPointer.call.init_list.begin, align 8, !dbg !15
+// CHECK:STDOUT:   %MakePointerPointer.call.init_list.end = getelementptr inbounds nuw i8, ptr %.loc25_53.1.temp, i64 8, !dbg !15
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @array.loc25_52.16, i64 16), ptr %MakePointerPointer.call.init_list.end, align 8, !dbg !15
 // CHECK:STDOUT:   call void @_CTakePointerPointer.Main(ptr %.loc25_53.1.temp), !dbg !16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_47.1.temp), !dbg !17
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_46.3.temp), !dbg !18
-// CHECK:STDOUT:   %.loc26_46.4.array.index = getelementptr inbounds i8, ptr %.loc26_46.3.temp, i64 0, !dbg !18
-// CHECK:STDOUT:   %.loc26_46.7.array.index = getelementptr inbounds i8, ptr %.loc26_46.3.temp, i64 4, !dbg !18
-// CHECK:STDOUT:   %.loc26_46.10.array.index = getelementptr inbounds i8, ptr %.loc26_46.3.temp, i64 8, !dbg !18
-// CHECK:STDOUT:   %.loc26_46.13.array.index = getelementptr inbounds i8, ptr %.loc26_46.3.temp, i64 12, !dbg !18
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc26_46.3.temp, ptr align 4 @array.loc25_52.16, i64 16, i1 false), !dbg !18
-// CHECK:STDOUT:   %MakePointerSize.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc26_47.1.temp, i64 0, !dbg !17
-// CHECK:STDOUT:   store ptr @array.loc25_52.16, ptr %MakePointerSize.call.init_list.begin, align 8, !dbg !17
-// CHECK:STDOUT:   %MakePointerSize.call.init_list.size = getelementptr inbounds nuw i8, ptr %.loc26_47.1.temp, i64 8, !dbg !17
-// CHECK:STDOUT:   store i64 4, ptr %MakePointerSize.call.init_list.size, align 8, !dbg !17
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_46.1.temp), !dbg !17
+// CHECK:STDOUT:   %.loc26_46.3.array.index = getelementptr inbounds i8, ptr %.loc26_46.1.temp, i64 0, !dbg !17
+// CHECK:STDOUT:   %.loc26_46.6.array.index = getelementptr inbounds i8, ptr %.loc26_46.1.temp, i64 4, !dbg !17
+// CHECK:STDOUT:   %.loc26_46.9.array.index = getelementptr inbounds i8, ptr %.loc26_46.1.temp, i64 8, !dbg !17
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc26_47.1.temp), !dbg !18
+// CHECK:STDOUT:   %.loc26_46.13.array.index = getelementptr inbounds i8, ptr %.loc26_46.1.temp, i64 12, !dbg !17
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %.loc26_46.1.temp, ptr align 4 @array.loc25_52.16, i64 16, i1 false), !dbg !17
+// CHECK:STDOUT:   %MakePointerSize.call.init_list.begin = getelementptr inbounds nuw i8, ptr %.loc26_47.1.temp, i64 0, !dbg !18
+// CHECK:STDOUT:   store ptr @array.loc25_52.16, ptr %MakePointerSize.call.init_list.begin, align 8, !dbg !18
+// CHECK:STDOUT:   %MakePointerSize.call.init_list.size = getelementptr inbounds nuw i8, ptr %.loc26_47.1.temp, i64 8, !dbg !18
+// CHECK:STDOUT:   store i64 4, ptr %MakePointerSize.call.init_list.size, align 8, !dbg !18
 // CHECK:STDOUT:   call void @_CTakePointerSize.Main(ptr %.loc26_47.1.temp), !dbg !19
 // CHECK:STDOUT:   ret void, !dbg !20
 // CHECK:STDOUT: }
@@ -110,11 +110,11 @@ fn Test() {
 // CHECK:STDOUT: !11 = !{null}
 // CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
 // CHECK:STDOUT: !13 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !4, line: 24, type: !12, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !14 = !DILocation(line: 25, column: 22, scope: !13)
-// CHECK:STDOUT: !15 = !DILocation(line: 25, column: 41, scope: !13)
+// CHECK:STDOUT: !14 = !DILocation(line: 25, column: 41, scope: !13)
+// CHECK:STDOUT: !15 = !DILocation(line: 25, column: 22, scope: !13)
 // CHECK:STDOUT: !16 = !DILocation(line: 25, column: 3, scope: !13)
-// CHECK:STDOUT: !17 = !DILocation(line: 26, column: 19, scope: !13)
-// CHECK:STDOUT: !18 = !DILocation(line: 26, column: 35, scope: !13)
+// CHECK:STDOUT: !17 = !DILocation(line: 26, column: 35, scope: !13)
+// CHECK:STDOUT: !18 = !DILocation(line: 26, column: 19, scope: !13)
 // CHECK:STDOUT: !19 = !DILocation(line: 26, column: 3, scope: !13)
 // CHECK:STDOUT: !20 = !DILocation(line: 24, column: 1, scope: !13)
 // CHECK:STDOUT: !21 = !{i32 2, !"debugger-tuning", !"gdb"}

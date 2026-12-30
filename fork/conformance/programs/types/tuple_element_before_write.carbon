@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: OUTPUT-MISMATCH the tuple copies its first element after Bump
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2003

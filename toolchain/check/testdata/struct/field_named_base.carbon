@@ -52,23 +52,23 @@ fn Convert() {
 // CHECK:STDOUT:   %Make.ref.loc23_21: %Shape.Make.type = name_ref Make, @Shape.%Shape.Make.decl [concrete = constants.%Shape.Make]
 // CHECK:STDOUT:   %.loc23_51.1: ref %Shape = struct_access %s.var, element0
 // CHECK:STDOUT:   %Shape.Make.call.loc23_27: init %.53f to %.loc23_51.1 = call %Make.ref.loc23_21()
-// CHECK:STDOUT:   %Shape.ref.loc23_39: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
-// CHECK:STDOUT:   %Make.ref.loc23_44: %Shape.Make.type = name_ref Make, @Shape.%Shape.Make.decl [concrete = constants.%Shape.Make]
-// CHECK:STDOUT:   %.loc23_51.2: ref %Shape = struct_access %s.var, element1
-// CHECK:STDOUT:   %Shape.Make.call.loc23_50: init %.53f to %.loc23_51.2 = call %Make.ref.loc23_44()
-// CHECK:STDOUT:   %.loc23_51.3: %struct_type.base.other.843 = struct_literal (%Shape.Make.call.loc23_27, %Shape.Make.call.loc23_50)
 // CHECK:STDOUT:   %Shape.vtable_ptr.loc23_27: ref %ptr.454 = vtable_ptr @Shape.vtable [concrete = constants.%Shape.vtable_ptr]
 // CHECK:STDOUT:   %.loc23_27.1: ref %ptr.454 = class_element_access %.loc23_51.1, element0
 // CHECK:STDOUT:   %.loc23_27.2: init %ptr.454 to %.loc23_27.1 = in_place_init %Shape.vtable_ptr.loc23_27 [concrete = constants.%Shape.vtable_ptr]
 // CHECK:STDOUT:   %.loc23_27.3: init %Shape = update_init %Shape.Make.call.loc23_27, %.loc23_27.2
-// CHECK:STDOUT:   %.loc23_51.4: init %Shape = converted %Shape.Make.call.loc23_27, %.loc23_27.3
+// CHECK:STDOUT:   %.loc23_51.2: init %Shape = converted %Shape.Make.call.loc23_27, %.loc23_27.3
+// CHECK:STDOUT:   %Shape.ref.loc23_39: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]
+// CHECK:STDOUT:   %Make.ref.loc23_44: %Shape.Make.type = name_ref Make, @Shape.%Shape.Make.decl [concrete = constants.%Shape.Make]
+// CHECK:STDOUT:   %.loc23_51.3: ref %Shape = struct_access %s.var, element1
+// CHECK:STDOUT:   %Shape.Make.call.loc23_50: init %.53f to %.loc23_51.3 = call %Make.ref.loc23_44()
+// CHECK:STDOUT:   %.loc23_51.4: %struct_type.base.other.843 = struct_literal (%Shape.Make.call.loc23_27, %Shape.Make.call.loc23_50)
 // CHECK:STDOUT:   %Shape.vtable_ptr.loc23_50: ref %ptr.454 = vtable_ptr @Shape.vtable [concrete = constants.%Shape.vtable_ptr]
-// CHECK:STDOUT:   %.loc23_50.1: ref %ptr.454 = class_element_access %.loc23_51.2, element0
+// CHECK:STDOUT:   %.loc23_50.1: ref %ptr.454 = class_element_access %.loc23_51.3, element0
 // CHECK:STDOUT:   %.loc23_50.2: init %ptr.454 to %.loc23_50.1 = in_place_init %Shape.vtable_ptr.loc23_50 [concrete = constants.%Shape.vtable_ptr]
 // CHECK:STDOUT:   %.loc23_50.3: init %Shape = update_init %Shape.Make.call.loc23_50, %.loc23_50.2
 // CHECK:STDOUT:   %.loc23_51.5: init %Shape = converted %Shape.Make.call.loc23_50, %.loc23_50.3
-// CHECK:STDOUT:   %.loc23_51.6: init %struct_type.base.other.f0c to %s.var = struct_init (%.loc23_51.4, %.loc23_51.5)
-// CHECK:STDOUT:   %.loc22_3: init %struct_type.base.other.f0c = converted %.loc23_51.3, %.loc23_51.6
+// CHECK:STDOUT:   %.loc23_51.6: init %struct_type.base.other.f0c to %s.var = struct_init (%.loc23_51.2, %.loc23_51.5)
+// CHECK:STDOUT:   %.loc22_3: init %struct_type.base.other.f0c = converted %.loc23_51.4, %.loc23_51.6
 // CHECK:STDOUT:   assign %s.var, %.loc22_3
 // CHECK:STDOUT:   %.loc22_45: type = splice_block %struct_type.base.other [concrete = constants.%struct_type.base.other.f0c] {
 // CHECK:STDOUT:     %Shape.ref.loc22_25: type = name_ref Shape, file.%Shape.decl [concrete = constants.%Shape]

@@ -126,10 +126,10 @@ fn UseCount() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc27_15.1.p = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !104
 // CHECK:STDOUT:   %.loc27_15.2 = load ptr, ptr %.loc27_15.1.p, align 8, !dbg !104
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !106
-// CHECK:STDOUT:   store ptr %.loc27_15.2, ptr %tuple.elem0.tuple.elem, align 8, !dbg !106
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !106
-// CHECK:STDOUT:   store ptr %u, ptr %tuple.elem1.tuple.elem, align 8, !dbg !106
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !105
+// CHECK:STDOUT:   store ptr %.loc27_15.2, ptr %tuple.elem0.tuple.elem, align 8, !dbg !105
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !105
+// CHECK:STDOUT:   store ptr %u, ptr %tuple.elem1.tuple.elem, align 8, !dbg !105
 // CHECK:STDOUT:   ret void, !dbg !107
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -142,10 +142,10 @@ fn UseCount() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSecond.Inner.Outer.Main.6a8ab5e4e82c0eef(ptr sret({ ptr, ptr }) %return, ptr %a, ptr %b) #0 !dbg !117 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !126
-// CHECK:STDOUT:   store ptr %a, ptr %tuple.elem0.tuple.elem, align 8, !dbg !126
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !126
-// CHECK:STDOUT:   store ptr %b, ptr %tuple.elem1.tuple.elem, align 8, !dbg !126
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !125
+// CHECK:STDOUT:   store ptr %a, ptr %tuple.elem0.tuple.elem, align 8, !dbg !125
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !125
+// CHECK:STDOUT:   store ptr %b, ptr %tuple.elem1.tuple.elem, align 8, !dbg !125
 // CHECK:STDOUT:   ret void, !dbg !127
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -210,7 +210,7 @@ fn UseCount() -> i32 {
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !37)
 // CHECK:STDOUT: !99 = !DILocalVariable(arg: 2, scope: !97, type: !37)
 // CHECK:STDOUT: !104 = !DILocation(line: 27, column: 11, scope: !97)
-// CHECK:STDOUT: !106 = !DILocation(line: 27, column: 10, scope: !97)
+// CHECK:STDOUT: !105 = !DILocation(line: 27, column: 10, scope: !97)
 // CHECK:STDOUT: !107 = !DILocation(line: 27, column: 3, scope: !97)
 // CHECK:STDOUT: !108 = !{!98, !99}
 // CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Id", linkageName: "_CId.Templ.Main.55456748a8a2eb70", scope: null, file: !35, line: 44, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !116)
@@ -220,7 +220,7 @@ fn UseCount() -> i32 {
 // CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Second", linkageName: "_CSecond.Inner.Outer.Main.6a8ab5e4e82c0eef", scope: null, file: !35, line: 36, type: !41, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !128)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !37)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 2, scope: !117, type: !37)
-// CHECK:STDOUT: !126 = !DILocation(line: 37, column: 10, scope: !117)
+// CHECK:STDOUT: !125 = !DILocation(line: 37, column: 10, scope: !117)
 // CHECK:STDOUT: !127 = !DILocation(line: 37, column: 3, scope: !117)
 // CHECK:STDOUT: !128 = !{!118, !119}
 // CHECK:STDOUT: !129 = distinct !DISubprogram(name: "Get", linkageName: "_CGet.Count.Main.e5213e63d0e37a17", scope: null, file: !35, line: 50, type: !43, spFlags: DISPFlagDefinition, unit: !36)

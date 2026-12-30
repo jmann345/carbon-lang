@@ -41,14 +41,14 @@ fn Run() {
 // CHECK:STDOUT:   %.loc14_29.3.array.index = getelementptr inbounds i8, ptr %_.var.loc14, i64 0, !dbg !41
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %_.var.loc14, ptr align 4 @array.7dc.loc14_3, i64 4, i1 false), !dbg !40
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc15), !dbg !43
-// CHECK:STDOUT:   %.loc15_37.3.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 0, !dbg !44
+// CHECK:STDOUT:   %.loc15_37.2.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 0, !dbg !44
 // CHECK:STDOUT:   %.loc15_37.6.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 8, !dbg !44
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc15, ptr align 8 @array.38b.loc15_3, i64 16, i1 false), !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !46
-// CHECK:STDOUT:   %.loc16_45.2.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.5.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.8.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.11.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc16_45.1.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc16_45.4.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc16_45.7.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
+// CHECK:STDOUT:   %.loc16_45.10.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
 // CHECK:STDOUT:   %.loc16_45.14.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.loc16, ptr align 1 @array.29b.loc16_3, i64 0, i1 false), !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !49

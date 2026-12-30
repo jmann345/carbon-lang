@@ -313,23 +313,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.96f = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc9_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_35.1: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc9_35.2: ref %C = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.3: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.1: ref %C = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.1 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.2: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc9_35.4: ref %C = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.4 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.5: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.3: ref %C = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.3 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.4: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc9_35.5: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc9_35.6: ref %C = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc9_34.2: init %C to %.loc9_35.6 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc9_35.7: init %C = converted %.loc9_34.1, %.loc9_34.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.3, %.loc9_35.5, %.loc9_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.1, %.loc9_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.2, %.loc9_35.4, %.loc9_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.5, %.loc9_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc9_3
 // CHECK:STDOUT:   %.loc9_20: type = splice_block %Array [concrete = constants.%Array.96f] {
 // CHECK:STDOUT:     %C.ref.loc9: type = name_ref C, file.%C.decl [concrete = constants.%C]
@@ -567,23 +567,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.96f = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc9_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_35.1: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc9_35.2: ref %C = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.3: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.1: ref %C = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.1 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.2: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc9_35.4: ref %C = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.4 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.5: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.3: ref %C = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.3 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.4: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc9_35.5: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc9_35.6: ref %C = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc9_34.2: init %C to %.loc9_35.6 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc9_35.7: init %C = converted %.loc9_34.1, %.loc9_34.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.3, %.loc9_35.5, %.loc9_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.1, %.loc9_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.2, %.loc9_35.4, %.loc9_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.5, %.loc9_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc9_3
 // CHECK:STDOUT:   %.loc9_20: type = splice_block %Array [concrete = constants.%Array.96f] {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
@@ -765,23 +765,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.96f = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc9_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_35.1: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc9_35.2: ref %C = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.3: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.1: ref %C = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.1 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.2: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc9_35.4: ref %C = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.4 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.5: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.3: ref %C = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.3 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.4: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc9_35.5: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc9_35.6: ref %C = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc9_34.2: init %C to %.loc9_35.6 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc9_35.7: init %C = converted %.loc9_34.1, %.loc9_34.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.3, %.loc9_35.5, %.loc9_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.1, %.loc9_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.2, %.loc9_35.4, %.loc9_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.5, %.loc9_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc9_3
 // CHECK:STDOUT:   %.loc9_20: type = splice_block %Array [concrete = constants.%Array.96f] {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
@@ -988,23 +988,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.96f = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc10_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc10_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc10_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc10_35.1: %tuple.type.8d4 = tuple_literal (%.loc10_26.1, %.loc10_30.1, %.loc10_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc10_35.2: ref %C = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc10_26.2: init %C to %.loc10_35.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc10_35.3: init %C = converted %.loc10_26.1, %.loc10_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_35.1: ref %C = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc10_26.2: init %C to %.loc10_35.1 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_35.2: init %C = converted %.loc10_26.1, %.loc10_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc10_35.4: ref %C = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc10_30.2: init %C to %.loc10_35.4 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc10_35.5: init %C = converted %.loc10_30.1, %.loc10_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_35.3: ref %C = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc10_30.2: init %C to %.loc10_35.3 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_35.4: init %C = converted %.loc10_30.1, %.loc10_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc10_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc10_35.5: %tuple.type.8d4 = tuple_literal (%.loc10_26.1, %.loc10_30.1, %.loc10_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc10_35.6: ref %C = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc10_34.2: init %C to %.loc10_35.6 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc10_35.7: init %C = converted %.loc10_34.1, %.loc10_34.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc10_35.8: init %Array.96f to %a.var = array_init (%.loc10_35.3, %.loc10_35.5, %.loc10_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc10_3: init %Array.96f = converted %.loc10_35.1, %.loc10_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc10_35.8: init %Array.96f to %a.var = array_init (%.loc10_35.2, %.loc10_35.4, %.loc10_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc10_3: init %Array.96f = converted %.loc10_35.5, %.loc10_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc10_3
 // CHECK:STDOUT:   %.loc10_20: type = splice_block %Array [concrete = constants.%Array.96f] {
 // CHECK:STDOUT:     %C.ref.loc10: type = name_ref C, file.%C.decl [concrete = constants.%C]
@@ -1255,23 +1255,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.f94 = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc11_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc11_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc11_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc11_35.1: %tuple.type.8d4 = tuple_literal (%.loc11_26.1, %.loc11_30.1, %.loc11_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc11_35.2: ref %D = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc11_26.2: init %D to %.loc11_35.2 = class_init () [concrete = constants.%D.val]
-// CHECK:STDOUT:   %.loc11_35.3: init %D = converted %.loc11_26.1, %.loc11_26.2 [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_35.1: ref %D = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc11_26.2: init %D to %.loc11_35.1 = class_init () [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_35.2: init %D = converted %.loc11_26.1, %.loc11_26.2 [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc11_35.4: ref %D = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc11_30.2: init %D to %.loc11_35.4 = class_init () [concrete = constants.%D.val]
-// CHECK:STDOUT:   %.loc11_35.5: init %D = converted %.loc11_30.1, %.loc11_30.2 [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_35.3: ref %D = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc11_30.2: init %D to %.loc11_35.3 = class_init () [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_35.4: init %D = converted %.loc11_30.1, %.loc11_30.2 [concrete = constants.%D.val]
+// CHECK:STDOUT:   %.loc11_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc11_35.5: %tuple.type.8d4 = tuple_literal (%.loc11_26.1, %.loc11_30.1, %.loc11_34.1) [concrete = constants.%tuple]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc11_35.6: ref %D = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc11_34.2: init %D to %.loc11_35.6 = class_init () [concrete = constants.%D.val]
 // CHECK:STDOUT:   %.loc11_35.7: init %D = converted %.loc11_34.1, %.loc11_34.2 [concrete = constants.%D.val]
-// CHECK:STDOUT:   %.loc11_35.8: init %Array.f94 to %a.var = array_init (%.loc11_35.3, %.loc11_35.5, %.loc11_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc11_3: init %Array.f94 = converted %.loc11_35.1, %.loc11_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc11_35.8: init %Array.f94 to %a.var = array_init (%.loc11_35.2, %.loc11_35.4, %.loc11_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc11_3: init %Array.f94 = converted %.loc11_35.5, %.loc11_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc11_3
 // CHECK:STDOUT:   %.loc11_20: type = splice_block %Array [concrete = constants.%Array.f94] {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, file.%D.decl [concrete = constants.%D]
@@ -1511,23 +1511,23 @@ fn G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.96f = var_storage %a.var_patt
 // CHECK:STDOUT:   %.loc9_26.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc9_35.1: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple.5c1]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
-// CHECK:STDOUT:   %.loc9_35.2: ref %C = array_index %a.var, %int_0
-// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.3: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.1: ref %C = array_index %a.var, %int_0
+// CHECK:STDOUT:   %.loc9_26.2: init %C to %.loc9_35.1 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.2: init %C = converted %.loc9_26.1, %.loc9_26.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_30.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
-// CHECK:STDOUT:   %.loc9_35.4: ref %C = array_index %a.var, %int_1
-// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.4 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.5: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.3: ref %C = array_index %a.var, %int_1
+// CHECK:STDOUT:   %.loc9_30.2: init %C to %.loc9_35.3 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_35.4: init %C = converted %.loc9_30.1, %.loc9_30.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc9_34.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc9_35.5: %tuple.type.8d4 = tuple_literal (%.loc9_26.1, %.loc9_30.1, %.loc9_34.1) [concrete = constants.%tuple.5c1]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:   %.loc9_35.6: ref %C = array_index %a.var, %int_2
 // CHECK:STDOUT:   %.loc9_34.2: init %C to %.loc9_35.6 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc9_35.7: init %C = converted %.loc9_34.1, %.loc9_34.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.3, %.loc9_35.5, %.loc9_35.7) [concrete = constants.%array]
-// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.1, %.loc9_35.8 [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_35.8: init %Array.96f to %a.var = array_init (%.loc9_35.2, %.loc9_35.4, %.loc9_35.7) [concrete = constants.%array]
+// CHECK:STDOUT:   %.loc9_3: init %Array.96f = converted %.loc9_35.5, %.loc9_35.8 [concrete = constants.%array]
 // CHECK:STDOUT:   assign %a.var, %.loc9_3
 // CHECK:STDOUT:   %.loc9_20: type = splice_block %Array [concrete = constants.%Array.96f] {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]

@@ -63,11 +63,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc11_51.1.n = getelementptr inbounds nuw i8, ptr %p, i64 0, !dbg !15
 // CHECK:STDOUT:   %.loc11_51.2 = load i32, ptr %.loc11_51.1.n, align 4, !dbg !15
-// CHECK:STDOUT:   %.loc11_69.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !16
-// CHECK:STDOUT:   store i32 %.loc11_51.2, ptr %.loc11_69.2.a, align 4, !dbg !16
-// CHECK:STDOUT:   %.loc11_69.5.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !16
+// CHECK:STDOUT:   %.loc11_69.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !16
+// CHECK:STDOUT:   store i32 %.loc11_51.2, ptr %.loc11_69.1.a, align 4, !dbg !16
+// CHECK:STDOUT:   %.loc11_69.4.b = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !16
 // CHECK:STDOUT:   %.loc11_69.8.c = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !16
-// CHECK:STDOUT:   store i32 0, ptr %.loc11_69.5.b, align 4, !dbg !16
+// CHECK:STDOUT:   store i32 0, ptr %.loc11_69.4.b, align 4, !dbg !16
 // CHECK:STDOUT:   store i32 0, ptr %.loc11_69.8.c, align 4, !dbg !16
 // CHECK:STDOUT:   ret void, !dbg !17
 // CHECK:STDOUT: }

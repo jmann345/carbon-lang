@@ -43,8 +43,8 @@ fn Convert(p: Derived*) -> Base* {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ { i32 }, i32 }) %return) #0 !dbg !28 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc24_35.2.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !31
-// CHECK:STDOUT:   %.loc24_26.3.b = getelementptr inbounds nuw i8, ptr %.loc24_35.2.base, i64 0, !dbg !32
+// CHECK:STDOUT:   %.loc24_35.1.base = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !31
+// CHECK:STDOUT:   %.loc24_26.3.b = getelementptr inbounds nuw i8, ptr %.loc24_35.1.base, i64 0, !dbg !32
 // CHECK:STDOUT:   %.loc24_35.6.d = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !31
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %return, ptr align 4 @Derived.val.loc24_36, i64 8, i1 false), !dbg !33
 // CHECK:STDOUT:   ret void, !dbg !33
@@ -55,13 +55,13 @@ fn Convert(p: Derived*) -> Base* {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc28_12.1.d = getelementptr inbounds nuw i8, ptr %d, i64 4, !dbg !39
 // CHECK:STDOUT:   %.loc28_12.2 = load i32, ptr %.loc28_12.1.d, align 4, !dbg !39
-// CHECK:STDOUT:   %.loc28_17.1.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !40
-// CHECK:STDOUT:   %.loc28_22.1.b = getelementptr inbounds nuw i8, ptr %.loc28_17.1.base, i64 0, !dbg !40
-// CHECK:STDOUT:   %.loc28_22.2 = load i32, ptr %.loc28_22.1.b, align 4, !dbg !40
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !41
-// CHECK:STDOUT:   store i32 %.loc28_12.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !41
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !41
-// CHECK:STDOUT:   store i32 %.loc28_22.2, ptr %tuple.elem1.tuple.elem, align 4, !dbg !41
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !40
+// CHECK:STDOUT:   store i32 %.loc28_12.2, ptr %tuple.elem0.tuple.elem, align 4, !dbg !40
+// CHECK:STDOUT:   %.loc28_17.1.base = getelementptr inbounds nuw i8, ptr %d, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc28_22.1.b = getelementptr inbounds nuw i8, ptr %.loc28_17.1.base, i64 0, !dbg !41
+// CHECK:STDOUT:   %.loc28_22.2 = load i32, ptr %.loc28_22.1.b, align 4, !dbg !41
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !40
+// CHECK:STDOUT:   store i32 %.loc28_22.2, ptr %tuple.elem1.tuple.elem, align 4, !dbg !40
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -97,8 +97,8 @@ fn Convert(p: Derived*) -> Base* {
 // CHECK:STDOUT: !34 = distinct !DISubprogram(name: "Access", linkageName: "_CAccess.Main", scope: null, file: !20, line: 27, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !43)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 1, scope: !34, type: !23)
 // CHECK:STDOUT: !39 = !DILocation(line: 28, column: 11, scope: !34)
-// CHECK:STDOUT: !40 = !DILocation(line: 28, column: 16, scope: !34)
-// CHECK:STDOUT: !41 = !DILocation(line: 28, column: 10, scope: !34)
+// CHECK:STDOUT: !40 = !DILocation(line: 28, column: 10, scope: !34)
+// CHECK:STDOUT: !41 = !DILocation(line: 28, column: 16, scope: !34)
 // CHECK:STDOUT: !42 = !DILocation(line: 28, column: 3, scope: !34)
 // CHECK:STDOUT: !43 = !{!35}
 // CHECK:STDOUT: !44 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Main", scope: null, file: !20, line: 31, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !51)

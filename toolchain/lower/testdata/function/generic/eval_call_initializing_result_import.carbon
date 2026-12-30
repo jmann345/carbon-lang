@@ -44,11 +44,11 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CPair.Main(ptr sret({ i32, i32 }) %return, i32 %n) #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %n, 1, !dbg !16
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !17
-// CHECK:STDOUT:   store i32 %n, ptr %tuple.elem0.tuple.elem, align 4, !dbg !17
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !17
-// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem1.tuple.elem, align 4, !dbg !17
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !16
+// CHECK:STDOUT:   store i32 %n, ptr %tuple.elem0.tuple.elem, align 4, !dbg !16
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %n, 1, !dbg !17
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !16
+// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem1.tuple.elem, align 4, !dbg !16
 // CHECK:STDOUT:   ret void, !dbg !18
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -67,8 +67,8 @@ fn Run() -> i32 { return Second({} as Seven); }
 // CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
 // CHECK:STDOUT: !10 = distinct !DISubprogram(name: "Pair", linkageName: "_CPair.Main", scope: null, file: !4, line: 4, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !19)
 // CHECK:STDOUT: !11 = !DILocalVariable(arg: 1, scope: !10, type: !6)
-// CHECK:STDOUT: !16 = !DILocation(line: 4, column: 49, scope: !10)
-// CHECK:STDOUT: !17 = !DILocation(line: 4, column: 45, scope: !10)
+// CHECK:STDOUT: !16 = !DILocation(line: 4, column: 45, scope: !10)
+// CHECK:STDOUT: !17 = !DILocation(line: 4, column: 49, scope: !10)
 // CHECK:STDOUT: !18 = !DILocation(line: 4, column: 38, scope: !10)
 // CHECK:STDOUT: !19 = !{!11}
 // CHECK:STDOUT:

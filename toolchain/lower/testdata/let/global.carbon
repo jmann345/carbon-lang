@@ -363,8 +363,8 @@ let n: i32 = fn () -> i32 {
 // CHECK:STDOUT:   %var = alloca i32, align 4, !dbg !98
 // CHECK:STDOUT:   %.loc7_19.1.temp = alloca { i32, i1 }, align 4, !dbg !98
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !91
-// CHECK:STDOUT:   %.loc4_34.3.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !92
-// CHECK:STDOUT:   %.loc4_34.6.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !92
+// CHECK:STDOUT:   %.loc4_34.2.array.index = getelementptr inbounds i8, ptr %a.var, i64 0, !dbg !92
+// CHECK:STDOUT:   %.loc4_34.5.array.index = getelementptr inbounds i8, ptr %a.var, i64 4, !dbg !92
 // CHECK:STDOUT:   %.loc4_34.9.array.index = getelementptr inbounds i8, ptr %a.var, i64 8, !dbg !92
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %a.var, ptr align 4 @array.loc4_3, i64 12, i1 false), !dbg !91
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %j.var), !dbg !94

@@ -499,12 +499,12 @@ fn Run() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_24.1.a = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !86
 // CHECK:STDOUT:   %.loc20_24.2 = load ptr, ptr %.loc20_24.1.a, align 8, !dbg !86
-// CHECK:STDOUT:   %.loc20_37.1.b = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !87
-// CHECK:STDOUT:   %.loc20_37.2 = load ptr, ptr %.loc20_37.1.b, align 8, !dbg !87
-// CHECK:STDOUT:   %.loc20_39.2.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !88
-// CHECK:STDOUT:   store ptr %.loc20_24.2, ptr %.loc20_39.2.a, align 8, !dbg !88
-// CHECK:STDOUT:   %.loc20_39.4.b = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !88
-// CHECK:STDOUT:   store ptr %.loc20_37.2, ptr %.loc20_39.4.b, align 8, !dbg !88
+// CHECK:STDOUT:   %.loc20_39.1.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !87
+// CHECK:STDOUT:   store ptr %.loc20_24.2, ptr %.loc20_39.1.a, align 8, !dbg !87
+// CHECK:STDOUT:   %.loc20_37.1.b = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !88
+// CHECK:STDOUT:   %.loc20_37.2 = load ptr, ptr %.loc20_37.1.b, align 8, !dbg !88
+// CHECK:STDOUT:   %.loc20_39.4.b = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !87
+// CHECK:STDOUT:   store ptr %.loc20_37.2, ptr %.loc20_39.4.b, align 8, !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !89
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -697,8 +697,8 @@ fn Run() {
 // CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Op", linkageName: "_COp.B.Main:Copy.Core", scope: null, file: !66, line: 19, type: !69, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !90)
 // CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !49)
 // CHECK:STDOUT: !86 = !DILocation(line: 20, column: 20, scope: !81)
-// CHECK:STDOUT: !87 = !DILocation(line: 20, column: 33, scope: !81)
-// CHECK:STDOUT: !88 = !DILocation(line: 20, column: 14, scope: !81)
+// CHECK:STDOUT: !87 = !DILocation(line: 20, column: 14, scope: !81)
+// CHECK:STDOUT: !88 = !DILocation(line: 20, column: 33, scope: !81)
 // CHECK:STDOUT: !89 = !DILocation(line: 20, column: 7, scope: !81)
 // CHECK:STDOUT: !90 = !{!82}
 // CHECK:STDOUT: !91 = distinct !DISubprogram(name: "Set", linkageName: "_CSet:cpp_thunk.C.Main.76979a98dd94840d", scope: null, file: !66, line: 30, type: !71, spFlags: DISPFlagDefinition, unit: !67, retainedNodes: !95)

@@ -30,16 +30,16 @@ fn Main() {
 // CHECK:STDOUT: define void @_CF.Main(ptr sret({ i32, i32, i32 }) %return, { i32 } %b, ptr %c) #0 !dbg !28 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %tuple.elem0.loc14_12.tuple.elem = extractvalue { i32 } %b, 0, !dbg !36
-// CHECK:STDOUT:   %tuple.elem0.loc14_17.tuple.elem = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !37
-// CHECK:STDOUT:   %tuple.elem0.loc14_17.tuple.elem.load = load i32, ptr %tuple.elem0.loc14_17.tuple.elem, align 4, !dbg !37
-// CHECK:STDOUT:   %tuple.elem1.loc14_22.tuple.elem = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !38
-// CHECK:STDOUT:   %tuple.elem1.loc14_22.tuple.elem.load = load i32, ptr %tuple.elem1.loc14_22.tuple.elem, align 4, !dbg !38
-// CHECK:STDOUT:   %tuple.elem0.loc14_24.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !39
-// CHECK:STDOUT:   store i32 %tuple.elem0.loc14_12.tuple.elem, ptr %tuple.elem0.loc14_24.tuple.elem, align 4, !dbg !39
-// CHECK:STDOUT:   %tuple.elem1.loc14_24.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !39
-// CHECK:STDOUT:   store i32 %tuple.elem0.loc14_17.tuple.elem.load, ptr %tuple.elem1.loc14_24.tuple.elem, align 4, !dbg !39
-// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !39
-// CHECK:STDOUT:   store i32 %tuple.elem1.loc14_22.tuple.elem.load, ptr %tuple.elem2.tuple.elem, align 4, !dbg !39
+// CHECK:STDOUT:   %tuple.elem0.loc14_24.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !37
+// CHECK:STDOUT:   store i32 %tuple.elem0.loc14_12.tuple.elem, ptr %tuple.elem0.loc14_24.tuple.elem, align 4, !dbg !37
+// CHECK:STDOUT:   %tuple.elem0.loc14_17.tuple.elem = getelementptr inbounds nuw i8, ptr %c, i64 0, !dbg !38
+// CHECK:STDOUT:   %tuple.elem0.loc14_17.tuple.elem.load = load i32, ptr %tuple.elem0.loc14_17.tuple.elem, align 4, !dbg !38
+// CHECK:STDOUT:   %tuple.elem1.loc14_24.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !37
+// CHECK:STDOUT:   store i32 %tuple.elem0.loc14_17.tuple.elem.load, ptr %tuple.elem1.loc14_24.tuple.elem, align 4, !dbg !37
+// CHECK:STDOUT:   %tuple.elem1.loc14_22.tuple.elem = getelementptr inbounds nuw i8, ptr %c, i64 4, !dbg !39
+// CHECK:STDOUT:   %tuple.elem1.loc14_22.tuple.elem.load = load i32, ptr %tuple.elem1.loc14_22.tuple.elem, align 4, !dbg !39
+// CHECK:STDOUT:   %tuple.elem2.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !37
+// CHECK:STDOUT:   store i32 %tuple.elem1.loc14_22.tuple.elem.load, ptr %tuple.elem2.tuple.elem, align 4, !dbg !37
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -74,9 +74,9 @@ fn Main() {
 // CHECK:STDOUT: !29 = !DILocalVariable(arg: 1, scope: !28, type: !23)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 2, scope: !28, type: !23)
 // CHECK:STDOUT: !36 = !DILocation(line: 14, column: 11, scope: !28)
-// CHECK:STDOUT: !37 = !DILocation(line: 14, column: 16, scope: !28)
-// CHECK:STDOUT: !38 = !DILocation(line: 14, column: 21, scope: !28)
-// CHECK:STDOUT: !39 = !DILocation(line: 14, column: 10, scope: !28)
+// CHECK:STDOUT: !37 = !DILocation(line: 14, column: 10, scope: !28)
+// CHECK:STDOUT: !38 = !DILocation(line: 14, column: 16, scope: !28)
+// CHECK:STDOUT: !39 = !DILocation(line: 14, column: 21, scope: !28)
 // CHECK:STDOUT: !40 = !DILocation(line: 14, column: 3, scope: !28)
 // CHECK:STDOUT: !41 = !{!29, !30}
 // CHECK:STDOUT: !42 = distinct !DISubprogram(name: "Main", linkageName: "_CMain.Main", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21)

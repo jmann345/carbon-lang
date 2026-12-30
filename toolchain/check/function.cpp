@@ -982,6 +982,10 @@ auto CheckFunctionReturnOnFinish(Context& context, Parse::NodeId node_id,
     return;
   }
 
+  if (context.functions().Get(function_id).has_deduced_return_type()) {
+    CompletePendingReturns(context, function_id);
+  }
+
   // If the `}` of the function is reachable, reject if we need a return value
   // and otherwise add an implicit `return;`.
   if (IsCurrentPositionReachable(context)) {

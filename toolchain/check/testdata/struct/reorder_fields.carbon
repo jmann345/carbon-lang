@@ -142,15 +142,15 @@ fn F() -> {.a: i32, .b: f64} {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %MakeF64.ref: %MakeF64.type = name_ref MakeF64, file.%MakeF64.decl [concrete = constants.%MakeF64]
 // CHECK:STDOUT:   %MakeF64.call: init %f64.761 = call %MakeF64.ref()
+// CHECK:STDOUT:   %.loc19_62.1: %f64.761 = value_of_initializer %MakeF64.call
+// CHECK:STDOUT:   %.loc19_62.2: %f64.761 = converted %MakeF64.call, %.loc19_62.1
 // CHECK:STDOUT:   %MakeI32.ref: %MakeI32.type = name_ref MakeI32, file.%MakeI32.decl [concrete = constants.%MakeI32]
 // CHECK:STDOUT:   %MakeI32.call: init %i32 = call %MakeI32.ref()
-// CHECK:STDOUT:   %.loc19_62.1: %struct_type.b.a = struct_literal (%MakeF64.call, %MakeI32.call)
-// CHECK:STDOUT:   %.loc19_62.2: %i32 = value_of_initializer %MakeI32.call
-// CHECK:STDOUT:   %.loc19_62.3: %i32 = converted %MakeI32.call, %.loc19_62.2
-// CHECK:STDOUT:   %.loc19_62.4: %f64.761 = value_of_initializer %MakeF64.call
-// CHECK:STDOUT:   %.loc19_62.5: %f64.761 = converted %MakeF64.call, %.loc19_62.4
-// CHECK:STDOUT:   %struct.loc19: %struct_type.a.b = struct_value (%.loc19_62.3, %.loc19_62.5)
-// CHECK:STDOUT:   %.loc19_62.6: %struct_type.a.b = converted %.loc19_62.1, %struct.loc19
+// CHECK:STDOUT:   %.loc19_62.3: %struct_type.b.a = struct_literal (%MakeF64.call, %MakeI32.call)
+// CHECK:STDOUT:   %.loc19_62.4: %i32 = value_of_initializer %MakeI32.call
+// CHECK:STDOUT:   %.loc19_62.5: %i32 = converted %MakeI32.call, %.loc19_62.4
+// CHECK:STDOUT:   %struct.loc19: %struct_type.a.b = struct_value (%.loc19_62.5, %.loc19_62.2)
+// CHECK:STDOUT:   %.loc19_62.6: %struct_type.a.b = converted %.loc19_62.3, %struct.loc19
 // CHECK:STDOUT:   %.loc19_27: type = splice_block %struct_type.a.b.loc19 [concrete = constants.%struct_type.a.b] {
 // CHECK:STDOUT:     %i32.loc19: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %f64.loc19: type = type_literal constants.%f64.761 [concrete = constants.%f64.761]

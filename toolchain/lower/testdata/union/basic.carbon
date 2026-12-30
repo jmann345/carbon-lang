@@ -188,12 +188,12 @@ var g: IntOrBytes = {.word = 5};
 // CHECK:STDOUT:   %.loc9_33.3.word = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !24
 // CHECK:STDOUT:   store i32 5, ptr %.loc9_33.3.word, align 4, !dbg !24
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !26
-// CHECK:STDOUT:   %.loc10_45.2.bytes = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !27
-// CHECK:STDOUT:   %.loc10_44.3.array.index = getelementptr inbounds i8, ptr %.loc10_45.2.bytes, i64 0, !dbg !28
-// CHECK:STDOUT:   %.loc10_44.6.array.index = getelementptr inbounds i8, ptr %.loc10_45.2.bytes, i64 1, !dbg !28
-// CHECK:STDOUT:   %.loc10_44.9.array.index = getelementptr inbounds i8, ptr %.loc10_45.2.bytes, i64 2, !dbg !28
-// CHECK:STDOUT:   %.loc10_44.12.array.index = getelementptr inbounds i8, ptr %.loc10_45.2.bytes, i64 3, !dbg !28
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_45.2.bytes, ptr align 1 @array.loc10_45.3, i64 4, i1 false), !dbg !27
+// CHECK:STDOUT:   %.loc10_45.1.bytes = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !27
+// CHECK:STDOUT:   %.loc10_44.2.array.index = getelementptr inbounds i8, ptr %.loc10_45.1.bytes, i64 0, !dbg !28
+// CHECK:STDOUT:   %.loc10_44.5.array.index = getelementptr inbounds i8, ptr %.loc10_45.1.bytes, i64 1, !dbg !28
+// CHECK:STDOUT:   %.loc10_44.8.array.index = getelementptr inbounds i8, ptr %.loc10_45.1.bytes, i64 2, !dbg !28
+// CHECK:STDOUT:   %.loc10_44.12.array.index = getelementptr inbounds i8, ptr %.loc10_45.1.bytes, i64 3, !dbg !28
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %.loc10_45.1.bytes, ptr align 1 @array.loc10_45.3, i64 4, i1 false), !dbg !27
 // CHECK:STDOUT:   %.loc11_11.1.word = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !30
 // CHECK:STDOUT:   %.loc11_21.bytes = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !31
 // CHECK:STDOUT:   %.loc11_29.1.array.index = getelementptr inbounds i8, ptr %.loc11_21.bytes, i64 3, !dbg !31

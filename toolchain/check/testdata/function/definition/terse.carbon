@@ -464,16 +464,16 @@ class C {
 // CHECK:STDOUT: fn @Pair(%x.param: %i32, %y.param: %i32) -> out %return.param: %struct_type.a.b [deduced] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %i32 = name_ref x, %x
+// CHECK:STDOUT:   %impl.elem0.loc8_34: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
+// CHECK:STDOUT:   %bound_method.loc8_34.1: <bound method> = bound_method %x.ref, %impl.elem0.loc8_34
+// CHECK:STDOUT:   %specific_fn.loc8_34: <specific function> = specific_function %impl.elem0.loc8_34, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc8_34.2: <bound method> = bound_method %x.ref, %specific_fn.loc8_34
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc8_34: init %i32 = call %bound_method.loc8_34.2(%x.ref)
+// CHECK:STDOUT:   %.loc8_43.1: ref %i32 = struct_access %return.param, element0
+// CHECK:STDOUT:   %.loc8_43.2: init %i32 to %.loc8_43.1 = in_place_init %Int.as.Copy.impl.Op.call.loc8_34
 // CHECK:STDOUT:   %y.ref: %i32 = name_ref y, %y
-// CHECK:STDOUT:   %.loc8_43.1: %struct_type.a.b = struct_literal (%x.ref, %y.ref)
-// CHECK:STDOUT:   %.loc8_43.2: init %struct_type.a.b = splice_block %.loc8_43.8 {
-// CHECK:STDOUT:     %impl.elem0.loc8_34: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
-// CHECK:STDOUT:     %bound_method.loc8_34.1: <bound method> = bound_method %x.ref, %impl.elem0.loc8_34
-// CHECK:STDOUT:     %specific_fn.loc8_34: <specific function> = specific_function %impl.elem0.loc8_34, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc8_34.2: <bound method> = bound_method %x.ref, %specific_fn.loc8_34
-// CHECK:STDOUT:     %Int.as.Copy.impl.Op.call.loc8_34: init %i32 = call %bound_method.loc8_34.2(%x.ref)
-// CHECK:STDOUT:     %.loc8_43.3: ref %i32 = struct_access %return.param, element0
-// CHECK:STDOUT:     %.loc8_43.4: init %i32 to %.loc8_43.3 = in_place_init %Int.as.Copy.impl.Op.call.loc8_34
+// CHECK:STDOUT:   %.loc8_43.3: %struct_type.a.b = struct_literal (%x.ref, %y.ref)
+// CHECK:STDOUT:   %.loc8_43.4: init %struct_type.a.b = splice_block %.loc8_43.8 {
 // CHECK:STDOUT:     %impl.elem0.loc8_42: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
 // CHECK:STDOUT:     %bound_method.loc8_42.1: <bound method> = bound_method %y.ref, %impl.elem0.loc8_42
 // CHECK:STDOUT:     %specific_fn.loc8_42: <specific function> = specific_function %impl.elem0.loc8_42, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
@@ -481,10 +481,10 @@ class C {
 // CHECK:STDOUT:     %Int.as.Copy.impl.Op.call.loc8_42: init %i32 = call %bound_method.loc8_42.2(%y.ref)
 // CHECK:STDOUT:     %.loc8_43.5: ref %i32 = struct_access %return.param, element1
 // CHECK:STDOUT:     %.loc8_43.6: init %i32 to %.loc8_43.5 = in_place_init %Int.as.Copy.impl.Op.call.loc8_42
-// CHECK:STDOUT:     %.loc8_43.7: init %struct_type.a.b to %return.param = struct_init (%.loc8_43.4, %.loc8_43.6)
-// CHECK:STDOUT:     %.loc8_43.8: init %struct_type.a.b = converted %.loc8_43.1, %.loc8_43.7
+// CHECK:STDOUT:     %.loc8_43.7: init %struct_type.a.b to %return.param = struct_init (%.loc8_43.2, %.loc8_43.6)
+// CHECK:STDOUT:     %.loc8_43.8: init %struct_type.a.b = converted %.loc8_43.3, %.loc8_43.7
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   return %.loc8_43.2 to %return.param
+// CHECK:STDOUT:   return %.loc8_43.4 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestBasic() {

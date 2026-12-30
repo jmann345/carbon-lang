@@ -386,29 +386,29 @@ fn K() -> i32 { return FieldOf(5); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %M.ref: %M.type = name_ref M, imports.%Main.M [concrete = constants.%M]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc6_41.1: %struct_type.n.m.819 = struct_literal (%int_1, %int_2) [concrete = constants.%struct.fea]
-// CHECK:STDOUT:   %Counter.ref: type = name_ref Counter, imports.%Main.Counter [concrete = constants.%Counter]
+// CHECK:STDOUT:   %.loc6_41.1: ref %Counter = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc6_41.1: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc6_41.1: <bound method> = bound_method %int_1, %impl.elem0.loc6_41.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc6_41.1: <specific function> = specific_function %impl.elem0.loc6_41.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_41.2: <bound method> = bound_method %int_1, %specific_fn.loc6_41.1 [concrete = constants.%bound_method.121]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_41.1: init %i32 = call %bound_method.loc6_41.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc6_41.2: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_41.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc6_41.3: ref %Counter = temporary_storage
-// CHECK:STDOUT:   %.loc6_41.4: ref %i32 = class_element_access %.loc6_41.3, element0
-// CHECK:STDOUT:   %.loc6_41.5: init %i32 to %.loc6_41.4 = in_place_init %.loc6_41.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc6_41.3: ref %i32 = class_element_access %.loc6_41.1, element0
+// CHECK:STDOUT:   %.loc6_41.4: init %i32 to %.loc6_41.3 = in_place_init %.loc6_41.2 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
+// CHECK:STDOUT:   %.loc6_41.5: %struct_type.n.m.819 = struct_literal (%int_1, %int_2) [concrete = constants.%struct.fea]
+// CHECK:STDOUT:   %Counter.ref: type = name_ref Counter, imports.%Main.Counter [concrete = constants.%Counter]
 // CHECK:STDOUT:   %impl.elem0.loc6_41.2: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc6_41.3: <bound method> = bound_method %int_2, %impl.elem0.loc6_41.2 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc6_41.2: <specific function> = specific_function %impl.elem0.loc6_41.2, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc6_41.4: <bound method> = bound_method %int_2, %specific_fn.loc6_41.2 [concrete = constants.%bound_method.7df]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_41.2: init %i32 = call %bound_method.loc6_41.4(%int_2) [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc6_41.6: init %i32 = converted %int_2, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6_41.2 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc6_41.7: ref %i32 = class_element_access %.loc6_41.3, element1
+// CHECK:STDOUT:   %.loc6_41.7: ref %i32 = class_element_access %.loc6_41.1, element1
 // CHECK:STDOUT:   %.loc6_41.8: init %i32 to %.loc6_41.7 = in_place_init %.loc6_41.6 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %.loc6_41.9: init %Counter to %.loc6_41.3 = class_init (%.loc6_41.5, %.loc6_41.8) [concrete = constants.%Counter.val.e32]
-// CHECK:STDOUT:   %.loc6_43.1: init %Counter = converted %.loc6_41.1, %.loc6_41.9 [concrete = constants.%Counter.val.e32]
-// CHECK:STDOUT:   %.loc6_43.2: ref %Counter = temporary %.loc6_41.3, %.loc6_43.1 [concrete = constants.%.34a]
+// CHECK:STDOUT:   %.loc6_41.9: init %Counter to %.loc6_41.1 = class_init (%.loc6_41.4, %.loc6_41.8) [concrete = constants.%Counter.val.e32]
+// CHECK:STDOUT:   %.loc6_43.1: init %Counter = converted %.loc6_41.5, %.loc6_41.9 [concrete = constants.%Counter.val.e32]
+// CHECK:STDOUT:   %.loc6_43.2: ref %Counter = temporary %.loc6_41.1, %.loc6_43.1 [concrete = constants.%.34a]
 // CHECK:STDOUT:   %.loc6_43.3: %Counter = acquire_value %.loc6_43.2 [concrete = constants.%Counter.val.e32]
 // CHECK:STDOUT:   %M.specific_fn: <specific function> = specific_function %M.ref, @M(constants.%Counter.val.e32) [concrete = constants.%M.specific_fn]
 // CHECK:STDOUT:   %M.call: init %i32 = call %M.specific_fn()

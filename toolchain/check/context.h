@@ -753,9 +753,19 @@ class Context {
   // them (deduce.cpp, convert.cpp).
   auto delayed_action_depth() -> int& { return delayed_action_depth_; }
 
-  // The ends of the operands of unfinished calls. See `RecordOperandEnd`.
+  // Saved by `RecordOperandEnd` for unfinished calls and literals.
   auto operand_ends() -> Map<SemIR::InstId, OperandEnd>& {
     return operand_ends_;
+  }
+
+  // The ends of the elements of literals waiting for a conversion.
+  auto literal_operands() -> Map<SemIR::InstId, LiteralOperands>& {
+    return literal_operands_;
+  }
+
+  // Where to put the conversions of the elements of the current operand.
+  auto operand_conversions() -> OperandConversionList*& {
+    return operand_conversions_;
   }
 
   // The operands of the call that is being built, until they are converted. See
@@ -1193,6 +1203,12 @@ class Context {
 
   // See `operand_ends()`.
   Map<SemIR::InstId, OperandEnd> operand_ends_;
+
+  // See `literal_operands()`.
+  Map<SemIR::InstId, LiteralOperands> literal_operands_;
+
+  // See `operand_conversions()`.
+  OperandConversionList* operand_conversions_ = nullptr;
 
   // See `call_operands()`.
   CallOperands call_operands_;

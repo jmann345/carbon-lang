@@ -46,10 +46,10 @@ fn Run() -> i32 {
 // CHECK:STDOUT:   %b.var = alloca { [3 x i32] }, align 4, !dbg !15
 // CHECK:STDOUT:   %.loc15_24.2.temp = alloca ptr, align 8, !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !15
-// CHECK:STDOUT:   %.loc14_38.2.data = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !16
-// CHECK:STDOUT:   %.loc14_37.3.array.index = getelementptr inbounds i8, ptr %.loc14_38.2.data, i64 0, !dbg !17
-// CHECK:STDOUT:   %.loc14_37.6.array.index = getelementptr inbounds i8, ptr %.loc14_38.2.data, i64 4, !dbg !17
-// CHECK:STDOUT:   %.loc14_37.9.array.index = getelementptr inbounds i8, ptr %.loc14_38.2.data, i64 8, !dbg !17
+// CHECK:STDOUT:   %.loc14_38.1.data = getelementptr inbounds nuw i8, ptr %b.var, i64 0, !dbg !16
+// CHECK:STDOUT:   %.loc14_37.2.array.index = getelementptr inbounds i8, ptr %.loc14_38.1.data, i64 0, !dbg !17
+// CHECK:STDOUT:   %.loc14_37.5.array.index = getelementptr inbounds i8, ptr %.loc14_38.1.data, i64 4, !dbg !17
+// CHECK:STDOUT:   %.loc14_37.9.array.index = getelementptr inbounds i8, ptr %.loc14_38.1.data, i64 8, !dbg !17
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %b.var, ptr align 4 @Buf.val.loc14_3, i64 12, i1 false), !dbg !15
 // CHECK:STDOUT:   %U.as_type.as.ImplicitAs.impl.Convert.call = call ptr @"_CConvert.543423b4087d3e58:ImplicitAs.1e0b2cb7332809d8.Core.b03cf75d07b4f37d"(ptr %b.var), !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_24.2.temp), !dbg !20

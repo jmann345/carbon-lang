@@ -63,10 +63,10 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %s.var = alloca { i32, i32 }, align 4, !dbg !38
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !38
-// CHECK:STDOUT:   %.loc27_46.2.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !40
-// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.2.a, align 4, !dbg !40
-// CHECK:STDOUT:   %.loc27_46.5.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !40
-// CHECK:STDOUT:   store i32 1, ptr %.loc27_46.5.b, align 4, !dbg !40
+// CHECK:STDOUT:   %.loc27_46.2.b = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !39
+// CHECK:STDOUT:   %.loc27_46.5.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !39
+// CHECK:STDOUT:   store i32 %n, ptr %.loc27_46.5.a, align 4, !dbg !39
+// CHECK:STDOUT:   store i32 1, ptr %.loc27_46.2.b, align 4, !dbg !39
 // CHECK:STDOUT:   %.loc28_11.1.a = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !42
 // CHECK:STDOUT:   %.loc28_11.2 = load i32, ptr %.loc28_11.1.a, align 4, !dbg !42
 // CHECK:STDOUT:   ret i32 %.loc28_11.2, !dbg !43
@@ -77,10 +77,10 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %c.var = alloca { i32, i32 }, align 4, !dbg !50
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !50
-// CHECK:STDOUT:   %.loc32_29.2.a = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !52
-// CHECK:STDOUT:   store i32 %n, ptr %.loc32_29.2.a, align 4, !dbg !52
-// CHECK:STDOUT:   %.loc32_29.5.b = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !52
-// CHECK:STDOUT:   store i32 1, ptr %.loc32_29.5.b, align 4, !dbg !52
+// CHECK:STDOUT:   %.loc32_29.2.b = getelementptr inbounds nuw i8, ptr %c.var, i64 4, !dbg !51
+// CHECK:STDOUT:   %.loc32_29.5.a = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !51
+// CHECK:STDOUT:   store i32 %n, ptr %.loc32_29.5.a, align 4, !dbg !51
+// CHECK:STDOUT:   store i32 1, ptr %.loc32_29.2.b, align 4, !dbg !51
 // CHECK:STDOUT:   %.loc33_11.1.a = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !54
 // CHECK:STDOUT:   %.loc33_11.2 = load i32, ptr %.loc33_11.1.a, align 4, !dbg !54
 // CHECK:STDOUT:   ret i32 %.loc33_11.2, !dbg !55
@@ -91,12 +91,12 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %v.var = alloca { ptr, i32, i32 }, align 8, !dbg !62
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %v.var), !dbg !62
-// CHECK:STDOUT:   %.loc37_29.2.vptr = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !64
-// CHECK:STDOUT:   %.loc37_29.4.a = getelementptr inbounds nuw i8, ptr %v.var, i64 8, !dbg !64
-// CHECK:STDOUT:   store i32 %n, ptr %.loc37_29.4.a, align 4, !dbg !64
-// CHECK:STDOUT:   %.loc37_29.7.b = getelementptr inbounds nuw i8, ptr %v.var, i64 12, !dbg !64
-// CHECK:STDOUT:   store ptr @"_CV.Main.$vtable", ptr %.loc37_29.2.vptr, align 8, !dbg !64
-// CHECK:STDOUT:   store i32 1, ptr %.loc37_29.7.b, align 4, !dbg !64
+// CHECK:STDOUT:   %.loc37_29.2.b = getelementptr inbounds nuw i8, ptr %v.var, i64 12, !dbg !63
+// CHECK:STDOUT:   %.loc37_29.5.vptr = getelementptr inbounds nuw i8, ptr %v.var, i64 0, !dbg !63
+// CHECK:STDOUT:   %.loc37_29.7.a = getelementptr inbounds nuw i8, ptr %v.var, i64 8, !dbg !63
+// CHECK:STDOUT:   store i32 %n, ptr %.loc37_29.7.a, align 4, !dbg !63
+// CHECK:STDOUT:   store ptr @"_CV.Main.$vtable", ptr %.loc37_29.5.vptr, align 8, !dbg !63
+// CHECK:STDOUT:   store i32 1, ptr %.loc37_29.2.b, align 4, !dbg !63
 // CHECK:STDOUT:   %.loc38_11.1.a = getelementptr inbounds nuw i8, ptr %v.var, i64 8, !dbg !66
 // CHECK:STDOUT:   %.loc38_11.2 = load i32, ptr %.loc38_11.1.a, align 4, !dbg !66
 // CHECK:STDOUT:   ret i32 %.loc38_11.2, !dbg !67
@@ -108,10 +108,10 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT:   %s.var = alloca { i32, i32 }, align 4, !dbg !74
 // CHECK:STDOUT:   %t.var = alloca { i32, i32 }, align 4, !dbg !78
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %s.var), !dbg !74
-// CHECK:STDOUT:   %.loc42_46.3.b = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !76
-// CHECK:STDOUT:   %.loc42_46.5.a = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !76
-// CHECK:STDOUT:   store i32 %n, ptr %.loc42_46.5.a, align 4, !dbg !76
-// CHECK:STDOUT:   store i32 1, ptr %.loc42_46.3.b, align 4, !dbg !76
+// CHECK:STDOUT:   %.loc42_46.2.b = getelementptr inbounds nuw i8, ptr %s.var, i64 0, !dbg !75
+// CHECK:STDOUT:   %.loc42_46.5.a = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !75
+// CHECK:STDOUT:   store i32 %n, ptr %.loc42_46.5.a, align 4, !dbg !75
+// CHECK:STDOUT:   store i32 1, ptr %.loc42_46.2.b, align 4, !dbg !75
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %t.var), !dbg !78
 // CHECK:STDOUT:   %.loc43_31.1.a = getelementptr inbounds nuw i8, ptr %s.var, i64 4, !dbg !79
 // CHECK:STDOUT:   %.loc43_31.2 = load i32, ptr %.loc43_31.1.a, align 4, !dbg !79
@@ -155,28 +155,28 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: !33 = distinct !DISubprogram(name: "InitStruct", linkageName: "_CInitStruct.Main", scope: null, file: !20, line: 26, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !44)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !22)
 // CHECK:STDOUT: !38 = !DILocation(line: 27, column: 3, scope: !33)
-// CHECK:STDOUT: !40 = !DILocation(line: 27, column: 31, scope: !33)
+// CHECK:STDOUT: !39 = !DILocation(line: 27, column: 31, scope: !33)
 // CHECK:STDOUT: !42 = !DILocation(line: 28, column: 10, scope: !33)
 // CHECK:STDOUT: !43 = !DILocation(line: 28, column: 3, scope: !33)
 // CHECK:STDOUT: !44 = !{!34}
 // CHECK:STDOUT: !45 = distinct !DISubprogram(name: "InitClass", linkageName: "_CInitClass.Main", scope: null, file: !20, line: 31, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !56)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !22)
 // CHECK:STDOUT: !50 = !DILocation(line: 32, column: 3, scope: !45)
-// CHECK:STDOUT: !52 = !DILocation(line: 32, column: 14, scope: !45)
+// CHECK:STDOUT: !51 = !DILocation(line: 32, column: 14, scope: !45)
 // CHECK:STDOUT: !54 = !DILocation(line: 33, column: 10, scope: !45)
 // CHECK:STDOUT: !55 = !DILocation(line: 33, column: 3, scope: !45)
 // CHECK:STDOUT: !56 = !{!46}
 // CHECK:STDOUT: !57 = distinct !DISubprogram(name: "InitClassWithVptr", linkageName: "_CInitClassWithVptr.Main", scope: null, file: !20, line: 36, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !68)
 // CHECK:STDOUT: !58 = !DILocalVariable(arg: 1, scope: !57, type: !22)
 // CHECK:STDOUT: !62 = !DILocation(line: 37, column: 3, scope: !57)
-// CHECK:STDOUT: !64 = !DILocation(line: 37, column: 14, scope: !57)
+// CHECK:STDOUT: !63 = !DILocation(line: 37, column: 14, scope: !57)
 // CHECK:STDOUT: !66 = !DILocation(line: 38, column: 10, scope: !57)
 // CHECK:STDOUT: !67 = !DILocation(line: 38, column: 3, scope: !57)
 // CHECK:STDOUT: !68 = !{!58}
 // CHECK:STDOUT: !69 = distinct !DISubprogram(name: "ConvertStruct", linkageName: "_CConvertStruct.Main", scope: null, file: !20, line: 41, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !83)
 // CHECK:STDOUT: !70 = !DILocalVariable(arg: 1, scope: !69, type: !22)
 // CHECK:STDOUT: !74 = !DILocation(line: 42, column: 3, scope: !69)
-// CHECK:STDOUT: !76 = !DILocation(line: 42, column: 31, scope: !69)
+// CHECK:STDOUT: !75 = !DILocation(line: 42, column: 31, scope: !69)
 // CHECK:STDOUT: !78 = !DILocation(line: 43, column: 3, scope: !69)
 // CHECK:STDOUT: !79 = !DILocation(line: 43, column: 31, scope: !69)
 // CHECK:STDOUT: !81 = !DILocation(line: 44, column: 10, scope: !69)

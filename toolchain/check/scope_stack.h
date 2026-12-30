@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_SCOPE_STACK_H_
 #define CARBON_TOOLCHAIN_CHECK_SCOPE_STACK_H_
 
+#include <utility>
+
 #include "common/array_stack.h"
 #include "common/move_only.h"
 #include "common/set.h"
@@ -243,13 +245,21 @@ class ScopeStack {
     // The `ReturnExpr` instruction. Its destination is set once the return
     // type is known.
     SemIR::InstId return_inst_id;
+    // The temporary part of the cleanup stack at the return, in registration
+    // order. Subtract this base from operand depths when replaying it.
+    CleanupScopeDepth cleanup_base;
+    llvm::SmallVector<SemIR::InstId, 0> temporary_ids;
+    // A statement expansion discards its region before deduction finishes.
+    // Its blocks are later reached through the expansion's own branches.
+    llvm::SmallVector<SemIR::InstBlockId, 0> expansion_blocks;
+    bool reachable;
   };
 
   // Adds a `return` statement in the current function whose initialization is
   // waiting for the return type to be deduced.
   auto AddPendingReturn(PendingReturn pending_return) -> void {
     CARBON_CHECK(IsInFunctionScope(), "Handling return but not in a function");
-    pending_return_stack_.AppendToTop(pending_return);
+    pending_return_stack_.AppendToTop(std::move(pending_return));
   }
 
   // Returns the `return` statements in the current function whose
@@ -262,7 +272,10 @@ class ScopeStack {
   // Removes and returns the `return` statements in the current function whose
   // initialization is waiting for the return type to be deduced.
   auto TakePendingReturns() -> llvm::SmallVector<PendingReturn> {
-    auto pending_returns = llvm::to_vector(PeekPendingReturns());
+    llvm::SmallVector<PendingReturn> pending_returns;
+    for (auto& pending : pending_return_stack_.PeekArray()) {
+      pending_returns.push_back(std::move(pending));
+    }
     // Leave an empty array for the current function.
     pending_return_stack_.PopArray();
     pending_return_stack_.PushArray();

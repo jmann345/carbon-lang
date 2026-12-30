@@ -278,12 +278,12 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8_41.1.n = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !123
 // CHECK:STDOUT:   %.loc8_41.2 = load i32, ptr %.loc8_41.1.n, align 4, !dbg !123
-// CHECK:STDOUT:   %.loc8_54.1.m = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !124
-// CHECK:STDOUT:   %.loc8_54.2 = load i64, ptr %.loc8_54.1.m, align 8, !dbg !124
-// CHECK:STDOUT:   %.loc8_56.2.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !125
-// CHECK:STDOUT:   store i32 %.loc8_41.2, ptr %.loc8_56.2.n, align 4, !dbg !125
-// CHECK:STDOUT:   %.loc8_56.4.m = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !125
-// CHECK:STDOUT:   store i64 %.loc8_54.2, ptr %.loc8_56.4.m, align 8, !dbg !125
+// CHECK:STDOUT:   %.loc8_56.1.n = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !124
+// CHECK:STDOUT:   store i32 %.loc8_41.2, ptr %.loc8_56.1.n, align 4, !dbg !124
+// CHECK:STDOUT:   %.loc8_54.1.m = getelementptr inbounds nuw i8, ptr %self, i64 8, !dbg !125
+// CHECK:STDOUT:   %.loc8_54.2 = load i64, ptr %.loc8_54.1.m, align 8, !dbg !125
+// CHECK:STDOUT:   %.loc8_56.4.m = getelementptr inbounds nuw i8, ptr %return, i64 8, !dbg !124
+// CHECK:STDOUT:   store i64 %.loc8_54.2, ptr %.loc8_56.4.m, align 8, !dbg !124
 // CHECK:STDOUT:   ret void, !dbg !126
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -381,8 +381,8 @@ fn CallTuple(m: Core.MaybeUnformed((C,))) -> i32 { return Unwrap(m).0.n; }
 // CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp.C.Main:Copy.Core", scope: null, file: !114, line: 8, type: !8, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !127)
 // CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !6)
 // CHECK:STDOUT: !123 = !DILocation(line: 8, column: 37, scope: !118)
-// CHECK:STDOUT: !124 = !DILocation(line: 8, column: 50, scope: !118)
-// CHECK:STDOUT: !125 = !DILocation(line: 8, column: 31, scope: !118)
+// CHECK:STDOUT: !124 = !DILocation(line: 8, column: 31, scope: !118)
+// CHECK:STDOUT: !125 = !DILocation(line: 8, column: 50, scope: !118)
 // CHECK:STDOUT: !126 = !DILocation(line: 8, column: 24, scope: !118)
 // CHECK:STDOUT: !127 = !{!119}
 // CHECK:STDOUT: !128 = distinct !DISubprogram(name: "FromTuple", linkageName: "_CFromTuple.Main", scope: null, file: !114, line: 12, type: !117, spFlags: DISPFlagDefinition, unit: !115, retainedNodes: !138)

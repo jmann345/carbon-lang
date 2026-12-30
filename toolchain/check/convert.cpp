@@ -32,6 +32,7 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pending_block.h"
@@ -302,15 +303,22 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 }
 
 // Places the pending instructions in `block`, which compute the storage that
-// `init_id` is about to initialize, in front of the first storage argument of
-// `init_id` in the order of evaluation. Initializers are evaluated before they
-// are converted, and the elements of a literal are converted in the order of
-// the destination's fields, so the instructions would otherwise be added too
-// late for some of them. If there is no storage argument, they stay pending.
+// `init_id` is about to initialize, before its first storage argument or its
+// first element conversion, whichever comes first. The first storage argument
+// can be in a later element. A conversion can also need the storage before a
+// field that is earlier in the destination, but written later in the literal.
 static auto PlacePendingStorage(Context& context, SemIR::InstId init_id,
-                                PendingBlock* block) -> void {
+                                PendingBlock* block,
+                                OperandConversions* conversions = nullptr)
+    -> void {
   if (!block || block->insts().empty()) {
     return;
+  }
+  // Only the storage arguments in that first operand precede its conversion.
+  // Its own storage can already be nested inside a splice for an outer object.
+  auto first_end = conversions ? conversions->first_end() : std::nullopt;
+  if (first_end) {
+    init_id = first_end->operand_id;
   }
   VisitAllTemporaryStorageArgs(
       context, init_id, [&](SemIR::InstId storage_arg_id) {
@@ -323,6 +331,9 @@ static auto PlacePendingStorage(Context& context, SemIR::InstId init_id,
           block->MergeReplacing(storage_arg_id, copy_id);
         }
       });
+  if (first_end && !block->insts().empty()) {
+    conversions->PlaceStorage(*block);
+  }
 }
 
 // Materializes and returns a temporary initialized from the initializer
@@ -840,8 +851,9 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
     return_slot_arg_id = target_block->AddInst<SemIR::TemporaryStorage>(
         value_loc_id, {.type_id = target.type_id});
   }
+  OperandConversions conversions(context, value_id, target.diagnose);
   if (literal.has_value()) {
-    PlacePendingStorage(context, value_id, target_block);
+    PlacePendingStorage(context, value_id, target_block, &conversions);
   }
 
   // Initialize each element of the array from the corresponding element of the
@@ -854,12 +866,13 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
            context.types().GetBlockAsTypeInstIds(tuple_elem_types))) {
     // TODO: This call recurses back into conversion. Switch to an iterative
     // approach.
-    auto init_id =
-        ConvertAggregateElement<SemIR::TupleAccess, SemIR::ArrayIndex>(
-            context, value_loc_id, value_id, src_type_inst_id, literal,
-            ConversionTarget::Kind::InPlaceInitializing, return_slot_arg_id,
-            array_type.element_type_inst_id, target_block, i, i,
-            target.diagnose);
+    auto init_id = SemIR::InstId::None;
+    conversions.Convert(i, [&] {
+      init_id = ConvertAggregateElement<SemIR::TupleAccess, SemIR::ArrayIndex>(
+          context, value_loc_id, value_id, src_type_inst_id, literal,
+          ConversionTarget::Kind::InPlaceInitializing, return_slot_arg_id,
+          array_type.element_type_inst_id, target_block, i, i, target.diagnose);
+    });
     if (init_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
@@ -1195,8 +1208,10 @@ static auto ConvertTupleToTuple(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
+  OperandConversions conversions(context, value_id, target.diagnose);
   if (literal.has_value()) {
-    PlacePendingStorage(context, value_id, target.storage_access_block);
+    PlacePendingStorage(context, value_id, target.storage_access_block,
+                        &conversions);
   }
 
   ConversionTarget::Kind inner_kind =
@@ -1216,11 +1231,13 @@ static auto ConvertTupleToTuple(Context& context, SemIR::LocId loc_id,
            context.types().GetBlockAsTypeInstIds(dest_elem_types))) {
     // TODO: This call recurses back into conversion. Switch to an iterative
     // approach.
-    auto init_id =
-        ConvertAggregateElement<SemIR::TupleAccess, SemIR::TupleAccess>(
-            context, value_loc_id, value_id, src_type_inst_id, literal,
-            inner_kind, target.storage_id, dest_type_inst_id,
-            target.storage_access_block, i, i, target.diagnose);
+    auto init_id = SemIR::InstId::None;
+    conversions.Convert(i, [&] {
+      init_id = ConvertAggregateElement<SemIR::TupleAccess, SemIR::TupleAccess>(
+          context, value_loc_id, value_id, src_type_inst_id, literal,
+          inner_kind, target.storage_id, dest_type_inst_id,
+          target.storage_access_block, i, i, target.diagnose);
+    });
     if (init_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
@@ -1666,8 +1683,10 @@ static auto ConvertStructToStructOrClass(
     }
   }
 
+  OperandConversions conversions(context, value_id, target.diagnose);
   if (literal.has_value()) {
-    PlacePendingStorage(context, value_id, target.storage_access_block);
+    PlacePendingStorage(context, value_id, target.storage_access_block,
+                        &conversions);
   }
 
   ConversionTarget::Kind inner_kind =
@@ -1779,11 +1798,14 @@ static auto ConvertStructToStructOrClass(
 
       // TODO: This call recurses back into conversion. Switch to an iterative
       // approach.
-      init_id = ConvertAggregateElement<SemIR::StructAccess, TargetAccessInstT>(
-          context, value_loc_id, value_id, src_field.type_inst_id, literal,
-          inner_kind, target.storage_id, dest_field_type_inst_id,
-          target.storage_access_block, src_field_index, dest_field_index,
-          target.diagnose);
+      conversions.Convert(src_field_index, [&] {
+        init_id =
+            ConvertAggregateElement<SemIR::StructAccess, TargetAccessInstT>(
+                context, value_loc_id, value_id, src_field.type_inst_id,
+                literal, inner_kind, target.storage_id, dest_field_type_inst_id,
+                target.storage_access_block, src_field_index, dest_field_index,
+                target.diagnose);
+      });
     } else {
       init_id = get_default(dest_field.name_id);
       if (init_id.has_value() && init_id != SemIR::ErrorInst::InstId &&

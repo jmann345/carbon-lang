@@ -47,11 +47,11 @@ fn Run() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CPair.Main(ptr sret({ i32, i32 }) %return, i32 %n) #0 !dbg !12 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %n, 1, !dbg !18
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !19
-// CHECK:STDOUT:   store i32 %n, ptr %tuple.elem0.tuple.elem, align 4, !dbg !19
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !19
-// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem1.tuple.elem, align 4, !dbg !19
+// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !18
+// CHECK:STDOUT:   store i32 %n, ptr %tuple.elem0.tuple.elem, align 4, !dbg !18
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %n, 1, !dbg !19
+// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !18
+// CHECK:STDOUT:   store i32 %Int.as.AddWith.impl.Op.call, ptr %tuple.elem1.tuple.elem, align 4, !dbg !18
 // CHECK:STDOUT:   ret void, !dbg !20
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -120,8 +120,8 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
 // CHECK:STDOUT: !12 = distinct !DISubprogram(name: "Pair", linkageName: "_CPair.Main", scope: null, file: !4, line: 17, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !21)
 // CHECK:STDOUT: !13 = !DILocalVariable(arg: 1, scope: !12, type: !6)
-// CHECK:STDOUT: !18 = !DILocation(line: 17, column: 49, scope: !12)
-// CHECK:STDOUT: !19 = !DILocation(line: 17, column: 45, scope: !12)
+// CHECK:STDOUT: !18 = !DILocation(line: 17, column: 45, scope: !12)
+// CHECK:STDOUT: !19 = !DILocation(line: 17, column: 49, scope: !12)
 // CHECK:STDOUT: !20 = !DILocation(line: 17, column: 38, scope: !12)
 // CHECK:STDOUT: !21 = !{!13}
 // CHECK:STDOUT: !22 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 26, type: !11, spFlags: DISPFlagDefinition, unit: !5)

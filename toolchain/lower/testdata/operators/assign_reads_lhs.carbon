@@ -91,14 +91,14 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT:   call void @_CSwapped.Main(ptr %.loc13.assign.temp, ptr %c), !dbg !22
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c, ptr align 4 %.loc13.assign.temp, i64 8, i1 false), !dbg !19
 // CHECK:STDOUT:   %tuple.elem1.loc14_9.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 4, !dbg !24
-// CHECK:STDOUT:   %tuple.elem0.loc14_14.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !25
-// CHECK:STDOUT:   %.loc14_9 = load i32, ptr %tuple.elem1.loc14_9.tuple.elem, align 4, !dbg !24
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc14_5.1.assign.temp), !dbg !23
-// CHECK:STDOUT:   %tuple.elem0.loc14_16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc14_5.1.assign.temp, i64 0, !dbg !26
-// CHECK:STDOUT:   store i32 %.loc14_9, ptr %tuple.elem0.loc14_16.tuple.elem, align 4, !dbg !26
-// CHECK:STDOUT:   %.loc14_14 = load i32, ptr %tuple.elem0.loc14_14.tuple.elem, align 4, !dbg !25
-// CHECK:STDOUT:   %tuple.elem1.loc14_16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc14_5.1.assign.temp, i64 4, !dbg !26
-// CHECK:STDOUT:   store i32 %.loc14_14, ptr %tuple.elem1.loc14_16.tuple.elem, align 4, !dbg !26
+// CHECK:STDOUT:   %.loc14_9 = load i32, ptr %tuple.elem1.loc14_9.tuple.elem, align 4, !dbg !24
+// CHECK:STDOUT:   %tuple.elem0.loc14_16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc14_5.1.assign.temp, i64 0, !dbg !25
+// CHECK:STDOUT:   store i32 %.loc14_9, ptr %tuple.elem0.loc14_16.tuple.elem, align 4, !dbg !25
+// CHECK:STDOUT:   %tuple.elem0.loc14_14.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !26
+// CHECK:STDOUT:   %.loc14_14 = load i32, ptr %tuple.elem0.loc14_14.tuple.elem, align 4, !dbg !26
+// CHECK:STDOUT:   %tuple.elem1.loc14_16.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc14_5.1.assign.temp, i64 4, !dbg !25
+// CHECK:STDOUT:   store i32 %.loc14_14, ptr %tuple.elem1.loc14_16.tuple.elem, align 4, !dbg !25
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %t, ptr align 4 %.loc14_5.1.assign.temp, i64 8, i1 false), !dbg !23
 // CHECK:STDOUT:   %tuple.elem0.loc15.tuple.elem = getelementptr inbounds nuw i8, ptr %t, i64 0, !dbg !28
 // CHECK:STDOUT:   %.loc15_9 = load i32, ptr %tuple.elem0.loc15.tuple.elem, align 4, !dbg !28
@@ -138,8 +138,8 @@ fn CallPadded(ref a: Cpp.Padded, b: Cpp.Padded) {
 // CHECK:STDOUT: !22 = !DILocation(line: 13, column: 7, scope: !12)
 // CHECK:STDOUT: !23 = !DILocation(line: 14, column: 3, scope: !12)
 // CHECK:STDOUT: !24 = !DILocation(line: 14, column: 8, scope: !12)
-// CHECK:STDOUT: !25 = !DILocation(line: 14, column: 13, scope: !12)
-// CHECK:STDOUT: !26 = !DILocation(line: 14, column: 7, scope: !12)
+// CHECK:STDOUT: !25 = !DILocation(line: 14, column: 7, scope: !12)
+// CHECK:STDOUT: !26 = !DILocation(line: 14, column: 13, scope: !12)
 // CHECK:STDOUT: !27 = !DILocation(line: 15, column: 3, scope: !12)
 // CHECK:STDOUT: !28 = !DILocation(line: 15, column: 8, scope: !12)
 // CHECK:STDOUT: !29 = !DILocation(line: 15, column: 7, scope: !12)

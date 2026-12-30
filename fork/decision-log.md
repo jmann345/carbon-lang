@@ -980,6 +980,15 @@ deliberations are archived in git history at commit `cb7821735`.
     stops the compiler.
 -   Cost: a class with a padded field or base class can be larger, and golden
     output differs from upstream's where a type has padding at its end.
+-   On Linux x86-64 this fork proposes that an
+    [empty C++ base](/docs/design/interoperability/README.md#empty-c-bases-in-carbon-classes)
+    retain its alignment and be allowed to overlap a field. Always
+    reserving its complete size would put padding before the first member of
+    some standard-layout classes. Always sharing would give distinct bases of
+    the same type the same address. The choice depends on the subobjects at
+    that address, including those reached through imports. The
+    [comparison with native C++](https://github.com/jmann345/carbon-lang/actions/runs/52737126605/job/163221264818)
+    exposed both errors.
 -   Prune when upstream makes `sizeof` of an exported class agree with the
     distance between the elements of an array: adopt its layout.
 

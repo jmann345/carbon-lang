@@ -27,6 +27,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Constructors](#constructors)
     -   [Struct literals](#struct-literals)
 -   [Accessing C++ classes, structs, and members](#accessing-c-classes-structs-and-members)
+    -   [Empty C++ bases in Carbon classes](#empty-c-bases-in-carbon-classes)
 -   [Accessing global variables](#accessing-global-variables)
 -   [Using C++ templates](#using-c-templates)
 -   [Using Carbon from C++](#using-carbon-from-c)
@@ -611,6 +612,82 @@ The toolchain reports ``semantics TODO: `Unsupported: var type: int A::*` ``
 for `Cpp.p`, and, for the call through `q`, ``member name of type
 `<C++ type int (A::*)(void)>` in compound member access is not an instance
 member or an interface member``.
+
+### Empty C++ bases in Carbon classes
+
+Upstream supports
+[a single C++ base](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/docs/design/classes.md#L2139-L2151)
+and leaves
+[the layout of empty bases](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/docs/design/classes.md#L2214-L2244)
+open. This fork proposes the following extension to
+[empty Carbon classes](https://github.com/jmann345/carbon-lang/pull/620#issuecomment-8217538779)
+on Linux x86-64. Clang still lays out classes defined in C++.
+
+```carbon
+import Cpp inline '''c++
+struct Root { Root() {} };
+struct Native : Root { int n; };
+''';
+
+class Mixed { extend base: Cpp.Root; var n: i32; }
+```
+
+In C++, both `Native` and the exported `Carbon::Mixed` are
+[standard-layout classes](https://github.com/cplusplus/draft/blob/f2b0da9504b6f495fcb56d8c81584fb0e470572e/source/classes.tex#L918-L931).
+The object, its base and its first member must have the same address. On
+this target both classes should have size 4. Reserving a byte before `n`
+would move it to offset 4 and give the class size 8. The constructor runs
+even though the base occupies no bytes of its own. The rules for
+[initializing an imported aggregate](https://github.com/jmann345/carbon-lang/pull/623)
+still apply. A compiler-generated copy through a pointer to the base must
+preserve `n`.
+
+This rule applies to a leading, nonvirtual base. Its root must be an empty
+C++ class other than a union, with no bases and no fields except unnamed
+zero-width bit-fields. Clang must give it a complete size equal to its
+alignment. A chain of Carbon classes adding no fields or virtual functions
+retains this root. A class with an ordinary field of this type reserves the
+field's full size, even when there are no bytes to copy.
+
+Following the
+[Itanium C++ ABI](https://github.com/itanium-cxx-abi/cxx-abi/blob/fae5e46c86147a457a057c6372fa95ec38209fe8/abi.html#L1086-L1149),
+place the base at zero and keep its alignment. Place the first field at zero
+if its subobjects can share that address. Otherwise move the field to the
+next aligned offset that avoids a conflict. For example, replace `Root`
+with `struct alignas(16) Root {};`. A class with just that base and a class
+with that base and an `i32` both have alignment and array stride 16. The
+integer starts at zero. A second `i32` starts at 4. Round up the final size
+after placing the fields. The [tail padding](../classes.md#memory-layout)
+of the resulting nonempty Carbon class remains unavailable to a derived class.
+
+Two live
+[subobjects of the same type](https://github.com/cplusplus/draft/blob/f2b0da9504b6f495fcb56d8c81584fb0e470572e/source/basic.tex#L3674-L3694)
+in the base and the first field must have different addresses. For example,
+consider `struct Other {};`, `struct Root {};` and
+`struct Both : Other, Root {};`. With a `Cpp.Root` base, an ordinary
+`Cpp.Other` field starts at zero and the class has size 1. A `Cpp.Both`
+field starts at 1 and the class has size 2. Its second base is also a `Root`
+at the start of `Both`.
+
+Check every subobject at the proposed address, as
+[Clang does](https://github.com/llvm/llvm-project/blob/746f15b85750a8d75912dfd4c88d481cc9d5c6ad/clang/lib/AST/RecordLayoutBuilder.cpp#L369-L469).
+Include indirect bases, nested fields, `[[no_unique_address]]` members, every
+union alternative and array elements. An `array(Cpp.Both, 2)` field moves
+as a whole because its first element repeats `Root`. The same applies to a
+Carbon base `Tag` and an array of classes derived from `Tag`. A root only at
+a later offset does not conflict. Use the same type identity through aliases
+and imports from different libraries. Distinct specializations of a generic
+root have distinct identities.
+
+An omitted base or an anonymous union flattened on import can hide a root.
+For example, `struct Holder { union { Root r; int n; }; };` can have a
+live `Root` at zero. A `Cpp.Holder` field after a `Cpp.Root` base starts at
+4 even when `n` is active.
+
+If the set of subobjects is incomplete, reserve separate space where C++
+permits it. Where C++ requires a shared address, recover the missing layout
+from Clang before exposing the class. All files must agree on the layout,
+including those importing only a Carbon library.
 
 ## Accessing global variables
 

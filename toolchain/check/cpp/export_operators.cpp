@@ -5,6 +5,7 @@
 #include "toolchain/check/cpp/export_operators.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 #include <utility>
 
@@ -16,7 +17,6 @@
 #include "clang/Sema/Sema.h"
 #include "common/set.h"
 #include "llvm/ADT/STLExtras.h"
-#include "toolchain/base/kind_switch.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/export.h"
@@ -31,7 +31,6 @@
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_ir.h"
-#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -199,7 +198,6 @@ class MissingCppTypeFinder {
       for (auto entry_id : file_->inst_blocks().Get(table->elements_id)) {
         if (file_->types().Is<SemIR::FacetType>(
                 file_->insts().Get(entry_id).type_id())) {
-          result_type_id_ = entry_id;
           VisitType(entry_id);
         }
       }
@@ -213,9 +211,6 @@ class MissingCppTypeFinder {
     VisitType(impl_->self_id);
     return IsMissing();
   }
-
-  // The type of the result, or `None` if the interface has none.
-  auto result_type_id() const -> SemIR::InstId { return result_type_id_; }
 
   // What is missing. This is empty for a class that has no name.
   auto missing_name() const -> llvm::StringRef { return *missing_name_; }
@@ -316,7 +311,6 @@ class MissingCppTypeFinder {
   Context* context_;
   const SemIR::File* file_;
   const SemIR::Impl* impl_;
-  SemIR::InstId result_type_id_ = SemIR::InstId::None;
   std::optional<std::string> missing_name_;
   llvm::SmallVector<SemIR::ClassId> class_ids_;
   Set<SemIR::ClassId> seen_class_ids_;
@@ -329,175 +323,10 @@ struct ImplWithMissingType {
   SemIR::ImplId impl_id;
   SemIR::InstId decl_id;
   std::string missing_name;
-  // Whether C++ can call it in a file that declares the type. This is `nullopt`
-  // if this file can't tell.
-  std::optional<bool> is_callable;
   // Whether the impl is there because of the class of another operand.
   bool is_exact = false;
 };
 }  // namespace
-
-// Adds the types that C++ needs for the class `class_type` of the file `ir_id`
-// to `worklist`. Returns whether C++ has a type for the class if it has one for
-// each of them, or `nullopt` if this file can't tell.
-static auto AppendPartsOfClass(Context& context, SemIR::ImportIRId ir_id,
-                               SemIR::InstId class_type_id,
-                               llvm::SmallVector<SemIR::InstId>& worklist)
-    -> std::optional<bool> {
-  const auto& file = *context.import_irs().Get(ir_id).sem_ir;
-  auto class_type = file.insts().GetAs<SemIR::ClassType>(class_type_id);
-  const auto& class_info = file.classes().Get(class_type.class_id);
-  if (TryGetCppImport(file, class_info.first_decl_id())) {
-    return true;
-  }
-
-  // Some types of `Core` need a type of a C++ library. If this file doesn't
-  // declare that, the other file can do so.
-  auto true_if = [](bool is_declared) -> std::optional<bool> {
-    return is_declared ? std::optional(true) : std::nullopt;
-  };
-  auto info = SemIR::RecognizedTypeInfo::ForType(file, class_type);
-  auto args = file.inst_blocks().GetOrEmpty(info.args_id);
-  switch (info.kind) {
-    case SemIR::RecognizedTypeInfo::None: {
-      break;
-    }
-    case SemIR::RecognizedTypeInfo::Optional: {
-      auto arg_id = args.front();
-      if (auto facet = file.insts().TryGetAs<SemIR::FacetValue>(arg_id)) {
-        arg_id = facet->type_inst_id;
-      }
-      worklist.push_back(arg_id);
-      return file.insts().Is<SemIR::PointerType>(arg_id);
-    }
-    case SemIR::RecognizedTypeInfo::Array: {
-      worklist.push_back(args.front());
-      return true;
-    }
-    case SemIR::RecognizedTypeInfo::Slice: {
-      worklist.push_back(args.front());
-      return true_if(LookupCppClassTemplate(context, {"std", "span"}));
-    }
-    case SemIR::RecognizedTypeInfo::Result: {
-      auto result =
-          true_if(LookupCppClassTemplate(context, {"Carbon", "expected"}));
-      for (auto arg_id : args) {
-        if (auto facet = file.insts().TryGetAs<SemIR::FacetValue>(arg_id)) {
-          arg_id = facet->type_inst_id;
-        }
-        auto arg_tuple = file.insts().TryGetAs<SemIR::TupleType>(arg_id);
-        if (arg_tuple &&
-            file.inst_blocks().Get(arg_tuple->type_elements_id).empty()) {
-          continue;
-        }
-        worklist.push_back(arg_id);
-        auto arg_class = file.insts().TryGetAs<SemIR::ClassType>(arg_id);
-        if (!arg_class ||
-            SemIR::RecognizedTypeInfo::ForType(file, *arg_class).is_valid()) {
-          continue;
-        }
-        if (TryGetCppImport(
-                file,
-                file.classes().Get(arg_class->class_id).first_decl_id())) {
-          return false;
-        }
-        // This depends on how the class is copied and destroyed.
-        result = std::nullopt;
-      }
-      return result;
-    }
-    default: {
-      // The others name no type that can be missing.
-      auto type_id = context.types().GetTypeIdForTypeConstantId(
-          ImportId(context, ir_id, file.constant_values().Get(class_type_id)));
-      return true_if(
-          !MapToCppType(context, type_id, /*diagnose=*/false).isNull());
-    }
-  }
-
-  // C++ has no namespace for the package `Core`, and no class for one that is
-  // nested in a generic class.
-  auto [class_file, class_id] = GetCanonicalClass(file, class_info);
-  if (!class_id.has_value()) {
-    return std::nullopt;
-  }
-  auto scope_id = class_file->classes().Get(class_id).parent_scope_id;
-  while (scope_id.has_value()) {
-    const auto& scope = class_file->name_scopes().Get(scope_id);
-    auto scope_type_id = class_file->insts().Get(scope.inst_id()).type_id();
-    if (class_file->name_scopes().IsCorePackage(scope_id) ||
-        class_file->types().Is<SemIR::ParameterizedClassType>(scope_type_id)) {
-      return false;
-    }
-    scope_id = scope.parent_scope_id();
-  }
-  for (auto arg_id : file.inst_blocks().Get(
-           file.specifics().GetArgsOrEmpty(class_type.specific_id))) {
-    auto type_id = file.insts().Get(arg_id).type_id();
-    if (file.types().Is<SemIR::FacetType>(type_id)) {
-      worklist.push_back(arg_id);
-    } else if (IsNonTypeTemplateParamType(file, type_id)) {
-      worklist.push_back(file.types().GetTypeInstId(type_id));
-    } else {
-      return false;
-    }
-  }
-  return true;
-}
-
-// Returns whether `MapToCppType` has a C++ type for the type `type_inst_id` of
-// the file `ir_id`, in a file that has the same C++ code as this one and also
-// declares each type that is missing here. Returns `nullopt` if this file can't
-// tell. Importing the type is an error here.
-static auto CanHaveCppType(Context& context, SemIR::ImportIRId ir_id,
-                           SemIR::InstId type_inst_id) -> std::optional<bool> {
-  const auto& file = *context.import_irs().Get(ir_id).sem_ir;
-  std::optional<bool> result = true;
-  llvm::SmallVector<SemIR::InstId> worklist = {type_inst_id};
-  while (!worklist.empty()) {
-    auto inst_id =
-        file.constant_values().GetConstantInstId(worklist.pop_back_val());
-    CARBON_KIND_SWITCH(file.insts().Get(inst_id)) {
-      case CARBON_KIND(SemIR::FacetValue facet_value): {
-        worklist.push_back(facet_value.type_inst_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::ConstType const_type): {
-        worklist.push_back(const_type.inner_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::PointerType pointer_type): {
-        worklist.push_back(pointer_type.pointee_id);
-        break;
-      }
-      case CARBON_KIND(SemIR::ArrayType array_type): {
-        worklist.push_back(array_type.element_type_inst_id);
-        break;
-      }
-      case SemIR::BoolType::Kind:
-      case SemIR::CharLiteralType::Kind:
-      case SemIR::FloatLiteralType::Kind:
-      case SemIR::CppFunctionPointerType::Kind: {
-        break;
-      }
-      case SemIR::ClassType::Kind: {
-        auto class_result =
-            AppendPartsOfClass(context, ir_id, inst_id, worklist);
-        if (class_result == false) {
-          return false;
-        }
-        if (!class_result) {
-          result = std::nullopt;
-        }
-        break;
-      }
-      default: {
-        return false;
-      }
-    }
-  }
-  return result;
-}
 
 // The interfaces of these operators have `ref self`, and the others `self`.
 static auto IsRefSelfOperator(clang::OverloadedOperatorKind op_kind) -> bool {
@@ -763,71 +592,46 @@ static auto ExportOperatorTemplate(Context& context, SemIR::ImplId impl_id,
                          op_kind, callee);
 }
 
-// Returns the types of the operands of an operator impl of another file for the
-// class `class_id`.
+// Returns the operands that C++ has for an operator impl of another file, or
+// `nullopt` if one has no C++ type. Adds their Carbon types to `type_ids`.
 //
 // TODO: Importing the type of an operand is an error if this is the missing
 // type. No object has it here, but some operands can convert to it: a list in
 // braces, a class with a conversion function template, and a function template.
-static auto ImportOperandTypes(Context& context,
-                               const ImplWithMissingType& missing,
-                               SemIR::ClassId class_id)
-    -> llvm::SmallVector<SemIR::TypeId> {
+static auto MapMissingOperandsToCpp(Context& context,
+                                    const ImplWithMissingType& missing,
+                                    llvm::SmallVector<SemIR::TypeId>& type_ids)
+    -> std::optional<ExportedOperatorOperands> {
   const auto& file = *context.import_irs().Get(missing.ir_id).sem_ir;
   const auto& impl = file.impls().Get(missing.impl_id);
-  llvm::SmallVector<SemIR::TypeId> type_ids = {
-      context.classes().Get(class_id).self_type_id};
+  ExportedOperatorOperands operands = {.cpp_types = {}, .has_const = false};
   for (auto arg_id : file.inst_blocks().Get(
            file.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
+    auto const_id = file.constant_values().Get(arg_id);
     type_ids.push_back(context.types().GetTypeIdForTypeConstantId(
-        ImportId(context, missing.ir_id, file.constant_values().Get(arg_id))));
+        ImportId(context, missing.ir_id, const_id)));
+    auto cpp_type =
+        MapToCppOperandType(context, type_ids.back(), /*diagnose=*/false);
+    if (cpp_type.isNull()) {
+      return std::nullopt;
+    }
+    operands.cpp_types.push_back(
+        cpp_type.getCanonicalType().getUnqualifiedType());
+    operands.has_const |=
+        file.constant_values().InstIs<SemIR::ConstType>(const_id);
   }
-  return type_ids;
+  return operands;
 }
 
 // Returns why C++ can't call the operator of an impl with a missing type.
 static auto GetDeletedMessage(const ImplWithMissingType& missing)
     -> std::string {
   std::string message = "C++ can't call this operator of a Carbon impl";
-  if (missing.is_callable != false && !missing.missing_name.empty()) {
+  if (!missing.missing_name.empty()) {
     message +=
         ", because this file doesn't declare `" + missing.missing_name + "`";
   }
   return message;
-}
-
-// The same for an impl of another file with a missing type, which C++ can't
-// call.
-static auto ExportOperatorTemplate(Context& context,
-                                   const ImplWithMissingType& missing,
-                                   SemIR::ClassId class_id,
-                                   clang::OverloadedOperatorKind op_kind)
-    -> void {
-  SemIR::LocId loc_id(context.import_ir_insts().Add(
-      SemIR::ImportIRInst(missing.ir_id, missing.decl_id)));
-  ExportOperatorTemplate(
-      context, loc_id, ImportOperandTypes(context, missing, class_id), op_kind,
-      /*callee=*/nullptr, GetDeletedMessage(missing));
-}
-
-// Returns the operands after `self` that C++ has for an operator impl of
-// another file, or `nullopt` if one has no C++ type.
-static auto MapMissingOperandsToCpp(Context& context,
-                                    const ImplWithMissingType& missing,
-                                    SemIR::ClassId class_id)
-    -> std::optional<ExportedOperatorOperands> {
-  ExportedOperatorOperands operands = {.cpp_types = {}, .has_const = false};
-  auto type_ids = ImportOperandTypes(context, missing, class_id);
-  for (auto type_id : llvm::drop_begin(type_ids)) {
-    auto cpp_type = MapToCppOperandType(context, type_id, /*diagnose=*/false);
-    if (cpp_type.isNull()) {
-      return std::nullopt;
-    }
-    operands.cpp_types.push_back(
-        cpp_type.getCanonicalType().getUnqualifiedType());
-    operands.has_const |= context.types().Is<SemIR::ConstType>(type_id);
-  }
-  return operands;
 }
 
 // Returns the operator `op_kind` of an impl with a missing type as a member of
@@ -903,6 +707,8 @@ struct Candidate {
   std::optional<ExportedOperator> op;
   ExportedOperatorOperands operands;
   const ImplWithMissingType* missing = nullptr;
+  // The Carbon types of the operands, if `missing` is given.
+  llvm::SmallVector<SemIR::TypeId> type_ids;
   // Whether C++ only has this for operands of exactly the types of the impl.
   bool is_exact = false;
 };
@@ -964,11 +770,6 @@ class OperatorFinder {
   auto ImportImplsForOtherOperands(SemIR::ClassId class_id)
       -> llvm::SmallVector<SemIR::ImplId>;
 
-  // Adds the operators of the impls in `missing_`, as `MakeCandidate` does.
-  auto AppendMissingCandidates(SemIR::ClassId class_id,
-                               llvm::SmallVector<Candidate>& candidates)
-      -> void;
-
   Context* context_;
   clang::OverloadedOperatorKind op_kind_;
   llvm::SmallVector<SemIR::ImplId> unseen_impl_ids_;
@@ -991,16 +792,11 @@ auto OperatorFinder::ImportImpl(SemIR::ImportIRId ir_id, SemIR::ImplId impl_id,
   // If the type of an operand is missing, each use of a member is an error, and
   // C++ has no operand of exactly this type.
   if (!is_operand_missing || !is_exact) {
-    missing_.push_back(
-        {.ir_id = ir_id,
-         .impl_id = impl_id,
-         .decl_id = impl.latest_decl_id(),
-         .missing_name = finder.missing_name().str(),
-         .is_callable =
-             is_operand_missing
-                 ? std::nullopt
-                 : CanHaveCppType(*context_, ir_id, finder.result_type_id()),
-         .is_exact = is_exact});
+    missing_.push_back({.ir_id = ir_id,
+                        .impl_id = impl_id,
+                        .decl_id = impl.latest_decl_id(),
+                        .missing_name = finder.missing_name().str(),
+                        .is_exact = is_exact});
   }
   return SemIR::ImplId::None;
 }
@@ -1020,6 +816,60 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
       ImportImpl(ir_id, impl_id, /*is_exact=*/false);
     }
   }
+}
+
+auto OperatorFinder::Find(SemIR::ClassId class_id,
+                          clang::CXXRecordDecl* record_decl)
+    -> llvm::SmallVector<Candidate> {
+  ImportImpls(class_id);
+  auto exact_impl_ids = ImportImplsForOtherOperands(class_id);
+  auto class_ir =
+      GetClassDefiningIR(*context_, context_->classes().Get(class_id));
+
+  llvm::SmallVector<SemIR::ImplId> impl_ids;
+  for (auto [impl_id, impl] : context_->impls().enumerate()) {
+    auto decl = GetCanonicalImportIRInst(*context_, impl.latest_decl_id());
+    // Something else can have imported an impl with a missing type, such as
+    // Carbon code. C++ has the deleted operator for it all the same.
+    bool is_missing = llvm::any_of(missing_, [&](const auto& item) {
+      return item.ir_id == decl.ir_id() && item.decl_id == decl.inst_id();
+    });
+    if (!is_missing &&
+        (decl.ir_id() == SemIR::ImportIRId::Local ||
+         decl.ir_id() == class_ir) &&
+        impl.witness_id != SemIR::ErrorInst::InstId &&
+        FindOperatorMember(context_->sem_ir(), impl, op_kind_) &&
+        GetSelfClassId(context_->sem_ir(), impl) == class_id) {
+      impl_ids.push_back(impl_id);
+    }
+  }
+
+  llvm::SmallVector<Candidate> candidates;
+  for (auto impl_id : impl_ids) {
+    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
+      candidates.push_back(std::move(*candidate));
+    }
+  }
+  for (auto impl_id : exact_impl_ids) {
+    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
+      candidate->is_exact = true;
+      candidates.push_back(std::move(*candidate));
+    }
+  }
+  for (const auto& item : missing_) {
+    llvm::SmallVector<SemIR::TypeId> type_ids = {
+        context_->classes().Get(class_id).self_type_id};
+    if (auto operands = MapMissingOperandsToCpp(*context_, item, type_ids)) {
+      candidates.push_back({.impl_id = SemIR::ImplId::None,
+                            .loc_id = SemIR::LocId::None,
+                            .op = std::nullopt,
+                            .operands = std::move(*operands),
+                            .missing = &item,
+                            .type_ids = std::move(type_ids),
+                            .is_exact = item.is_exact});
+    }
+  }
+  return candidates;
 }
 
 auto OperatorFinder::IsForKnownClasses(
@@ -1091,66 +941,6 @@ auto OperatorFinder::ImportImplsForOtherOperands(SemIR::ClassId class_id)
   return impl_ids;
 }
 
-auto OperatorFinder::AppendMissingCandidates(
-    SemIR::ClassId class_id, llvm::SmallVector<Candidate>& candidates) -> void {
-  for (const auto& item : missing_) {
-    if (item.is_callable == false && op_kind_ != clang::OO_Subscript) {
-      ExportOperatorTemplate(*context_, item, class_id, op_kind_);
-      continue;
-    }
-    if (auto operands = MapMissingOperandsToCpp(*context_, item, class_id)) {
-      candidates.push_back({.impl_id = SemIR::ImplId::None,
-                            .loc_id = SemIR::LocId::None,
-                            .op = std::nullopt,
-                            .operands = std::move(*operands),
-                            .missing = &item,
-                            .is_exact = item.is_exact});
-    }
-  }
-}
-
-auto OperatorFinder::Find(SemIR::ClassId class_id,
-                          clang::CXXRecordDecl* record_decl)
-    -> llvm::SmallVector<Candidate> {
-  ImportImpls(class_id);
-  auto exact_impl_ids = ImportImplsForOtherOperands(class_id);
-  auto class_ir =
-      GetClassDefiningIR(*context_, context_->classes().Get(class_id));
-
-  llvm::SmallVector<SemIR::ImplId> impl_ids;
-  for (auto [impl_id, impl] : context_->impls().enumerate()) {
-    auto decl = GetCanonicalImportIRInst(*context_, impl.latest_decl_id());
-    // Something else can have imported an impl with a missing type, such as
-    // Carbon code. C++ has the deleted operator for it all the same.
-    bool is_missing = llvm::any_of(missing_, [&](const auto& item) {
-      return item.ir_id == decl.ir_id() && item.decl_id == decl.inst_id();
-    });
-    if (!is_missing &&
-        (decl.ir_id() == SemIR::ImportIRId::Local ||
-         decl.ir_id() == class_ir) &&
-        impl.witness_id != SemIR::ErrorInst::InstId &&
-        FindOperatorMember(context_->sem_ir(), impl, op_kind_) &&
-        GetSelfClassId(context_->sem_ir(), impl) == class_id) {
-      impl_ids.push_back(impl_id);
-    }
-  }
-
-  llvm::SmallVector<Candidate> candidates;
-  for (auto impl_id : impl_ids) {
-    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
-      candidates.push_back(std::move(*candidate));
-    }
-  }
-  for (auto impl_id : exact_impl_ids) {
-    if (auto candidate = MakeCandidate(impl_id, record_decl)) {
-      candidate->is_exact = true;
-      candidates.push_back(std::move(*candidate));
-    }
-  }
-  AppendMissingCandidates(class_id, candidates);
-  return candidates;
-}
-
 auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
                                    clang::CXXRecordDecl* record_decl)
     -> std::optional<Candidate> {
@@ -1212,9 +1002,9 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
 }
 
 // C++ can't have two members with the same signature. Returns the one of these
-// that it has: the one with no `const` operand. If there is not exactly one, it
-// keeps what it has, which can be none.
-static auto ChooseOperator(
+// that it has if it can call each: the one with no `const` operand. If there is
+// not exactly one, it keeps what it has, which can be none.
+static auto ChooseCallableOperator(
     llvm::ArrayRef<const Candidate*> same,
     llvm::function_ref<auto(const Candidate*)->bool> is_exported)
     -> const Candidate* {
@@ -1232,6 +1022,34 @@ static auto ChooseOperator(
     }
   }
   return non_const.size() == 1 ? non_const.front() : kept;
+}
+
+// Returns the operator that C++ has of these with the same signature, or null
+// if it can call none of them.
+//
+// If the result has a missing type, only the C++ syntax tree of another file
+// can tell whether C++ has a type for it. It has none for a tuple, for example.
+// If this can decide which of these C++ has, this returns one with a missing
+// type, and it is an error to use the operator.
+static auto ChooseOperator(
+    llvm::ArrayRef<const Candidate*> same,
+    llvm::function_ref<auto(const Candidate*)->bool> is_exported)
+    -> const Candidate* {
+  llvm::SmallVector<const Candidate*> known;
+  llvm::copy_if(same, std::back_inserter(known),
+                [](const Candidate* other) { return !other->missing; });
+  const auto* chosen = ChooseCallableOperator(known, is_exported);
+  for (const auto* other : same) {
+    if (other->missing) {
+      auto same_if_callable = known;
+      same_if_callable.push_back(other);
+      if (!chosen ||
+          ChooseCallableOperator(same_if_callable, is_exported) != chosen) {
+        return other;
+      }
+    }
+  }
+  return chosen;
 }
 
 // Returns the C++ function of an operator, which is null if there was an error.
@@ -1295,58 +1113,33 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
   };
   for (const auto& candidate : candidates) {
-    // Those that C++ can call in a file that declares each type, those of which
-    // this file can't tell it, and the first one that is not callable for sure.
     llvm::SmallVector<const Candidate*> same;
-    llvm::SmallVector<const Candidate*> same_or_unknown;
-    const Candidate* unsure = nullptr;
     for (const auto& other : candidates) {
-      if (other.is_exact != candidate.is_exact ||
-          other.operands.cpp_types != candidate.operands.cpp_types) {
-        continue;
-      }
-      auto is_callable = other.missing ? other.missing->is_callable : true;
-      if (is_callable == true) {
+      if (other.is_exact == candidate.is_exact &&
+          other.operands.cpp_types == candidate.operands.cpp_types) {
         same.push_back(&other);
-      } else if (!unsure) {
-        unsure = &other;
-      }
-      if (is_callable != false) {
-        same_or_unknown.push_back(&other);
       }
     }
-    // It is an error to use the operator if this file can't tell which one C++
-    // would call.
-    const auto* chosen =
-        same.empty() ? unsure : ChooseOperator(same, is_exported);
-    if (!same.empty() &&
-        ChooseOperator(same_or_unknown, is_exported) != chosen) {
-      chosen = unsure;
+    const auto* chosen = ChooseOperator(same, is_exported);
+    if (candidate.is_exact && candidate.missing) {
+      SemIR::LocId loc_id(context.import_ir_insts().Add(SemIR::ImportIRInst(
+          candidate.missing->ir_id, candidate.missing->decl_id)));
+      ExportOperatorTemplate(context, loc_id, candidate.type_ids, op_kind,
+                             /*callee=*/nullptr,
+                             GetDeletedMessage(*candidate.missing));
+      continue;
     }
     if (!chosen || (candidate.is_exact && chosen != &candidate)) {
       // C++ can't tell which of these Carbon would call. If this is not a
       // member, the function has to know the types of each impl.
-      if (!candidate.missing) {
-        ExportOperatorTemplate(context, candidate.impl_id, op_kind);
-      } else if (op_kind != clang::OO_Subscript) {
-        ExportOperatorTemplate(context, *candidate.missing,
-                               owned->second.class_id, op_kind);
-      } else if (same.front() == &candidate &&
-                 llvm::all_of(same, [](const Candidate* other) {
-                   return other->missing != nullptr;
-                 })) {
-        chosen = &candidate;
-      }
+      ExportOperatorTemplate(context, candidate.impl_id, op_kind);
     }
     if (chosen != &candidate) {
       continue;
     }
-    if (candidate.is_exact && candidate.missing) {
-      ExportOperatorTemplate(context, *candidate.missing,
-                             owned->second.class_id, op_kind);
-    } else if (auto* function_decl =
-                   GetOrExportOperator(context, candidate, record_decl, op_kind,
-                                       llvm::any_of(same, is_exported))) {
+    if (auto* function_decl =
+            GetOrExportOperator(context, candidate, record_decl, op_kind,
+                                llvm::any_of(same, is_exported))) {
       if (candidate.is_exact) {
         // Only the template can call this.
         ExportOperatorTemplate(context, candidate.impl_id, op_kind,

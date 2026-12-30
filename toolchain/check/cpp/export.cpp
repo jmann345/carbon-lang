@@ -304,16 +304,18 @@ static auto CreateClassTemplateSpecializationDecl(
   return class_template_specialization_decl;
 }
 
-auto IsNonTypeTemplateParamType(const SemIR::File& file, SemIR::TypeId type_id)
+// Returns whether a generic binding of this type exports as a C++ non-type
+// template parameter: `bool`, or an integer type that maps to a C++ one.
+static auto IsNonTypeTemplateParamType(Context& context, SemIR::TypeId type_id)
     -> bool {
-  if (file.types().Is<SemIR::BoolType>(type_id)) {
+  if (context.types().Is<SemIR::BoolType>(type_id)) {
     return true;
   }
-  auto class_type = file.types().TryGetAs<SemIR::ClassType>(type_id);
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
   if (!class_type) {
     return false;
   }
-  auto info = SemIR::RecognizedTypeInfo::ForType(file, *class_type);
+  auto info = SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type);
   switch (info.kind) {
     case SemIR::RecognizedTypeInfo::Numeric:
       return info.numeric.kind != SemIR::NumericTypeLiteralInfo::Float;
@@ -369,8 +371,7 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
           /*Typename=*/true, /*ParameterPack=*/false);
     } else {
       clang::QualType cpp_type;
-      if (IsNonTypeTemplateParamType(context.sem_ir(),
-                                     symbolic_binding.type_id)) {
+      if (IsNonTypeTemplateParamType(context, symbolic_binding.type_id)) {
         cpp_type = MapToCppType(context, symbolic_binding.type_id, diagnose);
       }
       if (cpp_type.isNull()) {
@@ -493,7 +494,7 @@ static auto ExportClassSpecificToCpp(
     // A non-type argument becomes an integral template argument of the C++
     // type its binding maps to.
     auto arg_type_id = context.insts().Get(specific_arg_inst_id).type_id();
-    if (IsNonTypeTemplateParamType(context.sem_ir(), arg_type_id)) {
+    if (IsNonTypeTemplateParamType(context, arg_type_id)) {
       auto cpp_type = MapToCppType(context, arg_type_id, diagnose);
       std::optional<clang::APValue> value;
       if (!cpp_type.isNull()) {
@@ -1219,7 +1220,12 @@ struct FunctionInfo {
           type_id(GetExpectedScrutineeTypeInSpecific(
               context, param_pattern_inst_id, specific_id)),
           kind(GetParamPatternKind(context, param_pattern_inst_id)),
-          default_value_const_id(default_value_const_id) {}
+          // TODO: Export a default value that depends on the parameters of a
+          // generic, with its value in the specific.
+          default_value_const_id(default_value_const_id.has_value() &&
+                                         default_value_const_id.is_concrete()
+                                     ? default_value_const_id
+                                     : SemIR::ConstantId::None) {}
 
     // The parameter's pattern type.
     SemIR::InstId pattern_inst_id;
@@ -1446,7 +1452,8 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
 // clang. To generate a unique name, `parameter_index` should be the index of
 // the parameter within the function. `pattern_id` is the parameter pattern.
 // Returns a `clang::Expr*` suitable for conversion into an argument default
-// value to provide to clang, or `nullptr` if `value_id` is None.
+// value to provide to clang, or `nullptr` if `value_id` is None or the type of
+// the parameter can't be completed.
 static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
                                   int32_t parameter_index,
@@ -1459,6 +1466,15 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // Generic function decls must provide an evaluated context for synthesis
   // of these default values.
   CARBON_CHECK(!context.clang_sema().isUnevaluatedContext());
+
+  // Lowering needs the layout of the variable, and nothing else in this file
+  // has to use the type of the parameter.
+  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
+  auto type_id =
+      ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
+  if (!TryToCompleteType(context, type_id, loc_id)) {
+    return nullptr;
+  }
 
   // Synthesize a global variable, initialized to the default value, for export
   // to C++.
@@ -1482,7 +1498,6 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // special block. During lowering this block is scanned for `VarStorage`
   // instructions, and each one encountered is exported as a global variable
   // with the associated typed storage.
-  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
 
   // TODO: we are not storing the original TypeInstIds of the parameter patterns
   // with the function, so the location of those instructions are lost in this
@@ -1510,28 +1525,17 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // Note that as this is a global variable, we will not be pushing any cleanup
   // instructions.
   auto var_storage_id = AddInstInNoBlock(
-      context,
-      SemIR::LocIdAndInst(
-          loc_id, SemIR::VarStorage({.type_id = ExtractExpectedScrutineeType(
-                                         context.sem_ir(), pattern_type_id),
-                                     .pattern_id = var_pattern_id})));
+      context, SemIR::LocIdAndInst(
+                   loc_id, SemIR::VarStorage({.type_id = type_id,
+                                              .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);
 
-  // Add the variable initialization commands to the global initialization
-  // section so that it will have its value set before being referenced by the
-  // C++ code. Because we are exporting variables (vs. constants), we don't
-  // export the value of that default value, only the location of the global
-  // storage for that value. As a result, we must add instructions to
-  // the global initialization table to actually initialize that storage
-  // at binary startup time, so that when the C++ code dereferences
-  // it, the value is correct.
-  context.global_init().Resume();
-  auto init_id = InitializeExisting(
-      context, loc_id, var_storage_id,
-      context.constant_values().GetInstId(value_id), /*for_return=*/false);
-  AddInst<SemIR::Assign>(context, loc_id,
-                         {.lhs_id = var_storage_id, .rhs_id = init_id});
-  context.global_init().Suspend();
+  // The value follows the variable. Lowering makes it the initializer, and not
+  // an instruction of the global initialization, because C++ can use the
+  // variable before that runs: in the initializer of a global variable of its
+  // own.
+  context.extra_global_variables().push_back(
+      context.constant_values().GetInstId(value_id));
 
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
@@ -1540,6 +1544,9 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // constructor, isn't the one that uses the variable.
   clang::Sema::ContextRAII context_raii(
       context.clang_sema(), context.ast_context().getTranslationUnitDecl());
+  // Clang's code generation needs the layout of the type, too.
+  context.clang_sema().isCompleteType(GetCppLocation(context, loc_id),
+                                      var_decl->getType());
   auto decl_ref_expr = context.clang_sema().BuildDeclarationNameExpr(
       clang::CXXScopeSpec(),
       clang::DeclarationNameInfo(var_decl->getDeclName(),
@@ -1695,6 +1702,10 @@ static auto BuildCppFunctionDeclForGenericCarbonFn(Context& context,
   // guide C++ template argument deduction into doing the right thing.
   llvm::SmallVector<clang::QualType> cpp_param_types;
   llvm::SmallVector<clang::Expr*> cpp_default_values;
+  // The first use of the function can be in a `decltype`.
+  clang::EnterExpressionEvaluationContext evaluated(
+      context.clang_sema(),
+      clang::Sema::ExpressionEvaluationContext::PotentiallyEvaluated);
   if (callee.self_param) {
     auto cpp_type = MapToCppThunkParamType(context, callee.self_param->type_id);
     if (cpp_type.isNull()) {
@@ -2066,11 +2077,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
       auto* default_value_expr = BuildDefaultValueExpr(
           context, loc_id, target, i, param.pattern_inst_id,
           param.default_value_const_id);
-      auto converted_result = context.clang_sema().ConvertParamDefaultArgument(
-          thunk_param, default_value_expr, clang_loc);
-      CARBON_CHECK(!converted_result.isInvalid());
-      context.clang_sema().SetParamDefaultArgument(
-          thunk_param, converted_result.get(), clang_loc);
+      if (default_value_expr) {
+        auto converted_result =
+            context.clang_sema().ConvertParamDefaultArgument(
+                thunk_param, default_value_expr, clang_loc);
+        CARBON_CHECK(!converted_result.isInvalid());
+        context.clang_sema().SetParamDefaultArgument(
+            thunk_param, converted_result.get(), clang_loc);
+      }
     }
     param_var_decls.push_back(thunk_param);
   }
@@ -2820,7 +2834,9 @@ static auto GetCopyConstructorParamType(Context& context,
     return clang::QualType();
   }
 
-  // C++ can leave out the other arguments of a copy constructor.
+  // C++ can leave out the other arguments of a copy constructor. If C++ doesn't
+  // get one of the default values, this is no copy constructor there, but an
+  // implicit one would copy the bytes instead of an error.
   if (params.size() > 1) {
     auto patterns =
         context.inst_blocks().GetOrEmpty(function.param_patterns_id);

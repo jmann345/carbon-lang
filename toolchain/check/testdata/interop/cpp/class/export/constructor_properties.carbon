@@ -213,6 +213,18 @@ class Generic(T: Core.Copy) {
   fn Generic(ref other: Self, unused b: i32 = 1) -> Self { return {.a = other.a}; }
 }
 
+interface HasValue { let Value: i32; }
+class One {}
+impl One as HasValue where .Value = 1 {}
+// C++ doesn't get this default value.
+class DependentValue(T: HasValue) {
+  var a: i32;
+  fn DependentValue(ref other: Self, b: i32 = T.Value) -> Self {
+    return {.a = other.a + b};
+  }
+}
+fn Make() -> DependentValue(One) { return {.a = 1}; }
+
 // As in C++, there is no other copy constructor beside the one of the class. It
 // is `explicit`.
 inline Cpp '''
@@ -307,6 +319,29 @@ void ByValue(Carbon::Copied& copied) { Take(copied); }
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 void ConstGeneric(const Carbon::Generic<int>& g) { Carbon::Generic<int> copy(g); }
+void Dependent() {
+  auto&& made = Carbon::Make();
+  // CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+19]]:8
+  // CHECK:STDERR:        │   fn DependentValue(ref other: Self, b: i32 = T.Value) -> Self {
+  // CHECK:STDERR:        ·                                                                ┬
+  // CHECK:STDERR:        ·                                                                ╰──┤ candidate
+  // CHECK:STDERR:        ·                                                                   │ constructor
+  // CHECK:STDERR:        ·                                                                   │ not viable:
+  // CHECK:STDERR:        ·                                                                   │ requires 2
+  // CHECK:STDERR:        ·                                                                   │ arguments,
+  // CHECK:STDERR:        ·                                                                   │ but 1 was
+  // CHECK:STDERR:        ·                                                                   │ provided
+  // CHECK:STDERR:        ·                                                                   │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   auto copy(made);
+  // CHECK:STDERR:        ·        ┳    ━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: no matching constructor for initialization of
+  // CHECK:STDERR:        ·           ┃        'Carbon::Main::DependentValue<Carbon::Main::One>'
+  // CHECK:STDERR:        ·           ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  auto copy(made);
+}
 ''';
 
 // --- fail_no_default_constructor.carbon

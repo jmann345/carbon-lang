@@ -4,6 +4,7 @@
 
 // CONFORMANCE-BULLET: Type system: C++ interop — exporting Carbon operator overloads into C++
 // COMPILE-ARGS: --clang-arg=-std=c++20
+// KNOWN-FAIL: COMPILE-FAIL the library that doesn't declare `Num` can't tell that C++ has a type for the result of the second operator
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   317

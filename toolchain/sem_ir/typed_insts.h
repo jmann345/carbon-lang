@@ -258,8 +258,9 @@ struct AssignAction {
 // It is `lhs_id` itself if the initializing representation turns out not to be
 // in-place, because the initializer is then stored after its evaluation, and
 // for a type with `ObjectLayout::has_nontrivial_move`.
-// TODO: Use temporary storage for the latter too, once such an object can be
-// moved. Until then, the right operand must not read `lhs_id`.
+// TODO: Use temporary storage for the latter too, once each such object can be
+// moved. Until then, the right operand must not read `lhs_id`. An assignment
+// that checking knows how to move by parts uses a `TemporaryStorage` instead.
 struct AssignStorage {
   static constexpr auto Kind = InstKind::AssignStorage.Define<Parse::NodeId>(
       {.ir_name = "assign_storage",

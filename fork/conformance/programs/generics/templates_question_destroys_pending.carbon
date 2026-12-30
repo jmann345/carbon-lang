@@ -53,6 +53,7 @@
 //   1
 //   2
 //   -2
+//   -1
 //   102
 //   1
 //   2
@@ -91,11 +92,12 @@
 //
 // In a template and in a checked generic, `?` destroys the objects that the
 // expression has made when it returns early, also those that a deferred call
-// makes. In an assignment, the new value of a class with a C++ object that is
-// not trivially relocatable is made in the variable itself, so the variable
-// destroys its parts. For other types it is made in a temporary, which nothing
-// else destroys. Which of the two applies is known only when the type is. The
-// finished parts of a result and what was made after them are destroyed before
+// makes. In an assignment, the new value is made in a temporary, which nothing
+// else destroys. But in a checked generic, that of a class with a C++ object that
+// is not trivially relocatable is still made in the variable itself, so the
+// variable destroys its parts, and nothing destroys the old value, object 1.
+// Which of the two applies is known only when the type is. The finished parts of
+// a result and what was made after them are destroyed before
 // the result of the early return, object 9, is made.
 
 import Core library "io";

@@ -8,6 +8,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
@@ -316,8 +317,15 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);
   bool needs_storage = init_repr.MightBeInPlace() ||
                        init_repr.kind == SemIR::InitRepr::Incomplete;
+  bool is_raw = IsRawStorage(context, lhs_id);
+  // The constructor of a C++ object is chosen here, so how such an object moves
+  // can't be left to lowering, as for an `AssignStorage`.
+  bool moves_parts = !is_raw && IsMovedByParts(context, loc_id, type_id);
   auto storage_id = lhs_id;
-  if (needs_storage) {
+  if (moves_parts) {
+    storage_id = lhs_block.AddInst<SemIR::TemporaryStorage>(
+        loc_id, {.type_id = type_id});
+  } else if (needs_storage) {
     storage_id = lhs_block.AddInst<SemIR::AssignStorage>(
         loc_id, {.type_id = type_id, .lhs_id = lhs_id});
   }
@@ -328,18 +336,24 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (init.init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
+  if (moves_parts) {
+    AddInst<SemIR::Assign>(context, loc_id,
+                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    BuildSelfDestructCall(context, lhs_id);
+    MoveObjectByParts(context, loc_id, lhs_id, init.storage_id);
+    return lhs_id;
+  }
   // The old value of the left operand is destroyed after the right operand is
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Handle a move that cannot copy the bytes. Before every dependent
-  // layout is handled, `Core.Buf(T).Make` has to initialize its elements rather
-  // than assign to uninitialized memory.
+  // TODO: Handle the moves that `IsMovedByParts` doesn't. Before every
+  // dependent layout is handled, `Core.Buf(T).Make` has to initialize its
+  // elements rather than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
-  auto destroy = IsRawStorage(context, lhs_id)
-                     ? DestroyOldValue::Never
-                     : GetDestroyOldValue(context, loc_id, type_id);
+  auto destroy = is_raw ? DestroyOldValue::Never
+                        : GetDestroyOldValue(context, loc_id, type_id);
   if (destroy == DestroyOldValue::BeforeAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH an assignment from a literal that reads the variable reads a new value if an element is a C++ object that copying its bytes doesn't move
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

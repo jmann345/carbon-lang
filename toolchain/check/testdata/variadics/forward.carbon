@@ -351,13 +351,6 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %Middle.ref: %Middle.type = name_ref Middle, file.%Middle.decl [concrete = constants.%Middle]
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:     %.loc7_13: @Outer.%pack_type (%pack_type) = pack_expansion_expr %.loc7_17.2 {
-// CHECK:STDOUT:       %x.ref: @Outer.%pack_type (%pack_type) = name_ref x, %x
-// CHECK:STDOUT:       %.loc7_17.1: Core.IntLiteral = pack_index [symbolic = %.loc7_17.3 (constants.%.4ee)]
-// CHECK:STDOUT:       %.loc7_17.2: %i64 = pack_element %x.ref, %.loc7_17.1
-// CHECK:STDOUT:     }
-// CHECK:STDOUT:     %int_9: Core.IntLiteral = int_value 9 [concrete = constants.%int_9.988]
-// CHECK:STDOUT:     %Middle.specific_fn.loc7_3.1: <specific function> = specific_function %Middle.ref, @Middle(constants.%arity) [symbolic = %Middle.specific_fn.loc7_3.2 (constants.%Middle.specific_fn)]
 // CHECK:STDOUT:     %impl.elem0.loc7_10: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:     %bound_method.loc7_10.1: <bound method> = bound_method %int_0, %impl.elem0.loc7_10 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.491]
 // CHECK:STDOUT:     %specific_fn.loc7_10: <specific function> = specific_function %impl.elem0.loc7_10, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -365,6 +358,13 @@ fn Unwrap(... each w: Wrap) {
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc7_10: init %i64 = call %bound_method.loc7_10.2(%int_0) [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc7_10.1: %i64 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc7_10 [concrete = constants.%int_0.b72]
 // CHECK:STDOUT:     %.loc7_10.2: %i64 = converted %int_0, %.loc7_10.1 [concrete = constants.%int_0.b72]
+// CHECK:STDOUT:     %.loc7_13: @Outer.%pack_type (%pack_type) = pack_expansion_expr %.loc7_17.2 {
+// CHECK:STDOUT:       %x.ref: @Outer.%pack_type (%pack_type) = name_ref x, %x
+// CHECK:STDOUT:       %.loc7_17.1: Core.IntLiteral = pack_index [symbolic = %.loc7_17.3 (constants.%.4ee)]
+// CHECK:STDOUT:       %.loc7_17.2: %i64 = pack_element %x.ref, %.loc7_17.1
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %int_9: Core.IntLiteral = int_value 9 [concrete = constants.%int_9.988]
+// CHECK:STDOUT:     %Middle.specific_fn.loc7_3.1: <specific function> = specific_function %Middle.ref, @Middle(constants.%arity) [symbolic = %Middle.specific_fn.loc7_3.2 (constants.%Middle.specific_fn)]
 // CHECK:STDOUT:     %impl.elem0.loc7_25: %.b6d = impl_witness_access constants.%ImplicitAs.impl_witness.352, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.44e]
 // CHECK:STDOUT:     %bound_method.loc7_25.1: <bound method> = bound_method %int_9, %impl.elem0.loc7_25 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.2f8]
 // CHECK:STDOUT:     %specific_fn.loc7_25: <specific function> = specific_function %impl.elem0.loc7_25, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]

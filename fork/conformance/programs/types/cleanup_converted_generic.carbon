@@ -6,15 +6,15 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   200
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   300
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //
 // The outer literal contains an inner literal. At 200 the conversion of
 // the inner field comes from a checked constraint. At 300 the template

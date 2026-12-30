@@ -481,29 +481,35 @@ static auto IsReplacedInSpecific(SemIR::InstKind kind) -> bool {
 }
 
 auto VisitNamesInTypeStructure(
-    Context& context, SemIR::InstId self_inst_id,
+    const SemIR::File& sem_ir, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
-    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
-    -> bool {
+    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*,
+                            SemIR::ClangFunctionPointerTypeId)
+                           ->void>
+        visit_name) -> bool {
   llvm::SmallVector<SemIR::InstId> worklist;
   bool visited_all = true;
 
+  auto visit = [&](const SemIR::EntityWithParamsBase* entity) {
+    visit_name(entity, SemIR::ClangFunctionPointerTypeId::None);
+  };
+
   auto push_block = [&](SemIR::InstBlockId block_id) {
     if (block_id.has_value()) {
-      llvm::append_range(worklist, context.inst_blocks().Get(block_id));
+      llvm::append_range(worklist, sem_ir.inst_blocks().Get(block_id));
     }
   };
   auto push_args = [&](SemIR::SpecificId specific_id) {
     if (specific_id.has_value()) {
-      push_block(context.specifics().Get(specific_id).args_id);
+      push_block(sem_ir.specifics().Get(specific_id).args_id);
     }
   };
   auto visit_interface = [&](SemIR::SpecificInterface interface) {
-    visit(&context.interfaces().Get(interface.interface_id));
+    visit(&sem_ir.interfaces().Get(interface.interface_id));
     push_args(interface.specific_id);
   };
   auto visit_constraint = [&](SemIR::SpecificNamedConstraint constraint) {
-    visit(&context.named_constraints().Get(constraint.named_constraint_id));
+    visit(&sem_ir.named_constraints().Get(constraint.named_constraint_id));
     push_args(constraint.specific_id);
   };
   auto visit_facet_type = [&](const SemIR::DeclaredFacetType& facet_type) {
@@ -535,13 +541,13 @@ auto VisitNamesInTypeStructure(
     if (!inst_id.has_value()) {
       continue;
     }
-    auto inst = context.insts().Get(inst_id);
+    auto inst = sem_ir.insts().Get(inst_id);
     // A value that only depends on the `.Self` of a facet type is not replaced,
     // so it can have names. `.Self` itself has none.
     if (IsReplacedInSpecific(inst.kind()) &&
         (inst.Is<SemIR::SymbolicBinding>() ||
-         context.constant_values().DependsOnGenericParameter(
-             context.constant_values().Get(inst_id)))) {
+         sem_ir.constant_values().DependsOnGenericParameter(
+             sem_ir.constant_values().Get(inst_id)))) {
       continue;
     }
     // The witnesses only say how the type implements the interfaces.
@@ -565,7 +571,7 @@ auto VisitNamesInTypeStructure(
           break;
         }
         case CARBON_KIND(SemIR::StructTypeFieldsId fields_id): {
-          for (auto field : context.struct_type_fields().Get(fields_id)) {
+          for (auto field : sem_ir.struct_type_fields().Get(fields_id)) {
             worklist.push_back(field.type_inst_id);
           }
           break;
@@ -575,40 +581,40 @@ auto VisitNamesInTypeStructure(
           break;
         }
         case CARBON_KIND(SemIR::ClassId class_id): {
-          visit(&context.classes().Get(class_id));
+          visit(&sem_ir.classes().Get(class_id));
           break;
         }
         case CARBON_KIND(SemIR::InterfaceId interface_id): {
-          visit(&context.interfaces().Get(interface_id));
+          visit(&sem_ir.interfaces().Get(interface_id));
           break;
         }
         case CARBON_KIND(SemIR::SpecificInterfaceId specific_interface_id): {
           visit_interface(
-              context.specific_interfaces().Get(specific_interface_id));
+              sem_ir.specific_interfaces().Get(specific_interface_id));
           break;
         }
         case CARBON_KIND(
             SemIR::BundleId<SemIR::RewriteTarget::Args> bundle_id): {
-          auto args = context.bundles().Get(bundle_id);
+          auto args = sem_ir.bundles().Get(bundle_id);
           worklist.push_back(args.query_self_inst_id);
-          visit_interface(context.specific_interfaces().Get(
+          visit_interface(sem_ir.specific_interfaces().Get(
               args.query_specific_interface_id));
           break;
         }
         case CARBON_KIND(SemIR::NamedConstraintId named_constraint_id): {
-          visit(&context.named_constraints().Get(named_constraint_id));
+          visit(&sem_ir.named_constraints().Get(named_constraint_id));
           break;
         }
         case CARBON_KIND(SemIR::FunctionId function_id): {
-          visit(&context.functions().Get(function_id));
+          visit(&sem_ir.functions().Get(function_id));
           break;
         }
         case CARBON_KIND(SemIR::DeclaredFacetTypeId declared_facet_type_id): {
           visit_facet_type(
-              context.declared_facet_types().Get(declared_facet_type_id));
+              sem_ir.declared_facet_types().Get(declared_facet_type_id));
           break;
         }
-        case CARBON_KIND(SemIR::ClangFunctionPointerTypeId _): {
+        case CARBON_KIND(SemIR::ClangFunctionPointerTypeId type_id): {
           // C++ function pointer types aren't actually members of the `Cpp`
           // package, because they don't have declarations in C++, or even names
           // as such. However, impl lookup needs to find the implementations of
@@ -620,7 +626,7 @@ auto VisitNamesInTypeStructure(
           // builtins. However, that prelude type will need to take the
           // parameter and return types as generic parameters, so we can't do
           // that until we support variadics.
-          visit(nullptr);
+          visit_name(nullptr, type_id);
           break;
         }
         case SemIR::IdKind::None:
@@ -644,7 +650,7 @@ auto VisitNamesInTypeStructure(
     }
   }
 
-  visit(&context.interfaces().Get(specific_interface.interface_id));
+  visit(&sem_ir.interfaces().Get(specific_interface.interface_id));
   return visited_all;
 }
 

@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Type system: Class hierarchies — inheritance, virtual dispatch, `partial`, vtables
+// CONFORMANCE-BULLET: Type system: Virtual dispatch
 // KNOWN-FAIL: RUN-FAIL an implicit conversion from `partial Shape` stores no vtable pointer in an object that an adapter of `partial Shape` returned
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:

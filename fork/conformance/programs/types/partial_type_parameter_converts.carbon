@@ -15,11 +15,14 @@
 //   -4
 //   5
 //   -5
+//   6
+//   -6
 //
 // A template can form the type `partial T` of a class that is final, or of a
 // tuple. An object of that type converts to `T` like one of any `partial` type:
 // it gets the vtable pointer of its class (docs/design/classes.md, "Partial class
-// type"), and that of the adapted class if `T` is an adapter ("Adapters").
+// type"), and that of the adapted class if `T` is an adapter ("Adapters"). A
+// generic adapter of `partial T` holds such an object.
 
 import Core library "io";
 
@@ -74,11 +77,20 @@ fn OfInterface() {
   Core.Print(shape.Get());
 }
 
+class Holder(T: Core.Destroy) { adapt partial T; }
+fn Hold(n: i32) -> Holder(Shape) { return Shape.Make(n) as Holder(Shape); }
+
+fn OfHolder() {
+  var shape: Shape = Hold(6) as Shape;
+  Core.Print(shape.Get());
+}
+
 fn Run() -> i32 {
   OfAdapter();
   OfGenericAdapter();
   OfFinalClass();
   OfTuple();
   OfInterface();
+  OfHolder();
   return 0;
 }

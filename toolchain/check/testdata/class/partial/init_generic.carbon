@@ -119,6 +119,23 @@ fn Complete(p: Final*) {
   //@dump-sem-ir-end
 }
 
+// --- destroy_type_parameter.carbon
+
+library "[[@TEST_NAME]]";
+
+// Only a specific tells how the object is destroyed.
+fn Local(generic T: Core.Destroy, unused p: (partial T)*) {
+  var unused object: partial T;
+}
+
+class Holder(T: Core.Destroy) {
+  var object: partial T;
+}
+
+fn LocalHolder[T: Core.Destroy](unused p: Holder(T)*) {
+  var unused holder: Holder(T);
+}
+
 // CHECK:STDOUT: --- template.carbon = $template
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

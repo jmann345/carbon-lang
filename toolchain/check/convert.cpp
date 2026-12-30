@@ -23,7 +23,6 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
-#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
@@ -3442,18 +3441,6 @@ static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
   }
 }
 
-// Returns whether `type_id` is a class in C++, and not the class of `expr_id`.
-static auto IsCppRecordOfOtherClass(Context& context, SemIR::InstId expr_id,
-                                    SemIR::TypeId type_id) -> bool {
-  auto expr_type_id = context.insts().Get(expr_id).type_id();
-  if (context.types().GetUnqualifiedType(expr_type_id) ==
-      context.types().GetUnqualifiedType(type_id)) {
-    return false;
-  }
-  auto cpp_type = MapToCppType(context, type_id, /*diagnose=*/false);
-  return !cpp_type.isNull() && cpp_type->isRecordType();
-}
-
 // Performs a user-defined conversion of `expr_id` to `target`, by calling a
 // function from a suitable conversion interface.
 static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
@@ -3491,49 +3478,44 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
       .interface_args_ref = interface_args,
       .op_name = CoreIdentifier::Convert,
   };
-  auto source_id = expr_id;
-  auto build_diagnostic = [&] {
-    int target_kind_for_diag =
-        target.kind == ConversionTarget::Kind::ExplicitAs         ? 1
-        : target.kind == ConversionTarget::Kind::ExplicitUnsafeAs ? 2
-                                                                  : 0;
-    if (context.types().Is<SemIR::FacetType>(target.type_id)) {
-      CARBON_DIAGNOSTIC(
-          ConversionFailureNonTypeToFacet, Error,
-          "cannot{0:=0: implicitly|:} convert non-type value of type {1} "
-          "{2:to|into type implementing} {3}"
-          "{0:=1: with `as`|=2: with `unsafe as`|:}",
-          Diagnostics::IntAsSelect, TypeOfInstId, Diagnostics::BoolAsSelect,
-          SemIR::TypeId);
-      return context.emitter().Build(
-          loc_id, ConversionFailureNonTypeToFacet, target_kind_for_diag,
-          source_id, target.type_id == SemIR::TypeType::TypeId, target.type_id);
-    } else {
-      CARBON_DIAGNOSTIC(ConversionFailure, Error,
-                        "cannot{0:=0: implicitly|:} convert expression of type "
-                        "{1} to {2}{0:=1: with `as`|=2: with `unsafe as`|:}",
-                        Diagnostics::IntAsSelect, TypeOfInstId, SemIR::TypeId);
-      return context.emitter().Build(loc_id, ConversionFailure,
-                                     target_kind_for_diag, source_id,
-                                     target.type_id);
-    }
-  };
-  expr_id = BuildUnaryOperator(context, loc_id, op, expr_id, target.diagnose,
-                               build_diagnostic);
+  expr_id =
+      BuildUnaryOperator(context, loc_id, op, expr_id, target.diagnose, [&] {
+        int target_kind_for_diag =
+            target.kind == ConversionTarget::Kind::ExplicitAs         ? 1
+            : target.kind == ConversionTarget::Kind::ExplicitUnsafeAs ? 2
+                                                                      : 0;
+        if (context.types().Is<SemIR::FacetType>(target.type_id)) {
+          CARBON_DIAGNOSTIC(
+              ConversionFailureNonTypeToFacet, Error,
+              "cannot{0:=0: implicitly|:} convert non-type value of type {1} "
+              "{2:to|into type implementing} {3}"
+              "{0:=1: with `as`|=2: with `unsafe as`|:}",
+              Diagnostics::IntAsSelect, TypeOfInstId, Diagnostics::BoolAsSelect,
+              SemIR::TypeId);
+          return context.emitter().Build(
+              loc_id, ConversionFailureNonTypeToFacet, target_kind_for_diag,
+              expr_id, target.type_id == SemIR::TypeType::TypeId,
+              target.type_id);
+        } else {
+          CARBON_DIAGNOSTIC(
+              ConversionFailure, Error,
+              "cannot{0:=0: implicitly|:} convert expression of type "
+              "{1} to {2}{0:=1: with `as`|=2: with `unsafe as`|:}",
+              Diagnostics::IntAsSelect, TypeOfInstId, SemIR::TypeId);
+          return context.emitter().Build(loc_id, ConversionFailure,
+                                         target_kind_for_diag, expr_id,
+                                         target.type_id);
+        }
+      });
 
-  // A C++ conversion function to a class can return an object of a derived
-  // class. `CheckRefBindingConversion` converts it for a reference binding.
+  // A C++ conversion function can return an object of a class that is derived
+  // from the target, or a pointer that can be null. Convert that like any other
+  // expression of its type. `CheckRefBindingConversion` does this for a
+  // reference binding.
   if (expr_id != SemIR::ErrorInst::InstId && !target.is_ref_binding() &&
-      IsCppRecordOfOtherClass(context, expr_id, target.type_id)) {
+      context.insts().Get(expr_id).type_id() != target.type_id) {
     expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
-    if (expr_id != SemIR::ErrorInst::InstId &&
-        IsCppRecordOfOtherClass(context, expr_id, target.type_id)) {
-      if (target.diagnose) {
-        auto builder = build_diagnostic();
-        builder.Emit();
-      }
-      return SemIR::ErrorInst::InstId;
-    }
+    return PerformUserDefinedConversion(context, loc_id, expr_id, target);
   }
 
   // Pull a value directly out of the initializer if possible and wanted.

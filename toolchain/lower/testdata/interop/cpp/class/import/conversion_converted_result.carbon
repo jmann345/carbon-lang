@@ -44,7 +44,7 @@ struct First { int first; };
 struct Base { int base; };
 struct Derived : First, Base {};
 struct A {
-  operator Derived*() const;
+  operator Derived* _Nonnull() const;
 };
 ''';
 

@@ -244,6 +244,35 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
   return decl_id;
 }
 
+// Returns the type that a result of the type `from` has after C++ converted it
+// to `to`, which isn't a class. C++ doesn't convert the nullability of
+// pointers. So a pointer in the returned type is `_Nonnull` if the one in its
+// place in `from` is. A `nullptr_t` has nothing in the place of what `to`
+// points to.
+static auto GetConvertedResultType(clang::ASTContext& ast_context,
+                                   clang::QualType from, clang::QualType to)
+    -> clang::QualType {
+  llvm::SmallVector<std::pair<clang::Qualifiers, bool>> pointers;
+  to = to.getUnqualifiedType();
+  while (to->isObjectPointerType()) {
+    bool is_nonnull = (from.isNull() ? to : from)->getNullability() ==
+                      clang::NullabilityKind::NonNull;
+    pointers.push_back({to.getQualifiers(), is_nonnull});
+    to = to->getPointeeType();
+    from = from.isNull() ? from : from->getPointeeType();
+  }
+  to = to.getCanonicalType();
+  for (auto [quals, is_nonnull] : llvm::reverse(pointers)) {
+    to = ast_context.getPointerType(to);
+    if (is_nonnull) {
+      to = ast_context.getAttributedType(clang::NullabilityKind::NonNull, to,
+                                         to);
+    }
+    to = ast_context.getQualifiedType(to, quals);
+  }
+  return to;
+}
+
 // Returns information about the Carbon signature to import when importing a C++
 // constructor or conversion operator, to convert `source_id` to `dest_type`.
 static auto GetConversionSignatureToImport(
@@ -305,13 +334,14 @@ static auto GetConversionSignatureToImport(
 
     // C++ can apply a standard conversion to the result, so import a function
     // that does this too. For a class, that is a conversion to a base class,
-    // which our caller does: the object that the conversion function returned
-    // has to live as long as references to its base.
+    // which `PerformUserDefinedConversion` does: the object that the conversion
+    // function returned has to live as long as references to its base.
+    auto result_type =
+        conversion_decl->getConversionType().getNonReferenceType();
     if (!dest_type->isRecordType() &&
-        !clang::ASTContext::hasSameUnqualifiedType(
-            conversion_decl->getConversionType().getNonReferenceType(),
-            dest_type)) {
-      converted_result_type = dest_type.getCanonicalType().getUnqualifiedType();
+        !clang::ASTContext::hasSameUnqualifiedType(result_type, dest_type)) {
+      converted_result_type =
+          GetConvertedResultType(context.ast_context(), result_type, dest_type);
     }
   }
 
@@ -388,8 +418,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
 
   // Scan the steps looking for user-defined conversions. For now we just find
   // and return the first such conversion function. We skip over standard
-  // conversions; we'll perform those using the Carbon rules as part of calling
-  // the C++ conversion function.
+  // conversions. That of an argument is performed using the Carbon rules as
+  // part of calling the constructor, and that of the result of a conversion
+  // function is part of the function that we return.
   for (const auto& step : init.steps()) {
     switch (step.Kind) {
       case clang::InitializationSequence::SK_UserConversion:

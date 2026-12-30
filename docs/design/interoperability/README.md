@@ -401,8 +401,9 @@ object of a C++ class converts implicitly to another type if C++ converts it,
 and `as` also calls an `explicit` conversion function. C++ performs the whole
 conversion. It can call a function that returns another type and apply a
 standard conversion to the result, also one that Carbon doesn't have as an
-implicit conversion of its own types, such as `f64` to `i32` (fork decision
-[F-084](/fork/decision-log.md)).
+implicit conversion of its own types, such as `f64` to `i32`. A pointer is a
+`Core.Optional(T*)`, and only a `T*` if the function returns a `_Nonnull` one,
+as for any other C++ function (fork decision [F-084](/fork/decision-log.md)).
 
 ```carbon
 import Core library "io";

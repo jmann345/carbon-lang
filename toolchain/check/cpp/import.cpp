@@ -2651,6 +2651,12 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
                    "could not build C++ thunk for a prepared parameter");
       return SemIR::ErrorInst::InstId;
     }
+    // Only the thunk converts the result. If Clang rejects the conversion, it
+    // says why.
+    if (!imported_function.cpp_thunk_decl_id().has_value() &&
+        !callee_info.signature->converted_result_type.isNull()) {
+      return SemIR::ErrorInst::InstId;
+    }
     // A potentially-throwing callee must not fall back to an unfenced
     // direct call
     // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),

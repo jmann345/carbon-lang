@@ -165,8 +165,8 @@ fn K(d: f64) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZNSt3__18optionalIiE7emplaceIJiEEERiDpOT_ = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @StdOptional.val.7e8 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
-// CHECK:STDOUT: @StdOptional.val.7e8.Copy.WithSelf.Op.call = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>
+// CHECK:STDOUT: @StdOptional.val.7e8 = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>, align 4
+// CHECK:STDOUT: @StdOptional.val.7e8.Copy.WithSelf.Op.call = internal constant <{ <{ i1, [3 x i8] }>, [4 x i8] }> <{ <{ i1, [3 x i8] }> <{ i1 true, [3 x i8] zeroinitializer }>, [4 x i8] zeroinitializer }>, align 4
 // CHECK:STDOUT: @.str = private unnamed_addr constant [79 x i8] c"carbon: C++ exception escaped into Carbon through `MakeOptional`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.1 = private unnamed_addr constant [96 x i8] c"carbon: C++ exception escaped into Carbon through `std::optional<int>::has_value`; terminating\0A\00", align 1
 // CHECK:STDOUT: @.str.2 = private unnamed_addr constant [92 x i8] c"carbon: C++ exception escaped into Carbon through `std::optional<int>::value`; terminating\0A\00", align 1

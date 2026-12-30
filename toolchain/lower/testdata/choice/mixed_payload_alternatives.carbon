@@ -42,10 +42,10 @@ let some: MaybeInt = MakeSome(42);
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @MaybeInt.val.fa7 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
+// CHECK:STDOUT: @MaybeInt.val.fa7 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>, align 8
 // CHECK:STDOUT: @_Cmissing.Main = constant ptr @MaybeInt.val.fa7.missing
-// CHECK:STDOUT: @MaybeInt.val.fa7.missing = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>
-// CHECK:STDOUT: @MaybeInt.val.d84.loc20_17.6 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer
+// CHECK:STDOUT: @MaybeInt.val.fa7.missing = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> <{ <{ i2, [7 x i8] }> <{ i2 1, [7 x i8] zeroinitializer }>, [8 x i8] zeroinitializer }>, align 8
+// CHECK:STDOUT: @MaybeInt.val.d84.loc20_17.6 = internal constant <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer, align 8
 // CHECK:STDOUT: @global_init.loc36_31.1.temp = internal global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer, align 8
 // CHECK:STDOUT: @_Cnone.Main = constant ptr @global_init.loc36_31.1.temp
 // CHECK:STDOUT: @global_init.loc37_33.1.temp = internal global <{ <{ i2, [7 x i8] }>, [8 x i8] }> zeroinitializer, align 8

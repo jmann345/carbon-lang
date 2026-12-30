@@ -98,6 +98,11 @@ class ConstantContext {
     return file_context_->GetTypeAsValue();
   }
 
+  auto EnsureGlobalAlignment(llvm::GlobalVariable* global,
+                             SemIR::TypeId type_id) -> void {
+    file_context_->EnsureGlobalAlignment(global, type_id);
+  }
+
   // Returns a lowered global variable declaration, or nullptr if this file
   // can't use the variable.
   auto BuildGlobalVariableDecl(SemIR::VarStorage inst) -> llvm::Constant* {
@@ -490,6 +495,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
       context.llvm_module(), context.GetType(inst.type_id),
       /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
       const_name);
+  context.EnsureGlobalAlignment(global_variable, inst.type_id);
   return global_variable;
 }
 

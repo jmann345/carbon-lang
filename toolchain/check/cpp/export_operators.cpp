@@ -160,53 +160,41 @@ class MissingCppTypeFinder {
   auto missing_name() const -> llvm::StringRef { return *missing_name_; }
 
  private:
-  // Returns the value of an instruction, if it is an `InstT`.
+  // Returns the value of an instruction, if it is an `InstT`. `file_` can have
+  // an import that it didn't load, which has no value.
   template <typename InstT>
   auto TryGetConstant(SemIR::InstId inst_id) const -> std::optional<InstT> {
     if (!inst_id.has_value()) {
       return std::nullopt;
     }
-    return file_->insts().TryGetAsIfValid<InstT>(
-        file_->constant_values().GetConstantInstId(inst_id));
+    auto const_id = file_->constant_values().GetAttached(inst_id);
+    return const_id.has_value()
+               ? file_->constant_values().TryGetInstAs<InstT>(const_id)
+               : std::nullopt;
   }
 
-  // Visits the classes that were found. The import of a class brings along its
-  // definition, the types of its parameters, and an enclosing class.
+  // Visits the classes that were found. The import of a class brings along the
+  // types of its fields and its base, an adapted type, the types of its
+  // parameters, and an enclosing class. It doesn't load the members and the
+  // virtual functions, so a type that only they need is not missing here.
   auto IsMissing() -> bool {
     while (!missing_name_ && !class_ids_.empty()) {
       const auto& class_info = file_->classes().Get(class_ids_.pop_back_val());
       auto witness = TryGetConstant<SemIR::CompleteTypeWitness>(
           class_info.complete_type_witness_id);
       auto adapt_decl = TryGetConstant<SemIR::AdaptDecl>(class_info.adapt_id);
-      if ((class_info.is_complete() && !witness) ||
-          (class_info.adapt_id.has_value() && !adapt_decl)) {
-        // The class has an error in `file_`.
-        missing_name_ = file_->names().GetFormatted(class_info.name_id);
-      }
       if (witness) {
         VisitType(witness->object_repr_type_inst_id);
       }
       if (adapt_decl) {
         VisitType(adapt_decl->adapted_type_inst_id);
       }
-      if (auto vtable_decl =
-              TryGetConstant<SemIR::VtableDecl>(class_info.vtable_decl_id)) {
-        for (auto entry_id :
-             file_->inst_blocks().Get(file_->vtables()
-                                          .Get(vtable_decl->vtable_id)
-                                          .virtual_functions_id)) {
-          if (auto fn_value = TryGetConstant<SemIR::StructValue>(entry_id)) {
-            const auto& function = file_->functions().Get(
-                file_->types()
-                    .GetAs<SemIR::FunctionType>(fn_value->type_id)
-                    .function_id);
-            VisitTypesOf(function.call_param_patterns_id);
-            VisitType(function.return_type_inst_id);
-          }
-        }
-      }
       if (class_info.generic_id.has_value()) {
-        VisitTypesOf(file_->generics().Get(class_info.generic_id).bindings_id);
+        for (auto inst_id : file_->inst_blocks().Get(
+                 file_->generics().Get(class_info.generic_id).bindings_id)) {
+          VisitType(file_->types().GetTypeInstId(
+              file_->insts().Get(inst_id).type_id()));
+        }
       }
       if (class_info.parent_scope_id.has_value()) {
         VisitClassDecl(
@@ -214,13 +202,6 @@ class MissingCppTypeFinder {
       }
     }
     return missing_name_.has_value();
-  }
-
-  auto VisitTypesOf(SemIR::InstBlockId block_id) -> void {
-    for (auto inst_id : file_->inst_blocks().GetOrEmpty(block_id)) {
-      VisitType(
-          file_->types().GetTypeInstId(file_->insts().Get(inst_id).type_id()));
-    }
   }
 
   auto VisitType(SemIR::InstId type_inst_id) -> void {

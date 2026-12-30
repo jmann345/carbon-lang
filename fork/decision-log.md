@@ -1503,9 +1503,11 @@ literals.
     enforcing the proof for types with an untagged slot, including today's
     Optional, only with that switch. An empty Optional is a live object.
     Keep the nullable pointer ABI.
--   This is a design decision. The toolchain still has
-    [known assignment failures](/fork/causes.toml), and the constraint is
-    not yet implemented. No syntax for a move expression is added.
+-   The toolchain follows this in checked definitions that prove the
+    constraint. It does not enforce the proof yet, because C++ objects that a
+    constructor has to move and today's Optional cannot have it, and it still
+    has [known assignment failures](/fork/causes.toml). No syntax for a move
+    expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
 

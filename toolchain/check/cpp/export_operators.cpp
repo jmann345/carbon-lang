@@ -494,9 +494,22 @@ static auto IsRefSelfOperator(clang::OverloadedOperatorKind op_kind) -> bool {
          op_kind == clang::OO_PlusPlus || op_kind == clang::OO_MinusMinus;
 }
 
+// Returns the type `void(X&, Operand&)` for operands of the types `X` and
+// `Operand`. A function type would change types that are not references.
+static auto GetSignature(clang::ASTContext& ast_context,
+                         llvm::ArrayRef<clang::QualType> operand_types)
+    -> clang::QualType {
+  llvm::SmallVector<clang::QualType> param_types;
+  for (auto type : operand_types) {
+    param_types.push_back(ast_context.getLValueReferenceType(type));
+  }
+  return ast_context.getCanonicalType(
+      ast_context.getFunctionType(ast_context.VoidTy, param_types,
+                                  clang::FunctionProtoType::ExtProtoInfo()));
+}
+
 // Declares the operator `op_kind` with operands of exactly the types in
-// `signature`, which is `void(X&, Operand&)`, as a function that C++ can't
-// call:
+// `signature` as a function that C++ can't call:
 //
 //   template <typename... Ts>
 //     requires __is_same(void(X&, Operand&), void(Ts&...))
@@ -611,13 +624,9 @@ static auto ExportUncallableOperator(Context& context, SemIR::LocId loc_id,
     if (type.isNull()) {
       return;
     }
-    // A function type changes types that are not references.
-    operand_types.push_back(ast_context.getLValueReferenceType(
-        ast_context.getUnqualifiedArrayType(type)));
+    operand_types.push_back(ast_context.getUnqualifiedArrayType(type));
   }
-  auto signature = ast_context.getCanonicalType(
-      ast_context.getFunctionType(ast_context.VoidTy, operand_types,
-                                  clang::FunctionProtoType::ExtProtoInfo()));
+  auto signature = GetSignature(ast_context, operand_types);
 
   // Without its `!=`, C++ would also use a `==` with the operands exchanged.
   llvm::SmallVector<clang::OverloadedOperatorKind> op_kinds = {op_kind};

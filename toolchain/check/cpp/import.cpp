@@ -648,11 +648,8 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
-// Returns the type that this file's C++ code has for `type` in that of `file`,
-// or a null type if a declaration for it is missing, or if it is not known how
-// to translate it.
-static auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
-                                     clang::QualType type) -> clang::QualType {
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type) -> clang::QualType {
   auto* cpp_domain = file.cpp_file()->cpp_domain();
   if (context.sem_ir().cpp_file()->cpp_domain() == cpp_domain) {
     return type;

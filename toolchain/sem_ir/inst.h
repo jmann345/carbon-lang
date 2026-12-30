@@ -697,6 +697,14 @@ class InstBlockStore
     values().Get(block_id) = AllocateCopy(content);
   }
 
+  // Sets the contents of a block that has contents already. References to the
+  // old contents stay valid.
+  auto ReplaceContents(InstBlockId block_id, llvm::ArrayRef<InstId> content)
+      -> void {
+    CARBON_CHECK(!Get(block_id).empty(), "inst block has no content");
+    values().Get(block_id) = AllocateCopy(content);
+  }
+
   // Returns the contents of the specified block, or an empty array if the block
   // is invalid.
   auto GetOrEmpty(InstBlockId block_id) const -> llvm::ArrayRef<InstId> {

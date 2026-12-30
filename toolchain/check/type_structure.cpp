@@ -483,10 +483,16 @@ static auto IsReplacedInSpecific(SemIR::InstKind kind) -> bool {
 auto VisitNamesInTypeStructure(
     const SemIR::File& sem_ir, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
-    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
-    -> bool {
+    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*,
+                            SemIR::ClangFunctionPointerTypeId)
+                           ->void>
+        visit_name) -> bool {
   llvm::SmallVector<SemIR::InstId> worklist;
   bool visited_all = true;
+
+  auto visit = [&](const SemIR::EntityWithParamsBase* entity) {
+    visit_name(entity, SemIR::ClangFunctionPointerTypeId::None);
+  };
 
   auto push_block = [&](SemIR::InstBlockId block_id) {
     if (block_id.has_value()) {
@@ -608,7 +614,7 @@ auto VisitNamesInTypeStructure(
               sem_ir.declared_facet_types().Get(declared_facet_type_id));
           break;
         }
-        case CARBON_KIND(SemIR::ClangFunctionPointerTypeId _): {
+        case CARBON_KIND(SemIR::ClangFunctionPointerTypeId type_id): {
           // C++ function pointer types aren't actually members of the `Cpp`
           // package, because they don't have declarations in C++, or even names
           // as such. However, impl lookup needs to find the implementations of
@@ -620,7 +626,7 @@ auto VisitNamesInTypeStructure(
           // builtins. However, that prelude type will need to take the
           // parameter and return types as generic parameters, so we can't do
           // that until we support variadics.
-          visit(nullptr);
+          visit_name(nullptr, type_id);
           break;
         }
         case SemIR::IdKind::None:

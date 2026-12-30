@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — exporting Carbon operator overloads into C++
-// KNOWN-FAIL: COMPILE-FAIL an implementation file has each `impl` of its API file, also one with a type that its C++ code doesn't declare
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   20

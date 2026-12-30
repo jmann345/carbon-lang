@@ -543,11 +543,14 @@ deliberations are archived in git history at commit `cb7821735`.
     class needs, such as its result. C++ then finds the same operators as in a
     file that declares it, but it is an error to use this one. Limits, which
     `interop/cpp_operator_with_missing_*` has: each use of the operator is an
-    error if the file already has the impl, for example from Carbon code above
-    the C++ code. The same is so if the type is that of the operand, in the
-    interface of a constraint, in a field of type `T.(J.A)*`, or in a class
-    around the impl. If C++ can't call the impl in any file, a use with an
-    operand that converts is only an error in the file without the type.
+    error if the type is that of the operand, because C++ can't know here what
+    converts to it. That needs one C++ syntax tree (`cpp-ast-per-file` in
+    `fork/causes.toml`). The same is so if the type is in the interface of a
+    constraint, in a field of type `T.(J.A)*`, in a class around the impl, in a
+    method of a generic class that the result points to, or in a virtual
+    function of an operand that is a class by value. If C++ can't call
+    the impl in any file, a use with an operand that converts is only an error
+    in the file without the type.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -851,9 +854,10 @@ deliberations are archived in git history at commit `cb7821735`.
 -   The completion order of two arguments is that of
     [evaluation order](/docs/design/pattern_matching.md#evaluation-order): the
     earlier argument is converted before the later one is evaluated. The checker
-    converts all of them after the last one, so what this entry says about a
-    late conversion describes a defect (`operand-conversions` in
-    `fork/causes.toml`) and not a rule.
+    still converts the elements of a literal, the operands of an operator and
+    what a `?` follows after the last one, and so do delayed actions. What this
+    entry says about a late conversion describes that defect
+    (`operand-conversions` in `fork/causes.toml`) and not a rule.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 

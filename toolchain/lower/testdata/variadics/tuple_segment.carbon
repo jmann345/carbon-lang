@@ -243,23 +243,23 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !90
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !90
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !90
+// CHECK:STDOUT:   %.loc16_19 = load i64, ptr %total.var, align 8, !dbg !94
 // CHECK:STDOUT:   %.loc16_26.5.pack.elem = getelementptr inbounds i8, ptr %t, i64 0, !dbg !95
 // CHECK:STDOUT:   %.loc16_26.5.pack.elem.load = load i64, ptr %.loc16_26.5.pack.elem, align 8, !dbg !95
 // CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load), !dbg !95
-// CHECK:STDOUT:   %.loc16_19 = load i64, ptr %total.var, align 8, !dbg !94
 // CHECK:STDOUT:   %Add.call = add i64 %.loc16_19, %Code.WithSelf.Get.call, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !93
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem1 = getelementptr inbounds i8, ptr %t, i64 8, !dbg !95
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem.load2 = load i64, ptr %.loc16_26.5.pack.elem1, align 8, !dbg !95
-// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load2), !dbg !95
-// CHECK:STDOUT:   %.loc16_194 = load i64, ptr %total.var, align 8, !dbg !94
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc16_194, %Code.WithSelf.Get.call3, !dbg !96
+// CHECK:STDOUT:   %.loc16_191 = load i64, ptr %total.var, align 8, !dbg !94
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem2 = getelementptr inbounds i8, ptr %t, i64 8, !dbg !95
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem.load3 = load i64, ptr %.loc16_26.5.pack.elem2, align 8, !dbg !95
+// CHECK:STDOUT:   %Code.WithSelf.Get.call4 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load3), !dbg !95
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc16_191, %Code.WithSelf.Get.call4, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !93
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem6 = getelementptr inbounds i8, ptr %t, i64 16, !dbg !95
-// CHECK:STDOUT:   %.loc16_26.5.pack.elem.load7 = load i64, ptr %.loc16_26.5.pack.elem6, align 8, !dbg !95
-// CHECK:STDOUT:   %Code.WithSelf.Get.call8 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load7), !dbg !95
-// CHECK:STDOUT:   %.loc16_199 = load i64, ptr %total.var, align 8, !dbg !94
-// CHECK:STDOUT:   %Add.call10 = add i64 %.loc16_199, %Code.WithSelf.Get.call8, !dbg !96
+// CHECK:STDOUT:   %.loc16_196 = load i64, ptr %total.var, align 8, !dbg !94
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem7 = getelementptr inbounds i8, ptr %t, i64 16, !dbg !95
+// CHECK:STDOUT:   %.loc16_26.5.pack.elem.load8 = load i64, ptr %.loc16_26.5.pack.elem7, align 8, !dbg !95
+// CHECK:STDOUT:   %Code.WithSelf.Get.call9 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc16_26.5.pack.elem.load8), !dbg !95
+// CHECK:STDOUT:   %Add.call10 = add i64 %.loc16_196, %Code.WithSelf.Get.call9, !dbg !96
 // CHECK:STDOUT:   store i64 %Add.call10, ptr %total.var, align 8, !dbg !93
 // CHECK:STDOUT:   %.loc17 = load i64, ptr %total.var, align 8, !dbg !97
 // CHECK:STDOUT:   ret i64 %.loc17, !dbg !98
@@ -329,17 +329,17 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !127
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !127
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !127
+// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !131
 // CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !132
 // CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !132
 // CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !132
-// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !131
 // CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !133
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !130
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !132
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load ptr, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !132
-// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.3de9855701eb55a3:Code.Main.64eca3177ad5d2a2"(ptr %.loc17_28.5.pack.elem.load2), !dbg !132
-// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !131
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !133
+// CHECK:STDOUT:   %.loc17_211 = load i64, ptr %total.var, align 8, !dbg !131
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem2 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !132
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load3 = load ptr, ptr %.loc17_28.5.pack.elem2, align 8, !dbg !132
+// CHECK:STDOUT:   %Code.WithSelf.Get.call4 = call i64 @"_CGet.3de9855701eb55a3:Code.Main.64eca3177ad5d2a2"(ptr %.loc17_28.5.pack.elem.load3), !dbg !132
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_211, %Code.WithSelf.Get.call4, !dbg !133
 // CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !130
 // CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !134
 // CHECK:STDOUT:   ret i64 %.loc18, !dbg !135
@@ -354,17 +354,17 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !146
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !146
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !146
+// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !150
 // CHECK:STDOUT:   %.loc17_28.5.pack.elem = getelementptr inbounds i8, ptr %self, i64 0, !dbg !151
 // CHECK:STDOUT:   %.loc17_28.5.pack.elem.load = load i64, ptr %.loc17_28.5.pack.elem, align 8, !dbg !151
 // CHECK:STDOUT:   %Code.WithSelf.Get.call = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load), !dbg !151
-// CHECK:STDOUT:   %.loc17_21 = load i64, ptr %total.var, align 8, !dbg !150
 // CHECK:STDOUT:   %Add.call = add i64 %.loc17_21, %Code.WithSelf.Get.call, !dbg !152
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !149
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem1 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !151
-// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load2 = load i64, ptr %.loc17_28.5.pack.elem1, align 8, !dbg !151
-// CHECK:STDOUT:   %Code.WithSelf.Get.call3 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load2), !dbg !151
-// CHECK:STDOUT:   %.loc17_214 = load i64, ptr %total.var, align 8, !dbg !150
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_214, %Code.WithSelf.Get.call3, !dbg !152
+// CHECK:STDOUT:   %.loc17_211 = load i64, ptr %total.var, align 8, !dbg !150
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem2 = getelementptr inbounds i8, ptr %self, i64 8, !dbg !151
+// CHECK:STDOUT:   %.loc17_28.5.pack.elem.load3 = load i64, ptr %.loc17_28.5.pack.elem2, align 8, !dbg !151
+// CHECK:STDOUT:   %Code.WithSelf.Get.call4 = call i64 @"_CGet.Int.9025b11fc94ef1f2.Core:Code.Main"(i64 %.loc17_28.5.pack.elem.load3), !dbg !151
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc17_211, %Code.WithSelf.Get.call4, !dbg !152
 // CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !149
 // CHECK:STDOUT:   %.loc18 = load i64, ptr %total.var, align 8, !dbg !153
 // CHECK:STDOUT:   ret i64 %.loc18, !dbg !154

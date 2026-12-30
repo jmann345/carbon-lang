@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: generic functions and types
-// KNOWN-FAIL: OUTPUT-MISMATCH the checked function copies the field after Bump changes it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   408

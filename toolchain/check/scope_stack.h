@@ -382,6 +382,15 @@ class ScopeStack {
     }
   }
 
+  // Adds cleanups in front of those added since `depth`, which must be within
+  // the current scope.
+  auto InsertCleanups(CleanupScopeDepth depth,
+                      llvm::ArrayRef<SemIR::InstId> inst_ids) -> void {
+    CARBON_CHECK(depth >= ambient_cleanup_scope_depth());
+    destroy_id_stack_.insert(destroy_id_stack_.begin() + depth.index,
+                             inst_ids.begin(), inst_ids.end());
+  }
+
   // Returns the current depth of the cleanup stack.
   auto cleanup_scope_depth() const -> CleanupScopeDepth {
     return CleanupScopeDepth(destroy_id_stack_.size());

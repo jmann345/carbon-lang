@@ -1320,8 +1320,9 @@ fn Run() -> i32 {
 The program prints `42`.
 
 In the other direction, C++ code can use the binary, comparison, compound
-assignment, unary and indexing operators that `impl`s give a Carbon class. In
-the file of the `impl`, the operator is a member of this class. In other files:
+assignment, unary and indexing operators that `impl`s give a Carbon class, with
+the limits of fork decisions F-035 and F-037 to F-040. In the file of the
+`impl`, the operator is a member of this class. In other files:
 
 -   If the `impl` is in the file of the class that it is for, the operator is a
     member, too.
@@ -1331,8 +1332,6 @@ the file of the `impl`, the operator is a member of this class. In other files:
     member.
 -   Otherwise, C++ has no such operator, as in Carbon. The orphan rule allows
     this `impl` because an operand is a C++ class.
-
-The limits are those of fork decisions F-035 and F-037 to F-040.
 
 ## References
 

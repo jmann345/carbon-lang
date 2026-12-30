@@ -156,6 +156,16 @@ static auto GetSelfClassId(const SemIR::File& file, const SemIR::Impl& impl)
   }
   return self_type->class_id;
 }
+// Returns whether `impl` is for `canonical_class`, a result of
+// `GetCanonicalClass`.
+static auto IsImplForClass(
+    const SemIR::File& file, const SemIR::Impl& impl,
+    std::pair<const SemIR::File*, SemIR::ClassId> canonical_class) -> bool {
+  auto class_id = GetSelfClassId(file, impl);
+  return class_id.has_value() &&
+         GetCanonicalClass(file, file.classes().Get(class_id)) ==
+             canonical_class;
+}
 
 static auto GetFunctionPointerType(const SemIR::File& file,
                                    SemIR::ClangFunctionPointerTypeId type_id)
@@ -350,10 +360,9 @@ static auto BuildMemberCall(clang::ASTContext& ast_context,
   for (uint64_t i = 0; args.size() <= callee->getNumParams(); ++i) {
     args.push_back(clang::PackIndexingExpr::Create(
         ast_context, loc, loc, make_ref(params.back()),
-        clang::IntegerLiteral::Create(
-            ast_context,
-            llvm::APInt(ast_context.getTypeSize(size_type), /*val=*/i),
-            size_type, loc),
+        clang::IntegerLiteral::Create(ast_context,
+                                      ast_context.MakeIntValue(i, size_type),
+                                      size_type, loc),
         /*Index=*/std::nullopt));
   }
   auto* member = clang::MemberExpr::Create(
@@ -367,10 +376,9 @@ static auto BuildMemberCall(clang::ASTContext& ast_context,
       ast_context, member, llvm::ArrayRef(args).drop_front(),
       ast_context.DependentTy, clang::VK_PRValue, loc,
       clang::FPOptionsOverride());
-  auto* return_stmt = clang::ReturnStmt::Create(ast_context, loc, call,
-                                                /*NRVOCandidate=*/nullptr);
-  return clang::CompoundStmt::Create(ast_context, {return_stmt},
-                                     clang::FPOptionsOverride(), loc, loc);
+  return clang::CompoundStmt::Create(
+      ast_context, {clang::ReturnStmt::Create(ast_context, loc, call, nullptr)},
+      clang::FPOptionsOverride(), loc, loc);
 }
 
 // Declares the operator `op_kind` with operands of exactly the types
@@ -802,13 +810,8 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
   const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
   auto canonical_class = GetCanonicalClass(context_->sem_ir(), class_info);
   for (auto [impl_id, impl] : file.impls().enumerate()) {
-    if (!FindOperatorMember(file, impl, op_kind_)) {
-      continue;
-    }
-    auto self_class_id = GetSelfClassId(file, impl);
-    if (!self_class_id.has_value() ||
-        GetCanonicalClass(file, file.classes().Get(self_class_id)) !=
-            canonical_class) {
+    if (!FindOperatorMember(file, impl, op_kind_) ||
+        !IsImplForClass(file, impl, canonical_class)) {
       continue;
     }
     MissingCppTypeFinder finder(*context_, file, impl);
@@ -880,13 +883,8 @@ auto OperatorFinder::ImportImplsForOtherOperands(SemIR::ClassId class_id)
   for (auto ir_id : ir_ids) {
     const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
     for (auto [file_impl_id, impl] : file.impls().enumerate()) {
-      if (!FindOperatorMember(file, impl, op_kind_)) {
-        continue;
-      }
-      auto self_class_id = GetSelfClassId(file, impl);
-      if (!self_class_id.has_value() ||
-          GetCanonicalClass(file, file.classes().Get(self_class_id)) !=
-              self_class ||
+      if (!FindOperatorMember(file, impl, op_kind_) ||
+          !IsImplForClass(file, impl, self_class) ||
           !IsForKnownClasses(file, impl, known_classes)) {
         continue;
       }
@@ -1141,20 +1139,19 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
     if (chosen != &candidate) {
       continue;
     }
-    if (candidate.missing && candidate.is_exact) {
+    if (candidate.is_exact && candidate.missing) {
       ExportOperatorTemplateForMissingType(context, *candidate.missing,
                                            owned->second.class_id, op_kind);
-      continue;
-    }
-    auto* function_decl =
-        GetOrExportOperator(context, candidate, record_decl, op_kind,
-                            llvm::any_of(same, is_exported));
-    if (function_decl && candidate.is_exact) {
-      // Only the template can call this.
-      ExportOperatorTemplate(context, candidate.impl_id, op_kind,
-                             cast<clang::CXXMethodDecl>(function_decl));
-    } else if (function_decl) {
-      exported.push_back(function_decl);
+    } else if (auto* function_decl =
+                   GetOrExportOperator(context, candidate, record_decl, op_kind,
+                                       llvm::any_of(same, is_exported))) {
+      if (candidate.is_exact) {
+        // Only the template can call this.
+        ExportOperatorTemplate(context, candidate.impl_id, op_kind,
+                               cast<clang::CXXMethodDecl>(function_decl));
+      } else {
+        exported.push_back(function_decl);
+      }
     }
   }
   state.answers.Update(

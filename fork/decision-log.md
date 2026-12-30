@@ -511,8 +511,8 @@ deliberations are archived in git history at commit `cb7821735`.
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
 -   Members are only the impls of the current IR and the class's IR. An impl
-    elsewhere (such as the API file of an `.impl.carbon`), generic, or with an
-    operand with no C++ type is not seen, with no
+    elsewhere (such as the API file of an `.impl.carbon`),
+    generic, or with an operand with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
     `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no

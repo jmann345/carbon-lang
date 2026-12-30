@@ -1138,6 +1138,13 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
     exports these names, or declares something under them.
 
+### F-056: Virtual results on a C++ root (2026-12-30)
+
+-   Carbon can pass a return slot where C++ returns a record in registers. The
+    paired entries of PR 250 adapt the result for direct inputs. Carbon roots
+    and record parameters keep their calling conventions.
+-   Prune when upstream settles the layout for these calls.
+
 ### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
 
 -   Shipping default: the C++ class of a choice has one private member, an array

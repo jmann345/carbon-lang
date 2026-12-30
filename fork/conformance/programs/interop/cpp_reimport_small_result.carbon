@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: OUTPUT-MISMATCH Carbon passes a return slot to a C++ virtual entry that returns the class in registers
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   15

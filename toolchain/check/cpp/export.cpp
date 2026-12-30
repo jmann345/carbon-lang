@@ -36,18 +36,21 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
+#include "toolchain/check/return.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
+#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 #include "toolchain/sem_ir/vtable.h"
 
@@ -2424,6 +2427,60 @@ static auto ExportNonGenericFunctionDeclToCpp(Context& context,
                                    target.GetCppName(context), diagnose);
 }
 
+auto NeedsCarbonVirtualResultEntry(Context& context, SemIR::FunctionId id)
+    -> bool {
+  const auto& function = context.functions().Get(id);
+  if (!context.cpp_context() || function.generic_id.has_value() ||
+      !function.self_param_id.has_value() ||
+      function.has_pending_deduced_return_type() ||
+      !context.insts().TryGetAsIfValid<SemIR::InitForm>(
+          function.GetDeclaredReturnForm(context.sem_ir()))) {
+    return false;
+  }
+
+  // Decide once, in the class introducing the slot. Inheriting classes
+  // keep its decision, including when they import an override from C++.
+  auto result = function.GetDeclaredReturnType(context.sem_ir());
+  auto loc = SemIR::LocId(function.first_decl_id());
+  if (!result.has_value() || result == SemIR::ErrorInst::TypeId ||
+      !result.is_concrete() || !TryToCompleteType(context, result, loc) ||
+      SemIR::InitRepr::ForType(context.sem_ir(), result).kind !=
+          SemIR::InitRepr::InPlace) {
+    return false;
+  }
+  auto cpp_result = MapToCppType(context, result, /*diagnose=*/false);
+  if (cpp_result.isNull() || !cpp_result->isRecordType()) {
+    return false;
+  }
+
+  // An ordinary Carbon value can borrow its argument. Only forward values
+  // already passed directly on both sides. In particular, no C++ class
+  // parameter may be constructed here from a borrowed object.
+  FunctionInfo target(context, id, SemIR::SpecificId::None,
+                      SemIR::SpecificId::None, function,
+                      /*decl_context=*/nullptr,
+                      /*export_as_constructor=*/false);
+  if (!target.self_param || target.self_param->kind == ParamPatternKind::Var) {
+    return false;
+  }
+  for (const auto& param : target.explicit_params) {
+    if (param.kind != ParamPatternKind::Value || !param.type_id.has_value() ||
+        param.type_id == SemIR::ErrorInst::TypeId ||
+        !param.type_id.is_concrete() ||
+        !TryToCompleteType(context, param.type_id, loc) ||
+        SemIR::ValueRepr::ForType(context.sem_ir(), param.type_id).kind !=
+            SemIR::ValueRepr::Copy) {
+      return false;
+    }
+    auto type = MapToCppType(context, param.type_id, /*diagnose=*/false);
+    if (type.isNull() ||
+        !IsSimpleCppValueAbiType(context.ast_context(), type)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     clang::CXXRecordDecl* parent,
                                     SemIR::FunctionId function_id)
@@ -2515,6 +2572,95 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
       SemIR::SpecificId::None, callee, method_decl->getDeclContext(),
       /*export_as_constructor=*/false);
   BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl);
+}
+
+auto DefineCarbonVirtualEntry(Context& context, SemIR::LocId loc_id,
+                              SemIR::FunctionId introducer_id,
+                              clang::CXXMethodDecl* visible,
+                              clang::CXXMethodDecl* hidden) -> void {
+  const auto& function = context.functions().Get(introducer_id);
+  FunctionInfo target(
+      context, introducer_id, SemIR::SpecificId::None, SemIR::SpecificId::None,
+      function, visible->getDeclContext(), /*export_as_constructor=*/false);
+  CARBON_CHECK(target.self_param && visible->isVirtual() &&
+               SemIR::IsCarbonVirtualEntry(hidden));
+
+  // Call the visible virtual through Clang so an override in C++ can
+  // supply the result. Only the result needs an ABI conversion.
+  using Mode = SemIR::ClangDeclSignature::PassingMode;
+  SemIR::ClangDeclSignature signature{
+      .num_params = static_cast<int32_t>(target.explicit_params.size()),
+      .self_passing_mode = target.self_param->kind == ParamPatternKind::Ref
+                               ? Mode::ByRef
+                               : Mode::ByValue};
+  signature.passing_modes.assign(signature.num_params, Mode::ByValue);
+  clang::EnterExpressionEvaluationContext evaluated(
+      context.clang_sema(),
+      clang::Sema::ExpressionEvaluationContext::PotentiallyEvaluated);
+  CppCalleeFunctionInfo callee(
+      context, visible,
+      context.clang_decl_signatures().Add(std::move(signature)));
+  clang::CallExpr* prepared_call = nullptr;
+  auto* thunk = BuildCppThunk(context, callee, prepared_call);
+  CARBON_CHECK(!prepared_call);
+  if (!thunk) {
+    context.TODO(loc_id, "building the C++ call for a Carbon virtual entry");
+    return;
+  }
+
+  // Import the thunk alone. The visible method is already mapped to the
+  // original Carbon declaration.
+  SemIR::ClangDeclSignature simple{
+      .num_params = static_cast<int32_t>(thunk->getNumParams())};
+  simple.passing_modes.assign(simple.num_params, Mode::ByValue);
+  if (target.self_param->kind == ParamPatternKind::Ref) {
+    simple.passing_modes[0] = Mode::ByRef;
+  }
+  auto thunk_id = ImportCppThunkFunctionDecl(
+      context, loc_id, thunk,
+      context.clang_decl_signatures().Add(std::move(simple)));
+  if (!thunk_id) {
+    context.TODO(loc_id, "importing the C++ call for a Carbon virtual entry");
+    return;
+  }
+  auto thunk_decl_id = context.functions().Get(*thunk_id).first_decl_id();
+
+  // Preserve the introducer's Carbon signature with its leading return slot.
+  llvm::SmallVector<SemIR::TypeId> types;
+  for (const auto& param : target.explicit_params) {
+    types.push_back(param.type_id);
+  }
+  llvm::SmallVector<ParamPatternKind> kinds(types.size(),
+                                            ParamPatternKind::Value);
+  auto [decl_id, entry_id] = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = function.parent_scope_id,
+       .name_id = function.name_id,
+       .self_type_id = target.GetSelfTypeId(),
+       .self_kind = target.self_param->kind,
+       .param_type_ids = types,
+       .param_kinds = kinds,
+       .return_form = {.form_inst_id = function.return_form_inst_id,
+                       .type_component_inst_id = function.return_type_inst_id,
+                       .type_component_id = target.return_type_id}});
+  auto& entry = context.functions().Get(entry_id);
+  entry.SetCppThunk(context.thunks().Add({.callee_id = thunk_decl_id}));
+  entry.overload_index = function.overload_index;
+  context.clang_decls().Add(
+      {.key = SemIR::ClangDeclKey::ForFunctionDecl(
+           hidden, MakeVirtualFunctionSignature(context, hidden)),
+       .inst_id = decl_id});
+
+  // Return conversion redirects the C++ thunk's output to our return slot.
+  StartFunctionDefinition(context, decl_id, entry_id);
+  auto inputs = context.inst_blocks()
+                    .Get(entry.call_params_id)
+                    .drop_back(entry.call_param_ranges.return_size());
+  auto call_loc = SemIR::LocId(decl_id);
+  auto call =
+      PerformCppThunkCall(context, call_loc, entry_id, inputs, thunk_decl_id);
+  BuildReturnWithExpr(context, call_loc, call);
+  FinishFunctionDefinition(context, entry_id);
 }
 
 // Creates a `clang::FunctionDecl` that calls the Carbon function in `target`.

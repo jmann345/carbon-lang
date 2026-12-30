@@ -15,9 +15,10 @@ struct VtableFields {
   // The class this is the vtable for.
   ClassId class_id;
 
-  // A block containing all the virtual functions in this class and
-  // non-overriden functions in base classes, forming the complete vtable for
-  // the class.
+  // One instruction per physical slot. A Carbon virtual with a result
+  // bridge has a visible C++ slot followed by a Carbon slot. The current
+  // implementation occupies one of them. The other, like destructor slots,
+  // contains InstId::None.
   //
   // In a file that imports the vtable, the entries of this block and of
   // `carbon_introducers_id` can be import references that aren't loaded. Check
@@ -25,9 +26,9 @@ struct VtableFields {
   // the class.
   InstBlockId virtual_functions_id;
 
-  // Optional parallel block for overridden virtuals on native tables.
-  // Each occupied entry is the original slot signature in this class's
-  // specific. Slots still using their own declaration contain InstId::None.
+  // Original signatures in this class's specific. A native slot records its
+  // introducer when overridden. A pair in a C++ table always records the
+  // introducer on the Carbon slot, even when the visible slot is active.
   InstBlockId carbon_introducers_id = InstBlockId::None;
 
   // Specifies that this vtable uses Carbon's native vtable layout, rather than

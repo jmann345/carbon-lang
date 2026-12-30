@@ -23,6 +23,11 @@
 
 namespace Carbon::SemIR {
 
+auto IsCarbonVirtualEntry(const clang::FunctionDecl* function) -> bool {
+  return function->getIdentifier() &&
+         function->getName().ends_with(":carbon_entry");
+}
+
 // The recursion is as deep as the nesting in the C++ source, and Clang's
 // mangler recurses in the same way.
 

@@ -42,6 +42,10 @@ namespace Carbon::SemIR {
 // TODO: That doesn't tell apart two specializations for these classes.
 auto HasExternalCppName(const clang::TagDecl* tag_decl) -> bool;
 
+// True for a declaration that only reserves the address of a Carbon
+// virtual function in a Clang vtable. C++ cannot spell its identifier.
+auto IsCarbonVirtualEntry(const clang::FunctionDecl* function) -> bool;
+
 // Information about how to form the Carbon function signature from the Clang
 // function signature.
 struct ClangDeclSignature : public Printable<ClangDeclSignature> {

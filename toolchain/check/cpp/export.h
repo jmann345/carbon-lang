@@ -153,6 +153,11 @@ auto ExportFunctionToCppPointerConversion(
     Context& context, SemIR::InstId src_id, SemIR::FunctionType src_type,
     SemIR::CppFunctionPointerType dest_type, bool diagnose) -> bool;
 
+// Returns whether the method needs an entry for a Carbon return slot and
+// its explicit inputs already have the same passing convention in C++.
+auto NeedsCarbonVirtualResultEntry(Context& context, SemIR::FunctionId id)
+    -> bool;
+
 // Exports a Carbon virtual function as a C++ `clang::FunctionDecl` declaration.
 // Does not emit a definition.
 auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
@@ -175,6 +180,13 @@ auto DeclareUserDeclaredConstructorsInCpp(Context& context,
 auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
                                    SemIR::FunctionId callee_function_id,
                                    clang::CXXMethodDecl* method_decl) -> void;
+
+// Defines the Carbon slot for an introduction in a C++ vtable. The hidden
+// declaration reserves its address. Dispatch uses the visible virtual method.
+auto DefineCarbonVirtualEntry(Context& context, SemIR::LocId loc_id,
+                              SemIR::FunctionId introducer_id,
+                              clang::CXXMethodDecl* visible,
+                              clang::CXXMethodDecl* hidden) -> void;
 
 // Creates a C++ function template specialization for a generic Carbon
 // function.

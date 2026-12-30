@@ -1465,6 +1465,15 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // of these default values.
   CARBON_CHECK(!context.clang_sema().isUnevaluatedContext());
 
+  // Lowering needs the layout of the variable, and nothing else in this file
+  // has to use the type of the parameter.
+  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
+  auto type_id =
+      ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
+  if (!TryToCompleteType(context, type_id, loc_id)) {
+    return nullptr;
+  }
+
   // Synthesize a global variable, initialized to the default value, for export
   // to C++.
   // TODO: making the mangler is expensive, we should cache and reuse it.
@@ -1487,7 +1496,6 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // special block. During lowering this block is scanned for `VarStorage`
   // instructions, and each one encountered is exported as a global variable
   // with the associated typed storage.
-  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
 
   // TODO: we are not storing the original TypeInstIds of the parameter patterns
   // with the function, so the location of those instructions are lost in this
@@ -1515,11 +1523,9 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   // Note that as this is a global variable, we will not be pushing any cleanup
   // instructions.
   auto var_storage_id = AddInstInNoBlock(
-      context,
-      SemIR::LocIdAndInst(
-          loc_id, SemIR::VarStorage({.type_id = ExtractExpectedScrutineeType(
-                                         context.sem_ir(), pattern_type_id),
-                                     .pattern_id = var_pattern_id})));
+      context, SemIR::LocIdAndInst(
+                   loc_id, SemIR::VarStorage({.type_id = type_id,
+                                              .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);
 
   // The value follows the variable. Lowering makes it the initializer, and not
@@ -1532,6 +1538,9 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
                      context.insts().GetAs<SemIR::VarStorage>(var_storage_id));
+  // The same for the layout that Clang's code generation needs.
+  context.clang_sema().isCompleteType(GetCppLocation(context, loc_id),
+                                      var_decl->getType());
   auto decl_ref_expr = context.clang_sema().BuildDeclarationNameExpr(
       clang::CXXScopeSpec(),
       clang::DeclarationNameInfo(var_decl->getDeclName(),

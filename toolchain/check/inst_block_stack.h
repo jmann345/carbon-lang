@@ -57,6 +57,15 @@ class InstBlockStack {
     insts_stack_.AppendToTop(inst_id);
   }
 
+  // Replaces the instructions in the block at the top of the stack.
+  auto ReplaceCurrentBlockContents(llvm::ArrayRef<SemIR::InstId> inst_ids)
+      -> void {
+    CARBON_CHECK(!empty(), "{0} has no current block", name_);
+    insts_stack_.PopArray();
+    insts_stack_.PushArray();
+    insts_stack_.AppendToTop(inst_ids);
+  }
+
   // Returns whether the current block is statically reachable.
   auto is_current_block_reachable() -> bool {
     return id_stack_.back() != SemIR::InstBlockId::Unreachable;

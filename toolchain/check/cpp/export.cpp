@@ -36,6 +36,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
+#include "toolchain/check/subst.h"
 #include "toolchain/check/thunk.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -1535,6 +1536,10 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
                      context.insts().GetAs<SemIR::VarStorage>(var_storage_id));
+  // The function that Clang declares at the moment, which can be another
+  // constructor, isn't the one that uses the variable.
+  clang::Sema::ContextRAII context_raii(
+      context.clang_sema(), context.ast_context().getTranslationUnitDecl());
   auto decl_ref_expr = context.clang_sema().BuildDeclarationNameExpr(
       clang::CXXScopeSpec(),
       clang::DeclarationNameInfo(var_decl->getDeclName(),
@@ -2720,6 +2725,223 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
+}
+
+// Returns whether `type_id`, which the declaration of a member function of the
+// class names, is the class itself, or `nullopt` if that isn't known.
+//
+// This makes no specific of the function. Clang asks while the class is being
+// completed, so code that uses the class in C++ can't be checked yet, and C++
+// may never call the function.
+static auto IsClassInSpecific(Context& context,
+                              const SemIR::ClassType& class_type,
+                              SemIR::TypeId type_id) -> std::optional<bool> {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (context.types().AreEqualAcrossDeclarations(type_id,
+                                                 class_info.self_type_id)) {
+    return true;
+  }
+  if (!class_type.specific_id.has_value()) {
+    return false;
+  }
+  auto type_const_id = context.types().GetConstantId(type_id);
+  if (context.constant_values().GetDependence(type_const_id) ==
+      SemIR::ConstantDependence::Template) {
+    // TODO: Find the type. A substitution could report an error in code that
+    // C++ never uses.
+    return std::nullopt;
+  }
+
+  // The type can still be the class for these arguments, such as `C(T, T)`.
+  llvm::SmallVector<Substitution> substitutions;
+  auto args_id = context.specifics().Get(class_type.specific_id).args_id;
+  for (auto [i, arg_id] : llvm::enumerate(context.inst_blocks().Get(args_id))) {
+    substitutions.push_back(
+        {.bind_id = SemIR::CompileTimeBindIndex(i),
+         .replacement_id = context.constant_values().Get(arg_id)});
+  }
+  type_const_id = SubstConstant(context, SemIR::LocId(class_info.definition_id),
+                                type_const_id, substitutions);
+  if (!type_const_id.is_constant() || type_const_id.is_symbolic()) {
+    return std::nullopt;
+  }
+  return type_const_id ==
+         context.types().GetConstantId(GetClassType(
+             context, class_type.class_id, class_type.specific_id));
+}
+
+// Returns whether `function`, a member of the class, returns a new object of
+// the class, or `nullopt` if that isn't known.
+static auto ReturnsObjectOfClass(Context& context,
+                                 const SemIR::ClassType& class_type,
+                                 const SemIR::Function& function)
+    -> std::optional<bool> {
+  // TODO: Find a deduced result when the function is defined after the class is
+  // completed, or when only the definition of its specific has the result.
+  if (function.has_pending_deduced_return_type() ||
+      (function.has_deduced_return_type() &&
+       class_type.specific_id.has_value())) {
+    return std::nullopt;
+  }
+  if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
+          function.GetDeclaredReturnForm(context.sem_ir()))) {
+    return false;
+  }
+  return IsClassInSpecific(context, class_type,
+                           function.GetDeclaredReturnType(context.sem_ir()));
+}
+
+// If `function`, a constructor of the class for C++, is a copy constructor
+// there, returns the type of its first parameter, such as `C&`. Otherwise,
+// returns a null type. Returns `nullopt` if that isn't known.
+static auto GetCopyConstructorParamType(Context& context,
+                                        clang::CXXRecordDecl* record_decl,
+                                        const SemIR::ClassType& class_type,
+                                        const SemIR::Function& function)
+    -> std::optional<clang::QualType> {
+  // In C++, a template is no copy constructor.
+  if (DoesFunctionRequireTemplate(context, function, class_type.specific_id)) {
+    return clang::QualType();
+  }
+  const auto& ranges = function.call_param_ranges;
+  auto params =
+      context.inst_blocks()
+          .GetOrEmpty(function.call_param_patterns_id)
+          .slice(ranges.explicit_begin().index, ranges.explicit_size());
+  if (params.empty() ||
+      GetParamPatternKind(context, params.front()) != ParamPatternKind::Ref) {
+    return clang::QualType();
+  }
+  auto [type_id, quals] = context.types().GetUnqualifiedTypeAndQualifiers(
+      GetExpectedScrutineeTypeInSpecific(context, params.front(),
+                                         SemIR::SpecificId::None));
+  auto is_class = IsClassInSpecific(context, class_type, type_id);
+  if (is_class == false) {
+    return clang::QualType();
+  }
+
+  // C++ can leave out the other arguments of a copy constructor.
+  if (params.size() > 1) {
+    auto patterns =
+        context.inst_blocks().GetOrEmpty(function.param_patterns_id);
+    if (patterns.size() != params.size()) {
+      // TODO: Find the default values beside a tuple or struct pattern.
+      return std::nullopt;
+    }
+    if (!llvm::all_of(patterns.drop_front(), [&](SemIR::InstId pattern_id) {
+          return ExtractParameterDefault(context, pattern_id).has_value();
+        })) {
+      return clang::QualType();
+    }
+  }
+
+  auto other_quals = quals;
+  other_quals.Remove(SemIR::TypeQualifiers::Const);
+  if (!is_class || other_quals != SemIR::TypeQualifiers::None) {
+    return std::nullopt;
+  }
+  clang::QualType cpp_type =
+      context.ast_context().getCanonicalTagType(record_decl);
+  if (quals.HasAnyOf(SemIR::TypeQualifiers::Const)) {
+    cpp_type.addConst();
+  }
+  return context.ast_context().getLValueReferenceType(cpp_type);
+}
+
+// Returns the type of the first parameter for each kind of constructor that the
+// class has for C++, also if C++ can't call it: that of a copy constructor, or
+// `void*` for each other one.
+static auto GetCppConstructorKinds(Context& context,
+                                   clang::CXXRecordDecl* record_decl,
+                                   const SemIR::ClassType& class_type)
+    -> llvm::SmallVector<clang::QualType> {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto scope_id = class_info.scope_id;
+  // This isn't a use of the name in Carbon, so it doesn't poison it.
+  auto lookup_result = LookupNameInExactScope(
+      context, SemIR::LocId(class_info.definition_id), class_info.name_id,
+      scope_id, context.name_scopes().Get(scope_id),
+      /*is_being_declared=*/true);
+  if (!lookup_result.is_found()) {
+    return {};
+  }
+
+  llvm::SmallVector<SemIR::FunctionId> function_ids;
+  auto callee = GetCallee(context.sem_ir(), lookup_result.target_inst_id(),
+                          class_type.specific_id);
+  if (auto* function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+    function_ids.push_back(function->function_id);
+  } else if (auto* set = std::get_if<SemIR::CalleeOverloadSet>(&callee)) {
+    for (auto decl_id :
+         context.overload_sets().Get(set->overload_set_id).member_decl_ids) {
+      function_ids.push_back(
+          context.insts().GetAs<SemIR::FunctionDecl>(decl_id).function_id);
+    }
+  }
+
+  llvm::SmallVector<clang::QualType> kinds;
+  for (auto function_id : function_ids) {
+    const auto& function = context.functions().Get(function_id);
+    // The name can also be that of an alias.
+    if (function.parent_scope_id != scope_id ||
+        function.name_id != class_info.name_id ||
+        function.self_param_id.has_value()) {
+      continue;
+    }
+    auto is_constructor = ReturnsObjectOfClass(context, class_type, function);
+    if (is_constructor == false) {
+      continue;
+    }
+    auto copy_type =
+        GetCopyConstructorParamType(context, record_decl, class_type, function);
+    if (!copy_type || (!is_constructor && !copy_type->isNull())) {
+      // This can be a copy constructor. If C++ knew of another constructor, but
+      // not of this one, it would copy the bytes of an object instead.
+      return {};
+    }
+    if (is_constructor) {
+      clang::QualType kind =
+          copy_type->isNull() ? context.ast_context().VoidPtrTy : *copy_type;
+      if (!llvm::is_contained(kinds, kind)) {
+        kinds.push_back(kind);
+      }
+    }
+  }
+  return kinds;
+}
+
+auto DeclareUserDeclaredConstructorsInCpp(Context& context,
+                                          clang::CXXRecordDecl* record_decl,
+                                          const SemIR::ClassType& class_type)
+    -> void {
+  auto& ast_context = context.ast_context();
+  auto loc = record_decl->getLocation();
+  auto name = ast_context.DeclarationNames.getCXXConstructorName(
+      ast_context.getCanonicalTagType(record_decl));
+  for (auto param_type :
+       GetCppConstructorKinds(context, record_decl, class_type)) {
+    // With a parameter, this is no default constructor.
+    auto type =
+        ast_context.getFunctionType(ast_context.VoidTy, param_type,
+                                    clang::FunctionProtoType::ExtProtoInfo());
+    auto* constructor = clang::CXXConstructorDecl::Create(
+        ast_context, record_decl, loc, {name, loc}, type,
+        ast_context.getTrivialTypeSourceInfo(type, loc),
+        // Before C++20, only an explicit one makes the class no aggregate.
+        clang::ExplicitSpecifier{nullptr,
+                                 clang::ExplicitSpecKind::ResolvedTrue},
+        /*UsesFPIntrin=*/false, /*isInline=*/true,
+        /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
+    auto* param = clang::ParmVarDecl::Create(
+        ast_context, constructor, loc, loc, /*Id=*/nullptr, param_type,
+        /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr);
+    constructor->setParams(param);
+    constructor->setAccess(clang::AS_private);
+    constructor->setDeletedAsWritten(true);
+    // Hidden, so that no lookup finds it, and the lookup of the name still asks
+    // for the constructors that Carbon has.
+    record_decl->addHiddenDecl(constructor);
+  }
 }
 
 // Returns the key of `clang_function_decl`, a C++ declaration that was exported

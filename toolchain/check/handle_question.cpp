@@ -263,6 +263,10 @@ static auto GetEarlyReturn(Context& context) -> EarlyReturn {
           GetCleanupIndex(context, early_return.pending.front().init_id);
     }
     llvm::for_each(operand_ids, set_last);
+    // This exit destroys only what exists now, so convert these after it.
+    for (auto operand_id : operand_ids) {
+      context.operand_ends().Erase(operand_id);
+    }
     // Only a durable reference can be assigned to.
     if (kind.category().HasAnyOf(Parse::NodeCategory::Expr)) {
       auto category =

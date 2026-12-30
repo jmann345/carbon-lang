@@ -67,6 +67,10 @@ inline auto Write(Mesh* m) -> void {
   std::cout << '\n';
 }
 
+inline auto FlushOutput() -> bool {
+  return static_cast<bool>(std::cout.flush());
+}
+
 #pragma clang assume_nonnull end
 
 #endif  // CARBON_FORK_PORTS_EARCUT_BRIDGE_H_

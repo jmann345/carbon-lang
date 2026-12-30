@@ -624,7 +624,7 @@ fn Earcut() -> i32 {
     var data: Cpp.Mesh;
     let status: i32 = ReadPolygon(&data);
     if (status != 1) {
-      return if status == 0 then 0 else 2;
+      return if status == 0 and Cpp.FlushOutput() then 0 else 2;
     }
     if (not Triangulate(&data)) {
       return 2;

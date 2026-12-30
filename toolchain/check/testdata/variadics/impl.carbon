@@ -914,6 +914,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:       %total.ref.loc18_9: ref %i64 = name_ref total, %total
 // CHECK:STDOUT:       %Add.ref: %Add.type = name_ref Add, file.%Add.decl [concrete = constants.%Add]
 // CHECK:STDOUT:       %total.ref.loc18_21: ref %i64 = name_ref total, %total
+// CHECK:STDOUT:       %.loc18_21: %i64 = acquire_value %total.ref.loc18_21
 // CHECK:STDOUT:       %x.ref: @tuple.type.as.Code.impl.Get.%pack_type.loc15_10.2 (%pack_type.d03) = name_ref x, %x
 // CHECK:STDOUT:       %.loc18_28.1: Core.IntLiteral = pack_index [symbolic = %.loc16_22.6 (constants.%.4ee)]
 // CHECK:STDOUT:       %.loc18_28.2: Core.IntLiteral = pack_index [symbolic = %.loc16_22.6 (constants.%.4ee)]
@@ -927,7 +928,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:       %specific_impl_fn.loc18_34.1: <specific function> = specific_impl_function %impl.elem0.loc18_34.1, @Code.WithSelf.Get(constants.%.b9c) [symbolic = %specific_impl_fn.loc18_34.2 (constants.%specific_impl_fn.188)]
 // CHECK:STDOUT:       %bound_method.loc18_39: <bound method> = bound_method %.loc18_28.5, %specific_impl_fn.loc18_34.1
 // CHECK:STDOUT:       %Code.WithSelf.Get.call: init %i64 = call %bound_method.loc18_39(%.loc18_28.5)
-// CHECK:STDOUT:       %.loc18_21: %i64 = acquire_value %total.ref.loc18_21
 // CHECK:STDOUT:       %.loc18_39.1: %i64 = value_of_initializer %Code.WithSelf.Get.call
 // CHECK:STDOUT:       %.loc18_39.2: %i64 = converted %Code.WithSelf.Get.call, %.loc18_39.1
 // CHECK:STDOUT:       %Add.call: init %i64 = call %Add.ref(%.loc18_21, %.loc18_39.2)
@@ -1666,6 +1666,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_23: <specific function> = specific_function %impl.elem0.loc23_23, @T.as.Count.impl.N(constants.%i64) [concrete = constants.%T.as.Count.impl.N.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc23_34: <bound method> = bound_method %x.ref, %specific_fn.loc23_23
 // CHECK:STDOUT:   %T.as.Count.impl.N.call: init %i64 = call %bound_method.loc23_34(%x.ref)
+// CHECK:STDOUT:   %.loc23_34.1: %i64 = value_of_initializer %T.as.Count.impl.N.call
+// CHECK:STDOUT:   %.loc23_34.2: %i64 = converted %T.as.Count.impl.N.call, %.loc23_34.1
 // CHECK:STDOUT:   %p.ref: %tuple.type.0ea = name_ref p, %p
 // CHECK:STDOUT:   %Count.ref.loc23_40: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc23_45: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1674,11 +1676,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_38: <specific function> = specific_function %impl.elem0.loc23_38, @tuple.type.as.Count.impl.N.loc18(constants.%i64, bool) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.bbe]
 // CHECK:STDOUT:   %bound_method.loc23_49: <bound method> = bound_method %p.ref, %specific_fn.loc23_38
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc23_49: init %i64 = call %bound_method.loc23_49(%p.ref)
-// CHECK:STDOUT:   %.loc23_34.1: %i64 = value_of_initializer %T.as.Count.impl.N.call
-// CHECK:STDOUT:   %.loc23_34.2: %i64 = converted %T.as.Count.impl.N.call, %.loc23_34.1
 // CHECK:STDOUT:   %.loc23_49.1: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc23_49
 // CHECK:STDOUT:   %.loc23_49.2: %i64 = converted %tuple.type.as.Count.impl.N.call.loc23_49, %.loc23_49.1
 // CHECK:STDOUT:   %Add.call.loc23_50: init %i64 = call %Add.ref.loc23_18(%.loc23_34.2, %.loc23_49.2)
+// CHECK:STDOUT:   %.loc23_50.1: %i64 = value_of_initializer %Add.call.loc23_50
+// CHECK:STDOUT:   %.loc23_50.2: %i64 = converted %Add.call.loc23_50, %.loc23_50.1
 // CHECK:STDOUT:   %t.ref: %tuple.type.2df = name_ref t, %t
 // CHECK:STDOUT:   %Count.ref.loc23_56: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc23_61: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1691,11 +1693,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_54: <specific function> = specific_function %impl.elem0.loc23_54, @tuple.type.as.Count.impl.N.loc14(constants.%int_3.1ba, constants.%.4bd) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.fc1]
 // CHECK:STDOUT:   %bound_method.loc23_65: <bound method> = bound_method %t.ref, %specific_fn.loc23_54
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc23_65: init %i64 = call %bound_method.loc23_65(%t.ref)
-// CHECK:STDOUT:   %.loc23_50.1: %i64 = value_of_initializer %Add.call.loc23_50
-// CHECK:STDOUT:   %.loc23_50.2: %i64 = converted %Add.call.loc23_50, %.loc23_50.1
 // CHECK:STDOUT:   %.loc23_65.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc23_65
 // CHECK:STDOUT:   %.loc23_65.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc23_65, %.loc23_65.3
 // CHECK:STDOUT:   %Add.call.loc23_66: init %i64 = call %Add.ref.loc23_14(%.loc23_50.2, %.loc23_65.4)
+// CHECK:STDOUT:   %.loc23_66.1: %i64 = value_of_initializer %Add.call.loc23_66
+// CHECK:STDOUT:   %.loc23_66.2: %i64 = converted %Add.call.loc23_66, %.loc23_66.1
 // CHECK:STDOUT:   %e.ref: %empty_tuple.type = name_ref e, %e
 // CHECK:STDOUT:   %Count.ref.loc24: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc24: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1708,8 +1710,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc24: <specific function> = specific_function %impl.elem0.loc24, @tuple.type.as.Count.impl.N.loc14(constants.%int_0, constants.%.942) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.2d2]
 // CHECK:STDOUT:   %bound_method.loc24_26: <bound method> = bound_method %e.ref, %specific_fn.loc24
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc24: init %i64 = call %bound_method.loc24_26(%e.ref)
-// CHECK:STDOUT:   %.loc23_66.1: %i64 = value_of_initializer %Add.call.loc23_66
-// CHECK:STDOUT:   %.loc23_66.2: %i64 = converted %Add.call.loc23_66, %.loc23_66.1
 // CHECK:STDOUT:   %.loc24_26.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc24
 // CHECK:STDOUT:   %.loc24_26.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc24, %.loc24_26.3
 // CHECK:STDOUT:   %Add.call.loc24: init %i64 = call %Add.ref.loc23_10(%.loc23_66.2, %.loc24_26.4)
@@ -1779,6 +1779,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_23: <specific function> = specific_function %impl.elem0.loc23_23, @T.as.Count.impl.N(constants.%i64) [concrete = constants.%T.as.Count.impl.N.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc23_34: <bound method> = bound_method %x.ref, %specific_fn.loc23_23
 // CHECK:STDOUT:   %T.as.Count.impl.N.call: init %i64 = call %bound_method.loc23_34(%x.ref)
+// CHECK:STDOUT:   %.loc23_34.1: %i64 = value_of_initializer %T.as.Count.impl.N.call
+// CHECK:STDOUT:   %.loc23_34.2: %i64 = converted %T.as.Count.impl.N.call, %.loc23_34.1
 // CHECK:STDOUT:   %p.ref: %tuple.type.0ea = name_ref p, %p
 // CHECK:STDOUT:   %Count.ref.loc23_40: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc23_45: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1787,11 +1789,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_38: <specific function> = specific_function %impl.elem0.loc23_38, @tuple.type.as.Count.impl.N.loc10(constants.%i64, bool) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.bbe]
 // CHECK:STDOUT:   %bound_method.loc23_49: <bound method> = bound_method %p.ref, %specific_fn.loc23_38
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc23_49: init %i64 = call %bound_method.loc23_49(%p.ref)
-// CHECK:STDOUT:   %.loc23_34.1: %i64 = value_of_initializer %T.as.Count.impl.N.call
-// CHECK:STDOUT:   %.loc23_34.2: %i64 = converted %T.as.Count.impl.N.call, %.loc23_34.1
 // CHECK:STDOUT:   %.loc23_49.1: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc23_49
 // CHECK:STDOUT:   %.loc23_49.2: %i64 = converted %tuple.type.as.Count.impl.N.call.loc23_49, %.loc23_49.1
 // CHECK:STDOUT:   %Add.call.loc23_50: init %i64 = call %Add.ref.loc23_18(%.loc23_34.2, %.loc23_49.2)
+// CHECK:STDOUT:   %.loc23_50.1: %i64 = value_of_initializer %Add.call.loc23_50
+// CHECK:STDOUT:   %.loc23_50.2: %i64 = converted %Add.call.loc23_50, %.loc23_50.1
 // CHECK:STDOUT:   %t.ref: %tuple.type.2df = name_ref t, %t
 // CHECK:STDOUT:   %Count.ref.loc23_56: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc23_61: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1804,11 +1806,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc23_54: <specific function> = specific_function %impl.elem0.loc23_54, @tuple.type.as.Count.impl.N.loc14(constants.%int_3.1ba, constants.%.4bd) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.fc1]
 // CHECK:STDOUT:   %bound_method.loc23_65: <bound method> = bound_method %t.ref, %specific_fn.loc23_54
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc23_65: init %i64 = call %bound_method.loc23_65(%t.ref)
-// CHECK:STDOUT:   %.loc23_50.1: %i64 = value_of_initializer %Add.call.loc23_50
-// CHECK:STDOUT:   %.loc23_50.2: %i64 = converted %Add.call.loc23_50, %.loc23_50.1
 // CHECK:STDOUT:   %.loc23_65.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc23_65
 // CHECK:STDOUT:   %.loc23_65.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc23_65, %.loc23_65.3
 // CHECK:STDOUT:   %Add.call.loc23_66: init %i64 = call %Add.ref.loc23_14(%.loc23_50.2, %.loc23_65.4)
+// CHECK:STDOUT:   %.loc23_66.1: %i64 = value_of_initializer %Add.call.loc23_66
+// CHECK:STDOUT:   %.loc23_66.2: %i64 = converted %Add.call.loc23_66, %.loc23_66.1
 // CHECK:STDOUT:   %e.ref: %empty_tuple.type = name_ref e, %e
 // CHECK:STDOUT:   %Count.ref.loc24: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc24: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1821,8 +1823,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc24: <specific function> = specific_function %impl.elem0.loc24, @tuple.type.as.Count.impl.N.loc14(constants.%int_0, constants.%.942) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.2d2]
 // CHECK:STDOUT:   %bound_method.loc24_26: <bound method> = bound_method %e.ref, %specific_fn.loc24
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc24: init %i64 = call %bound_method.loc24_26(%e.ref)
-// CHECK:STDOUT:   %.loc23_66.1: %i64 = value_of_initializer %Add.call.loc23_66
-// CHECK:STDOUT:   %.loc23_66.2: %i64 = converted %Add.call.loc23_66, %.loc23_66.1
 // CHECK:STDOUT:   %.loc24_26.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc24
 // CHECK:STDOUT:   %.loc24_26.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc24, %.loc24_26.3
 // CHECK:STDOUT:   %Add.call.loc24: init %i64 = call %Add.ref.loc23_10(%.loc23_66.2, %.loc24_26.4)
@@ -1891,6 +1891,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_19: <specific function> = specific_function %impl.elem0.loc19_19, @tuple.type.as.Count.impl.N.loc10(constants.%int_1.5b8, constants.%.879) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.bd8]
 // CHECK:STDOUT:   %bound_method.loc19_30: <bound method> = bound_method %a.ref, %specific_fn.loc19_19
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_30: init %i64 = call %bound_method.loc19_30(%a.ref)
+// CHECK:STDOUT:   %.loc19_30.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_30
+// CHECK:STDOUT:   %.loc19_30.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_30, %.loc19_30.3
 // CHECK:STDOUT:   %b.ref: %tuple.type.adc = name_ref b, %b
 // CHECK:STDOUT:   %Count.ref.loc19_36: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc19_41: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1903,11 +1905,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_34: <specific function> = specific_function %impl.elem0.loc19_34, @tuple.type.as.Count.impl.N.loc14(constants.%int_2.ecc, constants.%.037) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.514]
 // CHECK:STDOUT:   %bound_method.loc19_45: <bound method> = bound_method %b.ref, %specific_fn.loc19_34
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_45: init %i64 = call %bound_method.loc19_45(%b.ref)
-// CHECK:STDOUT:   %.loc19_30.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_30
-// CHECK:STDOUT:   %.loc19_30.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_30, %.loc19_30.3
 // CHECK:STDOUT:   %.loc19_45.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_45
 // CHECK:STDOUT:   %.loc19_45.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_45, %.loc19_45.3
 // CHECK:STDOUT:   %Add.call.loc19_46: init %i64 = call %Add.ref.loc19_14(%.loc19_30.4, %.loc19_45.4)
+// CHECK:STDOUT:   %.loc19_46.1: %i64 = value_of_initializer %Add.call.loc19_46
+// CHECK:STDOUT:   %.loc19_46.2: %i64 = converted %Add.call.loc19_46, %.loc19_46.1
 // CHECK:STDOUT:   %c.ref: %tuple.type.bc0 = name_ref c, %c
 // CHECK:STDOUT:   %Count.ref.loc19_52: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc19_57: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -1920,8 +1922,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_50: <specific function> = specific_function %impl.elem0.loc19_50, @tuple.type.as.Count.impl.N.loc10(constants.%int_0, constants.%.942) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.cb5]
 // CHECK:STDOUT:   %bound_method.loc19_61: <bound method> = bound_method %c.ref, %specific_fn.loc19_50
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_61: init %i64 = call %bound_method.loc19_61(%c.ref)
-// CHECK:STDOUT:   %.loc19_46.1: %i64 = value_of_initializer %Add.call.loc19_46
-// CHECK:STDOUT:   %.loc19_46.2: %i64 = converted %Add.call.loc19_46, %.loc19_46.1
 // CHECK:STDOUT:   %.loc19_61.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_61
 // CHECK:STDOUT:   %.loc19_61.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_61, %.loc19_61.3
 // CHECK:STDOUT:   %Add.call.loc19_62: init %i64 = call %Add.ref.loc19_10(%.loc19_46.2, %.loc19_61.4)
@@ -1990,6 +1990,8 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_19: <specific function> = specific_function %impl.elem0.loc19_19, @tuple.type.as.Count.impl.N.loc14(constants.%int_1.5b8, constants.%.879) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.bd8]
 // CHECK:STDOUT:   %bound_method.loc19_30: <bound method> = bound_method %a.ref, %specific_fn.loc19_19
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_30: init %i64 = call %bound_method.loc19_30(%a.ref)
+// CHECK:STDOUT:   %.loc19_30.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_30
+// CHECK:STDOUT:   %.loc19_30.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_30, %.loc19_30.3
 // CHECK:STDOUT:   %b.ref: %tuple.type.adc = name_ref b, %b
 // CHECK:STDOUT:   %Count.ref.loc19_36: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc19_41: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -2002,11 +2004,11 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_34: <specific function> = specific_function %impl.elem0.loc19_34, @tuple.type.as.Count.impl.N.loc10(constants.%int_2.ecc, constants.%.037) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.514]
 // CHECK:STDOUT:   %bound_method.loc19_45: <bound method> = bound_method %b.ref, %specific_fn.loc19_34
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_45: init %i64 = call %bound_method.loc19_45(%b.ref)
-// CHECK:STDOUT:   %.loc19_30.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_30
-// CHECK:STDOUT:   %.loc19_30.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_30, %.loc19_30.3
 // CHECK:STDOUT:   %.loc19_45.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_45
 // CHECK:STDOUT:   %.loc19_45.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_45, %.loc19_45.3
 // CHECK:STDOUT:   %Add.call.loc19_46: init %i64 = call %Add.ref.loc19_14(%.loc19_30.4, %.loc19_45.4)
+// CHECK:STDOUT:   %.loc19_46.1: %i64 = value_of_initializer %Add.call.loc19_46
+// CHECK:STDOUT:   %.loc19_46.2: %i64 = converted %Add.call.loc19_46, %.loc19_46.1
 // CHECK:STDOUT:   %c.ref: %tuple.type.bc0 = name_ref c, %c
 // CHECK:STDOUT:   %Count.ref.loc19_52: type = name_ref Count, file.%Count.decl [concrete = constants.%Count.type]
 // CHECK:STDOUT:   %N.ref.loc19_57: %Count.assoc_type = name_ref N, @Count.WithSelf.%assoc0 [concrete = constants.%assoc0.84d]
@@ -2019,8 +2021,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:   %specific_fn.loc19_50: <specific function> = specific_function %impl.elem0.loc19_50, @tuple.type.as.Count.impl.N.loc14(constants.%int_0, constants.%.942) [concrete = constants.%tuple.type.as.Count.impl.N.specific_fn.cb5]
 // CHECK:STDOUT:   %bound_method.loc19_61: <bound method> = bound_method %c.ref, %specific_fn.loc19_50
 // CHECK:STDOUT:   %tuple.type.as.Count.impl.N.call.loc19_61: init %i64 = call %bound_method.loc19_61(%c.ref)
-// CHECK:STDOUT:   %.loc19_46.1: %i64 = value_of_initializer %Add.call.loc19_46
-// CHECK:STDOUT:   %.loc19_46.2: %i64 = converted %Add.call.loc19_46, %.loc19_46.1
 // CHECK:STDOUT:   %.loc19_61.3: %i64 = value_of_initializer %tuple.type.as.Count.impl.N.call.loc19_61
 // CHECK:STDOUT:   %.loc19_61.4: %i64 = converted %tuple.type.as.Count.impl.N.call.loc19_61, %.loc19_61.3
 // CHECK:STDOUT:   %Add.call.loc19_62: init %i64 = call %Add.ref.loc19_10(%.loc19_46.2, %.loc19_61.4)
@@ -2243,6 +2243,7 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:       %s.ref.loc19_9: ref %i64 = name_ref s, %s
 // CHECK:STDOUT:       %Add.ref: %Add.type = name_ref Add, file.%Add.decl [concrete = constants.%Add]
 // CHECK:STDOUT:       %s.ref.loc19_17: ref %i64 = name_ref s, %s
+// CHECK:STDOUT:       %.loc19_17: %i64 = acquire_value %s.ref.loc19_17
 // CHECK:STDOUT:       %.loc19_21.1: @tuple.type.as.Sum.impl.Get.%pack_type.loc17_17.1 (%pack_type.114) = specific_constant @tuple.type.as.Sum.impl.%T.loc16_24.2, @tuple.type.as.Sum.impl(constants.%arity, constants.%T.f02) [symbolic = %T (constants.%T.f02)]
 // CHECK:STDOUT:       %T.ref: @tuple.type.as.Sum.impl.Get.%pack_type.loc17_17.1 (%pack_type.114) = name_ref T, %.loc19_21.1 [symbolic = %T (constants.%T.f02)]
 // CHECK:STDOUT:       %.loc19_21.2: Core.IntLiteral = pack_index [symbolic = %.loc19_21.4 (constants.%.4ee)]
@@ -2251,7 +2252,6 @@ fn Call(t: (i64, bool, i64)) -> i64 {
 // CHECK:STDOUT:       %.loc19_28: type = converted %.loc19_21.3, %as_type.loc19_28.1 [symbolic = %as_type.loc19_28.2 (constants.%as_type.166)]
 // CHECK:STDOUT:       %N.ref: %HasN.assoc_type = name_ref N, @N.%assoc0 [concrete = constants.%assoc0.606]
 // CHECK:STDOUT:       %impl.elem0.loc19_28.1: %i64 = impl_witness_access constants.%HasN.lookup_impl_witness.1f7, element0 [symbolic = %impl.elem0.loc19_28.2 (constants.%impl.elem0.f5c)]
-// CHECK:STDOUT:       %.loc19_17: %i64 = acquire_value %s.ref.loc19_17
 // CHECK:STDOUT:       %Add.call: init %i64 = call %Add.ref(%.loc19_17, %impl.elem0.loc19_28.1)
 // CHECK:STDOUT:       assign %s.ref.loc19_9, %Add.call
 // CHECK:STDOUT:     }

@@ -6,10 +6,10 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   200
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //
 // A one-element tuple is returned by copy. Its element still requires
 // destruction. The conversion returns the tuple as a unit.

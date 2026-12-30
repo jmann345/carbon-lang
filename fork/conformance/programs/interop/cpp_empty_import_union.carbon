@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Unions (un-discriminated) + C++ union mapping
-// KNOWN-FAIL: OUTPUT-MISMATCH an array of an imported empty C++ union has zero stride
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   8

@@ -430,7 +430,7 @@ fn MyF() {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [76 x i8] c"carbon: C++ exception escaped into Carbon through `operator+`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CMyF.Main(ptr sret({}) %return, ptr %a, ptr %b) #0 !dbg !62 {
+// CHECK:STDOUT: define void @_CMyF.Main(ptr sret([1 x i8]) %return, ptr %a, ptr %b) #0 !dbg !62 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_Zpl1XS_.carbon_thunk.__(ptr %a, ptr %b, ptr %return), !dbg !69
 // CHECK:STDOUT:   ret void, !dbg !71

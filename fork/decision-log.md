@@ -1599,9 +1599,9 @@ literals.
     (`interop/cpp_asks_before_constructor_of_template.carbon`), for one that can
     be a copy constructor, because its first parameter is a `ref` to a type that
     depends on a template parameter
-    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), to
-    `partial Self`, or to `Self` beside a tuple pattern, and for one with
-    the result `auto`, if the class is generic
+    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), or
+    to `partial Self`, and for one with the result `auto`, if the class is
+    generic
     (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).

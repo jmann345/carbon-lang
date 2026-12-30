@@ -601,15 +601,6 @@ static auto MapMissingOperandsToCpp(Context& context,
   return operands;
 }
 
-// Returns the location of an impl with a missing type.
-static auto GetMissingImplLocation(Context& context,
-                                   const ImplWithMissingType& missing)
-    -> clang::SourceLocation {
-  return GetCppLocation(
-      context, SemIR::LocId(context.import_ir_insts().Add(
-                   SemIR::ImportIRInst(missing.ir_id, missing.decl_id))));
-}
-
 // Returns why C++ can't call the operator of an impl with a missing type.
 static auto GetDeletedMessage(const ImplWithMissingType& missing)
     -> std::string {
@@ -642,7 +633,9 @@ static auto GetDeletedMember(Context& context,
   }
 
   auto& ast_context = context.ast_context();
-  auto loc = GetMissingImplLocation(context, missing);
+  auto loc = GetCppLocation(
+      context, SemIR::LocId(context.import_ir_insts().Add(
+                   SemIR::ImportIRInst(missing.ir_id, missing.decl_id))));
   clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
   if (IsRefSelfOperator(op.kind)) {
     ext_proto_info.RefQualifier = clang::RQ_LValue;
@@ -788,10 +781,9 @@ auto OperatorFinder::FindMembers(SemIR::ClassId class_id,
     auto decl = GetCanonicalImportIRInst(*context_, impl.latest_decl_id());
     // Something else can have imported an impl with a missing type, such as
     // Carbon code. C++ has the deleted operator for it all the same.
-    bool is_missing =
-        llvm::any_of(missing_, [&](const ImplWithMissingType& item) {
-          return item.ir_id == decl.ir_id() && item.decl_id == decl.inst_id();
-        });
+    bool is_missing = llvm::any_of(missing_, [&](const auto& item) {
+      return item.ir_id == decl.ir_id() && item.decl_id == decl.inst_id();
+    });
     if (!is_missing &&
         (decl.ir_id() == SemIR::ImportIRId::Local ||
          decl.ir_id() == class_ir) &&

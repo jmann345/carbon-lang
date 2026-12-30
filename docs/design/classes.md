@@ -1602,6 +1602,9 @@ The partial class type for a base class type like `MyBaseType` is written
     conversion is an error.
     -   _Fork note (F-053):_ for an [adapter](#adapters), that is the vptr of
         the class that it adapts.
+    -   _Fork note (F-047):_ a checked generic can't convert an object of type
+        `partial T` to `T`, because only a specific tells whether `T` has a
+        vptr. A template can.
 -   `partial MyBaseClass` is considered final. This is despite the fact that
     from a data layout perspective, `partial MyDerivedClass` will have
     `partial MyBaseClass` as a prefix if `MyDerivedClass` extends `MyBaseClass`.
@@ -1611,6 +1614,9 @@ The partial class type for a base class type like `MyBaseType` is written
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
 -   The keyword `partial` is only valid for a `base` or `abstract` class. For
     final classes, there is no need for a second type.
+    -   _Fork note (F-047):_ `partial T` is also valid for a type parameter `T`,
+        because only a specific tells whether `T` is such a class. If it isn't,
+        `partial T` has the representation and the destructor of `T`.
 
 ##### Usage
 

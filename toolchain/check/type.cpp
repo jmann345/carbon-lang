@@ -296,6 +296,12 @@ auto GetQualifiedType(Context& context, SemIR::TypeId type_id,
   return type_id;
 }
 
+auto IsTypeOfUnknownKind(Context& context, SemIR::TypeId type_id) -> bool {
+  auto kind = context.types().GetAsInst(type_id).kind();
+  return kind == SemIR::FacetAccessType::Kind ||
+         kind.is_type() == SemIR::InstIsType::Maybe;
+}
+
 auto GetSingletonType(Context& context, SemIR::TypeInstId singleton_id)
     -> SemIR::TypeId {
   CARBON_CHECK(SemIR::IsSingletonInstId(singleton_id));

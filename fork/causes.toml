@@ -452,11 +452,21 @@ programs = [
     "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
 ]
 
+[vptr-in-checked-generic]
+what = "A checked generic stores no vtable pointer when it completes a `partial` object of an adapter whose class only a specific tells"
+where = "check/convert.cpp GetAdaptedClassWithVptr"
+needs = []
+programs = [
+    "types/partial_adapter_made_by_interface.carbon",
+    "types/partial_completed_in_checked_generic.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
 [isolated]
 programs = [
+    "generics/impl_for_partial_of_const_argument.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
@@ -472,7 +482,6 @@ programs = [
     "types/adapter_of_partial_class_completed.carbon",
     "types/adapter_of_partial_class_completed_in_two_steps.carbon",
     "types/override_with_struct_pattern.carbon",
-    "types/partial_completed_in_checked_generic.carbon",
     "types/partial_object_destroyed.carbon",
     "types/partial_temporary_early_return.carbon",
 ]

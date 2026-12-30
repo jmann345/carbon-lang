@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [What the definition must establish](#what-the-definition-must-establish)
 -   [A complete object and a base](#a-complete-object-and-a-base)
 -   [How to transfer an object](#how-to-transfer-an-object)
+-   [One transfer operation for each type](#one-transfer-operation-for-each-type)
 -   [Storage that may be empty](#storage-that-may-be-empty)
 -   [Changes to existing programs](#changes-to-existing-programs)
 
@@ -188,6 +189,45 @@ A deleted, inaccessible or ambiguous required operation prevents the proof
 for that role. If the toolchain cannot implement a safe operation yet,
 diagnose the unsupported use. Never fall back to copying the bytes of an
 owner.
+
+## One transfer operation for each type
+
+This section is the plan for the toolchain. Today `MoveObjectByParts` writes the
+moves of the parts into the function that has the assignment. That works for a
+concrete class, tuple or struct. An array needs a loop, a `choice` a test of its
+discriminant, and a checked generic doesn't know the parts before it has a
+specific.
+
+Destruction has none of these limits, because each type has its own generated
+operation behind an `impl` witness, and the loop over an array is in `Core`.
+Transfer gets the same shape. Two private interfaces in `Core` stand for the two
+[roles](#a-complete-object-and-a-base):
+
+-   **The complete transfer** builds an object in storage that has no live
+    object, from a source of exactly the same type. It copies the virtual table
+    pointer of the source, which is right for the new object.
+-   **The base transfer** replaces the value of any object that a `T*` can
+    designate, whose old value was just destroyed. It never writes a virtual
+    table pointer. `Core.Movable` is the constraint for this one.
+
+The parts of an object use the complete transfer, except a base, which uses the
+base transfer when the enclosing operation does. Each interface has two
+functions:
+
+-   `MoveTo` moves the parts of the source in declaration order or index order,
+    and leaves the moved-from C++ objects alive.
+-   `EndSource` destroys these C++ objects in the reverse order and does nothing
+    else.
+
+There are two functions because the moved-from objects end only after the whole
+replacement is built. One function that did both for each part would print
+`move3 end0 move4 end0` for an array of two objects instead of
+`move3 move4 end0 end0`. Moving doesn't change the discriminant of a `choice`,
+so `EndSource` finds the same alternative as `MoveTo`.
+
+A type whose bytes move its value has a trivial witness: `MoveTo` copies the
+data extent, `EndSource` does nothing, and no function is generated. A type
+without a witness for a role can't be transferred in that role.
 
 ## Storage that may be empty
 

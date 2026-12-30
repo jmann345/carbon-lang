@@ -819,6 +819,14 @@ static auto UsefulnessKeyIsUseful(
   return false;
 }
 
+// If a wildcard would be redundant, these arms cover every possible value.
+static auto ArmsCoverEveryValue(
+    llvm::ArrayRef<Context::MatchStatementContext::UsefulArm> arms) -> bool {
+  using Node = Context::MatchStatementContext::UsefulnessKeyNode;
+  Node wildcard = {.kind = Node::Kind::Wildcard};
+  return !UsefulnessKeyIsUseful(arms, wildcard);
+}
+
 // Returns whether the unguarded arms recorded so far cover the scrutinee's
 // whole closed value domain. Only the finite root domains answer true:
 // `unqualified_scrutinee_type_id` must be plain `bool` — whose domain is the
@@ -1369,9 +1377,7 @@ static auto DiagnoseDeadDefault(Context& context,
   // `bool` or choice position inside their patterns, such as `(_: u8, true)`
   // and `(_: u8, false)` on a `(u8, bool)` scrutinee
   // (`UsefulnessKeyIsUseful`).
-  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
-      default_key_node};
-  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
+  if (ArmsCoverEveryValue(match_context.useful_arms)) {
     CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArms,
                             "the prior arms together match every value of {0}",
                             SemIR::TypeId);
@@ -1531,10 +1537,7 @@ static auto CheckMatchExhaustiveness(
   // choice position inside their patterns, on any scrutinee lane, such as
   // `.Set(true)`, `.Set(false)` and `.Unset`, or `(_: u8, true)` and
   // `(_: u8, false)` (`UsefulnessKeyIsUseful`).
-  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
-      {.kind =
-           Context::MatchStatementContext::UsefulnessKeyNode::Kind::Wildcard}};
-  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
+  if (ArmsCoverEveryValue(match_context.useful_arms)) {
     return true;
   }
 

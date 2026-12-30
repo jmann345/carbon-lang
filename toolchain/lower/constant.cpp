@@ -251,9 +251,16 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::FacetValue /*inst*/)
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::StructValue inst)
     -> llvm::Constant* {
+  auto* llvm_type = context.GetType(inst.type_id);
+  if (auto* bytes = dyn_cast<llvm::ArrayType>(llvm_type)) {
+    // An empty C++ aggregate has no fields to initialize but occupies its
+    // full native size. A designated union member never folds here.
+    CARBON_CHECK(bytes->getElementType()->isIntegerTy(8) &&
+                 context.sem_ir().inst_blocks().Get(inst.elements_id).empty());
+    return llvm::Constant::getNullValue(bytes);
+  }
   return EmitAggregateConstant<llvm::ConstantStruct>(
-      context, inst.elements_id,
-      cast<llvm::StructType>(context.GetType(inst.type_id)));
+      context, inst.elements_id, cast<llvm::StructType>(llvm_type));
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::TupleValue inst)
@@ -390,9 +397,9 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::BoolLiteral inst)
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::BoundMethod inst)
     -> llvm::Constant* {
-  // Propagate just the function; the object is separately provided to the
-  // enclosing call as an implicit argument.
-  return context.GetConstant(inst.function_decl_id);
+  // As for a non-constant bound method, the call resolves the callee and
+  // passes the receiver separately.
+  return llvm::Constant::getNullValue(context.GetType(inst.type_id));
 }
 
 static auto EmitAsConstant(ConstantContext& context,

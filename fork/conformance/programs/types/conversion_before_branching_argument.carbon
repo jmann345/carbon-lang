@@ -7,9 +7,9 @@
 // EXPECT-STDOUT:
 //   1
 //   2
-//   -2
 //   3
 //   -3
+//   -2
 //   -1
 //   50
 //   4
@@ -18,7 +18,9 @@
 //   -4
 //
 // The first argument is converted before the next one is evaluated, also if that
-// one branches. The same holds for the object of a method call.
+// one branches. The same holds for the object of a method call. Make(2) is
+// evaluated in the right operand of 'and'. Its result survives the call and
+// is destroyed after the result of Make(3), which was initialized last.
 
 import Core library "io";
 

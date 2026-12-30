@@ -2502,6 +2502,31 @@ static auto MatchStructFieldsByName(Context& context,
   return other_index;
 }
 
+auto AppendStructFieldTypes(
+    Context& context, SemIR::TypeId lhs, SemIR::TypeId rhs,
+    llvm::SmallVectorImpl<std::pair<SemIR::TypeId, SemIR::TypeId>>& pairs)
+    -> std::optional<llvm::SmallVector<int>> {
+  auto& types = context.types();
+  auto left = types.TryGetAs<SemIR::StructType>(lhs);
+  auto right = types.TryGetAs<SemIR::StructType>(rhs);
+  if (!left || !right) {
+    return std::nullopt;
+  }
+  auto indices =
+      MatchStructFieldsByName(context, left->fields_id, right->fields_id);
+  if (!indices) {
+    return std::nullopt;
+  }
+  auto left_fields = context.struct_type_fields().Get(left->fields_id);
+  auto right_fields = context.struct_type_fields().Get(right->fields_id);
+  for (auto [i, field] : llvm::enumerate(left_fields)) {
+    auto other = right_fields[(*indices)[i]];
+    pairs.emplace_back(types.GetTypeIdForTypeInstId(field.type_inst_id),
+                       types.GetTypeIdForTypeInstId(other.type_inst_id));
+  }
+  return indices;
+}
+
 // Makes `EqWith(Other).Equal` or `EqWith(Other).NotEqual` for the struct type
 // `self_type_id` compared with the struct type `other_type_id`. The body
 // compares the fields in the order of `self_type_id`, each with its own
@@ -2630,8 +2655,7 @@ static auto LookupStructEqWithWitness(
     -> std::optional<SemIR::InstId> {
   auto self_inst_id = context.constant_values().GetInstId(
       GetCanonicalFacet(context.sem_ir(), query_self_const_id));
-  auto self_struct = context.insts().TryGetAs<SemIR::StructType>(self_inst_id);
-  if (!self_struct) {
+  if (!context.insts().Is<SemIR::StructType>(self_inst_id)) {
     return std::nullopt;
   }
   auto other_type_id =
@@ -2639,29 +2663,22 @@ static auto LookupStructEqWithWitness(
   if (!other_type_id.has_value()) {
     return std::nullopt;
   }
-  auto other_struct =
-      context.types().TryGetAs<SemIR::StructType>(other_type_id);
-  if (!other_struct) {
-    return std::nullopt;
-  }
-  auto other_index = MatchStructFieldsByName(context, self_struct->fields_id,
-                                             other_struct->fields_id);
+  llvm::SmallVector<std::pair<SemIR::TypeId, SemIR::TypeId>> field_types;
+  auto other_index = AppendStructFieldTypes(
+      context, context.types().GetTypeIdForTypeInstId(self_inst_id),
+      other_type_id, field_types);
   if (!other_index) {
     return std::nullopt;
   }
 
   const auto& interface =
       context.interfaces().Get(query_specific_interface.interface_id);
-  auto self_fields = context.struct_type_fields().Get(self_struct->fields_id);
-  for (auto [i, self_field] : llvm::enumerate(self_fields)) {
-    auto other_field = context.struct_type_fields().Get(
-        other_struct->fields_id)[(*other_index)[i]];
+  for (auto [left, right] : field_types) {
     auto field_interface = MakeCoreSpecificInterface(
         context, loc_id, query_specific_interface.interface_id,
-        interface.generic_id,
-        {context.types().GetTypeIdForTypeInstId(other_field.type_inst_id)});
+        interface.generic_id, {right});
     auto witnesses_id = LookupImplWitness(
-        context, loc_id, context.constant_values().Get(self_field.type_inst_id),
+        context, loc_id, left.AsConstantId(),
         GetInterfaceType(context, field_interface.interface_id,
                          field_interface.specific_id)
             .AsConstantId(),
@@ -3275,6 +3292,42 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
   }
 }
 
+// Returns the function of `Core.MovableImpl` with the given name for a type
+// whose bytes move its value. A builtin does its work.
+static auto MakeTransferFunction(Context& context, SemIR::LocId loc_id,
+                                 SemIR::TypeId self_type_id,
+                                 SemIR::SpecificInterface movable,
+                                 CoreIdentifier name,
+                                 llvm::ArrayRef<SemIR::TypeId> param_type_ids,
+                                 SemIR::BuiltinFunctionKind builtin_kind)
+    -> SemIR::InstId {
+  auto name_id = context.core_identifiers().AddNameId(name);
+  auto canonical_key =
+      MakeGeneratedFunctionKey(context, movable, self_type_id, name_id);
+  auto [decl_id, function_id] = TryGetGeneratedFunction(context, canonical_key);
+  if (!decl_id.has_value()) {
+    llvm::SmallVector<ParamPatternKind> param_kinds(param_type_ids.size(),
+                                                    ParamPatternKind::Ref);
+    std::tie(decl_id, function_id) = MakeGeneratedFunctionDecl(
+        context, loc_id,
+        {.parent_scope_id =
+             context.interfaces().Get(movable.interface_id).scope_with_self_id,
+         .name_id = name_id,
+         .self_type_id = self_type_id,
+         .self_kind = ParamPatternKind::Ref,
+         .param_type_ids = param_type_ids,
+         .param_kinds = param_kinds});
+    context.functions()
+        .Get(function_id)
+        .SetGenerated(context.generated_functions().Add(
+            {.canonical_key = canonical_key,
+             .function_id = function_id,
+             .decl_id = decl_id,
+             .builtin_function_kind = builtin_kind}));
+  }
+  return decl_id;
+}
+
 // Returns a custom witness for `Core.Movable` if a value of `Self` can be
 // destroyed and transferred into place, `InstId::None` if building the witness
 // has to wait for a concrete type, and `std::nullopt` otherwise.
@@ -3307,8 +3360,17 @@ static auto LookupMovableWitness(
   if (!build_witness || query_self_const_id.is_symbolic()) {
     return SemIR::InstId::None;
   }
+  // `CanTransfer` accepts only types whose bytes move their value.
+  auto move_to_id = MakeTransferFunction(
+      context, loc_id, self_type_id, query_specific_interface,
+      CoreIdentifier::MoveTo, {self_type_id},
+      SemIR::BuiltinFunctionKind::TransferObject);
+  auto end_source_id = MakeTransferFunction(
+      context, loc_id, self_type_id, query_specific_interface,
+      CoreIdentifier::EndSource, {}, SemIR::BuiltinFunctionKind::NoOp);
   return BuildCustomWitness(context, loc_id, query_self_const_id,
-                            query_specific_interface, {});
+                            query_specific_interface,
+                            {move_to_id, end_source_id});
 }
 
 // Requires `type_id`, the source or destination type of a built-in conversion,

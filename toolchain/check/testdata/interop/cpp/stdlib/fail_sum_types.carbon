@@ -326,26 +326,17 @@ fn T() {
   }
 }
 
-// --- fail_todo_if_arm.carbon
+// --- if_arm.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp library "sum.h";
 
-// A conversion inside an `if`-expression arm makes temporaries that the arm
-// must destroy before yielding a value whose representation is not a copy: the
-// existing conditional-operand cleanup TODO (§1.11).
+// Only the selected arm calls MakeOptional. The conversion can use a
+// temporary from that call even after the two paths meet. The temporary
+// lives as long as the binding of s.
 fn I(c: bool) {
   let unused s: Core.CppCompat.StdOptional(i32) =
-      // CHECK:STDERR:        ╭─┤ fail_todo_if_arm.carbon:[[@LINE+9]]:12
-      // CHECK:STDERR: ->     │       if c then Cpp.MakeOptional(1) else Cpp.MakeOptional(0);
-      // CHECK:STDERR:        ·            ━━━━━━━━━━━━┳━━━━━━━━━━━
-      // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━┛
-      // CHECK:STDERR:        · ┃ error: semantics TODO:
-      // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
-      // CHECK:STDERR:        · ┃        [SemanticsTodo]
-      // CHECK:STDERR:        ╰────
-      // CHECK:STDERR:
       if c then Cpp.MakeOptional(1) else Cpp.MakeOptional(0);
 }
 

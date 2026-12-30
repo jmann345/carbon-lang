@@ -559,8 +559,8 @@ fn G() {
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b94: type = splice_block %D [concrete = %D] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %pattern_type.af5: type = pattern_type %D [concrete]
 // CHECK:STDOUT:   %a.patt.2c7: %pattern_type.af5 = value_binding_pattern a [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
@@ -708,7 +708,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc10_24.7 => constants.%D
 // CHECK:STDOUT:   %.loc10_24.8 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc10_24.9 => constants.%D
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.d47
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.af5
 // CHECK:STDOUT:   %a.patt.loc10_15.2 => constants.%a.patt.2c7
 // CHECK:STDOUT:   %.loc10_35.3 => constants.%inst.splice_block.426619.3
@@ -770,8 +770,8 @@ fn G() {
 // CHECK:STDOUT:   %inst.splice_block.426619.2: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.928: type = splice_block %E [concrete = %E] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
+// CHECK:STDOUT:   %.265: type = custom_layout_type {size=1, align=1} [concrete]
+// CHECK:STDOUT:   %complete_type.d47: <witness> = complete_type_witness %.265 [concrete]
 // CHECK:STDOUT:   %pattern_type.9ed: type = pattern_type %E [concrete]
 // CHECK:STDOUT:   %a.patt.aa1: %pattern_type.9ed = ref_binding_pattern a [concrete]
 // CHECK:STDOUT:   %a.var_patt.77c: %pattern_type.9ed = var_pattern %a.patt.aa1 [concrete]
@@ -940,7 +940,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc10_24.8 => constants.%E
 // CHECK:STDOUT:   %.loc10_24.9 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc10_24.10 => constants.%E
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.357
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.d47
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9ed
 // CHECK:STDOUT:   %a.patt.loc10_15.2 => constants.%a.patt.aa1
 // CHECK:STDOUT:   %a.var_patt.loc10_3.2 => constants.%a.var_patt.77c

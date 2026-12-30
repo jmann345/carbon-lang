@@ -967,7 +967,7 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: @.str = private unnamed_addr constant [68 x i8] c"carbon: C++ exception escaped into Carbon through `f`; terminating\0A\00", align 1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.Main(ptr sret({}) %return, ptr %x) #0 !dbg !200 {
+// CHECK:STDOUT: define void @_CCall.Main(ptr sret([1 x i8]) %return, ptr %x) #0 !dbg !200 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_Z1f1D.carbon_thunk._(ptr %x, ptr %return), !dbg !206
 // CHECK:STDOUT:   ret void, !dbg !207

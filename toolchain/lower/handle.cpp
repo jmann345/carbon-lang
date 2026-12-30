@@ -334,10 +334,12 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
-                SemIR::BoundMethod inst) -> void {
-  // Propagate just the function; the object is separately provided to the
-  // enclosing call as an implicit argument.
-  context.SetLocal(inst_id, context.GetValue(inst.function_decl_id));
+                SemIR::BoundMethod /*inst*/) -> void {
+  // A bound method has an empty value representation. The call resolves the
+  // callee separately and passes the receiver as an implicit argument. Its
+  // declaration can belong to an imported file with no lowered value here.
+  context.SetLocal(
+      inst_id, llvm::Constant::getNullValue(context.GetTypeOfInst(inst_id)));
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: conditions
-// KNOWN-FAIL: OUTPUT-MISMATCH the right operand destroys its temporary before Show uses the result
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

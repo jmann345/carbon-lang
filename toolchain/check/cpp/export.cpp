@@ -1269,18 +1269,42 @@ struct FunctionInfo {
       ++param_start;
     }
 
-    auto param_patterns =
-        context.inst_blocks().GetOrEmpty(function.param_patterns_id);
+    auto default_value_const_ids = GetDefaultValuesOfExplicitCallParams(
+        context, function, ranges.explicit_end().index - explicit_begin);
     // The remaining explicit parameters are the caller-provided arguments.
     for (auto i = param_start; i != ranges.explicit_end().index; ++i) {
       // We only calculated default values for the explicit parameters, so
-      // we need to adjust the index within `parameter_defaults` by any elements
-      // in `function_params` that may have preceded them.
-      auto default_value_const_id =
-          ExtractParameterDefault(context, param_patterns[i - explicit_begin]);
-      explicit_params.push_back(Param(context, function_params[i], specific_id,
-                                      default_value_const_id));
+      // we need to adjust the index within `default_value_const_ids` by any
+      // elements in `function_params` that may have preceded them.
+      explicit_params.push_back(
+          Param(context, function_params[i], specific_id,
+                default_value_const_ids[i - explicit_begin]));
     }
+  }
+
+  // Returns the default value of each explicit call parameter, or `None` for
+  // one without.
+  static auto GetDefaultValuesOfExplicitCallParams(
+      Context& context, const SemIR::Function& function, int num_call_params)
+      -> llvm::SmallVector<SemIR::ConstantId> {
+    llvm::SmallVector<SemIR::ConstantId> default_value_const_ids;
+    for (auto param_pattern_id :
+         context.inst_blocks().GetOrEmpty(function.param_patterns_id)) {
+      // TODO: Export the default value of a tuple or struct pattern.
+      bool is_aggregate =
+          GetAggregatePatternElements(
+              context, LookThroughDefaultValue(context, param_pattern_id))
+              .has_value();
+      default_value_const_ids.append(
+          CountCallParams(context, param_pattern_id),
+          is_aggregate ? SemIR::ConstantId::None
+                       : ExtractParameterDefault(context, param_pattern_id));
+    }
+    // An imported pattern with an error doesn't show its elements.
+    if (static_cast<int>(default_value_const_ids.size()) != num_call_params) {
+      default_value_const_ids.assign(num_call_params, SemIR::ConstantId::None);
+    }
+    return default_value_const_ids;
   }
 
   // Get the `StorageClass` to use for `CXXMethodDecl`s.
@@ -1602,6 +1626,7 @@ static auto BuildCppFunctionDecl(
         context.ast_context(), function_decl, /*StartLoc=*/clang_loc,
         /*IdLoc=*/clang_loc, /*Id=*/nullptr, type, param_tinfo, clang::SC_None,
         /*DefArg=*/nullptr);
+    param->setScopeInfo(/*scopeDepth=*/0, i);
     auto* default_value_expr =
         default_value_exprs ? default_value_exprs.value()[i] : nullptr;
     if (default_value_expr) {
@@ -2062,6 +2087,7 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
         ast_context, thunk_function_decl, /*StartLoc=*/clang_loc,
         /*IdLoc=*/clang_loc, /*Id=*/nullptr, type,
         /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr);
+    thunk_param->setScopeInfo(/*scopeDepth=*/0, i);
     if (param.default_value_const_id.has_value()) {
       clang::Sema& sema = context.clang_sema();
       clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);
@@ -2829,21 +2855,26 @@ static auto GetCopyConstructorParamType(Context& context,
     return clang::QualType();
   }
 
-  // C++ can leave out the other arguments of a copy constructor. If C++ doesn't
+  // The other arguments of a copy constructor can be left out. If C++ doesn't
   // get one of the default values, this is no copy constructor there, but an
   // implicit one would copy the bytes instead of an error.
-  if (params.size() > 1) {
-    auto patterns =
-        context.inst_blocks().GetOrEmpty(function.param_patterns_id);
-    if (patterns.size() != params.size()) {
-      // TODO: Find the default values beside a tuple or struct pattern.
-      return std::nullopt;
-    }
-    if (!llvm::all_of(patterns.drop_front(), [&](SemIR::InstId pattern_id) {
-          return ExtractParameterDefault(context, pattern_id).has_value();
-        })) {
+  int num_params = 0;
+  for (auto pattern_id :
+       context.inst_blocks().GetOrEmpty(function.param_patterns_id)) {
+    // C++ has no parameter for a pattern without elements.
+    int num_pattern_params = CountCallParams(context, pattern_id);
+    bool is_first = num_params == 0;
+    num_params += num_pattern_params;
+    if (is_first
+            ? num_pattern_params > 1
+            : num_pattern_params > 0 &&
+                  !ExtractParameterDefault(context, pattern_id).has_value()) {
       return clang::QualType();
     }
+  }
+  if (num_params != static_cast<int>(params.size())) {
+    // An imported pattern with an error doesn't show its elements.
+    return std::nullopt;
   }
 
   auto other_quals = quals;

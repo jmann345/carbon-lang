@@ -40,13 +40,13 @@ fn F(i: i32, wide: i64, narrow: i16, ptr: i32*, ref out: i32) -> i32 {
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'int' <LValueToRValue>
 // CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'int'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'long' <LValueToRValue>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'long' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'long'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'long' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 1 'long'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'const short' lvalue <NoOp>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'short' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'short'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'short' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 2 'short'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'int * _Nonnull':'int *' <LValueToRValue>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int * _Nonnull':'int *' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'int * _Nonnull':'int *'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int * _Nonnull':'int *' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 3 'int * _Nonnull':'int *'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'const int' lvalue <NoOp>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'int &'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 4 'int &'
 // CHECK:STDOUT: |     | | `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'const int' lvalue <NoOp>
 // CHECK:STDOUT: |     | |   `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'int'
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:70> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'int')

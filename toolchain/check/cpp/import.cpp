@@ -3610,7 +3610,7 @@ static auto IsEmptyCppInitialization(const clang::Expr* init) -> bool {
 
 auto CanSkipCppAggregateInitialization(Context& context,
                                        const SemIR::Class& class_info) -> bool {
-  auto* record = GetImportedCppAggregate(context, class_info);
+  const auto* record = GetImportedCppAggregate(context, class_info);
   if (!record || !record->isEmpty() || record->getNumBases() != 0) {
     return false;
   }

@@ -23,7 +23,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The proposed constraint `Core.Movable` is not available yet.
+part of it. The constraint `Core.Movable` only accepts a type whose bytes move
+its value. A direct replacement in a checked definition follows the steps below
+where the constraint is proven for the destination type. Without the proof there
+is no error yet, and if the layout of that type depends on a parameter, the old
+object is not destroyed. The error waits until the types that such definitions
+replace today can have the proof: C++ objects that a constructor has to move, a
+base with virtual functions, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -62,7 +68,9 @@ name comes from [the generics design](generics/overview.md). It entails
 `Core.Destroy`. There is no method a program can call or implement. The
 source is one whole, exclusively owned temporary. The destination can be
 any live object that a `ref T` or `T*` can designate. This does not permit
-extracting a single field from a live owner.
+extracting a single field from a live owner. `const T` by itself has no proof,
+because nothing replaces a `const` object. As a part of another object it moves
+as `T` does.
 
 A checked definition must prove `Core.Movable` for the **destination type**
 where it selects direct replacement. Check the initializer separately.
@@ -143,7 +151,8 @@ a local variable.
     destination. Padding of a base or an overlapping member can contain
     another live field. A transfer of base data skips the virtual table
     pointer. Never copy dispatch state from the temporary over that of
-    the enclosing object.
+    the enclosing object. A C++ class that is trivially copyable qualifies,
+    also if its move constructor is deleted: no constructor runs.
 -   Otherwise move the owned parts of a Carbon object in declaration order,
     starting with its base. Include the adapted object of an adapter. Move
     array elements in index order. An array of known length zero needs no
@@ -224,6 +233,12 @@ this rule. They leave first initialization available.
     itself is already live. Initialize a new Optional instead, for example
     `var next: Core.Optional(T) = Core.Optional(T).Some(x);`. This constructs
     the copy in its final storage.
+-   A first write to raw storage through a pointer, `*p = value` with
+    `p = &slot unsafe as C(T)*`, already counts as replacement where the layout
+    of `C(T)` is fixed. In a checked definition it now also does where the
+    layout depends on a parameter and the proof holds without a constraint, for
+    example if `C(T)` only has a `T` in an `array(T, 0)`. The destructor then
+    runs on uninitialized storage. Use `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

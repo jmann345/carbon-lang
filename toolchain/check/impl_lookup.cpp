@@ -82,7 +82,8 @@ static auto FindAssociatedImportIRs(
   };
 
   VisitNamesInTypeStructure(
-      context, context.constant_values().GetInstId(query_self_const_id),
+      context.sem_ir(),
+      context.constant_values().GetInstId(query_self_const_id),
       query_specific_interface, [&](const SemIR::EntityWithParamsBase* entity) {
         if (entity) {
           add_entity(*entity);
@@ -1326,6 +1327,34 @@ static auto FindFinalWitnessFromFacetValue(
   return SemIR::InstId::None;
 }
 
+// Returns whether one of the sources witnesses that `self_const_id` implements
+// `specific_interface`. `self_const_id` is in the canonical form of
+// `GetCanonicalQuerySelfForLookupImplWitness`.
+static auto HasWitnessSource(Context& context,
+                             llvm::ArrayRef<FacetWitnessSource> sources,
+                             SemIR::ConstantId self_const_id,
+                             SemIR::SpecificInterface specific_interface)
+    -> bool {
+  return llvm::any_of(sources, [&](const FacetWitnessSource& source) {
+    return GetCanonicalQuerySelfForLookupImplWitness(
+               context, source.witnessed_self) == self_const_id &&
+           source.witnessed_interface == specific_interface;
+  });
+}
+
+auto IsWitnessedByFacetInSelf(Context& context, SemIR::LocId loc_id,
+                              SemIR::ConstantId self_const_id,
+                              SemIR::SpecificInterface specific_interface)
+    -> bool {
+  self_const_id =
+      GetCanonicalQuerySelfForLookupImplWitness(context, self_const_id);
+  return HasWitnessSource(
+      context,
+      CollectFacetWitnessSources(context, loc_id, self_const_id,
+                                 SemIR::ConstantId::None),
+      self_const_id, specific_interface);
+}
+
 static auto FindNonFinalWitness(
     Context& context, SemIR::LocId loc_id,
     llvm::ArrayRef<FacetWitnessSource> query_witness_sources,
@@ -1335,14 +1364,8 @@ static auto FindNonFinalWitness(
   // rewritten to `.Self`, so the selves are compared in their canonical forms.
   req_self_const_id =
       GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
-  auto has_source = [&](llvm::ArrayRef<FacetWitnessSource> sources) {
-    return llvm::any_of(sources, [&](const FacetWitnessSource& source) {
-      return GetCanonicalQuerySelfForLookupImplWitness(
-                 context, source.witnessed_self) == req_self_const_id &&
-             source.witnessed_interface == req_specific_interface;
-    });
-  };
-  if (has_source(query_witness_sources)) {
+  if (HasWitnessSource(context, query_witness_sources, req_self_const_id,
+                       req_specific_interface)) {
     return true;
   }
   // A rewrite can also make the required self a facet that the query doesn't
@@ -1353,7 +1376,8 @@ static auto FindNonFinalWitness(
   // `.Result impls X`, so this doesn't depend on the self alone.
   auto self_sources = CollectFacetWitnessSources(
       context, loc_id, req_self_const_id, SemIR::ConstantId::None);
-  if (has_source(self_sources)) {
+  if (HasWitnessSource(context, self_sources, req_self_const_id,
+                       req_specific_interface)) {
     return true;
   }
   llvm::SmallVector<FacetWitnessSource> witness_sources(query_witness_sources);

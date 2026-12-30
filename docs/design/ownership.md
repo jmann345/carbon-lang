@@ -72,14 +72,46 @@ allow that its destructor runs or does not run, and that it is assigned to.
     -   An arm of an `if` expression and the right side of `and` and `or` have a
         scope of their own, which ends in the block that evaluated them. A
         pointer that an arm gets from a temporary dangles, where rule 3 keeps
-        the object. Upstream has the same limit and a TODO for it
-        (`BeginConditionalExprOperand` in `control_flow.h`). An arm that is an
-        initializing expression initializes the result, outside of its scope,
-        or the program is an error. The value of an arm can also refer to an
-        object that outlives it, such as a variable.
+        the object alive. The fork introduced this early end and has a TODO
+        to move cleanup to the end of the full expression
+        (`BeginConditionalExprOperand` in `control_flow.h`).
+        [Upstream's TODO](https://github.com/carbon-language/carbon-lang/blob/e8faa20ae27258cc58717bd617a92c38bc589132/toolchain/check/handle_if_expr.cpp#L26-L30)
+        says to run a cleanup only if its arm ran.
+
+        The checker converts each arm to a value. When the value is passed
+        indirectly and could refer to an arm's temporary, the checker can
+        reject the expression. When the value is passed by copy, the
+        checker can lose the original object and omit its destructor. This
+        is a bug. For example, initializing a variable from the selected
+        value can call `Copy` and destroy the copy alone. A value can also
+        refer to an object that outlives the arm, such as a named variable.
+
     -   An expression in a pattern that can fail ends its temporaries as soon as
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.
+
+    To remove the first limit, keep the lifetime boundary from rule 3. A
+    temporary belongs to the evaluation that made it. For example, in
+    `Read(if b then Make() else x)`, if the first arm makes a temporary,
+    it must still be alive during `Read`. Taking the other arm adds no
+    destructor for the existing variable `x`. If a future implementation
+    lets an arm initialize the destination directly, only the destination
+    will own that result.
+
+    The checker will keep the cleanups of an arm separate until the paths
+    meet. For each object that must outlive the arm it saves the address of
+    the object and whether the object is live. It saves these in storage
+    available on every path. Each evaluation starts with the live flags
+    clear. Only the path that finished initialization can set a flag, and
+    only a cleanup that sees the flag set can use the address. Neither the
+    address nor the flag runs a user operation. No object moves for this.
+
+    At the join the cleanups keep their places in the order of rule 2.
+    An inner arm keeps its own condition even when the outer arm completes.
+    On an exit before the join, the path that exits destroys the objects it
+    has completed. No other path inherits those cleanups. In a loop these
+    rules apply to each evaluation. In particular, the objects of the range
+    survive a `continue` and those of the body do not.
 
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
@@ -161,7 +193,7 @@ each trivial, calling Carbon, or deleted.
 | 1 | upstream: [object destruction](values.md#object-destruction) |
 | 2 | upstream for [fields](classes.md); the fork for temporaries (F-046, F-064 in the [decision log](/fork/decision-log.md)) |
 | 3 | upstream's leads, informally, for statements, conditions and declarations ([#7513](https://github.com/carbon-language/carbon-lang/pull/7513)); the fork for patterns and conditional code |
-| 4 | a limit of the toolchain, upstream's too |
+| 4 | implementation limits of the fork |
 | 5 | upstream's leads ([#686](https://github.com/carbon-language/carbon-lang/issues/686)), described in [assignment](assignment.md#tuples-structs-choice-types-and-data-classes); upstream has no design page for it yet ([#2489](https://github.com/carbon-language/carbon-lang/issues/2489)) |
 | 6 | upstream: [initializing expressions](values.md#initializing-expressions) and [value bindings](values.md#value-expressions); the C++ ABI |
 | 7 | the fork |

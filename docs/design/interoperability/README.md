@@ -415,6 +415,7 @@ struct Meters {
   Meters(double v) : n(v) {}
   operator double() const { return n; }
 };
+inline int Half(int n) { return n / 2; }
 ''';
 
 fn Run() -> i32 {
@@ -422,11 +423,12 @@ fn Run() -> i32 {
   // The conversion function returns `5.5`, which C++ converts to `int`.
   let n: i32 = m;
   Core.Print(n);
+  Core.Print(Cpp.Half(m));
   return 0;
 }
 ```
 
-This prints `5`.
+This prints `5` and `2`.
 
 ### Struct literals
 

@@ -986,7 +986,10 @@ deliberations are archived in git history at commit `cb7821735`.
     reserving its complete size would put padding before the first member of
     some standard-layout classes. Always sharing would give distinct bases of
     the same type the same address. The choice depends on the subobjects at
-    that address, including those reached through imports. The
+    that address, including those reached through imports. The compiler
+    records the empty types at offset zero from Clang's complete layout.
+    It checks every field and protects a live field against a full-width
+    C++ return into the overlapping base. The
     [comparison with native C++](https://github.com/jmann345/carbon-lang/actions/runs/52737126605/job/163221264818)
     exposed both errors.
 -   Prune when upstream makes `sizeof` of an exported class agree with the

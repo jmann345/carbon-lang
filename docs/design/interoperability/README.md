@@ -642,52 +642,70 @@ even though the base occupies no bytes of its own. The rules for
 still apply. A compiler-generated copy through a pointer to the base must
 preserve `n`.
 
-This rule applies to a leading, nonvirtual base. Its root must be an empty
-C++ class other than a union, with no bases and no fields except unnamed
-zero-width bit-fields. Clang must give it a complete size equal to its
-alignment. A chain of Carbon classes adding no fields or virtual functions
-retains this root. A class with an ordinary field of this type reserves the
-field's full size, even when there are no bytes to copy.
+This rule applies to a leading, nonvirtual base. It excludes a derived
+class that puts a virtual table pointer before the base. The root must be
+an empty C++ class other than a union, without virtual bases. Its complete
+size must equal its alignment and all of its empty subobjects must be at
+offset zero. This includes `struct Under : Root {};` and
+`struct Two : Other, Root {};` when `Other` and `Root` are distinct empty
+classes at offset zero. A chain of Carbon classes adding no fields or
+virtual functions retains the root. As an ordinary field, an object of
+this type occupies its full size.
 
 Following the
 [Itanium C++ ABI](https://github.com/itanium-cxx-abi/cxx-abi/blob/fae5e46c86147a457a057c6372fa95ec38209fe8/abi.html#L1086-L1149),
-place the base at zero and keep its alignment. Place the first field at zero
-if its subobjects can share that address. Otherwise move the field to the
-next aligned offset that avoids a conflict. For example, replace `Root`
-with `struct alignas(16) Root {};`. A class with just that base and a class
-with that base and an `i32` both have alignment and array stride 16. The
-integer starts at zero. A second `i32` starts at 4. Round up the final size
-after placing the fields. The [tail padding](../classes.md#memory-layout)
-of the resulting nonempty Carbon class remains unavailable to a derived class.
-
-Two live
+place the base at zero and keep its alignment. For **each** field,
+check the proposed offset. Two live
 [subobjects of the same type](https://github.com/cplusplus/draft/blob/f2b0da9504b6f495fcb56d8c81584fb0e470572e/source/basic.tex#L3674-L3694)
-in the base and the first field must have different addresses. For example,
-consider `struct Other {};`, `struct Root {};` and
-`struct Both : Other, Root {};`. With a `Cpp.Root` base, an ordinary
-`Cpp.Other` field starts at zero and the class has size 1. A `Cpp.Both`
-field starts at 1 and the class has size 2. Its second base is also a `Root`
-at the start of `Both`.
+must have distinct addresses. If there is a conflict, move the field to
+the next aligned offset that avoids it. A zero-size field can leave the
+next offset at zero, so that field must be checked too.
 
-Check every subobject at the proposed address, as
-[Clang does](https://github.com/llvm/llvm-project/blob/746f15b85750a8d75912dfd4c88d481cc9d5c6ad/clang/lib/AST/RecordLayoutBuilder.cpp#L369-L469).
-Include indirect bases, nested fields, `[[no_unique_address]]` members, every
-union alternative and array elements. An `array(Cpp.Both, 2)` field moves
-as a whole because its first element repeats `Root`. The same applies to a
-Carbon base `Tag` and an array of classes derived from `Tag`. A root only at
-a later offset does not conflict. Use the same type identity through aliases
-and imports from different libraries. Distinct specializations of a generic
-root have distinct identities.
+These examples use a `Cpp.Root` base of size and alignment 1.
 
-An omitted base or an anonymous union flattened on import can hide a root.
-For example, `struct Holder { union { Root r; int n; }; };` can have a
-live `Root` at zero. A `Cpp.Holder` field after a `Cpp.Root` base starts at
-4 even when `n` is active.
+-   An ordinary `Cpp.Other` field starts at zero and the class has size 1.
+-   A `Cpp.Two` field starts at 1 and the class has size 2. Its second base
+    is also a `Root` at the start of `Two`.
+-   A field of type `array(i8, 0)` or `()` can start at zero. A following
+    `Cpp.Root` field starts at 1.
 
-If the set of subobjects is incomplete, reserve separate space where C++
-permits it. Where C++ requires a shared address, recover the missing layout
-from Clang before exposing the class. All files must agree on the layout,
-including those importing only a Carbon library.
+With `struct alignas(16) Wide {};`, a class with just a `Cpp.Wide` base
+and a class with that base and an `i32` both have alignment and array
+stride 16. The integer starts at zero. A second `i32` starts at 4. Round
+up the final size after placing the fields. The
+[tail padding](../classes.md#memory-layout) of a nonempty Carbon class
+remains unavailable to a derived class.
+
+When importing a C++ record, compute the set of empty types at offset zero
+from Clang's complete declaration and
+[record layout](https://github.com/llvm/llvm-project/blob/746f15b85750a8d75912dfd4c88d481cc9d5c6ad/clang/lib/AST/RecordLayoutBuilder.cpp#L369-L469).
+Include the record itself if empty. Follow indirect and virtual bases at
+their actual offsets, nested fields, `[[no_unique_address]]` members,
+anonymous unions, every union alternative and the first element of a
+nonempty array. Include subobjects even when Carbon omits the corresponding
+field or flattens an anonymous union. This makes placement independent of
+which fields the importer currently supports.
+
+An `array(Cpp.Two, 2)` field moves as a whole because its first element
+repeats `Root`. The same applies to a Carbon base `Tag` and an array of
+classes derived from `Tag`. A root only at a later offset does not conflict.
+For `struct Holder { union { Root r; int n; }; };`, a `Cpp.Holder` field
+after a `Cpp.Root` base starts at 4 even when `n` is active.
+
+Keep emptiness and the set of types in SemIR and import them with the
+record. Aliases and imports from different libraries must identify the
+same type. Distinct generic specializations have distinct identities.
+A second file must know the same writable extent even when it has no local
+Clang declaration from which to recompute it.
+
+A function returning a C++ object can write its full size into its result
+slot. Once a field that shares the base address is live, the compiler
+must keep such a slot separate from the base. For a trivial transfer,
+initialize a temporary and transfer only the bytes belonging to the base.
+A nontrivial initialization must preserve the required constructor calls. This applies to
+assignment through a base pointer and to initialization in either source
+order, including when `.n` is initialized before `.base`. The base still
+runs its constructor and destructor.
 
 ## Accessing global variables
 

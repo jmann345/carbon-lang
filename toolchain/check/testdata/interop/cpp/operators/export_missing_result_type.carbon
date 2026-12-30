@@ -57,7 +57,7 @@ import library "x";
 import Cpp;
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_use_without_the_type.carbon:[[@LINE+33]]:39
+// CHECK:STDERR:        ╭─┤ fail_use_without_the_type.carbon:[[@LINE+44]]:39
 // CHECK:STDERR: ->     │ inline void F(const Carbon::X& x) { x + true; }
 // CHECK:STDERR:        ·                                     ━ ┳ ━━━━
 // CHECK:STDERR:        ·                                       ┗━━┫ error: overload resolution selected
@@ -88,6 +88,17 @@ inline Cpp '''
 // CHECK:STDERR:        ·                                                         │ been explicitly
 // CHECK:STDERR:        ·                                                         │ deleted
 // CHECK:STDERR:        ·                                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_result_with_an_error.carbon [InImport]
+// CHECK:STDERR:        │ ├── included from: class_with_cpp_base.carbon [InCppInclude]
+// CHECK:STDERR:        ├─┤ ./num.h:2:8
+// CHECK:STDERR: ->     │ struct Num { int n; };
+// CHECK:STDERR:        ·        ┳
+// CHECK:STDERR:        · ┏━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `use of imported C++ declaration with no corresponding local import`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 inline void F(const Carbon::X& x) { x + true; }
@@ -127,7 +138,7 @@ impl Y as Core.AddWith(Y) where .Result = i32 {
   fn Op(unused self, unused other: Y) -> i32 { return 1; }
 }
 impl Y as Core.AddWith(i32) where .Result = HasNumBase* {
-  fn Op(unused self, unused other: i32) -> HasNumBase*;
+  fn Op(self, other: i32) -> HasNumBase*;
 }
 
 // --- use_file_with_error.carbon

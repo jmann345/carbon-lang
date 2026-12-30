@@ -465,8 +465,7 @@ static auto MakeArgsForExportedCallee(Context& context, SemIR::LocId loc_id,
     auto num_cpp_args =
         static_cast<size_t>(CountCallParams(context, pattern_id));
     if (num_cpp_args > cpp_args.size()) {
-      // The call leaves out this parameter and those after it. They have
-      // default values, and the specific has the compile-time ones among them.
+      // This only happens after an error, see below.
       break;
     }
     auto result =
@@ -475,8 +474,8 @@ static auto MakeArgsForExportedCallee(Context& context, SemIR::LocId loc_id,
     args.append(result.syntactic_args);
     cpp_args = cpp_args.drop_front(num_cpp_args);
   }
-  // An imported pattern with an error doesn't show its elements, so arguments
-  // can be left over. That is an error.
+  // An imported pattern with an error doesn't show its elements, so there can
+  // be too few or too many arguments.
   llvm::append_range(args, cpp_args);
   return args;
 }

@@ -317,9 +317,12 @@ auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int {
     auto inner_id = LookThroughDefaultValue(context, worklist.pop_back_val());
     auto elements_id = GetAggregatePatternElements(context, inner_id);
     if (elements_id.has_value()) {
-      llvm::append_range(worklist, context.inst_blocks().Get(elements_id));
+      if (context.insts().Get(inner_id).type_id() != SemIR::ErrorInst::TypeId) {
+        llvm::append_range(worklist, context.inst_blocks().Get(elements_id));
+      }
     } else if (!TryGetPatternAs<SemIR::SymbolicBindingPattern>(context,
-                                                               inner_id)) {
+                                                               inner_id) &&
+               !TryGetPatternAs<SemIR::ExprPattern>(context, inner_id)) {
       ++count;
     }
   }

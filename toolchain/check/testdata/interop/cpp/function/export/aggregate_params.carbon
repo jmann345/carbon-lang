@@ -111,6 +111,167 @@ inline void Call() {
 }
 ''';
 
+// --- fail_error_in_pattern.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// CHECK:STDERR:        ╭─┤ fail_error_in_pattern.carbon:[[@LINE+7]]:36
+// CHECK:STDERR: ->     │ fn Tuple((unused a: i32, unused b: UndefinedInTuple), unused c: i32) {}
+// CHECK:STDERR:        ·                                    ┳━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                    ┗━━┫ error: name `UndefinedInTuple` not found
+// CHECK:STDERR:        ·                                       ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Tuple((unused a: i32, unused b: UndefinedInTuple), unused c: i32) {}
+// CHECK:STDERR:        ╭─┤ fail_error_in_pattern.carbon:[[@LINE+7]]:27
+// CHECK:STDERR: ->     │ fn Struct({.a = unused a: UndefinedInStruct}, unused b: i32, unused c: i32) {}
+// CHECK:STDERR:        ·                           ━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·                                   ┗━━┫ error: name `UndefinedInStruct` not found
+// CHECK:STDERR:        ·                                      ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Struct({.a = unused a: UndefinedInStruct}, unused b: i32, unused c: i32) {}
+// CHECK:STDERR:        ╭─┤ fail_error_in_pattern.carbon:[[@LINE+8]]:44
+// CHECK:STDERR: ->     │ fn Nested((unused a: i32, {.b = (unused b: UndefinedNested,)}), unused c: i32,
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: name `UndefinedNested`
+// CHECK:STDERR:        ·                                               ┃        not found
+// CHECK:STDERR:        ·                                               ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Nested((unused a: i32, {.b = (unused b: UndefinedNested,)}), unused c: i32,
+          (), unused d: i32) {}
+
+base class C {
+  // CHECK:STDERR:        ╭─┤ fail_error_in_pattern.carbon:[[@LINE+7]]:61
+  // CHECK:STDERR: ->     │   virtual fn Virtual(unused self, (unused a: i32, unused b: UndefinedInVirtual),
+  // CHECK:STDERR:        ·                                                             ━━━━━━━━━┳━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: name `UndefinedInVirtual` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn Virtual(unused self, (unused a: i32, unused b: UndefinedInVirtual),
+                     unused c: i32, unused d: i32) {}
+}
+
+inline Cpp '''c++
+inline void Call() {
+  Carbon::Tuple(1);
+  Carbon::Struct(1, 2);
+  Carbon::Nested(1, 2);
+}
+static_assert(sizeof(Carbon::C) > 0);
+''';
+
+// --- fail_todo_expression_in_pattern.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_pattern.carbon:[[@LINE+16]]:22
+// CHECK:STDERR: ->     │ fn F((unused a: i32, 5), unused b: i32) {}
+// CHECK:STDERR:        ·                      ┳
+// CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
+// CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_pattern.carbon:[[@LINE+9]]:22
+// CHECK:STDERR: ->     │ fn F((unused a: i32, 5), unused b: i32) {}
+// CHECK:STDERR:        ·      ─────────┬──────┳─
+// CHECK:STDERR:        ·               │      ┗━━┫ error: semantics TODO: `expression pattern`
+// CHECK:STDERR:        ·               │         ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·               ╰───────────┤ initializing function parameter
+// CHECK:STDERR:        ·                           │ [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F((unused a: i32, 5), unused b: i32) {}
+
+inline Cpp '''c++
+inline void Call() { Carbon::F(1, 2); }
+''';
+
+// --- fail_incomplete_type_in_pattern.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Incomplete;
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type_in_pattern.carbon:[[@LINE+52]]:22
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+// CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                      ┗━━┫ error: parameter has incomplete type `Incomplete` in
+// CHECK:STDERR:        ·                         ┃        function definition
+// CHECK:STDERR:        ·                         ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type_in_pattern.carbon:[[@LINE+40]]:1
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+// CHECK:STDERR:        · ━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·    ┗━━┫ error: parameter has incomplete type `Incomplete` in function definition
+// CHECK:STDERR:        ·    │  ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ·    ╰────┤ while building thunk calling this function [ThunkCallee]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type_in_pattern.carbon:[[@LINE+28]]:22
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+// CHECK:STDERR:        · ─────────────────────┳━━━━━━━━━━━━━━━━━━━━━━━───────────────────
+// CHECK:STDERR:        ·                      ┗━━┫ error: initializing `var` parameter of incomplete type
+// CHECK:STDERR:        ·                      │  ┃        `Incomplete`
+// CHECK:STDERR:        ·                      │  ┃        [IncompleteTypeInVarParam]
+// CHECK:STDERR:        ·                      ╰────┤ initializing function parameter
+// CHECK:STDERR:        ·                      │    │ [InCallToFunctionParam]
+// CHECK:STDERR:        ·                      ╰──────┤ argument passed here [InCallArgForVarParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type_in_pattern.carbon:[[@LINE+13]]:64
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·                 ┬
+// CHECK:STDERR:        ·                 ╰──┤ forward declaration of 'Carbon::Main::Incomplete'
+// CHECK:STDERR:        ·                    │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+// CHECK:STDERR:        ·                                                                ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: variable has incomplete type 'Carbon::Main::Incomplete'
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+
+inline Cpp '''c++
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type_in_pattern.carbon:[[@LINE+14]]:33
+// CHECK:STDERR:        │ fn F((unused a: i32, var unused b: Incomplete), unused c: i32) {}
+// CHECK:STDERR:        ·                                                                ┬
+// CHECK:STDERR:        ·                                                                ╰──┤ 'F' declared
+// CHECK:STDERR:        ·                                                                   │ here
+// CHECK:STDERR:        ·                                                                   │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ inline void Call() { Carbon::F(1); }
+// CHECK:STDERR:        ·                      ━━━━━━━━━  ┳
+// CHECK:STDERR:        ·                                 ┗━━┫ error: too few arguments to function call,
+// CHECK:STDERR:        ·                                    ┃        expected 3, have 1
+// CHECK:STDERR:        ·                                    ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+inline void Call() { Carbon::F(1); }
+''';
+
 // --- fail_todo_var_pattern.carbon
 
 library "[[@TEST_NAME]]";

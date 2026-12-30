@@ -229,10 +229,21 @@ programs = [
     "control_flow/expr_import_literal/main.carbon",
 ]
 
+[conditional-temporaries]
+what = "The checker ends an arm's cleanups before its value is used, refuses the value or loses a delayed cleanup"
+where = "check/control_flow.cpp BeginConditionalExprOperand and EndConditionalExprOperand, check/handle_if_expr.cpp and check/handle_operator.cpp"
+needs = []
+programs = [
+    "control_flow/if_expression_call_arms.carbon",
+    "control_flow/short_circuit_temporary_lifetime.carbon",
+    "generics/templates_pack_if_arm_destroyed.carbon",
+    "interop/cpp_temporary_in_conditional_arm.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
-needs = ["operand-conversions"]
+needs = ["operand-conversions", "conditional-temporaries"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",
@@ -240,6 +251,7 @@ programs = [
     "generics/templates_pack_propagate_cleanup.carbon",
     "interop/cpp_discard_enum_result.carbon",
     "types/choice_fresh_unbounded.carbon",
+    "types/choice_relay_selected.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
@@ -309,16 +321,15 @@ where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAs
 needs = ["choices-own-payloads"]
 programs = [
     "interop/choice_checked_clear.carbon",
-    "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
-    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "interop/cpp_replace_array.carbon",
+    "interop/cpp_replace_native_base.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
-    "types/class_assign_destroys_old_value.carbon",
     "types/clear_owning_choice.carbon",
 ]
 

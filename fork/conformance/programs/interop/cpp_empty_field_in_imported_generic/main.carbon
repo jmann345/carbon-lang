@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL initializing a generic field whose C++ type only the library declares triggers a diagnostic and a CHECK failure
+// KNOWN-FAIL: COMPILE-FAIL naming Gen triggers a diagnostic and a CHECK failure because only the library declares the C++ type of its field
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   10

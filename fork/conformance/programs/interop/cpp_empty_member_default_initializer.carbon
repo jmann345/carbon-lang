@@ -10,9 +10,10 @@
 //   3
 //   1
 //   10
+//   2
 //
 // Initializing h must call Mk once to initialize the member f.
-// The two calls to Min also check the local and nested objects.
+// Constructing r.h must do so again. Min checks each live object.
 
 import Core library "io";
 import Cpp inline '''c++
@@ -21,7 +22,6 @@ struct Less { bool operator()(int a, int b) const { return a < b; } };
 inline Less Mk() { ++made; return {}; }
 struct H { [[no_unique_address]] Less f = Mk(); int Min(int a, int b) const { return (f(a, b)) ? a : b; } };
 static_assert(__is_empty(H) && __is_aggregate(H));
-inline H Native() { return {}; }
 inline int Made() { return made; }
 ''';
 class Row { var h: Cpp.H; var n: i32; }
@@ -31,4 +31,5 @@ fn Run() {
   Core.Print(Cpp.Made());
   var r: Row = {.h = {}, .n = 6};
   Core.Print(r.h.Min(4, 5) + r.n);
+  Core.Print(Cpp.Made());
 }

@@ -6,7 +6,10 @@ library "rows";
 
 import Core library "io";
 import Cpp inline '''c++
+#ifndef A64_H_
+#define A64_H_
 struct alignas(64) A64 { int n; };
+#endif
 inline int Off(int* _Nonnull p) {
   return static_cast<int>(reinterpret_cast<__UINTPTR_TYPE__>(p) % 64);
 }

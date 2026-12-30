@@ -13,6 +13,12 @@
 // Import the address itself and check its alignment and the value there.
 
 import library "rows";
+import Cpp inline '''c++
+#ifndef A64_H_
+#define A64_H_
+struct alignas(64) A64 { int n; };
+#endif
+''';
 
 fn Run() {
   Check(Shared);

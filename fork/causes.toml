@@ -351,7 +351,7 @@ programs = [
 
 [import-address]
 what = "Importing an alias for the address of an object or one of its fields stops the checker"
-where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf"
+where = "check/import_ref.cpp TryResolveInstCanonical for AddrOf; lower/constant.cpp LowerConstants for imported pointer values"
 needs = []
 programs = [
     "code_org/import_address_through_relay/main.carbon",

@@ -16,6 +16,9 @@
 //   203
 //   41
 //   223
+//   203
+//   204
+//   205
 //
 // C++ leaves out arguments of Carbon functions that have a compile-time
 // parameter before or after a parameter with a default value
@@ -32,6 +35,12 @@ fn EmptyBefore(a: i32, () = (), generic N: i32 = 7) -> i32 {
 }
 fn EmptyBetween(generic N: i32 = 7, () = (), b: i32 = 8) -> i32 {
   return b + N * 10;
+}
+fn Dependent(generic N: i32, b: i32 = N) -> i32 { return b + N * 100; }
+class Box { var n: i32; }
+fn MakeBox() -> Box { return {.n = 5}; }
+fn NotCopied(generic N: i32, b: Box = {.n = 4}) -> i32 {
+  return b.n + N * 100;
 }
 fn AfterType(b: i32 = 7, unused generic T: type = i32) -> i32 { return b; }
 fn AfterTemplate(b: i32 = 9, unused template T: type = i32) -> i32 {
@@ -52,6 +61,10 @@ inline int CallSame() { return Carbon::Same(1, 2); }
 inline int CallSeveral() { return Carbon::Several<2>(1); }
 inline int LeaveOutLast() { return Carbon::AfterDefault<2>(); }
 inline int PassLast() { return Carbon::AfterDefault<2>(3); }
+inline int CallDependent() { return Carbon::Dependent<2>(3); }
+using Result = decltype(Carbon::Before<2>(3));
+inline Result CallAfterDecltype() { return Carbon::Before<2>(4); }
+inline int CallNotCopied() { return Carbon::NotCopied<2>(Carbon::MakeBox()); }
 inline int CallEmptyBefore() { return Carbon::EmptyBefore<4>(1); }
 inline int CallEmptyBetween() { return Carbon::EmptyBetween<22>(3); }
 ''';
@@ -68,4 +81,7 @@ fn Run() {
   Core.Print(Cpp.PassLast());
   Core.Print(Cpp.CallEmptyBefore());
   Core.Print(Cpp.CallEmptyBetween());
+  Core.Print(Cpp.CallDependent());
+  Core.Print(Cpp.CallAfterDecltype());
+  Core.Print(Cpp.CallNotCopied());
 }

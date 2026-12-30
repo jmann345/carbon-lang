@@ -431,6 +431,8 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
               ? context.constant_values().GetInstId(default_value_id)
               : runtime_args.consume_front());
     }
+    // Too many arguments, for the parts of a tuple pattern, are an error.
+    llvm::append_range(all_args, runtime_args);
     args_vec = std::move(all_args);
   }
   llvm::ArrayRef<SemIR::InstId> args = args_vec;

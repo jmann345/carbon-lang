@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Sum types (discriminated unions)
-// KNOWN-FAIL: COMPILE-FAIL proving destruction of a pointer payload repeats the lookup for its enclosing class
 // EXPECT-EXIT: 42
 //
 // The inner choice holds a pointer. Copying it needs no copy of its pointee.

@@ -255,6 +255,8 @@ let n: {.x: ()} = {.x = ()} as {.x = ()};
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %X) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Var() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %b.var: ref %tuple.type.359 = var_storage %b.var_patt
@@ -287,6 +289,8 @@ let n: {.x: ()} = {.x = ()} as {.x = ()};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref %tuple.type.359) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc20(%self.param: ref %tuple.type.359) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- identity.carbon = $identity
 // CHECK:STDOUT:
@@ -351,6 +355,8 @@ let n: {.x: ()} = {.x = ()} as {.x = ()};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc24(%self.param: ref %X) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- overloaded.carbon = $overloaded
 // CHECK:STDOUT:

@@ -151,23 +151,18 @@ class C { var n: i32; }
 
 // The union never destroys its fields, so they must not need it.
 union HasC {
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_after_union.carbon:[[@LINE+19]]:7
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_after_union.carbon:[[@LINE+14]]:7
   // CHECK:STDERR: ->     │   var c: C;
   // CHECK:STDERR:        ·       ┳━━━
   // CHECK:STDERR:        ·       ┗━━┫ error: found `impl` that would change the result of an earlier use of
-  // CHECK:STDERR:        ·          ┃        `C as DestroyImpl`
-  // CHECK:STDERR:        ·          ┃        [PoisonedImplLookupConcreteResult]
+  // CHECK:STDERR:        ·          ┃        `C as DestroyImpl`, which used the language's own
+  // CHECK:STDERR:        ·          ┃        implementation
+  // CHECK:STDERR:        ·          ┃        [PoisonedImplLookupFallbackResult]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ impl C as Core.DestroyImpl { fn Op(ref self); }
   // CHECK:STDERR:        · ──────────────┬─────────────
   // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
-  // CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-  // CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-  // CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+  // CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var c: C;
@@ -395,15 +390,27 @@ impl C as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.3(%self.param: ref %i8.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.3(%self.param: ref %i8.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.4(%self.param: ref %i8) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.4(%self.param: ref %i8) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.5(%self.param: ref %Array.8d9) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.6(%self.param: ref %.f8f) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.5(%self.param: ref %.f8f) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_3.7(%self.param: ref %IntOrBytes) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_3.6(%self.param: ref %IntOrBytes) = "no_op";
 // CHECK:STDOUT:

@@ -654,6 +654,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_param_lvalue_ref.carbon = $fail_param_lvalue_ref
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -795,6 +797,10 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %.loc74_21.2: ref %const.10e = converted %u.ref, %.loc74_21.1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc59(%self.param: ref %S) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc42(%self.param: ref %T.ed0) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- call_param_rvalue_ref.carbon = $call_param_rvalue_ref
 // CHECK:STDOUT:
@@ -955,6 +961,10 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc25(%self.param: ref %T.ed0) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- call_param_const_lvalue_ref_with_ref.carbon = $call_param_const_lvalue_ref_with_ref
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1035,6 +1045,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- call_param_const_lvalue_ref_with_value.carbon = $call_param_const_lvalue_ref_with_value
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1112,6 +1124,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %TakesConstLValue__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%TakesConstLValue__carbon_thunk.decl(%.loc11_40.2)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- param_value_arg_for_const_rvalue_ref.carbon = $param_value_arg_for_const_rvalue_ref
 // CHECK:STDOUT:
@@ -1259,6 +1273,10 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %t.ref: ref %T.ed0 = name_ref t, %t
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc26(%self.param: ref %T.ed0) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %S) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- call_return_lvalue_ref.carbon = $call_return_lvalue_ref
 // CHECK:STDOUT:

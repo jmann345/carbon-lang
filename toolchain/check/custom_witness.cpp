@@ -1074,10 +1074,10 @@ auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
 enum class BaseDestroyImpl : uint8_t {
   // An impl declared outside `Core`: the base class's own.
   Own,
-  // The prelude's blanket `no_op` impl.
+  // An impl in `Core`, or the toolchain's default `no_op` witness.
   Core,
-  // No impl. An abstract class doesn't satisfy the prelude's blanket impl,
-  // which requires `Core.SubobjectDestroy`.
+  // No impl. An abstract class doesn't get the default, which requires
+  // `Core.SubobjectDestroy`.
   None,
 };
 
@@ -1108,14 +1108,15 @@ static auto LookupBaseDestroyImpl(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns whether the base class `base_type_id` has a `Core.DestroyImpl` of its
-// own for this specific: an impl that impl lookup finds for it and that isn't
-// the prelude's. When a concrete query finds no impl at all, as for an abstract
-// class without one, the query is also poisoned as one that found no impl, so
-// that an `impl` declared later in the file that would be found is diagnosed
-// at the end of the file (docs/design/generics/details.md, "Declaring
-// implementations": an `impl` that matches a query must be declared before the
-// query). A query that finds the prelude's impl was poisoned by the lookup that
-// found it, or by the lookup of the base's destroy format.
+// own for this specific: an impl that impl lookup finds for it, which isn't in
+// `Core` or the toolchain's default. When a concrete query finds no impl at
+// all, as for an abstract class without one, the query is also poisoned as one
+// that found no impl, so that an `impl` declared later in the file that would
+// be found is diagnosed at the end of the file
+// (docs/design/generics/details.md, "Declaring implementations": an `impl` that
+// matches a query must be declared before the query). A query that finds the
+// toolchain's default was poisoned by the lookup that found it, as a fallback
+// result, or by the lookup of the base's destroy format.
 static auto BaseHasOwnDestroyImpl(Context& context, SemIR::LocId loc_id,
                                   SemIR::TypeId base_type_id) -> bool {
   auto destroy_impl_id =
@@ -2779,6 +2780,40 @@ auto BuildTrivialSubobjectDestroyWitness(
                                       DestroyFormat::Trivial);
 }
 
+// The default `Core.DestroyImpl`, whose `Op` does nothing, for a type that
+// implements `Core.SubobjectDestroy`: "The toolchain implements `Destroy.Op` as
+// a built-in operation for all types that use the default"
+// (docs/design/values.md, "`Core.Destroy`"). It is a fallback witness
+// (`IsFallbackCustomWitness`), considered after the candidate `impl`s.
+static auto LookupDefaultDestroyImplWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  auto subobject_destroy_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::SubobjectDestroy);
+  if (!subobject_destroy_id.has_value()) {
+    return std::nullopt;
+  }
+  // By impl lookup, so that a facet constrained by `SubobjectDestroy` counts.
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, query_self_const_id,
+      GetInterfaceType(context, subobject_destroy_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  if (witnesses_id.has_error_value()) {
+    return SemIR::ErrorInst::InstId;
+  }
+  if (!witnesses_id.has_value()) {
+    return std::nullopt;
+  }
+  if (!build_witness || query_self_const_id.is_symbolic()) {
+    return SemIR::InstId::None;
+  }
+  return BuildTrivialSubobjectDestroyWitness(
+      context, loc_id, query_self_const_id, query_specific_interface);
+}
+
 static auto LookupSubobjectDestroyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
@@ -3526,6 +3561,9 @@ static auto MakeFloatFitsInWitness(
 auto IsFallbackCustomWitness(Context& context,
                              SemIR::CoreInterface core_interface,
                              SemIR::ConstantId query_self_const_id) -> bool {
+  if (core_interface == SemIR::CoreInterface::DestroyImpl) {
+    return true;
+  }
   if (core_interface != SemIR::CoreInterface::Copy &&
       core_interface != SemIR::CoreInterface::EqWith) {
     return false;
@@ -3582,6 +3620,10 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
       return LookupSubobjectDestroyWitness(context, loc_id, query_self_const_id,
                                            query_specific_interface,
                                            build_witness);
+    case SemIR::CoreInterface::DestroyImpl:
+      return LookupDefaultDestroyImplWitness(
+          context, loc_id, query_self_const_id, query_specific_interface,
+          build_witness);
     case SemIR::CoreInterface::TrivialDestroyImpl:
       return MakeTrivialDestroyWitness(context, loc_id, query_self_const_id,
                                        query_specific_interface, build_witness);

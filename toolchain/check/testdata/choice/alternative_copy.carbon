@@ -284,6 +284,8 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %Flag) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18(%self.param: ref %Flag) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- doc_shape.carbon = $doc_shape
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -431,6 +433,8 @@ impl Flag as Core.Copy {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15(%self.param: ref %Optional.4ff) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc15(%self.param: ref %Optional.4ff) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- payload_free_of_payload_choice.carbon = $payload_free_of_payload_choice
 // CHECK:STDOUT:

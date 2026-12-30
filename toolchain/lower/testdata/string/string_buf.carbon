@@ -92,7 +92,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT:   call void @"_COp.String.Core:AddWith.031c1d1c7540fb09.Core"(ptr %.loc36_33.1.text, ptr %a, ptr %a), !dbg !53
 // CHECK:STDOUT:   %.loc37_11.1.text = getelementptr inbounds nuw i8, ptr %h.var, i64 0, !dbg !57
 // CHECK:STDOUT:   %StringBuf.Size.call = call i64 @_CSize.StringBuf.Core(ptr %.loc37_11.1.text), !dbg !57
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d1e0d1123a126aef(ptr %h.var), !dbg !52
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.c0b68ef01431907e(ptr %h.var), !dbg !52
 // CHECK:STDOUT:   ret i64 %StringBuf.Size.call, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -114,7 +114,7 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d1e0d1123a126aef(ptr %t) #0 !dbg !72 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.c0b68ef01431907e(ptr %t) #0 !dbg !72 {
 // CHECK:STDOUT:   call void @"_COp.e502e02168ac7e71:core.SubobjectDestroy.Core"(ptr %t), !dbg !76
 // CHECK:STDOUT:   ret void, !dbg !77
 // CHECK:STDOUT: }
@@ -170,14 +170,14 @@ fn Field(a: str) -> i64 {
 // CHECK:STDOUT: !62 = !DILocation(line: 36, column: 3, scope: !60)
 // CHECK:STDOUT: !63 = !{!61}
 // CHECK:STDOUT: !64 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.94fa3f9c11b3e774", scope: null, file: !64, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !71)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.94fa3f9c11b3e774", scope: null, file: !64, line: 29, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !71)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !8)
-// CHECK:STDOUT: !68 = !DILocation(line: 33, column: 5, scope: !65)
-// CHECK:STDOUT: !70 = !DILocation(line: 32, column: 1, scope: !65)
+// CHECK:STDOUT: !68 = !DILocation(line: 30, column: 5, scope: !65)
+// CHECK:STDOUT: !70 = !DILocation(line: 29, column: 1, scope: !65)
 // CHECK:STDOUT: !71 = !{!66}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d1e0d1123a126aef", scope: null, file: !64, line: 32, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !78)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c0b68ef01431907e", scope: null, file: !64, line: 29, type: !18, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !78)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !8)
-// CHECK:STDOUT: !76 = !DILocation(line: 34, column: 5, scope: !72)
-// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 1, scope: !72)
+// CHECK:STDOUT: !76 = !DILocation(line: 31, column: 5, scope: !72)
+// CHECK:STDOUT: !77 = !DILocation(line: 29, column: 1, scope: !72)
 // CHECK:STDOUT: !78 = !{!73}
 // CHECK:STDOUT:

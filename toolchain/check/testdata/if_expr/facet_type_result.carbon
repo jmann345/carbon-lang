@@ -67,8 +67,8 @@ fn G[X: type, U: J(X) & I](unused x: X*, p: U*) -> U* {
 // CHECK:STDOUT:   %impl.elem0.cc2: %.5f2 = impl_witness_access %Copy.lookup_impl_witness.29a, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.529: <specific function> = specific_impl_function %impl.elem0.cc2, @Copy.WithSelf.Op(%Copy.facet) [symbolic]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.162: <witness> = lookup_impl_witness %ptr.380, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.c8e: <witness> = lookup_impl_witness %ptr.380, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.162: <witness> = lookup_impl_witness %ptr.380, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %ptr.380, (%DestroyImpl.lookup_impl_witness.162, %SubobjectDestroy.lookup_impl_witness.c8e) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

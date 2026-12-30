@@ -360,6 +360,17 @@ static auto ResolveDeferredAlternative(Context& context,
   return true;
 }
 
+auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
+    -> bool {
+  auto const_id = context.constant_values().Get(cond_value_id);
+  if (!const_id.is_concrete()) {
+    return false;
+  }
+  auto literal =
+      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
+  return literal && literal->value == SemIR::BoolValue::True;
+}
+
 auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
                            SemIR::LocId loc_id, SemIR::InstId cond_id,
                            ScopeStack::CleanupScopeDepth depth,
@@ -430,8 +441,7 @@ auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
     for (auto id : context.inst_blocks().Get(pattern_block_id)) {
       if (context.insts().Is<SemIR::ValueBindingPattern>(id) ||
           context.insts().Is<SemIR::RefBindingPattern>(id)) {
-        // Earlier fields may have consumed their bindings before a later
-        // test failed to type-check. Fill only the remaining names.
+        // Earlier fields may already have consumed their bindings.
         auto binding = context.bind_name_map().Lookup(id);
         if (binding && binding.value().bind_name_id.has_value()) {
           MatchCaseBindPatternMatch(context, id, SemIR::ErrorInst::InstId);
@@ -588,7 +598,6 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
   const auto& alternative = test.alternative;
   bool has_sound_cond = test.cond_id != SemIR::ErrorInst::InstId;
   if (has_sound_cond && MatchCasePatternHasBindings(context, pattern_id)) {
-    // Bind a whole `var` alternative once, after its last test.
     if (test.is_alternative_payload_arm || test.is_var_alternative_arm) {
       if (alternative->payload_field_index < 0) {
         return;

@@ -20,9 +20,7 @@ namespace Carbon::Check {
 // pattern condition (`if (let P = e)`, `while (let P = e)`), and a `let`-`else`
 // declaration. Every context checks its pattern under
 // `FullPatternStack::Kind::MatchCaseArm` with a `Context::MatchCaseContext`
-// pushed and owns its control flow. A refutable product can bind as it
-// goes. Other patterns bind once the test succeeds. Only a match statement
-// tracks usefulness and exhaustiveness.
+// pushed. Each caller owns its control flow. Only `match` checks coverage.
 //
 // The pattern-before-scrutinee order of the new forms (the parse tree visits
 // `let P` before `= e`) is what `MatchCaseContext::pending_alternative`
@@ -132,14 +130,12 @@ auto PerformAlternativeAccess(Context& context, Parse::NodeId node_id,
                               SemIR::TypeId scrutinee_type_id,
                               SemIR::NameId name_id) -> SemIR::InstId;
 
-// A concrete true loop condition needs no exit until a break. A symbolic
-// constant cannot decide the control flow of every specialization.
+// A symbolic condition cannot decide the loop edges for every specific.
 auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
     -> bool;
 
-// Leave emission on the success path. Create or reuse the failure target,
-// destroying only the objects created since `depth` on that edge. Returns
-// whether the cleanup emitted code before branching.
+// Continue on success. On failure, unwind to `depth` and branch to the
+// shared target. Return whether cleanup emitted code.
 auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
                            SemIR::LocId loc_id, SemIR::InstId cond_id,
                            ScopeStack::CleanupScopeDepth depth,
@@ -151,10 +147,8 @@ auto BranchOnRefutableTest(Context& context, Parse::NodeId node_id,
 // `match` case arm does, and emits the arm's condition. Emits
 // `IrrefutablePatternAlwaysMatches` (a warning at the introducer) when
 // `warn_irrefutable` and the pattern cannot fail. Returns `nullopt` after an
-// aborting TODO. The caller pops the full-pattern frame and case context.
-// If the result has a failure target, the branches and bindings have
-// already been emitted, unwinding to `failure_depth` on failure. In that
-// case the caller continues on success without a separate bind pass.
+// aborting TODO. The caller pops the frame and case context. A failure
+// target means the driver emitted all branches and bindings.
 auto EmitRefutableBindingTest(Context& context, Parse::NodeId node_id,
                               SemIR::InstId pattern_id,
                               SemIR::InstId scrutinee_id, bool warn_irrefutable,

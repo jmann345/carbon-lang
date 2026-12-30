@@ -39,20 +39,6 @@ static auto StartLoopHeader(Context& context, Parse::NodeId node_id)
   return loop_header_id;
 }
 
-// Returns whether `cond_value_id`, a `bool` value, is a template constant equal
-// to `true`. A symbolic constant is not one: the blocks of a generic are the
-// same for all of its specifics.
-auto IsLoopConditionAlwaysTrue(Context& context, SemIR::InstId cond_value_id)
-    -> bool {
-  auto const_id = context.constant_values().Get(cond_value_id);
-  if (!const_id.is_concrete()) {
-    return false;
-  }
-  auto literal =
-      context.constant_values().TryGetInstAs<SemIR::BoolLiteral>(const_id);
-  return literal && literal->value == SemIR::BoolValue::True;
-}
-
 // Start the body of a loop with a single test. Return its exit block.
 static auto BranchOnLoopCondition(Context& context, Parse::NodeId node_id,
                                   SemIR::InstId cond_value_id)
@@ -141,7 +127,6 @@ auto HandleParseNode(Context& context, Parse::WhileConditionId node_id)
 
   if (context.node_stack().PeekIs(
           Parse::NodeKind::PatternConditionInitializer)) {
-    // Each iteration evaluates the initializer and matches a fresh pattern.
     auto result = CheckPatternConditionInitializer(context, node_id,
                                                    cond_node_id, cond_value_id);
     if (!result) {

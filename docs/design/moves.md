@@ -23,8 +23,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The constraint `Core.Movable` is available. No assignment needs it
-yet, and it only accepts a type whose bytes move its value.
+part of it. The constraint `Core.Movable` only accepts a type whose bytes move
+its value. A direct replacement in a checked definition follows the steps below
+where the constraint is proven for the destination type. Without the proof there
+is no error yet, and if the layout of that type depends on a parameter, the old
+object is not destroyed. The error waits until the types that such definitions
+replace today can have the proof: C++ objects that a constructor has to move, a
+base with virtual functions, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -228,6 +233,12 @@ this rule. They leave first initialization available.
     itself is already live. Initialize a new Optional instead, for example
     `var next: Core.Optional(T) = Core.Optional(T).Some(x);`. This constructs
     the copy in its final storage.
+-   A first write to raw storage through a pointer, `*p = value` with
+    `p = &slot unsafe as C(T)*`, already counts as replacement where the layout
+    of `C(T)` is fixed. In a checked definition it now also does where the
+    layout depends on a parameter and the proof holds without a constraint, for
+    example if `C(T)` only has a `T` in an `array(T, 0)`. The destructor then
+    runs on uninitialized storage. Use `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

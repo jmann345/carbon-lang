@@ -9,7 +9,9 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pending_block.h"
@@ -231,14 +233,38 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
 // left operand: after the right operand is evaluated and while the old value is
 // still there.
 enum class DestroyOldValue : int8_t {
-  // The layout depends on a specific or the right operand initializes the
-  // left operand in place.
+  // The definition does not prove that the object can be transferred, or the
+  // right operand initializes the left operand in place.
   Never,
-  // Before the `Assign`, for a by-copy initializer or an empty value.
+  // Before the `Assign`, for a by-copy initializer or an empty value. Also for
+  // an initializer that is one of these only in some specifics: in the others,
+  // the right operand has initialized the `AssignStorage` by then.
   BeforeAssign,
   // Before the `FinishAssign`, which moves the object from a temporary.
   BeforeFinishAssign,
 };
+
+// Returns whether `type_id` is known to implement `Core.Movable`: a completed
+// value of it can be transferred into the place of a live object
+// (docs/design/moves.md). For a symbolic type, that is known for each specific.
+static auto IsMovable(Context& context, SemIR::LocId loc_id,
+                      SemIR::TypeId type_id) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::MovableImpl)
+           .has_value()) {
+    return false;
+  }
+  auto interface_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::MovableImpl);
+  if (!interface_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  return witnesses_id.has_value() && !witnesses_id.has_error_value();
+}
 
 // Returns where an assignment to an object of `type_id` destroys the old value.
 // This is called after the right operand is converted, so the type is complete
@@ -246,9 +272,14 @@ enum class DestroyOldValue : int8_t {
 static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> DestroyOldValue {
   // A symbolic type can already have a fixed layout, for example a class
-  // containing a T*. An unknown layout cannot tell us how the object moves.
+  // containing a T*. An unknown layout cannot tell us how the object moves, so
+  // the constraints have to.
+  // TODO: Diagnose a type that is not known to be movable, once C++ objects
+  // that a constructor has to move and `Core.Optional` can be. Until then the
+  // old value is not destroyed.
   if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {
-    return DestroyOldValue::Never;
+    return IsMovable(context, loc_id, type_id) ? DestroyOldValue::BeforeAssign
+                                               : DestroyOldValue::Never;
   }
   auto kind = SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind;
   // An empty adapter can have a destructor even though it has no value
@@ -301,9 +332,9 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Handle a dependent layout or a move that cannot copy the bytes.
-  // Before handling dependent layouts, `Core.Buf(T).Make` has to initialize
-  // its elements rather than assign to uninitialized memory.
+  // TODO: Handle a move that cannot copy the bytes. Before every dependent
+  // layout is handled, `Core.Buf(T).Make` has to initialize its elements rather
+  // than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
   auto destroy = IsRawStorage(context, lhs_id)

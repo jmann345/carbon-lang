@@ -1350,13 +1350,16 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
-    if (AddPartsOfAggregate(context, current_id, worklist)) {
+    auto inst = context.types().GetAsInst(current_id);
+    // Keep the array's own operations. No element exists at a known zero bound.
+    auto array = inst.TryAs<SemIR::ArrayType>();
+    if ((array && context.sem_ir().GetZExtIntValue(array->bound_id) == 0) ||
+        AddPartsOfAggregate(context, current_id, worklist)) {
       if (unchecked) {
         unchecked->push_back(current_id);
       }
       continue;
     }
-    auto inst = context.types().GetAsInst(current_id);
     auto class_type = inst.TryAs<SemIR::ClassType>();
     if (!class_type) {
       if (TryGetDestroyFormatFromKind(inst.kind()) != DestroyFormat::Trivial) {
@@ -2976,12 +2979,17 @@ static auto LookupMovableWitness(
     return std::nullopt;
   }
 
+  // The transfer is checked first, so that an assignment to a type that can't
+  // be transferred doesn't look for a destructor, which can fail for a class
+  // that points to itself.
   auto self_type_id = GetFacetAccessType(
       context, context.constant_values().GetInstId(query_self_const_id));
+  if (!CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+    return std::nullopt;
+  }
   auto destroy_format = witness_prep->GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(self_type_id));
-  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy ||
-      !CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy) {
     return std::nullopt;
   }
 

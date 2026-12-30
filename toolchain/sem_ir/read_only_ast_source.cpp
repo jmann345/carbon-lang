@@ -95,8 +95,12 @@ static auto CalculateCppSubobjectOffsets(
         sem_ir.types().GetTypeIdForTypeInstId(struct_field.type_inst_id);
     auto field_layout =
         sem_ir.types().GetCompleteTypeInfo(field_type_id).object_layout;
-    auto offset = class_info.is_union ? ObjectSize::Zero()
-                                      : class_layout.FieldOffset(field_layout);
+    auto offset = ObjectSize::Zero();
+    if (!class_info.is_union) {
+      auto placement =
+          class_layout.AppendField(field_layout, struct_field.name_id);
+      offset = placement.offset;
+    }
 
     if (struct_field.name_id == NameId::Base) {
       // This isn't zero if the class adds the pointer to the vtable.
@@ -117,10 +121,6 @@ static auto CalculateCppSubobjectOffsets(
 
       auto* cpp_field_decl = cast<clang::FieldDecl>(clang_decl->decl());
       field_offsets.insert({cpp_field_decl, offset.bits()});
-    }
-
-    if (!class_info.is_union) {
-      class_layout.AppendField(field_layout);
     }
   }
 

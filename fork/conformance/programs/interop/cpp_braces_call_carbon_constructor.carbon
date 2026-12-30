@@ -3,14 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ takes a Carbon class with a constructor for an aggregate, so `{1}` sets the first field and doesn't call the constructor
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   101
 //   101
 //
 // `Carbon::Pair{1}` and `Carbon::Pair(1)` call the same constructor, as for a
-// C++ class that has one.
+// C++ class that has one (fork decision F-083).
 
 import Core library "io";
 import Cpp;

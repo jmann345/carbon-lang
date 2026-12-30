@@ -1039,6 +1039,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
+  DeclareUserDeclaredConstructorInCpp(*context_, class_decl, class_type);
 
   // A generic specialization still uses Clang's implicit destructor.
   // Declare it before a derived class looks for its nearest override. The

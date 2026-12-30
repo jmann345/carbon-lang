@@ -413,23 +413,16 @@ programs = [
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
-[cpp-constructor-not-declared]
-what = "C++ sees the constructor of a Carbon class only when it looks for one, and takes the class for one without constructors before"
-where = "check/cpp/generate_ast.cpp CarbonExternalASTSource::CompleteType"
-needs = []
-programs = [
-    "interop/cpp_braces_call_carbon_constructor.carbon",
-    "interop/cpp_calls_carbon_default_constructor.carbon",
-]
-
 [isolated]
 programs = [
     "code_org/struct_pattern_parameter_in_library/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",
+    "interop/cpp_asks_before_carbon_copy_constructor.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
+    "interop/cpp_default_value_in_two_files/main.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",

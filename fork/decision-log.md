@@ -1518,3 +1518,27 @@ literals.
     `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
     keyword, is an error, which no text allows.
 -   Prune when upstream checks it.
+
+### F-083: A Carbon class with a constructor has a user-declared one in C++ (2026-12-30)
+
+-   A function with the name of its class that returns `Self` is a constructor
+    for C++. Upstream exports it when C++ looks for a constructor, and says
+    nothing about the class before that. So `Carbon::Pair{1}` set the first
+    field, or called `fn Pair(a: i32)`, depending on whether C++ code above it
+    had used a constructor of the class.
+-   Decision: for C++, such a class has a user-declared constructor from its
+    first use on, also if C++ can't call it. It is no aggregate, and it has no
+    implicit default constructor. A class without a constructor stays an
+    aggregate with an implicit default constructor.
+-   A class with a field or a base of such a class has a default constructor
+    only if that one has, as in C++.
+-   This breaks C++ code on purpose:
+    `Carbon::Pair pair; pair = Carbon::Pair(1);` was accepted for a class
+    without a constructor that can be called without arguments. The object had
+    no value until the assignment.
+-   Exported constructors stay `explicit`, as upstream has them. So
+    `return {1};` is an error for a function that returns a `Carbon::Pair`.
+-   Limit: C++ still learns of a copy constructor only when it looks for a
+    constructor
+    (`interop/cpp_asks_before_carbon_copy_constructor.carbon`).
+-   Prune when upstream settles how C++ sees the constructors of a class.

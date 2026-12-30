@@ -385,6 +385,12 @@ fn F() -> i32 {
 C++ overload resolution finds no viable `Length`, and the toolchain reports
 `no matching function for call to 'Length'`.
 
+A Carbon class has a constructor for C++ if it has a function with the name of
+the class that returns `Self`, such as `fn Pair(a: i32) -> Self`. For C++, this
+is a user-declared `explicit` constructor: `Carbon::Pair(1)` and
+`Carbon::Pair{1}` call it, the class is no aggregate, and it has no implicit
+default constructor (fork decision [F-083](/fork/decision-log.md)).
+
 ### Struct literals
 
 No accepted proposal covers initializing a C++ class from a Carbon struct

@@ -1383,6 +1383,21 @@ static auto MapToCppThunkParamType(Context& context, SemIR::TypeId type_id,
       context.ast_context().getConstType(cpp_type));
 }
 
+// Returns whether `function`, a member of the class `class_id` with the name of
+// that class, is a constructor for C++. `specific_id` is the specific of the
+// function, and `class_specific_id` that of the class.
+static auto IsCppConstructor(Context& context, SemIR::ClassId class_id,
+                             const SemIR::Function& function,
+                             SemIR::SpecificId specific_id,
+                             SemIR::SpecificId class_specific_id) -> bool {
+  // TODO figure out how to deal with explicit generic parameters.
+  return !function.self_param_id.has_value() &&
+         context.insts().TryGetAsIfValid<SemIR::InitForm>(
+             function.GetDeclaredReturnForm(context.sem_ir(), specific_id)) &&
+         function.GetDeclaredReturnType(context.sem_ir(), specific_id) ==
+             GetClassType(context, class_id, class_specific_id);
+}
+
 // Build FunctionInfo for an export of the given Carbon function. Exports the
 // name scope if necessary. Returns `nullopt` if an error was diagnosed.
 static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
@@ -1417,22 +1432,10 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       // TODO: some impl functions should also be exported as constructors
       // (e.g. `Core.Copy.Op`). Figure out how to avoid colliding with those
       // here.
-      if (callee.self_param_id != SemIR::InstId::None) {
+      if (!IsCppConstructor(context, class_decl->class_id, callee,
+                            callee_specific_id, scope_specific_id)) {
         return std::nullopt;
       }
-      if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
-              callee.GetDeclaredReturnForm(context.sem_ir(),
-                                           callee_specific_id))) {
-        return std::nullopt;
-      }
-      auto class_type_id =
-          GetClassType(context, class_decl->class_id, scope_specific_id);
-      auto return_type_id =
-          callee.GetDeclaredReturnType(context.sem_ir(), callee_specific_id);
-      if (class_type_id != return_type_id) {
-        return std::nullopt;
-      }
-      // TODO figure out how to deal with explicit generic parameters.
       export_as_constructor = true;
     }
   }
@@ -1536,6 +1539,10 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto* var_decl =
       ExportVarToCpp(context, var_storage_id,
                      context.insts().GetAs<SemIR::VarStorage>(var_storage_id));
+  // The function that Clang declares at the moment, which can be another
+  // constructor, isn't the one that uses the variable.
+  clang::Sema::ContextRAII context_raii(
+      context.clang_sema(), context.ast_context().getTranslationUnitDecl());
   auto decl_ref_expr = context.clang_sema().BuildDeclarationNameExpr(
       clang::CXXScopeSpec(),
       clang::DeclarationNameInfo(var_decl->getDeclName(),
@@ -2715,6 +2722,92 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   return ExportNonGenericFunctionToCpp(context, loc_id, *target);
+}
+
+// Returns whether the class has a function that is a constructor for C++, also
+// if C++ can't call it.
+static auto HasCppConstructor(Context& context,
+                              const SemIR::ClassType& class_type) -> bool {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto scope_id = class_info.scope_id;
+  // This isn't a use of the name in Carbon, so it doesn't poison it.
+  auto lookup_result = LookupNameInExactScope(
+      context, SemIR::LocId(class_info.definition_id), class_info.name_id,
+      scope_id, context.name_scopes().Get(scope_id),
+      /*is_being_declared=*/true);
+  if (!lookup_result.is_found()) {
+    return false;
+  }
+
+  llvm::SmallVector<SemIR::FunctionId> function_ids;
+  auto callee = GetCallee(context.sem_ir(), lookup_result.target_inst_id(),
+                          class_type.specific_id);
+  if (auto* function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+    function_ids.push_back(function->function_id);
+  } else if (auto* set = std::get_if<SemIR::CalleeOverloadSet>(&callee)) {
+    for (auto decl_id :
+         context.overload_sets().Get(set->overload_set_id).member_decl_ids) {
+      function_ids.push_back(
+          context.insts().GetAs<SemIR::FunctionDecl>(decl_id).function_id);
+    }
+  }
+
+  return llvm::any_of(function_ids, [&](SemIR::FunctionId function_id) {
+    const auto& function = context.functions().Get(function_id);
+    if (function.parent_scope_id != scope_id ||
+        function.has_pending_deduced_return_type()) {
+      return false;
+    }
+    if (DoesFunctionRequireTemplate(context, function,
+                                    class_type.specific_id)) {
+      // C++ can't call it, and it has no specific for this class alone.
+      return !function.self_param_id.has_value() &&
+             context.types().AreEqualAcrossDeclarations(
+                 function.GetDeclaredReturnType(context.sem_ir()),
+                 class_info.self_type_id);
+    }
+    auto specific_id = SemIR::SpecificId::None;
+    if (function.generic_id.has_value()) {
+      specific_id =
+          CopySpecificToGeneric(context, SemIR::LocId(class_info.definition_id),
+                                class_type.specific_id, function.generic_id);
+    }
+    return IsCppConstructor(context, class_type.class_id, function, specific_id,
+                            class_type.specific_id);
+  });
+}
+
+auto DeclareUserDeclaredConstructorInCpp(Context& context,
+                                         clang::CXXRecordDecl* record_decl,
+                                         const SemIR::ClassType& class_type)
+    -> void {
+  if (!HasCppConstructor(context, class_type)) {
+    return;
+  }
+  auto& ast_context = context.ast_context();
+  auto loc = record_decl->getLocation();
+  auto name = ast_context.DeclarationNames.getCXXConstructorName(
+      ast_context.getCanonicalTagType(record_decl));
+  // With a parameter, this is no default constructor.
+  clang::QualType param_type = ast_context.VoidPtrTy;
+  auto type = ast_context.getFunctionType(
+      ast_context.VoidTy, param_type, clang::FunctionProtoType::ExtProtoInfo());
+  auto* constructor = clang::CXXConstructorDecl::Create(
+      ast_context, record_decl, loc, {name, loc}, type,
+      ast_context.getTrivialTypeSourceInfo(type, loc),
+      // Before C++20, only an explicit one makes the class no aggregate.
+      clang::ExplicitSpecifier{nullptr, clang::ExplicitSpecKind::ResolvedTrue},
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      /*isImplicitlyDeclared=*/false, clang::ConstexprSpecKind::Unspecified);
+  auto* param = clang::ParmVarDecl::Create(
+      ast_context, constructor, loc, loc, /*Id=*/nullptr, param_type,
+      /*TInfo=*/nullptr, clang::SC_None, /*DefArg=*/nullptr);
+  constructor->setParams(param);
+  constructor->setAccess(clang::AS_private);
+  constructor->setDeletedAsWritten(true);
+  // Hidden, so that no lookup finds it, and the lookup of the name still asks
+  // for the constructors that Carbon has.
+  record_decl->addHiddenDecl(constructor);
 }
 
 // Returns the key of `clang_function_decl`, a C++ declaration that was exported

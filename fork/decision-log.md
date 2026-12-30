@@ -543,11 +543,14 @@ deliberations are archived in git history at commit `cb7821735`.
     class needs, such as its result. C++ then finds the same operators as in a
     file that declares it, but it is an error to use this one. Limits, which
     `interop/cpp_operator_with_missing_*` has: each use of the operator is an
-    error if the file already has the impl, for example from Carbon code above
-    the C++ code. The same is so if the type is that of the operand, in the
-    interface of a constraint, in a field of type `T.(J.A)*`, or in a class
-    around the impl. If C++ can't call the impl in any file, a use with an
-    operand that converts is only an error in the file without the type.
+    error if the type is that of the operand, because C++ can't know here what
+    converts to it. That needs one C++ syntax tree (`cpp-ast-per-file` in
+    `fork/causes.toml`). The same is so if the type is in the interface of a
+    constraint, in a field of type `T.(J.A)*`, in a class around the impl, in a
+    method of a generic class that the result points to, or in a virtual
+    function of an operand that is a class by value. If C++ can't call
+    the impl in any file, a use with an operand that converts is only an error
+    in the file without the type.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -858,6 +861,35 @@ deliberations are archived in git history at commit `cb7821735`.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 
+### F-047: `partial T` of a type parameter (2026-12-30)
+
+-   Shipping default: `partial` can be applied to a type if only a specific
+    tells what kind of type it is, such as a type parameter `T` or `T.Elem`
+    (`CanBePartial` in `toolchain/check/handle_operator.cpp`). A specific in
+    which that type is no `base` or `abstract` class isn't an error: `partial T`
+    then has the representation and the destructor of `T`.
+-   In a checked generic, the result of an expression that creates an object of
+    type `partial T` doesn't convert to `T` or to an adapter of `T`, not even
+    with `unsafe as`: only a specific tells whether a vtable pointer has to be
+    stored. A template converts in each specific. A pointer, or an object that
+    a variable holds, still converts with `unsafe as`.
+-   For an adapter `Wrap` of `T`, a `partial Wrap(T)` still converts to
+    `Wrap(T)`, and no vtable pointer is stored
+    (`types/partial_completed_in_checked_generic`, and
+    `types/partial_adapter_made_by_interface` for the result of an interface
+    function).
+-   A type has each qualifier once and in one order. `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`). Limit: an `impl` for each `partial T`
+    isn't found for that type in a specific
+    (`generics/impl_for_partial_of_const_argument`).
+-   `docs/design/classes.md` allows `partial` for a `base` or `abstract` class
+    only. Proposal 7362 intends to relax that, and upstream's prelude has an
+    impl for `partial T` as a comment, "uncomment when `partial` can be applied
+    to all types".
+-   Prune when upstream uncomments its impl: adopt upstream's rule.
+
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
 -   Shipping default: the objects that the initializer of a `let` or `var` at
@@ -1021,13 +1053,11 @@ deliberations are archived in git history at commit `cb7821735`.
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
-    no complete object, and nothing is stored. The explicit conversion from an
-    adapter of `partial C` to `C` completes the object, and stores the pointer.
+    no complete object, and nothing is stored. The conversion from an adapter of
+    `partial C` to `C` completes the object and stores the pointer, also in two
+    steps through `partial C`.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
-    -   an adapter of `partial C`, if the step from `partial C` to `C` is an
-        implicit conversion, as in `var c: C = a as (partial C);`
-        (`types/adapter_of_partial_class_completed_in_two_steps`);
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);
@@ -1531,3 +1561,41 @@ literals.
     `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
     keyword, is an error, which no text allows.
 -   Prune when upstream checks it.
+
+### F-083: A Carbon class with a constructor has a user-declared one in C++ (2026-12-30)
+
+-   A function with the name of its class that returns `Self` is a constructor
+    for C++. Upstream exports it when C++ looks for a constructor, and says
+    nothing about the class before that. So `Carbon::Pair{1}` set the first
+    field, or called `fn Pair(a: i32)`, depending on whether C++ code above it
+    had used a constructor of the class.
+-   Decision: for C++, such a class has a user-declared constructor from its
+    first use on, also if C++ can't call it. It is no aggregate, and it has no
+    implicit default constructor. A class without a constructor stays an
+    aggregate with an implicit default constructor.
+-   A class with a field or a base of such a class has a default constructor
+    only if that one has, as in C++.
+-   This breaks C++ code on purpose:
+    `Carbon::Pair pair; pair = Carbon::Pair(1);` was accepted for a class
+    without a constructor that can be called without arguments. The object had
+    no value until the assignment.
+-   Exported constructors stay `explicit`, as upstream has them. So
+    `return {1};` is an error for a function that returns a `Carbon::Pair`.
+-   A constructor that takes `ref Self`, and nothing else that needs an
+    argument, is a copy constructor for C++, and there is no implicit one. So
+    C++ can't copy a `const` object or a temporary, unless the constructor takes
+    `ref` to a `const Self`. It is `explicit`: `Carbon::Pair b = a;` is an
+    error.
+-   Limits: C++ still learns of some constructors only when it looks for one,
+    and the class is an aggregate before that. This is so for a constructor
+    whose result depends on a template parameter and isn't written as `Self`
+    (`interop/cpp_asks_before_constructor_of_template.carbon`), for one that can
+    be a copy constructor, because its first parameter is a `ref` to a type that
+    depends on a template parameter
+    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), to
+    `partial Self`, or to `Self` beside a tuple pattern, and for one with
+    the result `auto`, if the class is generic
+    (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
+    uses the class before the function is defined
+    (`interop/cpp_asks_before_deduced_constructor.carbon`).
+-   Prune when upstream settles how C++ sees the constructors of a class.

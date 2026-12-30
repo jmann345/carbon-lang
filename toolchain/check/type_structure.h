@@ -265,8 +265,8 @@ auto BuildTypeStructure(Context& context, SemIR::InstId self_inst_id,
 // the type structure replaces them by a `?`. That includes the constraint of
 // such a parameter.
 //
-// `visit` gets null for a C++ function pointer type, which has no declaration,
-// but belongs to C++.
+// `visit` gets null and the type for a C++ function pointer type, which has no
+// declaration, but belongs to C++.
 //
 // Returns whether these are all names. If not, the type structure has a part
 // that this function doesn't look into.
@@ -275,8 +275,10 @@ auto BuildTypeStructure(Context& context, SemIR::InstId self_inst_id,
 auto VisitNamesInTypeStructure(
     const SemIR::File& sem_ir, SemIR::InstId self_inst_id,
     SemIR::SpecificInterface specific_interface,
-    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*)->void> visit)
-    -> bool;
+    llvm::function_ref<auto(const SemIR::EntityWithParamsBase*,
+                            SemIR::ClangFunctionPointerTypeId)
+                           ->void>
+        visit) -> bool;
 
 }  // namespace Carbon::Check
 

@@ -201,12 +201,6 @@ fn MakeConst() -> partial (const C);
 fn MakeTuple() -> partial (C, C);
 
 class Holder(T: type) {
-  // CHECK:STDERR:        ╭─┤ fail_partial_of_other_types.carbon:[[@LINE+6]]:10
-  // CHECK:STDERR: ->     │   var x: partial T;
-  // CHECK:STDERR:        ·          ━━━━┳━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: `partial` applied to final type `T` [PartialOnFinal]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   var x: partial T;
 }
 fn MakeHolder() -> Holder(C*);

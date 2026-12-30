@@ -156,6 +156,7 @@ programs = [
     "interop/cpp_operator_with_missing_operand_and_list/main.carbon",
     "interop/cpp_operator_with_missing_operand_and_template/main.carbon",
     "interop/cpp_operator_with_missing_result_and_same_signature/main.carbon",
+    "interop/cpp_operator_with_missing_result_for_carbon/main.carbon",
     "interop/cpp_operator_with_missing_type/main.carbon",
     "interop/cpp_operator_with_missing_type_and_same_signature/main.carbon",
     "interop/cpp_operator_with_missing_type_in_constraint/main.carbon",

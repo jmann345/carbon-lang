@@ -1395,8 +1395,11 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
   if (context.specifics().HasError(interface.specific_id)) {
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
   }
-  if (GetCoreInterface(context, interface.interface_id) ==
-      SemIR::CoreInterface::MovableImpl) {
+  auto core_interface = GetCoreInterface(context, interface.interface_id);
+  // `Core` has the impl for arrays of `Core.CompleteMovableImpl`.
+  if (core_interface == SemIR::CoreInterface::MovableImpl ||
+      (core_interface == SemIR::CoreInterface::CompleteMovableImpl &&
+       context.sem_ir().package_id() != PackageNameId::Core)) {
     CARBON_DIAGNOSTIC(ImplOfToolchainInterface, Error,
                       "only the toolchain can implement `{0}`",
                       SemIR::SpecificInterface);

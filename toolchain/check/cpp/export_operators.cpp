@@ -4,14 +4,23 @@
 
 #include "toolchain/check/cpp/export_operators.h"
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/DeclTemplate.h"
+#include "clang/AST/ExprCXX.h"
+#include "clang/AST/TypeLoc.h"
+#include "clang/Sema/Sema.h"
 #include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/export.h"
+#include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
+#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/type.h"
@@ -69,6 +78,39 @@ static auto TryGetImplMemberFunction(Context& context, const SemIR::Impl& impl,
   return fn_type;
 }
 
+// Returns the file that `class_info` of `file` comes from, and the class in it.
+// An import can refer to any declaration of the class, so its declarations are
+// not compared.
+static auto GetCanonicalClass(const SemIR::File& file,
+                              const SemIR::Class& class_info)
+    -> std::pair<const SemIR::File*, SemIR::ClassId> {
+  auto decl_id = class_info.latest_decl_id();
+  if (!decl_id.has_value()) {
+    return {&file, SemIR::ClassId::None};
+  }
+  auto [class_file, inst_id] = SemIR::GetCanonicalFileAndInstId(&file, decl_id);
+  auto class_decl = class_file->insts().TryGetAs<SemIR::ClassDecl>(inst_id);
+  return {class_file, class_decl ? class_decl->class_id : SemIR::ClassId::None};
+}
+
+// Returns whether an impl of another file is for the class `class_info` of this
+// file, and not generic.
+static auto IsImplForClass(Context& context, const SemIR::File& impl_file,
+                           const SemIR::Impl& impl,
+                           const SemIR::Class& class_info) -> bool {
+  auto self_const_id = GetCanonicalFacet(
+      impl_file, impl_file.constant_values().Get(impl.self_id));
+  auto self_type =
+      impl_file.constant_values().TryGetInstAs<SemIR::ClassType>(self_const_id);
+  if (!self_type || impl.generic_id.has_value()) {
+    return false;
+  }
+  auto impl_class = GetCanonicalClass(
+      impl_file, impl_file.classes().Get(self_type->class_id));
+  return impl_class.second.has_value() &&
+         impl_class == GetCanonicalClass(context.sem_ir(), class_info);
+}
+
 // Returns the impls that are for this class alone and that `is_wanted` accepts
 // with the file they are in. Only the impls in this IR or in the class's own IR
 // are found, so the result does not depend on which other impls happen to be
@@ -78,14 +120,15 @@ static auto FindClassImpls(
     Context& context, SemIR::ClassType class_type,
     llvm::function_ref<auto(const SemIR::File&, const SemIR::Impl&)->bool>
         is_wanted) -> llvm::SmallVector<SemIR::ImplId> {
-  auto class_ir =
-      GetClassDefiningIR(context, context.classes().Get(class_type.class_id));
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  auto class_ir = GetClassDefiningIR(context, class_info);
   if (class_ir.has_value() && class_ir != SemIR::ImportIRId::Local &&
       class_ir != SemIR::ImportIRId::Cpp) {
     const auto& import_ir = *context.import_irs().Get(class_ir).sem_ir;
     for (auto [impl_id, impl] : import_ir.impls().enumerate()) {
       if (impl.interface.interface_id.has_value() &&
-          is_wanted(import_ir, impl)) {
+          is_wanted(import_ir, impl) &&
+          IsImplForClass(context, import_ir, impl, class_info)) {
         ImportId(context, class_ir, impl_id);
       }
     }
@@ -117,10 +160,165 @@ static auto FindClassImpls(
   return impl_ids;
 }
 
+// Declares the operator `op_kind` with operands of exactly the types
+// `operand_types` as a function that C++ can't call:
+//
+//   template <typename... Ts>
+//     requires __is_same(void(X&, Operand&), void(Ts&...))
+//   auto operator+(const Ts&...) -> void = delete;
+//
+// If `self` is a reference:
+//
+//   template <typename T0, typename... Ts>
+//     requires __is_same(void(X&, Operand&), void(T0&, Ts&...))
+//   auto operator+=(volatile T0&, const Ts&...) -> void = delete;
+//
+// This is in the namespace of the class `X`, where only argument-dependent
+// lookup finds it. So it doesn't hide a member of a base class.
+//
+// C++ prefers each other function that is as good for these types. The pack
+// makes other templates more specialized, whether their parameters are values
+// or references. With a `T0&` for `self`, this function would still be better
+// than one with a `const T&` or a `T&&` in this place.
+static auto CreateDeletedOperator(Context& context, clang::SourceLocation loc,
+                                  clang::DeclContext* decl_context,
+                                  clang::OverloadedOperatorKind op_kind,
+                                  llvm::ArrayRef<clang::QualType> operand_types)
+    -> clang::FunctionTemplateDecl* {
+  auto& ast_context = context.ast_context();
+  auto name = ast_context.DeclarationNames.getCXXOperatorName(op_kind);
+  // The interfaces of these operators have `ref self`, and the others `self`.
+  bool is_ref_self = clang::CXXOperatorCallExpr::isAssignmentOp(op_kind) ||
+                     op_kind == clang::OO_PlusPlus ||
+                     op_kind == clang::OO_MinusMinus;
+
+  llvm::SmallVector<clang::NamedDecl*> template_params;
+  auto add_template_param = [&](llvm::StringRef name, bool is_pack) {
+    template_params.push_back(clang::TemplateTypeParmDecl::Create(
+        ast_context, decl_context, loc, loc, /*D=*/0,
+        /*P=*/template_params.size(), &ast_context.Idents.get(name),
+        /*Typename=*/true, is_pack));
+    return ast_context.getTypeDeclType(
+        cast<clang::TypeDecl>(template_params.back()));
+  };
+  llvm::SmallVector<clang::QualType> param_types;
+  llvm::SmallVector<clang::QualType> deduced_types;
+  if (is_ref_self) {
+    auto type = add_template_param("T0", /*is_pack=*/false);
+    param_types.push_back(
+        ast_context.getLValueReferenceType(ast_context.getVolatileType(type)));
+    deduced_types.push_back(ast_context.getLValueReferenceType(type));
+  }
+  auto pack_type = add_template_param("Ts", /*is_pack=*/true);
+  param_types.push_back(ast_context.getPackExpansionType(
+      ast_context.getLValueReferenceType(ast_context.getConstType(pack_type)),
+      /*NumExpansions=*/std::nullopt));
+  deduced_types.push_back(ast_context.getPackExpansionType(
+      ast_context.getLValueReferenceType(pack_type),
+      /*NumExpansions=*/std::nullopt));
+
+  // The types are references here, because a function type changes others.
+  auto get_type_list = [&](llvm::ArrayRef<clang::QualType> types) {
+    return ast_context.getTrivialTypeSourceInfo(
+        ast_context.getFunctionType(ast_context.VoidTy, types,
+                                    clang::FunctionProtoType::ExtProtoInfo()),
+        loc);
+  };
+  llvm::SmallVector<clang::QualType> impl_types;
+  for (auto operand_type : operand_types) {
+    impl_types.push_back(ast_context.getLValueReferenceType(operand_type));
+  }
+  auto* condition = clang::TypeTraitExpr::Create(
+      ast_context, ast_context.BoolTy, loc, clang::TypeTrait::BTT_IsSame,
+      {get_type_list(impl_types), get_type_list(deduced_types)}, loc,
+      /*Value=*/false);
+
+  auto type =
+      ast_context.getFunctionType(ast_context.VoidTy, param_types,
+                                  clang::FunctionProtoType::ExtProtoInfo());
+  auto* type_info = ast_context.getTrivialTypeSourceInfo(type, loc);
+  auto* function_decl = clang::FunctionDecl::Create(
+      ast_context, decl_context, loc, loc, name, type, type_info,
+      clang::SC_None, /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true);
+  llvm::SmallVector<clang::ParmVarDecl*> params;
+  auto type_loc = type_info->getTypeLoc().castAs<clang::FunctionProtoTypeLoc>();
+  for (auto [i, param_type] : llvm::enumerate(param_types)) {
+    params.push_back(clang::ParmVarDecl::Create(
+        ast_context, function_decl, loc, loc, /*Id=*/nullptr, param_type,
+        ast_context.getTrivialTypeSourceInfo(param_type, loc), clang::SC_None,
+        /*DefArg=*/nullptr));
+    params.back()->setScopeInfo(/*scopeDepth=*/0, /*parameterIndex=*/i);
+    // An instantiation takes the parameters from here.
+    type_loc.setParam(i, params.back());
+  }
+  function_decl->setParams(params);
+  function_decl->setDeletedAsWritten(
+      true, ast_context.getPredefinedStringLiteralFromCache(
+                "C++ can't call this operator of a Carbon impl"));
+
+  auto* template_decl = clang::FunctionTemplateDecl::Create(
+      ast_context, decl_context, loc, name,
+      clang::TemplateParameterList::Create(ast_context, loc, loc,
+                                           template_params, loc, condition),
+      function_decl);
+  function_decl->setDescribedFunctionTemplate(template_decl);
+  decl_context->addDecl(template_decl);
+  return template_decl;
+}
+
+// Gives C++ a deleted function for the operator `op_kind` of an impl for the
+// class of `record_decl`, which C++ can't call. Does nothing if C++ doesn't
+// have the type of an operand.
+static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
+                                     clang::CXXRecordDecl* record_decl,
+                                     clang::OverloadedOperatorKind op_kind)
+    -> void {
+  auto& state = context.cpp_context()->exported_operators();
+  // TODO: `[]` has to be a member, which would hide those of a base class.
+  if (op_kind == clang::OO_Subscript ||
+      state.deleted_functions.Contains(std::pair(impl_id, op_kind))) {
+    return;
+  }
+  auto& ast_context = context.ast_context();
+  const auto& impl = context.impls().Get(impl_id);
+  llvm::SmallVector<clang::QualType> operand_types = {
+      ast_context.getCanonicalTagType(record_decl)};
+  for (auto arg_id : context.inst_blocks().Get(
+           context.specifics().GetArgsOrEmpty(impl.interface.specific_id))) {
+    auto type =
+        MapToCppType(context, context.types().GetTypeIdForTypeInstId(arg_id),
+                     /*diagnose=*/false);
+    if (type.isNull()) {
+      return;
+    }
+    operand_types.push_back(ast_context.getUnqualifiedArrayType(type));
+  }
+
+  // Without its `!=`, C++ would also use a `==` with the operands exchanged.
+  llvm::SmallVector<clang::OverloadedOperatorKind> op_kinds = {op_kind};
+  if (op_kind == clang::OO_EqualEqual) {
+    op_kinds.push_back(clang::OO_ExclaimEqual);
+  }
+  auto loc = GetCppLocation(context, SemIR::LocId(impl.latest_decl_id()));
+  for (auto kind : op_kinds) {
+    if (state.deleted_functions.Insert(std::pair(impl_id, kind))
+            .is_inserted()) {
+      auto* template_decl = CreateDeletedOperator(
+          context, loc, record_decl->getEnclosingNamespaceContext(), kind,
+          operand_types);
+      state.impls_of_deleted_functions.Insert(template_decl, impl_id);
+    }
+  }
+}
+
 auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                           SemIR::ClassType class_type,
                           clang::OverloadedOperatorKind op_kind)
-    -> llvm::SmallVector<clang::NamedDecl*> {
+    -> std::optional<llvm::SmallVector<clang::NamedDecl*>> {
+  auto& state = context.cpp_context()->exported_operators();
+  std::pair<const clang::CXXRecordDecl*, clang::OverloadedOperatorKind>
+      question(record_decl, op_kind);
+
   llvm::SmallVector<clang::NamedDecl*> exported;
   // `-` is both unary `Core.Negate` and binary `Core.SubWith`; C++ overload
   // resolution picks between their exports by the number of operands.
@@ -157,15 +355,20 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
   };
 
   struct Candidate {
+    SemIR::ImplId impl_id;
     SemIR::LocId loc_id;
     ExportedOperator op;
     ExportedOperatorOperands operands;
   };
-  llvm::SmallVector<Candidate> candidates;
-  for (auto impl_id : FindClassImpls(context, class_type, is_operator_impl)) {
+
+  ExportedOperators::Answer answer;
+  // Returns the operator that an impl has, or `nullopt` if C++ doesn't see it.
+  auto make_candidate = [&](SemIR::ImplId impl_id) -> std::optional<Candidate> {
     const auto& impl = context.impls().Get(impl_id);
     if (!impl.is_complete()) {
-      continue;
+      answer.unseen_impl_ids.push_back(impl_id);
+      ExportUncallableOperator(context, impl_id, record_decl, op_kind);
+      return std::nullopt;
     }
     const auto& interface =
         context.interfaces().Get(impl.interface.interface_id);
@@ -188,17 +391,18 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                                       op_lookup.target_inst_id()))
                             : std::nullopt;
     if (!assoc_entity) {
-      continue;
+      return std::nullopt;
     }
     auto fn_type = TryGetImplMemberFunction(context, impl, assoc_entity->index);
     if (!fn_type) {
-      continue;
+      ExportUncallableOperator(context, impl_id, record_decl, op_kind);
+      return std::nullopt;
     }
 
     if (!context.functions()
              .Get(fn_type->function_id)
              .self_param_id.has_value()) {
-      continue;
+      return std::nullopt;
     }
 
     ExportedOperator op = {.kind = op_kind,
@@ -206,35 +410,129 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
                            .member_name_id = names_it->op_name_id,
                            .impl_scope_id = impl.scope_id,
                            .record_decl = record_decl};
-    // C++ does not see an impl whose operand or result type has no C++ type.
+    // C++ can't call an operator if an operand or the result has no C++ type.
     auto operands = MapOperatorOperandsToCpp(context, loc_id, op);
     if (!operands) {
-      continue;
+      answer.unseen_impl_ids.push_back(impl_id);
+      ExportUncallableOperator(context, impl_id, record_decl, op_kind);
+      return std::nullopt;
     }
-    candidates.push_back(
-        {.loc_id = loc_id, .op = op, .operands = std::move(*operands)});
+    return Candidate{.impl_id = impl_id,
+                     .loc_id = loc_id,
+                     .op = op,
+                     .operands = std::move(*operands)};
+  };
+
+  int num_impls = static_cast<int>(context.impls().size());
+  if (auto last = state.answers.Lookup(question);
+      last && last.value().num_impls == num_impls) {
+    auto unseen_impl_ids = last.value().unseen_impl_ids;
+    if (llvm::none_of(unseen_impl_ids, make_candidate)) {
+      return std::nullopt;
+    }
+    answer.unseen_impl_ids.clear();
   }
 
-  // When impls' members would have the same C++ signature, C++ sees only the
-  // one with no `const` operand, or none of them if there is not exactly one.
-  for (const auto& candidate : candidates) {
-    auto same = [&](const Candidate& other) {
-      return other.operands.cpp_types == candidate.operands.cpp_types;
-    };
-    auto same_non_const = [&](const Candidate& other) {
-      return same(other) && !other.operands.has_const;
-    };
-    if (llvm::count_if(candidates, same) > 1 &&
-        (candidate.operands.has_const ||
-         llvm::count_if(candidates, same_non_const) != 1)) {
-      continue;
-    }
-    if (auto* method_decl = ExportOperatorFunctionToCpp(
-            context, candidate.loc_id, candidate.op)) {
-      exported.push_back(method_decl);
+  llvm::SmallVector<Candidate> candidates;
+  auto impl_ids = FindClassImpls(context, class_type, is_operator_impl);
+  // The import of the class's impls can have added some.
+  answer.num_impls = static_cast<int>(context.impls().size());
+  for (auto impl_id : impl_ids) {
+    if (auto candidate = make_candidate(impl_id)) {
+      candidates.push_back(std::move(*candidate));
     }
   }
+
+  auto is_exported = [&](const Candidate* candidate) {
+    return state.functions.Contains(std::pair(candidate->impl_id, op_kind));
+  };
+  // C++ can't have two members with the same signature. Of these, it has the
+  // one that has no `const` operand. If there is not exactly one, it keeps what
+  // it has, which can be none.
+  auto choose = [&](llvm::ArrayRef<const Candidate*> same) -> const Candidate* {
+    if (same.size() == 1) {
+      return same.front();
+    }
+    const Candidate* kept = nullptr;
+    llvm::SmallVector<const Candidate*> non_const;
+    for (const auto* candidate : same) {
+      if (!candidate->operands.has_const) {
+        non_const.push_back(candidate);
+      }
+      if (is_exported(candidate) && (!kept || kept->operands.has_const)) {
+        kept = candidate;
+      }
+    }
+    return non_const.size() == 1 ? non_const.front() : kept;
+  };
+  for (auto& candidate : candidates) {
+    llvm::SmallVector<const Candidate*> same;
+    for (const auto& other : candidates) {
+      if (other.operands.cpp_types == candidate.operands.cpp_types) {
+        same.push_back(&other);
+      }
+    }
+    const auto* chosen = choose(same);
+    if (!chosen && same.front() == &candidate) {
+      // C++ can't tell which of these Carbon would call.
+      ExportUncallableOperator(context, candidate.impl_id, record_decl,
+                               op_kind);
+    }
+    if (chosen != &candidate) {
+      continue;
+    }
+    clang::FunctionDecl* function_decl = nullptr;
+    std::pair key(candidate.impl_id, op_kind);
+    if (auto lookup = state.functions.Lookup(key)) {
+      function_decl = lookup.value();
+    } else {
+      candidate.op.is_replacement = llvm::any_of(same, is_exported);
+      function_decl =
+          ExportOperatorFunctionToCpp(context, candidate.loc_id, candidate.op);
+      state.functions.Insert(key, function_decl);
+      if (function_decl) {
+        state.undefined.push_back({.loc_id = candidate.loc_id,
+                                   .op = candidate.op,
+                                   .function_decl = function_decl});
+      }
+    }
+    if (function_decl) {
+      exported.push_back(function_decl);
+    }
+  }
+  state.answers.Update(question, std::move(answer));
   return exported;
+}
+
+auto GetImplOfDeletedOperator(Context& context,
+                              const clang::FunctionDecl* function_decl)
+    -> SemIR::ImplId {
+  auto* template_decl =
+      function_decl ? function_decl->getPrimaryTemplate() : nullptr;
+  if (function_decl && !template_decl) {
+    template_decl = function_decl->getDescribedFunctionTemplate();
+  }
+  auto lookup = context.cpp_context()
+                    ->exported_operators()
+                    .impls_of_deleted_functions.Lookup(template_decl);
+  return lookup ? lookup.value() : SemIR::ImplId::None;
+}
+
+auto DefineUsedOperators(Context& context) -> bool {
+  auto& undefined = context.cpp_context()->exported_operators().undefined;
+  auto* used_begin =
+      std::stable_partition(undefined.begin(), undefined.end(),
+                            [](const ExportedOperators::Undefined& item) {
+                              return !item.function_decl->isUsed();
+                            });
+  llvm::SmallVector<ExportedOperators::Undefined> used(used_begin,
+                                                       undefined.end());
+  undefined.erase(used_begin, undefined.end());
+  for (const auto& item : used) {
+    DefineExportedOperatorFunction(context, item.loc_id, item.op,
+                                   item.function_decl);
+  }
+  return !used.empty();
 }
 
 }  // namespace Carbon::Check

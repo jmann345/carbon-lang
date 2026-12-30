@@ -503,19 +503,43 @@ deliberations are archived in git history at commit `cb7821735`.
 
 -   Shipping default: when Clang looks up one of the ten binary operator names
     (`+` to `>>`, interfaces `AddWith` to `RightShiftWith`) in an exported
-    non-generic Carbon class, C++ sees the `Op` of every complete, non-generic
+    non-generic Carbon class, C++ sees the `Op` of every non-generic
     impl whose canonical `Self` is the class and whose interface is that
     operator's, as a public member (`ExportOperatorsToCpp` in
-    `toolchain/check/cpp/export_operators.cpp`, PR 157). The set is fixed at the
-    first non-empty answer, from C++ or Carbon, a unary use of the name
-    included.
+    `toolchain/check/cpp/export_operators.cpp`, PR 157). Clang asks again at
+    each lookup, so C++ sees every impl above the code, as with functions. A
+    template is instantiated at the end of the file, or at the first use that
+    needs its result. A concept keeps its first answer for the same arguments.
 -   Only impls of the current IR and the class's IR are scanned. An impl
     elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
-    declared later, generic, or with an operand or result with no C++ type is
-    not seen, with no diagnostic. Of impls whose members would have the same
-    canonical unqualified C++ parameter types (`Cpp.T` and `const Cpp.T`,
-    `Cpp.Num*` and `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the
-    one with no top-level `const` operand is exported, or none.
+    generic, or with an operand with no C++ type is not seen, with no
+    diagnostic. Of impls whose members would have the same canonical unqualified
+    C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
+    `Core.Optional(Cpp.Num*)`, `i64` and `Cpp.long`), only the one with no
+    top-level `const` operand is exported. If there is not exactly one, C++
+    keeps the one that it used before the others were declared, or can't call
+    any.
+-   If the operands have exactly the types of an impl that C++ can't call, that
+    is an error in C++. C++ gets a deleted function for these types alone, so it
+    doesn't convert an operand for another impl. C++ can't call an impl with a
+    result that has no C++ type, one that is only declared so far, a member that
+    comes from a `default fn`, and some with the same C++ signature. The
+    function is a template in the namespace of the class. So it hides nothing,
+    and any other operator that is as good for these types wins. A concept or a
+    `requires` that asks for such an operator is false, with no message.
+-   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
+    is for exactly these Carbon types, and otherwise ignores the function. That
+    is also so where C++ has no best operator for these types, or a deleted one:
+    another template that is only a pack, two operators that are ambiguous, or
+    one that is `= delete` itself. In C++, each of these is an error.
+-   Limits of that: for other operands, C++ doesn't know the impl. It can still
+    convert them for another operator where this impl would be the better one
+    (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
+    function, because it would have to be a member. A C++ operator template
+    with a parameter pack doesn't always win: C++ takes it for as special as the
+    function if its parameters are only a pack, or if both have a first
+    parameter and a pack, as for `+=`. Then the use is ambiguous. One with a
+    `volatile` parameter or operand can lose.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -526,8 +550,20 @@ deliberations are archived in git history at commit `cb7821735`.
     alone, a hidden impl) sends Carbon to its own lookup, which may find another
     impl or none where `trunk` reached a C++ template; an export reached
     through a conversion beats a Carbon impl that C++ cannot see, so a new impl
-    or an earlier use can change which impl a Carbon expression or impl lookup
-    calls; impls reach a derived class only beside a C++ operand.
+    can change which impl a Carbon expression or impl lookup calls; impls reach
+    a derived class only beside a C++ operand.
+-   As a later overload in C++, a later impl can change what the same code means
+    below it: it can be the better match, as in `x + 1.5` with an impl for `i32`
+    and then one for `f64`, or make the use ambiguous.
+-   A generic impl loses to a later impl that takes the operand through a C++
+    conversion, because C++ only sees the second. If a Carbon expression above
+    the later impl uses the generic one, that is an error, as for each impl that
+    comes after a use which it matches: the same lookup has another result at
+    the end of the file.
+-   Limit: Carbon's impl lookup keeps a C++ operator that it found. If a
+    constraint `T: Core.AddWith(U)` found one above a later impl that is the
+    better match, Carbon still uses it below, and C++ uses the later one
+    (`interop/cpp_operator_late_impl_after_constraint.carbon`).
 -   Thunk names get `.<interface>.<fingerprint>`, from the impl's declaration.
 -   Prune when upstream exports operators: adopt upstream's form.
 
@@ -614,8 +650,7 @@ deliberations are archived in git history at commit `cb7821735`.
     (`OperatorMembers` in `toolchain/check/cpp/operators.cpp`, PR 170). C++
     names unary and binary minus alike, so one lookup of `operator-` exports
     both the `Negate` and the `SubWith` impls, and C++ picks by the number of
-    operands. The set is fixed at the first non-empty answer for the name, as
-    in F-035: an impl of either interface declared after that is not exported.
+    operands.
 -   The export is the impl's own signature. `Negate` and `BitComplement` take
     `self`, so they are `const` members returning `Result`. `Inc` and `Dec`
     take `ref self`, so they are a prefix `operator++()` and `operator--()`:
@@ -805,6 +840,12 @@ deliberations are archived in git history at commit `cb7821735`.
     actions and between actions and ordinary cleanups remains open. An
     initializer supplied by another action can also interrupt the ordering
     within a single action (`types/cleanup_from_another_action.carbon`).
+-   The completion order of two arguments is that of
+    [evaluation order](/docs/design/pattern_matching.md#evaluation-order): the
+    earlier argument is converted before the later one is evaluated. The checker
+    converts all of them after the last one, so what this entry says about a
+    late conversion describes a defect (`operand-conversions` in
+    `fork/causes.toml`) and not a rule.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
 
@@ -838,16 +879,20 @@ deliberations are archived in git history at commit `cb7821735`.
     copies the object of a `let` byte by byte.
 -   Prune when upstream specifies either: adopt it.
 
-### F-049: A private Carbon entity has an ABI tag in C++ (2026-12-23)
+### F-049: A private or function-local Carbon entity has an ABI tag in C++ (2026-12-23)
 
 -   Shipping default: a class, variable, function, interface or named constraint
     that is private to its library gets an ABI tag in C++, so Clang mangles
     `Carbon::C` as `_ZN6Carbon4Main1CB23private<fingerprint>E`. A C++ template
     or function that uses it then has another symbol than one that uses the
-    private `C` of another library (`AddPrivateAbiTag` in
+    private `C` of another library (`AddAbiTagIfNeeded` in
     `toolchain/check/cpp/export.cpp`). A member of a class has the tag of the
     class. The fingerprint is the one in Carbon's own names of private entities.
     An alias of a variable uses the pattern from the file that owns its storage.
+-   What a function declares is in C++ in the namespace of the function's
+    package, with the tag `local<fingerprint>`, and C++ code can't find it by
+    its name. A function without a name is `<lambda>` there. C++ can't use what
+    a generic function declares yet.
 -   Rejected: internal linkage. Then each file that uses the entity has its own
     copy of the static members of a template.
 -   The Microsoft C++ ABI has no such tags, so the two still share symbols
@@ -954,6 +999,44 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Prune the exception when an `impl` that the API file declares can be defined
     in the impl file. Prune the rest when upstream compares files: adopt
     upstream's version and its tests.
+
+### F-053: The vtable pointer of an adapter's object that converts from `partial` (2026-12-29)
+
+-   Shipping default: the conversion of an initializer from `partial A` to `A`,
+    for an adapter `A`, stores the pointer to the vtable of the class at the end
+    of the chain of adapters that starts at `A` (`GetAdaptedClassWithVptr` in
+    `toolchain/check/convert.cpp`). The object of a base class that is an
+    adapter gets this pointer when the field `base` is initialized, also in a
+    `partial` object: no derived class stores one there.
+-   `docs/design/classes.md` has the conversion in "Partial class type" and says
+    in "Adapters" that the virtual functions are a part of the representation
+    that an adapter shares. It does not name this case. If an adapter in the
+    chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
+    no complete object, and nothing is stored.
+-   Not done yet. The object then has the pointer that it had before, which is
+    right if it was complete once, and otherwise null or that of a C++ class:
+    -   a class that extends a C++ class. Clang emits its vtable, for which the
+        file that lowers the store needs the C++ declaration
+        (`interop/partial_adapter_over_cpp_base`);
+    -   a class that is generic or in a function
+        (`types/partial_adapter_of_generic_or_local_class`). Each file that uses
+        its vtable emits it and lowers functions, which can call C++ functions
+        that only another file has. For every other class, the store only adds a
+        reference to the vtable (`DefiningFileOwnsVtable`);
+    -   a checked generic in which only a specific tells at which class the
+        chain ends (`types/partial_completed_in_checked_generic`). That needs a
+        store in each specific;
+    -   a conversion from an adapter of `partial C` to `C`
+        (`types/adapter_of_partial_class_completed`);
+    -   a constant, if the class inherits its pointer
+        (`types/constant_object_of_derived_adapter_dispatches`). With the
+        pointer, a virtual call would get the constant for the object of the
+        base class, which is not a part of the constant for the whole object;
+    -   an object that is a constant only in a specific, as for a call of an
+        `eval fn` with a symbolic argument
+        (`generics/partial_adapter_of_symbolic_constant`). The store is dropped
+        while the constant is symbolic.
+-   Prune when upstream completes such objects: adopt its rule.
 
 ### F-066: An exported override keeps the access of the base signature (2026-12-27)
 
@@ -1406,8 +1489,32 @@ literals.
     slot gets first initialization. An untagged slot cannot authorize
     moving a possibly absent object by calling a constructor. Use an
     explicit active alternative for optional storage.
+-   Support construction at the final address even for immovable payloads.
+    Implement the proof and operation for replacement before switching
+    [Optional](/docs/design/optional.md) to private choice storage. Begin
+    enforcing the proof for types with an untagged slot, including today's
+    Optional, only with that switch. An empty Optional is a live object.
+    Keep the nullable pointer ABI.
 -   This is a design decision. The toolchain still has
     [known assignment failures](/fork/causes.toml), and the constraint is
     not yet implemented. No syntax for a move expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
+
+### F-082: A definition can leave out `virtual` or `override` (2026-12-29)
+
+-   Two accepted texts disagree about a function that is declared `virtual`,
+    `abstract` or `override` in its class and defined outside of it. Proposal
+    [#3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)
+    and
+    [declaring_entities.md](/docs/design/declaring_entities.md#modifier-keywords)
+    say that these modifiers must match between the two. An example in proposal
+    [#3763](/proposals/p003763-matching-redeclarations.md#declaration-modifiers)
+    defines a `virtual` function without the keyword and calls that valid.
+    Upstream's compiler and its test `class/method/virtual.carbon` accept that
+    too.
+-   Decision: a redeclaration can leave the keyword out. If it has one, it has
+    to be the one of the first declaration: `override fn Shape.Get` for a
+    `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
+    keyword, is an error, which no text allows.
+-   Prune when upstream checks it.

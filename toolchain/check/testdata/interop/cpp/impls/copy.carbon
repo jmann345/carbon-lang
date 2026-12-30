@@ -218,6 +218,25 @@ fn EqualWitnesses(p: Wrap(Cpp.Copyable)*) -> Wrap(Cpp.Copyable)* {
   //@dump-sem-ir-end
 }
 
+
+// --- fail_generic_field_name.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+// Checking the field requires a function to copy Cpp.Copyable. Its
+// parameters are ordinary bindings. The field still needs a name.
+class Box(T: Core.Copy) { var value: T; }
+// CHECK:STDERR:        ╭─┤ fail_generic_field_name.carbon:[[@LINE+7]]:19
+// CHECK:STDERR: ->     │ class Outer { var _: Box(Cpp.Copyable); }
+// CHECK:STDERR:        ·                   ━━━━━━━━━━┳━━━━━━━━━
+// CHECK:STDERR:        ·                             ┗━━┫ error: expected identifier in field declaration
+// CHECK:STDERR:        ·                                ┃        [FieldNamedUnderscore]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class Outer { var _: Box(Cpp.Copyable); }
+
 // CHECK:STDOUT: --- copy_copyable.carbon = $copy_copyable
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

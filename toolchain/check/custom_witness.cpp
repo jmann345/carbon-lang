@@ -2971,12 +2971,17 @@ static auto LookupMovableWitness(
     return std::nullopt;
   }
 
+  // The transfer is checked first, so that an assignment to a type that can't
+  // be transferred doesn't look for a destructor, which can fail for a class
+  // that points to itself.
   auto self_type_id = GetFacetAccessType(
       context, context.constant_values().GetInstId(query_self_const_id));
+  if (!CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+    return std::nullopt;
+  }
   auto destroy_format = witness_prep->GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(self_type_id));
-  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy ||
-      !CanTransfer(context, loc_id, self_type_id, query_specific_interface)) {
+  if (!destroy_format || *destroy_format == DestroyFormat::NoDestroy) {
     return std::nullopt;
   }
 

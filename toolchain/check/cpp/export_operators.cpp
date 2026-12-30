@@ -156,6 +156,16 @@ static auto GetSelfClassId(const SemIR::File& file, const SemIR::Impl& impl)
   }
   return self_type->class_id;
 }
+// Returns whether `impl` is for `canonical_class`, a result of
+// `GetCanonicalClass`.
+static auto IsImplForClass(
+    const SemIR::File& file, const SemIR::Impl& impl,
+    std::pair<const SemIR::File*, SemIR::ClassId> canonical_class) -> bool {
+  auto class_id = GetSelfClassId(file, impl);
+  return class_id.has_value() &&
+         GetCanonicalClass(file, file.classes().Get(class_id)) ==
+             canonical_class;
+}
 
 static auto GetFunctionPointerType(const SemIR::File& file,
                                    SemIR::ClangFunctionPointerTypeId type_id)
@@ -436,8 +446,8 @@ static auto MapExactOperandTypesToCpp(Context& context,
 // Gives C++ a deleted function for the operator `op_kind` of the impl `impl_id`
 // for an exported class, which C++ can't call. Does nothing if C++ doesn't have
 // the type of an operand.
-static auto ExportUncallableOperator(Context& context, SemIR::ImplId impl_id,
-                                     clang::OverloadedOperatorKind op_kind)
+static auto ExportOperatorTemplate(Context& context, SemIR::ImplId impl_id,
+                                   clang::OverloadedOperatorKind op_kind)
     -> void {
   auto& state = context.cpp_context()->exported_operators();
   // TODO: `[]` has to be a member, which would hide those of a base class.
@@ -636,13 +646,8 @@ auto OperatorFinder::ImportImpls(SemIR::ClassId class_id) -> void {
   const auto& file = *context_->import_irs().Get(ir_id).sem_ir;
   auto canonical_class = GetCanonicalClass(context_->sem_ir(), class_info);
   for (auto [impl_id, impl] : file.impls().enumerate()) {
-    if (!FindOperatorMember(file, impl, op_kind_)) {
-      continue;
-    }
-    auto self_class_id = GetSelfClassId(file, impl);
-    if (!self_class_id.has_value() ||
-        GetCanonicalClass(file, file.classes().Get(self_class_id)) !=
-            canonical_class) {
+    if (!FindOperatorMember(file, impl, op_kind_) ||
+        !IsImplForClass(file, impl, canonical_class)) {
       continue;
     }
     MissingCppTypeFinder finder(*context_, file, impl);
@@ -711,7 +716,7 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
   const auto& impl = context_->impls().Get(impl_id);
   if (!impl.is_complete()) {
     unseen_impl_ids_.push_back(impl_id);
-    ExportUncallableOperator(*context_, impl_id, op_kind_);
+    ExportOperatorTemplate(*context_, impl_id, op_kind_);
     return std::nullopt;
   }
   const auto& interface =
@@ -737,7 +742,7 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
   }
   auto fn_type = TryGetImplMemberFunction(*context_, impl, assoc_entity->index);
   if (!fn_type) {
-    ExportUncallableOperator(*context_, impl_id, op_kind_);
+    ExportOperatorTemplate(*context_, impl_id, op_kind_);
     return std::nullopt;
   }
 
@@ -756,7 +761,7 @@ auto OperatorFinder::MakeCandidate(SemIR::ImplId impl_id,
   auto operands = MapOperatorOperandsToCpp(*context_, loc_id, op);
   if (!operands) {
     unseen_impl_ids_.push_back(impl_id);
-    ExportUncallableOperator(*context_, impl_id, op_kind_);
+    ExportOperatorTemplate(*context_, impl_id, op_kind_);
     return std::nullopt;
   }
   return Candidate{.impl_id = impl_id,
@@ -864,7 +869,7 @@ auto ExportOperatorsToCpp(Context& context, clang::CXXRecordDecl* record_decl,
       if (it == same.end()) {
         chosen = same.front();
       } else if (*it == &candidate) {
-        ExportUncallableOperator(context, candidate.impl_id, op_kind);
+        ExportOperatorTemplate(context, candidate.impl_id, op_kind);
       }
     }
     if (chosen != &candidate) {

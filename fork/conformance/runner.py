@@ -161,6 +161,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_PROGRAMS_DIR = SCRIPT_DIR / "programs"
 GAP_ANALYSIS = SCRIPT_DIR.parent / "gap-analysis.md"
+CAUSES = SCRIPT_DIR.parent / "causes.toml"
 
 # Multi-unit (split-file) programs: a directory directly containing a file
 # with this name is ONE program; all *.carbon files directly inside are its
@@ -2121,6 +2122,74 @@ def designdocs_samples_self_check(root=REPO_ROOT):
     return ok
 
 
+def causes_failures(text, programs_dir):
+    """What is wrong with `text`, the contents of fork/causes.toml.
+
+    Each program in it exists and is listed once, and `needs` names causes.
+    Returns a list of failure strings; empty means OK.
+    """
+    # Only here, so that running programs needs no Python 3.11.
+    import tomllib
+
+    try:
+        causes = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        return [f"causes.toml: {error}"]
+    failures = []
+    cause_of = {}
+    for name, cause in causes.items():
+        keys = {"programs"}
+        if name != "isolated":
+            keys |= {"what", "where", "needs"}
+        if set(cause) != keys:
+            failures.append(
+                f"causes.toml: [{name}] has the keys {sorted(cause)}, "
+                f"not {sorted(keys)}"
+            )
+        for program in cause.get("programs", []):
+            if not (programs_dir / program).is_file():
+                failures.append(f"causes.toml: [{name}]: no file {program}")
+            if program in cause_of:
+                failures.append(
+                    f"causes.toml: {program} is in [{cause_of[program]}] "
+                    f"and in [{name}]"
+                )
+            cause_of[program] = name
+        for need in cause.get("needs", []):
+            if need not in causes:
+                failures.append(f"causes.toml: [{name}] needs no cause {need}")
+    return failures
+
+
+def causes_self_check(programs_dir):
+    """Check fork/causes.toml, and that the check finds each kind of mistake."""
+    failures = []
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / "a.carbon").write_text("")
+        cause = '[c]\nwhat = ""\nwhere = ""\nneeds = []\n'
+        for text, message in (
+            (cause + 'programs = ["a.carbon"]\n', None),
+            (cause + "<<<<<<< HEAD\nprograms = []\n", "causes.toml: "),
+            (cause + 'programs = ["b.carbon"]\n', "no file b.carbon"),
+            (cause + 'programs = ["a.carbon", "a.carbon"]\n', "and in [c]"),
+            (
+                cause.replace("[]", '["d"]') + "programs = []\n",
+                "needs no cause d",
+            ),
+            ('[c]\nwhat = ""\nprograms = []\n', "has the keys"),
+        ):
+            found = causes_failures(text, Path(td))
+            if (message is None and found) or (
+                message is not None
+                and (len(found) != 1 or message not in found[0])
+            ):
+                failures.append(
+                    f"causes self-check: {text!r} gives {found}, "
+                    f"not {message!r}"
+                )
+    return failures + causes_failures(CAUSES.read_text("utf-8"), programs_dir)
+
+
 def self_test(programs_dir, filter_substr):
     """Validate all program headers + bullet names without a toolchain."""
     ok = True
@@ -2179,6 +2248,13 @@ def self_test(programs_dir, filter_substr):
     print(
         f"build-script self-check: {'OK' if not build_failures else 'ERRORS'}"
     )
+    # fork/causes.toml names files of the whole tree.
+    if not filter_substr:
+        cause_failures = causes_self_check(programs_dir)
+        for failure in cause_failures:
+            ok = False
+            print(failure, file=sys.stderr)
+        print(f"causes self-check: {'OK' if not cause_failures else 'ERRORS'}")
     # The evaluator guides' samples must equal their programs (EV-1); the
     # checker reads whole pages, so a filtered run skips it.
     if not filter_substr and not evaluator_samples_self_check():

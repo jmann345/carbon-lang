@@ -180,20 +180,20 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !59
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !59
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !59
+// CHECK:STDOUT:   %.loc7_19 = load i64, ptr %total.var, align 8, !dbg !63
 // CHECK:STDOUT:   %.loc7_26.2.pack.elem = getelementptr inbounds i8, ptr %n, i64 0, !dbg !64
 // CHECK:STDOUT:   %.loc7_26.2.pack.elem.load = load i64, ptr %.loc7_26.2.pack.elem, align 8, !dbg !64
-// CHECK:STDOUT:   %.loc7_19 = load i64, ptr %total.var, align 8, !dbg !63
 // CHECK:STDOUT:   %Add.call = add i64 %.loc7_19, %.loc7_26.2.pack.elem.load, !dbg !65
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !62
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem1 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !64
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load2 = load i64, ptr %.loc7_26.2.pack.elem1, align 8, !dbg !64
-// CHECK:STDOUT:   %.loc7_193 = load i64, ptr %total.var, align 8, !dbg !63
-// CHECK:STDOUT:   %Add.call4 = add i64 %.loc7_193, %.loc7_26.2.pack.elem.load2, !dbg !65
+// CHECK:STDOUT:   %.loc7_191 = load i64, ptr %total.var, align 8, !dbg !63
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem2 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !64
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load3 = load i64, ptr %.loc7_26.2.pack.elem2, align 8, !dbg !64
+// CHECK:STDOUT:   %Add.call4 = add i64 %.loc7_191, %.loc7_26.2.pack.elem.load3, !dbg !65
 // CHECK:STDOUT:   store i64 %Add.call4, ptr %total.var, align 8, !dbg !62
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem5 = getelementptr inbounds i8, ptr %n, i64 16, !dbg !64
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load6 = load i64, ptr %.loc7_26.2.pack.elem5, align 8, !dbg !64
-// CHECK:STDOUT:   %.loc7_197 = load i64, ptr %total.var, align 8, !dbg !63
-// CHECK:STDOUT:   %Add.call8 = add i64 %.loc7_197, %.loc7_26.2.pack.elem.load6, !dbg !65
+// CHECK:STDOUT:   %.loc7_195 = load i64, ptr %total.var, align 8, !dbg !63
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem6 = getelementptr inbounds i8, ptr %n, i64 16, !dbg !64
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load7 = load i64, ptr %.loc7_26.2.pack.elem6, align 8, !dbg !64
+// CHECK:STDOUT:   %Add.call8 = add i64 %.loc7_195, %.loc7_26.2.pack.elem.load7, !dbg !65
 // CHECK:STDOUT:   store i64 %Add.call8, ptr %total.var, align 8, !dbg !62
 // CHECK:STDOUT:   %.loc8 = load i64, ptr %total.var, align 8, !dbg !66
 // CHECK:STDOUT:   ret i64 %.loc8, !dbg !67
@@ -241,15 +241,15 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !97
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !97
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !97
+// CHECK:STDOUT:   %.loc7_19 = load i64, ptr %total.var, align 8, !dbg !101
 // CHECK:STDOUT:   %.loc7_26.2.pack.elem = getelementptr inbounds i8, ptr %n, i64 0, !dbg !102
 // CHECK:STDOUT:   %.loc7_26.2.pack.elem.load = load i64, ptr %.loc7_26.2.pack.elem, align 8, !dbg !102
-// CHECK:STDOUT:   %.loc7_19 = load i64, ptr %total.var, align 8, !dbg !101
 // CHECK:STDOUT:   %Add.call = add i64 %.loc7_19, %.loc7_26.2.pack.elem.load, !dbg !103
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !100
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem1 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !102
-// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load2 = load i64, ptr %.loc7_26.2.pack.elem1, align 8, !dbg !102
-// CHECK:STDOUT:   %.loc7_193 = load i64, ptr %total.var, align 8, !dbg !101
-// CHECK:STDOUT:   %Add.call4 = add i64 %.loc7_193, %.loc7_26.2.pack.elem.load2, !dbg !103
+// CHECK:STDOUT:   %.loc7_191 = load i64, ptr %total.var, align 8, !dbg !101
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem2 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !102
+// CHECK:STDOUT:   %.loc7_26.2.pack.elem.load3 = load i64, ptr %.loc7_26.2.pack.elem2, align 8, !dbg !102
+// CHECK:STDOUT:   %Add.call4 = add i64 %.loc7_191, %.loc7_26.2.pack.elem.load3, !dbg !103
 // CHECK:STDOUT:   store i64 %Add.call4, ptr %total.var, align 8, !dbg !100
 // CHECK:STDOUT:   %.loc8 = load i64, ptr %total.var, align 8, !dbg !104
 // CHECK:STDOUT:   ret i64 %.loc8, !dbg !105
@@ -450,17 +450,17 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !176
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !176
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !176
+// CHECK:STDOUT:   %.loc15_19 = load i64, ptr %total.var, align 8, !dbg !180
 // CHECK:STDOUT:   %.loc15_30.2.pack.elem = getelementptr inbounds i8, ptr %c, i64 0, !dbg !181
 // CHECK:STDOUT:   %.loc15_30.2.pack.elem.load = load ptr, ptr %.loc15_30.2.pack.elem, align 8, !dbg !181
 // CHECK:STDOUT:   %Get.call = call i64 @_CGet.Main(ptr %.loc15_30.2.pack.elem.load), !dbg !182
-// CHECK:STDOUT:   %.loc15_19 = load i64, ptr %total.var, align 8, !dbg !180
 // CHECK:STDOUT:   %Add.call = add i64 %.loc15_19, %Get.call, !dbg !183
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !179
-// CHECK:STDOUT:   %.loc15_30.2.pack.elem1 = getelementptr inbounds i8, ptr %c, i64 8, !dbg !181
-// CHECK:STDOUT:   %.loc15_30.2.pack.elem.load2 = load ptr, ptr %.loc15_30.2.pack.elem1, align 8, !dbg !181
-// CHECK:STDOUT:   %Get.call3 = call i64 @_CGet.Main(ptr %.loc15_30.2.pack.elem.load2), !dbg !182
-// CHECK:STDOUT:   %.loc15_194 = load i64, ptr %total.var, align 8, !dbg !180
-// CHECK:STDOUT:   %Add.call5 = add i64 %.loc15_194, %Get.call3, !dbg !183
+// CHECK:STDOUT:   %.loc15_191 = load i64, ptr %total.var, align 8, !dbg !180
+// CHECK:STDOUT:   %.loc15_30.2.pack.elem2 = getelementptr inbounds i8, ptr %c, i64 8, !dbg !181
+// CHECK:STDOUT:   %.loc15_30.2.pack.elem.load3 = load ptr, ptr %.loc15_30.2.pack.elem2, align 8, !dbg !181
+// CHECK:STDOUT:   %Get.call4 = call i64 @_CGet.Main(ptr %.loc15_30.2.pack.elem.load3), !dbg !182
+// CHECK:STDOUT:   %Add.call5 = add i64 %.loc15_191, %Get.call4, !dbg !183
 // CHECK:STDOUT:   store i64 %Add.call5, ptr %total.var, align 8, !dbg !179
 // CHECK:STDOUT:   %.loc16 = load i64, ptr %total.var, align 8, !dbg !184
 // CHECK:STDOUT:   ret i64 %.loc16, !dbg !185
@@ -658,15 +658,15 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i64, align 8, !dbg !261
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !261
 // CHECK:STDOUT:   store i64 0, ptr %total.var, align 8, !dbg !261
+// CHECK:STDOUT:   %.loc19_19 = load i64, ptr %total.var, align 8, !dbg !265
 // CHECK:STDOUT:   %.loc19_26.2.pack.elem = getelementptr inbounds i8, ptr %n, i64 0, !dbg !266
 // CHECK:STDOUT:   %.loc19_26.2.pack.elem.load = load i64, ptr %.loc19_26.2.pack.elem, align 8, !dbg !266
-// CHECK:STDOUT:   %.loc19_19 = load i64, ptr %total.var, align 8, !dbg !265
 // CHECK:STDOUT:   %Add.call = add i64 %.loc19_19, %.loc19_26.2.pack.elem.load, !dbg !267
 // CHECK:STDOUT:   store i64 %Add.call, ptr %total.var, align 8, !dbg !264
-// CHECK:STDOUT:   %.loc19_26.2.pack.elem1 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !266
-// CHECK:STDOUT:   %.loc19_26.2.pack.elem.load2 = load i64, ptr %.loc19_26.2.pack.elem1, align 8, !dbg !266
-// CHECK:STDOUT:   %.loc19_193 = load i64, ptr %total.var, align 8, !dbg !265
-// CHECK:STDOUT:   %Add.call4 = add i64 %.loc19_193, %.loc19_26.2.pack.elem.load2, !dbg !267
+// CHECK:STDOUT:   %.loc19_191 = load i64, ptr %total.var, align 8, !dbg !265
+// CHECK:STDOUT:   %.loc19_26.2.pack.elem2 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !266
+// CHECK:STDOUT:   %.loc19_26.2.pack.elem.load3 = load i64, ptr %.loc19_26.2.pack.elem2, align 8, !dbg !266
+// CHECK:STDOUT:   %Add.call4 = add i64 %.loc19_191, %.loc19_26.2.pack.elem.load3, !dbg !267
 // CHECK:STDOUT:   store i64 %Add.call4, ptr %total.var, align 8, !dbg !264
 // CHECK:STDOUT:   %.loc20 = load i64, ptr %total.var, align 8, !dbg !268
 // CHECK:STDOUT:   ret i64 %.loc20, !dbg !269
@@ -803,26 +803,26 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %total.var = alloca i32, align 4, !dbg !299
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %total.var), !dbg !299
 // CHECK:STDOUT:   store i32 0, ptr %total.var, align 4, !dbg !299
+// CHECK:STDOUT:   %.loc11_19 = load i32, ptr %total.var, align 4, !dbg !303
 // CHECK:STDOUT:   %.loc11_26.2.pack.elem = getelementptr inbounds i8, ptr %x, i64 0, !dbg !304
 // CHECK:STDOUT:   %.loc11_26.2.pack.elem.load = load ptr, ptr %.loc11_26.2.pack.elem, align 8, !dbg !304
 // CHECK:STDOUT:   %.loc11_32.a = getelementptr inbounds nuw i8, ptr %.loc11_26.2.pack.elem.load, i64 0, !dbg !304
 // CHECK:STDOUT:   %.loc11_32.a.load = load i32, ptr %.loc11_32.a, align 4, !dbg !304
-// CHECK:STDOUT:   %.loc11_19 = load i32, ptr %total.var, align 4, !dbg !303
 // CHECK:STDOUT:   %Add.call = add i32 %.loc11_19, %.loc11_32.a.load, !dbg !305
 // CHECK:STDOUT:   store i32 %Add.call, ptr %total.var, align 4, !dbg !302
-// CHECK:STDOUT:   %.loc11_26.2.pack.elem1 = getelementptr inbounds i8, ptr %x, i64 8, !dbg !304
-// CHECK:STDOUT:   %.loc11_26.2.pack.elem.load2 = load ptr, ptr %.loc11_26.2.pack.elem1, align 8, !dbg !304
-// CHECK:STDOUT:   %.loc11_32.a3 = getelementptr inbounds nuw i8, ptr %.loc11_26.2.pack.elem.load2, i64 0, !dbg !304
-// CHECK:STDOUT:   %.loc11_32.a.load4 = load i32, ptr %.loc11_32.a3, align 4, !dbg !304
-// CHECK:STDOUT:   %.loc11_195 = load i32, ptr %total.var, align 4, !dbg !303
-// CHECK:STDOUT:   %Add.call6 = add i32 %.loc11_195, %.loc11_32.a.load4, !dbg !305
+// CHECK:STDOUT:   %.loc11_191 = load i32, ptr %total.var, align 4, !dbg !303
+// CHECK:STDOUT:   %.loc11_26.2.pack.elem2 = getelementptr inbounds i8, ptr %x, i64 8, !dbg !304
+// CHECK:STDOUT:   %.loc11_26.2.pack.elem.load3 = load ptr, ptr %.loc11_26.2.pack.elem2, align 8, !dbg !304
+// CHECK:STDOUT:   %.loc11_32.a4 = getelementptr inbounds nuw i8, ptr %.loc11_26.2.pack.elem.load3, i64 0, !dbg !304
+// CHECK:STDOUT:   %.loc11_32.a.load5 = load i32, ptr %.loc11_32.a4, align 4, !dbg !304
+// CHECK:STDOUT:   %Add.call6 = add i32 %.loc11_191, %.loc11_32.a.load5, !dbg !305
 // CHECK:STDOUT:   store i32 %Add.call6, ptr %total.var, align 4, !dbg !302
-// CHECK:STDOUT:   %.loc11_26.2.pack.elem7 = getelementptr inbounds i8, ptr %x, i64 16, !dbg !304
-// CHECK:STDOUT:   %.loc11_26.2.pack.elem.load8 = load ptr, ptr %.loc11_26.2.pack.elem7, align 8, !dbg !304
-// CHECK:STDOUT:   %.loc11_32.a9 = getelementptr inbounds nuw i8, ptr %.loc11_26.2.pack.elem.load8, i64 0, !dbg !304
-// CHECK:STDOUT:   %.loc11_32.a.load10 = load i32, ptr %.loc11_32.a9, align 4, !dbg !304
-// CHECK:STDOUT:   %.loc11_1911 = load i32, ptr %total.var, align 4, !dbg !303
-// CHECK:STDOUT:   %Add.call12 = add i32 %.loc11_1911, %.loc11_32.a.load10, !dbg !305
+// CHECK:STDOUT:   %.loc11_197 = load i32, ptr %total.var, align 4, !dbg !303
+// CHECK:STDOUT:   %.loc11_26.2.pack.elem8 = getelementptr inbounds i8, ptr %x, i64 16, !dbg !304
+// CHECK:STDOUT:   %.loc11_26.2.pack.elem.load9 = load ptr, ptr %.loc11_26.2.pack.elem8, align 8, !dbg !304
+// CHECK:STDOUT:   %.loc11_32.a10 = getelementptr inbounds nuw i8, ptr %.loc11_26.2.pack.elem.load9, i64 0, !dbg !304
+// CHECK:STDOUT:   %.loc11_32.a.load11 = load i32, ptr %.loc11_32.a10, align 4, !dbg !304
+// CHECK:STDOUT:   %Add.call12 = add i32 %.loc11_197, %.loc11_32.a.load11, !dbg !305
 // CHECK:STDOUT:   store i32 %Add.call12, ptr %total.var, align 4, !dbg !302
 // CHECK:STDOUT:   %.loc12 = load i32, ptr %total.var, align 4, !dbg !306
 // CHECK:STDOUT:   ret i32 %.loc12, !dbg !307
@@ -908,14 +908,14 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %1 = alloca i64, align 8, !dbg !327
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !327
 // CHECK:STDOUT:   store i64 0, ptr %1, align 8, !dbg !327
+// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !331
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %n, i64 0, !dbg !332
 // CHECK:STDOUT:   %pack.elem.load = load i64, ptr %pack.elem, align 8, !dbg !332
-// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !331
 // CHECK:STDOUT:   %3 = add i64 %2, %pack.elem.load, !dbg !333
 // CHECK:STDOUT:   store i64 %3, ptr %1, align 8, !dbg !330
+// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !331
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !332
 // CHECK:STDOUT:   %pack.elem.load2 = load i64, ptr %pack.elem1, align 8, !dbg !332
-// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !331
 // CHECK:STDOUT:   %5 = add i64 %4, %pack.elem.load2, !dbg !333
 // CHECK:STDOUT:   store i64 %5, ptr %1, align 8, !dbg !330
 // CHECK:STDOUT:   %6 = load i64, ptr %1, align 8, !dbg !334
@@ -927,19 +927,19 @@ fn Call() -> i64 {
 // CHECK:STDOUT:   %1 = alloca i64, align 8, !dbg !342
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !342
 // CHECK:STDOUT:   store i64 0, ptr %1, align 8, !dbg !342
+// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %pack.elem = getelementptr inbounds i8, ptr %n, i64 0, !dbg !347
 // CHECK:STDOUT:   %pack.elem.load = load i64, ptr %pack.elem, align 8, !dbg !347
-// CHECK:STDOUT:   %2 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %3 = add i64 %2, %pack.elem.load, !dbg !348
 // CHECK:STDOUT:   store i64 %3, ptr %1, align 8, !dbg !345
+// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %pack.elem1 = getelementptr inbounds i8, ptr %n, i64 8, !dbg !347
 // CHECK:STDOUT:   %pack.elem.load2 = load i64, ptr %pack.elem1, align 8, !dbg !347
-// CHECK:STDOUT:   %4 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %5 = add i64 %4, %pack.elem.load2, !dbg !348
 // CHECK:STDOUT:   store i64 %5, ptr %1, align 8, !dbg !345
+// CHECK:STDOUT:   %6 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %pack.elem3 = getelementptr inbounds i8, ptr %n, i64 16, !dbg !347
 // CHECK:STDOUT:   %pack.elem.load4 = load i64, ptr %pack.elem3, align 8, !dbg !347
-// CHECK:STDOUT:   %6 = load i64, ptr %1, align 8, !dbg !346
 // CHECK:STDOUT:   %7 = add i64 %6, %pack.elem.load4, !dbg !348
 // CHECK:STDOUT:   store i64 %7, ptr %1, align 8, !dbg !345
 // CHECK:STDOUT:   %8 = load i64, ptr %1, align 8, !dbg !349

@@ -27,6 +27,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/literal.h"
+#include "toolchain/check/operand_end.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/return.h"
@@ -3018,6 +3019,9 @@ auto CallerPatternMatch(
   // always have a parameter pattern, so test that presumption here.
   CARBON_CHECK(self_arg_refs.size() + arg_refs.size() <=
                context.inst_blocks().GetOrEmpty(param_patterns_id).size());
+  auto operand_ids = llvm::to_vector(
+      llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs));
+  OperandConversions conversions(&context, operand_ids);
   for (const auto& [maybe_arg_id, maybe_param_pattern_id] : llvm::zip_longest(
            llvm::concat<const SemIR::InstId>(self_arg_refs, arg_refs),
            context.inst_blocks().GetOrEmpty(param_patterns_id))) {
@@ -3025,11 +3029,15 @@ auto CallerPatternMatch(
     const auto& param_pattern_id = *maybe_param_pattern_id;
     const auto& arg_id =
         maybe_arg_id.has_value() ? *maybe_arg_id : SemIR::InstId::None;
-    match.Match(&state,
-                {.pattern_id = param_pattern_id,
-                 .work = MatchContext::PreWork{.scrutinee_id = arg_id},
-                 .allow_unmarked_ref = arg_id == self_arg_id || is_desugared});
+    conversions.Convert([&] {
+      match.Match(
+          &state,
+          {.pattern_id = param_pattern_id,
+           .work = MatchContext::PreWork{.scrutinee_id = arg_id},
+           .allow_unmarked_ref = arg_id == self_arg_id || is_desugared});
+    });
   }
+  conversions.Finish();
 
   // Track the return storage, if present.
   if (return_pattern_id.has_value()) {

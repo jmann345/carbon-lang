@@ -110,9 +110,9 @@ fn CallF(ab: ({}, {}), c: {}) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %ab.ref: %tuple.type.b6b = name_ref ab, %ab
-// CHECK:STDOUT:   %c.ref: %empty_struct_type = name_ref c, %c
 // CHECK:STDOUT:   %tuple.elem0: %empty_struct_type = tuple_access %ab.ref, element0
 // CHECK:STDOUT:   %tuple.elem1: %empty_struct_type = tuple_access %ab.ref, element1
+// CHECK:STDOUT:   %c.ref: %empty_struct_type = name_ref c, %c
 // CHECK:STDOUT:   %F.call: init %empty_tuple.type = call %F.ref(%tuple.elem0, %tuple.elem1, %c.ref)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }

@@ -95,6 +95,15 @@ interface MovableImpl {
   fn EndSource(ref self);
 }
 
+// The same for an object that isn't the base part of another one, so that
+// `dest` was an object of exactly this type. The toolchain uses this for the
+// elements of an array. Arrays have an impl in `Core`. A program can't have
+// one.
+interface CompleteMovableImpl {
+  fn MoveTo(ref self, ref dest: Self);
+  fn EndSource(ref self);
+}
+
 // A completed value of the type can be transferred into the place of any object
 // that a reference to the type can designate.
 constraint Movable {

@@ -3026,10 +3026,20 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       !sem_ir.insts().IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
           value_id)) {
     auto category = SemIR::GetExprCategory(sem_ir, value_id);
-    if ((category == SemIR::ExprCategory::Value ||
-         category == SemIR::ExprCategory::DurableRef ||
-         category == SemIR::ExprCategory::EphemeralRef) &&
-        IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
+    bool is_copy = category == SemIR::ExprCategory::Value ||
+                   category == SemIR::ExprCategory::DurableRef ||
+                   category == SemIR::ExprCategory::EphemeralRef;
+    // For a template-dependent type, the `impl` that copies it is known only
+    // in each instantiation, so the copy is left to the deferred action that
+    // `Convert` adds for the target's storage.
+    if (is_copy && target.storage_id.has_value() &&
+        context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
+            value_type_id) &&
+        context.constant_values().GetDependence(context.types().GetConstantId(
+            value_type_id)) == SemIR::ConstantDependence::Template) {
+      return value_id;
+    }
+    if (is_copy && IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
       auto copy_id = PerformCopy(context, loc_id, value_id, target);
       // An ill-formed `Op` was diagnosed at the `impl`.
       if (sem_ir.insts().Get(copy_id).type_id() != target.type_id) {

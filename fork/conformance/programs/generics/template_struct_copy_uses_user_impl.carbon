@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Integrated templates
-// KNOWN-FAIL: OUTPUT-MISMATCH a template copies a value of a struct type naming its parameter field by field, and doesn't use the `impl` of `Core.Copy` that matches the type of the instantiation
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   777

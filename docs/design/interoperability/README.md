@@ -1337,9 +1337,10 @@ function template found through the type's namespace all count. Otherwise:
 
 -   A member `void swap(C&)` is not consulted, so a class that has only a
     member `swap` does not implement `Core.Swap`.
--   No candidate, no viable candidate, or two equally good candidates: `C` does
-    not implement `Core.Swap`, and a generic call with `C` fails as it does for
-    any type without an impl.
+-   No candidate, no viable candidate, two equally good candidates, or a best
+    candidate for which `C` converts ambiguously: `C` does not implement
+    `Core.Swap`, and a generic call with `C` fails as it does for any type
+    without an impl.
 -   A best candidate that is deleted is an error at the use.
 -   A `swap` that returns a value is not used, so `C` does not implement
     `Core.Swap`.

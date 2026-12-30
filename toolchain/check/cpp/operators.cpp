@@ -245,7 +245,9 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns information about the Carbon signature to import when importing a C++
-// constructor or conversion operator, to convert `source_id` to `dest_type`.
+// constructor or conversion operator, to convert `source_id` to `dest_type`. If
+// the conversion of an argument is ambiguous, diagnoses that and returns
+// `None`.
 static auto GetConversionSignatureToImport(
     Context& context, SemIR::InstId source_id,
     clang::InitializationSequence::StepKind step_kind,
@@ -322,8 +324,9 @@ static auto GetConversionSignatureToImport(
                result == clang::OverloadingResult::OR_Deleted);
 
   auto signature_id = ComputeClangDeclSignatureFromBestViableFunction(
-      context, best, self_expr, arg_exprs, signature_kind);
-  if (converted_result_type.isNull()) {
+      context, arg_expr->getBeginLoc(), best, self_expr, arg_exprs,
+      signature_kind);
+  if (!signature_id.has_value() || converted_result_type.isNull()) {
     return signature_id;
   }
   auto signature = context.clang_decl_signatures().Get(signature_id);
@@ -461,6 +464,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
             GetConversionSignatureToImport(
                 context, source_id, step.Kind, step.Function.Function,
                 step.Function.FoundDecl, arg_expr, dest_type);
+        if (!signature_id.has_value()) {
+          return SemIR::ErrorInst::InstId;
+        }
         auto result_id = ImportCppFunctionDecl(
             context, loc_id, step.Function.Function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(
@@ -954,7 +960,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 
       SemIR::ClangDeclSignatureId signature_id =
           ComputeClangDeclSignatureFromBestViableFunction(
-              context, best_viable_fn, self_expr, arg_exprs_for_signature);
+              context, loc, best_viable_fn, self_expr, arg_exprs_for_signature);
+      if (!signature_id.has_value()) {
+        return SemIR::ErrorInst::InstId;
+      }
 
       auto result_id = ImportCppFunctionDecl(
           context, loc_id, best_viable_fn->Function, signature_id);

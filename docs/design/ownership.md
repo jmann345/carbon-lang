@@ -81,6 +81,28 @@ allow that its destructor runs or does not run, and that it is assigned to.
         it is evaluated. Its value is a type, or a constant integer or `bool`,
         and can't refer to them.
 
+    To remove the first limit, keep the lifetime boundary from rule 3. A
+    temporary belongs to the evaluation that made it. For example, in
+    `Read(if b then Make() else x)`, if the first arm makes a temporary,
+    it must still be alive during `Read`. Taking the other arm adds no
+    destructor for the existing variable `x`. If an arm initializes the
+    destination directly, only the destination owns that result.
+
+    The checker will keep the cleanups of an arm separate until the paths
+    meet. For each object that must outlive the arm it saves the address of
+    the object and whether the object is live. It saves these in storage
+    available on every path. Each evaluation starts with the live flags
+    clear. Only the path that finished initialization can set a flag, and
+    only a cleanup that sees the flag set can use the address. Neither the
+    address nor the flag runs a user operation. No object moves for this.
+
+    At the join the cleanups keep their places in the order of rule 2.
+    An inner arm keeps its own condition even when the outer arm completes.
+    On an exit before the join, the path that exits destroys the objects it
+    has completed. No other path inherits those cleanups. In a loop these
+    rules apply to each evaluation. In particular, the objects of the range
+    survive a `continue` and those of the body do not.
+
 5.  **Assignment replaces an object.** It initializes a temporary from the right
     side, destroys the old value, and puts the new one into its place. The
     result must be as if it did that; a type can provide `Core.AssignWith`

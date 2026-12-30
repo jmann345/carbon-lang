@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: User-defined types (classes)
-// KNOWN-FAIL: OUTPUT-MISMATCH the var parameter takes its copy after Bump
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2003

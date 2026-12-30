@@ -714,12 +714,10 @@ static auto CanBePartial(Context& context, SemIR::TypeId type_id) -> bool {
     return context.classes().Get(class_type->class_id).inheritance_kind !=
            SemIR::Class::InheritanceKind::Final;
   }
-  // The impls for `partial T` in the prelude match a `partial` class, so `T` is
-  // that class.
-  // TODO: Allow this in every package. An object of the type `partial T` then
-  // needs its vtable pointer when it is converted to `T` in a specific.
-  return context.sem_ir().package_id() == PackageNameId::Core &&
-         context.types().Is<SemIR::FacetAccessType>(type_id);
+  // If a specific gives a type parameter another type, `partial T` has the
+  // representation and the destructor of `T`. An error was diagnosed already.
+  return IsTypeOfUnknownKind(context, type_id) ||
+         type_id == SemIR::ErrorInst::TypeId;
 }
 
 auto HandleParseNode(Context& context, Parse::PrefixOperatorPartialId node_id)

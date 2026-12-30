@@ -59,6 +59,10 @@ auto GetCppFunctionPointerType(Context& context,
                                SemIR::ClangFunctionPointerTypeId clang_type_id)
     -> SemIR::TypeId;
 
+// Returns whether only a specific tells which kind of type `type_id` is: a type
+// parameter `T`, or a type that is computed from one, such as `T.Elem`.
+auto IsTypeOfUnknownKind(Context& context, SemIR::TypeId type_id) -> bool;
+
 // Gets a C++ overload set type. The returned type will be complete.
 auto GetCppOverloadSetType(Context& context,
                            SemIR::CppOverloadSetId overload_set_id,

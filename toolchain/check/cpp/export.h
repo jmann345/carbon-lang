@@ -160,6 +160,16 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     SemIR::FunctionId callee_function_id)
     -> clang::CXXMethodDecl*;
 
+// Tells Clang that the C++ class has a user-declared constructor if the Carbon
+// class has a constructor, and whether it has a copy constructor. The
+// constructors are only exported when C++ looks for one, but Clang asks the
+// class itself whether it is an aggregate, and whether it has an implicit
+// default constructor or an implicit copy constructor.
+auto DeclareUserDeclaredConstructorsInCpp(Context& context,
+                                          clang::CXXRecordDecl* record_decl,
+                                          const SemIR::ClassType& class_type)
+    -> void;
+
 // Defines an virtual function that was previously exported to C++ with
 // ExportVirtualFunctionDeclToCpp.
 auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,

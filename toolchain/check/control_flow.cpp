@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVectorExtras.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
@@ -272,6 +273,12 @@ static auto GetOrderedCleanups(Context& context,
     begin = end;
   }
   return cleanups;
+}
+
+auto GetCleanupsInOrder(Context& context, ScopeStack::CleanupScopeDepth depth)
+    -> llvm::SmallVector<SemIR::InstId> {
+  return llvm::map_to_vector(GetOrderedCleanups(context, depth),
+                             [](const auto& cleanup) { return cleanup.id; });
 }
 
 auto SaveDelayedActionCleanups(Context& context,

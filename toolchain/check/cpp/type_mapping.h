@@ -46,30 +46,6 @@ auto LookupCppType(Context& context,
                    std::initializer_list<llvm::StringRef> name_components)
     -> clang::QualType;
 
-// Returns the canonical type of `type`, except that a pointer in it is
-// `_Nonnull` if the one in its place in `source` is annotated as `_Nonnull`. A
-// pointer and an array can be in each other's place. Where `source` has
-// nothing, as `nullptr_t` for what a pointer points to, `type` decides.
-auto WithNullabilityOf(clang::ASTContext& ast_context, clang::QualType type,
-                       clang::QualType source) -> clang::QualType;
-
-// If the parameter for argument `index` of a call to `callee` is a pointer or
-// an array, returns its type, where a pointer is only non-null if C++ declares
-// it as `_Nonnull`. The type of the imported parameter, `param_type_id`,
-// assumes that also where a template parameter stands for the pointer type.
-// Returns this type if the difference doesn't matter for an argument of type
-// `arg_type_id`. The index counts Carbon call arguments, including `self` first
-// for a method.
-auto GetCppParameterType(Context& context, SemIR::LocId loc_id,
-                         const SemIR::ClangDecl& callee, unsigned index,
-                         SemIR::TypeId arg_type_id, SemIR::TypeId param_type_id)
-    -> SemIR::TypeId;
-
-// Returns whether both types are the same pointer type in C++, and the source
-// is non-null wherever the destination is, also in what the pointer points to.
-auto IsSameCppPointer(Context& context, SemIR::TypeId source_type_id,
-                      SemIR::TypeId dest_type_id) -> bool;
-
 // Whether argument `index` binds a pointer variable to a forwarding reference
 // that lost its non-null annotation during template argument deduction.
 // The index counts Carbon call arguments, including `self` first for a method.

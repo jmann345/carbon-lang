@@ -32,7 +32,6 @@
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
-#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/literal.h"
 #include "toolchain/check/member_access.h"
@@ -347,13 +346,6 @@ CppCalleeFunctionInfo::CppCalleeFunctionInfo(
     effective_return_type = signature->converted_result_type;
   } else {
     effective_return_type = decl->getReturnType();
-    // The importer assumes that a pointer is non-null if a template parameter
-    // stands for its type. Here, that was deduced from the target of the
-    // conversion, or is an argument of the class, as for `std::atomic<T*>`.
-    if (isa<clang::CXXConversionDecl>(decl)) {
-      effective_return_type = WithNullabilityOf(
-          ast_context, effective_return_type, effective_return_type);
-    }
   }
   has_simple_return_type = IsSimpleAbiType(ast_context, effective_return_type,
                                            /*for_parameter=*/false);

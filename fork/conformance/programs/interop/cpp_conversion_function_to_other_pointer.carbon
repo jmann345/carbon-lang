@@ -21,8 +21,8 @@
 //
 // C++ can convert the pointer that a conversion function returns: to a base
 // class at another address, with more `const`, or to `bool`. A pointer to a
-// `noexcept` function converts to one to any function. In Carbon, the result is
-// a `Core.Optional(T*)`, or a `T*` if the function returns a `_Nonnull` pointer.
+// `noexcept` function converts to one to any function. Here, a pointer that can
+// be null converts to a `Core.Optional(T*)`, and a `_Nonnull` one to a `T*`, too.
 
 import Core library "io";
 import Cpp inline '''c++

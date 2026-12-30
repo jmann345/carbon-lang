@@ -692,50 +692,6 @@ auto MapToCppType(Context& context, SemIR::TypeId type_id, bool diagnose)
   }
 }
 
-// Returns the type that a pointer points to or that the elements of an array
-// have, or null for any other type.
-static auto GetPointeeOrElementType(clang::QualType type) -> clang::QualType {
-  if (type.isNull()) {
-    return type;
-  }
-  if (const auto* array_type = type->getAsArrayTypeUnsafe()) {
-    return array_type->getElementType();
-  }
-  return type->getPointeeType();
-}
-
-auto WithNullabilityOf(clang::ASTContext& ast_context, clang::QualType type,
-                       clang::QualType source) -> clang::QualType {
-  llvm::SmallVector<std::pair<clang::QualType, clang::QualType>> outer_types;
-  while (type->isObjectPointerType() || type->isReferenceType() ||
-         ast_context.getAsConstantArrayType(type)) {
-    outer_types.push_back({type, source.isNull() ? type : source});
-    // An array in `source` is in the place of the pointer that it decays to.
-    type = GetPointeeOrElementType(type);
-    source = GetPointeeOrElementType(source);
-  }
-  type = type.getCanonicalType();
-  for (auto [outer, annotated] : llvm::reverse(outer_types)) {
-    if (const auto* array_type = ast_context.getAsConstantArrayType(outer)) {
-      type = ast_context.getConstantArrayType(
-          type, array_type->getSize(), array_type->getSizeExpr(),
-          array_type->getSizeModifier(), /*IndexTypeQuals=*/0);
-    } else if (outer->isReferenceType()) {
-      type = outer->isLValueReferenceType()
-                 ? ast_context.getLValueReferenceType(type)
-                 : ast_context.getRValueReferenceType(type);
-    } else {
-      type = ast_context.getPointerType(type);
-      if (annotated->getNullability() == clang::NullabilityKind::NonNull) {
-        type = ast_context.getAttributedType(clang::NullabilityKind::NonNull,
-                                             type, type);
-      }
-      type = ast_context.getQualifiedType(type, outer.getQualifiers());
-    }
-  }
-  return type;
-}
-
 // With several expansions, let Clang count the parameters produced by each
 // expansion. Keep the primary's reference pattern for the forwarding check.
 static auto GetCppParameterPatternWithMultiplePacks(
@@ -849,74 +805,6 @@ static auto GetCppParameterPattern(Context& context,
   return {};
 }
 
-// Returns the C++ parameter for argument `index` of a call to `callee`, or null
-// if there is none, as for the object of an instance method.
-static auto GetCppParameter(const SemIR::ClangDecl& callee, unsigned index)
-    -> const clang::ParmVarDecl* {
-  auto* fn = callee.decl()->getAsFunction();
-  if (!fn) {
-    return nullptr;
-  }
-  if (IsObjectMemberFunction(*fn) &&
-      !fn->hasCXXExplicitFunctionObjectParameter()) {
-    // The object's index becomes larger than any other.
-    --index;
-  }
-  return index < fn->getNumParams()
-             ? fn->getMostRecentDecl()->getParamDecl(index)
-             : nullptr;
-}
-
-// Returns whether a pointer in `source` can be null, but the one in its place
-// in `dest` can't.
-static auto IsNullableWhereNonNull(clang::QualType source, clang::QualType dest)
-    -> bool {
-  while (!source.isNull() && !dest.isNull()) {
-    if (dest->isObjectPointerType() &&
-        dest->getNullability() == clang::NullabilityKind::NonNull &&
-        source->getNullability() != clang::NullabilityKind::NonNull) {
-      return true;
-    }
-    source = GetPointeeOrElementType(source);
-    dest = GetPointeeOrElementType(dest);
-  }
-  return false;
-}
-
-auto GetCppParameterType(Context& context, SemIR::LocId loc_id,
-                         const SemIR::ClangDecl& callee, unsigned index,
-                         SemIR::TypeId arg_type_id, SemIR::TypeId param_type_id)
-    -> SemIR::TypeId {
-  const auto* param = GetCppParameter(callee, index);
-  auto type =
-      param ? param->getType().getNonReferenceType() : clang::QualType();
-  if (type.isNull() || (!type->isObjectPointerType() && !type->isArrayType())) {
-    return SemIR::TypeId::None;
-  }
-  auto& ast_context = context.ast_context();
-  clang::Qualifiers quals;
-  type = ast_context.getUnqualifiedArrayType(
-      WithNullabilityOf(ast_context, type, type), quals);
-  auto imported_type = MapToCppType(context, param_type_id, /*diagnose=*/false);
-  auto arg_type = MapToCppType(context, arg_type_id, /*diagnose=*/false);
-  // For a class or a tuple, a conversion function can give a null pointer.
-  bool is_pointer = !arg_type.isNull() && !arg_type->isRecordType();
-  if (!IsNullableWhereNonNull(type, imported_type) ||
-      (is_pointer && !IsNullableWhereNonNull(arg_type, imported_type))) {
-    return param_type_id;
-  }
-  return ImportCppType(context, loc_id, type).type_id;
-}
-
-auto IsSameCppPointer(Context& context, SemIR::TypeId source_type_id,
-                      SemIR::TypeId dest_type_id) -> bool {
-  auto source = MapToCppType(context, source_type_id, /*diagnose=*/false);
-  auto dest = MapToCppType(context, dest_type_id, /*diagnose=*/false);
-  return !source.isNull() && !dest.isNull() && source->isObjectPointerType() &&
-         clang::ASTContext::hasSameUnqualifiedType(source, dest) &&
-         !IsNullableWhereNonNull(source, dest);
-}
-
 auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
                            unsigned index, SemIR::TypeId arg_type_id,
                            SemIR::TypeId param_type_id) -> bool {
@@ -930,15 +818,22 @@ auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
     return false;
   }
 
-  const auto* param = GetCppParameter(callee, index);
-  if (!param) {
+  auto* fn = callee.decl()->getAsFunction();
+  if (!fn || !fn->getPrimaryTemplate()) {
     return false;
   }
-  const auto* fn = callee.decl()->getAsFunction();
-  if (!fn->getPrimaryTemplate()) {
+  if (IsObjectMemberFunction(*fn) &&
+      !fn->hasCXXExplicitFunctionObjectParameter()) {
+    if (index == 0) {
+      return false;
+    }
+    --index;
+  }
+  if (index >= fn->getNumParams()) {
     return false;
   }
-  const auto* ref = param->getType()->getAs<clang::LValueReferenceType>();
+  auto type = fn->getMostRecentDecl()->getParamDecl(index)->getType();
+  const auto* ref = type->getAs<clang::LValueReferenceType>();
   if (!ref) {
     return false;
   }
@@ -950,8 +845,7 @@ auto IsCppForwardedPointer(Context& context, const SemIR::ClangDecl& callee,
   // Look at the primary template. A forwarding reference T&& collapses
   // to an lvalue reference, even spelled int*& in an explicit specialization.
   // Other rvalue references can also collapse, such as Alias<int*&>&&.
-  auto pattern =
-      GetCppParameterPattern(context, *fn, param->getFunctionScopeIndex());
+  auto pattern = GetCppParameterPattern(context, *fn, index);
   if (pattern.isNull()) {
     return false;
   }

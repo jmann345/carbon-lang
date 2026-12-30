@@ -38,8 +38,6 @@ struct ConversionTarget {
   bool diagnose = true;
   // Whether this is an argument of a call to a function imported from C++.
   bool is_cpp_argument = false;
-  // For such an argument, the type from `GetCppParameterType`, if any.
-  SemIR::TypeId cpp_param_type_id = SemIR::TypeId::None;
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {

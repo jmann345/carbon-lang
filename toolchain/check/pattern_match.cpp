@@ -1458,45 +1458,11 @@ auto MatchContext::DoPreWork(State state, SemIR::AnyParamPattern param_pattern,
   auto expected_type_id = GetExpectedScrutineeTypeInSpecific(
       context_, entry.pattern_id, specific_id_stack_.back());
 
-  // For an argument of a C++ function, the type in C++ decides whether a null
-  // pointer is accepted. The type of the imported parameter can be stricter.
-  auto target_type_id = expected_type_id;
-  auto cpp_param_type_id = SemIR::TypeId::None;
-  if (auto** caller = std::get_if<CallerState*>(&state);
-      caller && (*caller)->cpp_callee) {
-    auto arg_loc = GetInstLocationOrFallback(context_, scrutinee_id, loc_id_);
-    auto arg_type_id = context_.insts().Get(scrutinee_id).type_id();
-    const auto& callee = *(*caller)->cpp_callee;
-    unsigned index = (*caller)->call_args.size();
-    cpp_param_type_id = GetCppParameterType(context_, arg_loc, callee, index,
-                                            arg_type_id, expected_type_id);
-    if (param_pattern.kind == SemIR::RefParamPattern::Kind &&
-        IsCppForwardedPointer(context_, callee, index, arg_type_id,
-                              expected_type_id)) {
-      target_type_id = arg_type_id;
-    } else if (cpp_param_type_id.has_value() &&
-               // `Convert` looks at each element of a tuple.
-               !context_.types().Is<SemIR::TupleType>(arg_type_id)) {
-      target_type_id = cpp_param_type_id;
-    }
-    // The thunk still needs the imported parameter's representation.
-    if (target_type_id != expected_type_id &&
-        !TryToCompleteType(context_, expected_type_id, arg_loc)) {
-      target_type_id = expected_type_id;
-    }
-    if (param_pattern.kind == SemIR::VarParamPattern::Kind &&
-        cpp_param_type_id.has_value() && arg_type_id != target_type_id) {
-      scrutinee_id = Convert(context_, arg_loc, scrutinee_id,
-                             {.kind = ConversionTarget::Kind::Value,
-                              .type_id = target_type_id,
-                              .cpp_param_type_id = cpp_param_type_id});
-    }
-  }
-
   // If `param_pattern` is a `VarParamPattern`, match it as a `VarPattern` here,
   // and then as a `RefParamPattern` below.
   if (param_pattern.kind == SemIR::VarParamPattern::Kind) {
-    scrutinee_id = DoVarPreWorkImpl(state, target_type_id, scrutinee_id, entry);
+    scrutinee_id =
+        DoVarPreWorkImpl(state, expected_type_id, scrutinee_id, entry);
     entry.allow_unmarked_ref = true;
   }
 
@@ -1508,16 +1474,23 @@ auto MatchContext::DoPreWork(State state, SemIR::AnyParamPattern param_pattern,
       } else {
         auto arg_loc =
             GetInstLocationOrFallback(context_, scrutinee_id, loc_id_);
-        auto arg_id =
-            Convert(context_, arg_loc, scrutinee_id,
-                    {.kind = ConversionKindFor(param_pattern, entry),
-                     .type_id = target_type_id,
-                     .is_cpp_argument = caller_state->cpp_callee != nullptr,
-                     .cpp_param_type_id = cpp_param_type_id});
-        if (target_type_id != expected_type_id &&
-            arg_id != SemIR::ErrorInst::InstId) {
-          // Keep a reference to the original pointer. A pointer and an
-          // `Optional` pointer have the same ABI.
+        auto arg_type_id = context_.insts().Get(scrutinee_id).type_id();
+        bool forward_pointer =
+            caller_state->cpp_callee &&
+            param_pattern.kind == SemIR::RefParamPattern::Kind &&
+            IsCppForwardedPointer(context_, *caller_state->cpp_callee,
+                                  caller_state->call_args.size(), arg_type_id,
+                                  expected_type_id) &&
+            // The thunk still needs the imported parameter's representation.
+            TryToCompleteType(context_, expected_type_id, arg_loc);
+        auto arg_id = Convert(
+            context_, arg_loc, scrutinee_id,
+            {.kind = ConversionKindFor(param_pattern, entry),
+             .type_id = forward_pointer ? arg_type_id : expected_type_id,
+             .is_cpp_argument = caller_state->cpp_callee != nullptr});
+        if (forward_pointer && arg_id != SemIR::ErrorInst::InstId) {
+          // Keep the reference to the original pointer. The specialization
+          // can also be called with an Optional, with the same pointer ABI.
           arg_id = AddInst<SemIR::AsCompatible>(
               context_, arg_loc,
               {.type_id = expected_type_id, .source_id = arg_id});

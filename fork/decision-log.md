@@ -1686,16 +1686,12 @@ literals.
 -   With Carbon's rules for the result, programs that work would become errors,
     such as an `operator bool` for an `int` parameter. Carbon also has no
     conversion from `f64` to `i32` with `as` that could replace it.
--   A null pointer stays out of a Carbon `T*`, as proposal
+-   Exception: if an `operator T*()` returns a null pointer, it still gets into
+    a Carbon `T*`, as with upstream. Proposal
     [#6357](/proposals/p006357-c-interop-mapping-pointer-types.md#rationale)
-    says. The converted pointer is `_Nonnull` if the one that the function
-    returns is, and maps to `Core.Optional(T*)` if not. So only a function that
-    returns a `_Nonnull` pointer converts to a Carbon `T*`, or to a C++
-    parameter that is `_Nonnull`. Upstream accepts the others, too, and a null
-    pointer gets through.
--   The importer takes the `T` of a template for non-null if it is a pointer.
-    That doesn't hold for the result of a conversion function, nor for an
-    argument, which can be null unless C++ declares the parameter as `_Nonnull`.
+    forbids that, and only a function that returns a `_Nonnull` pointer should
+    convert to a `T*`. A change of its own will do this
+    (`interop/cpp_conversion_function_to_null_pointer.carbon`).
 -   Limits: if the conversion function returns an object of a derived class,
     Carbon converts it to its base (F-031, F-032). Where C++ then moves the base
     into a new object, Carbon copies it

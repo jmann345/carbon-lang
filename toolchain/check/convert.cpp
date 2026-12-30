@@ -520,8 +520,8 @@ static auto ConvertAggregateElement(
     SemIR::TypeInstId src_elem_type_inst, const LiteralElements& src_literal,
     ConversionTarget::Kind kind, SemIR::InstId target_id,
     SemIR::TypeInstId target_elem_type_inst, PendingBlock* target_block,
-    size_t src_field_index, size_t target_field_index, bool diagnose,
-    SemIR::TypeId cpp_param_type_id = SemIR::TypeId::None) -> SemIR::InstId {
+    size_t src_field_index, size_t target_field_index, bool diagnose)
+    -> SemIR::InstId {
   auto src_elem_type =
       context.types().GetTypeIdForTypeInstId(src_elem_type_inst);
   auto target_elem_type =
@@ -549,10 +549,8 @@ static auto ConvertAggregateElement(
   // have or need a target. The element conversion inherits the aggregate
   // conversion's `diagnose`, so that a conversion a caller only tests (an
   // `overload fn` probe) tests its elements without diagnosing either.
-  ConversionTarget target = {.kind = kind,
-                             .type_id = target_elem_type,
-                             .diagnose = diagnose,
-                             .cpp_param_type_id = cpp_param_type_id};
+  ConversionTarget target = {
+      .kind = kind, .type_id = target_elem_type, .diagnose = diagnose};
   if (!target.is_initializer()) {
     return Convert(context, loc_id, src_elem_id, target);
   }
@@ -847,15 +845,6 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
     PlacePendingStorage(context, value_id, target_block);
   }
 
-  auto cpp_elem_type_id = SemIR::TypeId::None;
-  if (target.cpp_param_type_id.has_value()) {
-    if (auto cpp_array_type =
-            TryGetAsArrayType(context, loc_id, target.cpp_param_type_id)) {
-      cpp_elem_type_id = context.types().GetTypeIdForTypeInstId(
-          cpp_array_type->element_type_inst_id);
-    }
-  }
-
   // Initialize each element of the array from the corresponding element of the
   // tuple.
   // TODO: Annotate diagnostics coming from here with the array element index,
@@ -871,7 +860,7 @@ static auto ConvertTupleToArray(Context& context, SemIR::LocId loc_id,
             context, value_loc_id, value_id, src_type_inst_id, literal,
             ConversionTarget::Kind::InPlaceInitializing, return_slot_arg_id,
             array_type.element_type_inst_id, target_block, i, i,
-            target.diagnose, cpp_elem_type_id);
+            target.diagnose);
     if (init_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
@@ -3453,6 +3442,17 @@ static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
   }
 }
 
+// Returns whether both types are the same pointer type in C++, so that they
+// differ at most in which pointers can be null.
+static auto IsSameCppPointer(Context& context, SemIR::TypeId lhs_id,
+                             SemIR::TypeId rhs_id) -> bool {
+  auto lhs = MapToCppType(context, lhs_id, /*diagnose=*/false);
+  auto rhs = MapToCppType(context, rhs_id, /*diagnose=*/false);
+  return !lhs.isNull() && !rhs.isNull() && lhs->isObjectPointerType() &&
+         lhs.getCanonicalType().getUnqualifiedType() ==
+             rhs.getCanonicalType().getUnqualifiedType();
+}
+
 // Performs a user-defined conversion of `expr_id` to `target`, by calling a
 // function from a suitable conversion interface.
 static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
@@ -3521,19 +3521,21 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
       });
 
   // A C++ conversion function can return an object of a class that is derived
-  // from the target, or a pointer that can be null. Convert that like any other
-  // expression of its type. `CheckRefBindingConversion` does this for a
-  // reference binding.
+  // from the target, or a pointer that can be null where the target can't.
+  // `CheckRefBindingConversion` does this for a reference binding.
   auto result_type_id = context.insts().Get(expr_id).type_id();
   if (expr_id != SemIR::ErrorInst::InstId && !target.is_ref_binding() &&
       result_type_id != target.type_id) {
-    if (target.cpp_param_type_id.has_value() &&
-        IsSameCppPointer(context, result_type_id, target.cpp_param_type_id)) {
+    if (IsSameCppPointer(context, result_type_id, target.type_id)) {
+      // TODO: A null pointer must not become a Carbon `T*`. See
+      // `interop/cpp_conversion_function_to_null_pointer.carbon` in the
+      // conformance suite.
       return AddInst<SemIR::AsCompatible>(
           context, loc_id,
           {.type_id = target.type_id,
            .source_id = ConvertToValueExpr(context, expr_id)});
     }
+    // Convert an object like any other expression of its type.
     expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
     return PerformUserDefinedConversion(context, loc_id, expr_id, target);
   }
@@ -3577,15 +3579,8 @@ static auto CheckRefBindingConversion(Context& context, SemIR::LocId loc_id,
   if (is_ref()) {
     // The object that a C++ conversion function returns a reference to can be
     // of a class that is derived from the target, or less qualified.
-    auto type_id = context.insts().Get(expr_id).type_id();
-    if (type_id != target.type_id) {
-      expr_id =
-          target.cpp_param_type_id.has_value() &&
-                  IsSameCppPointer(context, type_id, target.cpp_param_type_id)
-              ? AddInst<SemIR::AsCompatible>(
-                    context, loc_id,
-                    {.type_id = target.type_id, .source_id = expr_id})
-              : PerformBuiltinConversion(context, loc_id, expr_id, target);
+    if (context.insts().Get(expr_id).type_id() != target.type_id) {
+      expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
     }
     if (expr_id == SemIR::ErrorInst::InstId ||
         (context.insts().Get(expr_id).type_id() == target.type_id &&

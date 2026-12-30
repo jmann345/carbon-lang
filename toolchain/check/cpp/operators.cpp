@@ -304,16 +304,14 @@ static auto GetConversionSignatureToImport(
         arg_exprs, candidates);
 
     // C++ can apply a standard conversion to the result, so import a function
-    // that does this too. C++ doesn't convert the nullability of pointers. For
-    // a class, that is a conversion to a base class, which
-    // `PerformUserDefinedConversion` does: the object that the conversion
+    // that does this too. For a class, that is a conversion to a base class,
+    // which `PerformUserDefinedConversion` does: the object that the conversion
     // function returned has to live as long as references to its base.
     auto result_type =
         conversion_decl->getConversionType().getNonReferenceType();
     if (!dest_type->isRecordType() &&
         !clang::ASTContext::hasSameUnqualifiedType(result_type, dest_type)) {
-      converted_result_type = WithNullabilityOf(
-          context.ast_context(), dest_type.getUnqualifiedType(), result_type);
+      converted_result_type = dest_type.getCanonicalType().getUnqualifiedType();
     }
   }
 

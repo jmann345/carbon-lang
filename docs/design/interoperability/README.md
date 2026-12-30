@@ -402,9 +402,12 @@ object of a C++ class converts implicitly to another type if C++ converts it,
 and `as` also calls an `explicit` conversion function. C++ performs the whole
 conversion. It can call a function that returns another type and apply a
 standard conversion to the result, also one that Carbon doesn't have as an
-implicit conversion of its own types, such as `f64` to `i32`. A pointer is a
-`Core.Optional(T*)`, and only a `T*` if the function returns a `_Nonnull` one,
-as for any other C++ function (fork decision [F-084](/fork/decision-log.md)).
+implicit conversion of its own types, such as `f64` to `i32` (fork decision
+[F-084](/fork/decision-log.md)).
+
+For now, an `operator T*()` also converts to a Carbon `T*`, which is never null,
+although the function can return a null pointer. Where that is possible, use a
+`Core.Optional(T*)`, as for the result of any other C++ function.
 
 ```carbon
 import Core library "io";
@@ -1094,9 +1097,7 @@ a C++ pointer that may be null, `T*`, is `Core.Optional(T*)` in Carbon
 ([Optional](../optional.md), fork decision F-015), with null as an empty
 `Optional`; a pointer annotated `_Nonnull` is a Carbon pointer `T*`, which is
 never null; `const T*` is `Core.Optional(const T*)`; and `void*`
-is `Core.Optional(Core.CppCompat.VoidBase*)`. If a template parameter stands for
-the pointer type, as in `std::vector<T*>`, a result or a field is a `T*`, and a
-parameter accepts both. No accepted proposal maps C++
+is `Core.Optional(Core.CppCompat.VoidBase*)`. No accepted proposal maps C++
 references yet: proposal 5434, which introduces Carbon's `ref` parameters,
 leaves the modeling of C++ references to a future proposal. The 0.1 toolchain
 maps them onto Carbon's parameter forms: a parameter of type `T&` is a `ref`

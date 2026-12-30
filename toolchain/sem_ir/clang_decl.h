@@ -93,10 +93,9 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
   // TODO: Generalize this to be parameter info, not just passing mode.
   llvm::SmallVector<PassingMode, 4> passing_modes;
 
-  // The type that C++ converts the result of a conversion function
-  // `Source::operator Result` to, or null to use the result as it is. The type
-  // is canonical, except that the pointers in it are `_Nonnull` where those in
-  // `Result` are. It belongs to the same AST as the function.
+  // The canonical type that C++ converts the result of a conversion function
+  // to, or null to use the result as it is. It belongs to the same AST as the
+  // function.
   clang::QualType converted_result_type;
 
   // Convenience function to make a fixed signature.

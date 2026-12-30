@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// CONFORMANCE-BULLET: Type system: Class hierarchies — inheritance, virtual dispatch, `partial`, vtables
+// CONFORMANCE-BULLET: Type system: Virtual dispatch
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

@@ -89,3 +89,14 @@ match_first {
     }
   }
 }
+
+// The toolchain decides which types implement this. A program can't.
+// TODO: rename to `Movable` when `require impls` adds a witness table entry.
+interface MovableImpl {}
+
+// A completed value of the type can be transferred into the place of any object
+// that a reference to the type can designate.
+constraint Movable {
+  extend require impls MovableImpl;
+  require impls Destroy;
+}

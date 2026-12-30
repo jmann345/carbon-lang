@@ -356,3 +356,34 @@ union U {
   var u: Cpp.CppU;
   var w: i32;
 }
+
+// --- todo_fail_tuple_copy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+impl (C, C) as Core.Copy {
+  fn Op(self) -> Self {
+    return ({.n = self.0.n + 1}, {.n = self.1.n + 1});
+  }
+}
+
+// TODO: Reject t. Copying U as bytes skips the tuple's Copy.
+union U {
+  var t: (C, C);
+  var n: i32;
+}
+
+// --- todo_fail_struct_copy_impl_field.carbon
+library "[[@TEST_NAME]]";
+
+class C { var n: i32; }
+alias Record = {.a: C};
+impl Record as Core.Copy {
+  fn Op(self) -> Self { return {.a = {.n = self.a.n + 1}}; }
+}
+
+// TODO: Reject s. Copying U as bytes skips the struct's Copy.
+union U {
+  var s: {.a: C};
+  var n: i32;
+}

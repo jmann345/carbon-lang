@@ -247,6 +247,7 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Sub.ref: %Sub.type = name_ref Sub, file.%Sub.decl [concrete = constants.%Sub]
 // CHECK:STDOUT:   %d.ref.loc25: ref %D = name_ref d, %d
+// CHECK:STDOUT:   %.loc25_23: %D = acquire_value %d.ref.loc25
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
 // CHECK:STDOUT:   %impl_witness_assoc_constant.loc25: type = impl_witness_assoc_constant imports.%Meters.decl [concrete = constants.%Meters]
 // CHECK:STDOUT:   <elided>
@@ -256,7 +257,6 @@ inline void UseIncResult() {
 // CHECK:STDOUT:   %.loc25_27.2: %SubWith_where.type.dbe = converted constants.%D, %facet_value.loc25_27.2 [concrete = constants.%facet_value.89d]
 // CHECK:STDOUT:   %Sub.specific_fn: <specific function> = specific_function %Sub.ref, @Sub(constants.%facet_value.89d) [concrete = constants.%Sub.specific_fn]
 // CHECK:STDOUT:   %.loc25_27.3: ref %Meters = temporary_storage
-// CHECK:STDOUT:   %.loc25_23: %D = acquire_value %d.ref.loc25
 // CHECK:STDOUT:   %impl.elem0.loc25: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc25_26.1: <bound method> = bound_method %int_3, %impl.elem0.loc25 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.345]
 // CHECK:STDOUT:   %specific_fn.loc25: <specific function> = specific_function %impl.elem0.loc25, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]

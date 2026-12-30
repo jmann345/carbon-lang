@@ -6,18 +6,18 @@
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   200
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //   300
-//   2
 //   1
-//   -1
+//   2
 //   -2
+//   -1
 //
 // Token is passed by copy but has a destructor. Its conversion constructs
-// it after Read's argument, in Holder's storage in both calls.
+// it before Read's argument, in Holder's storage in both calls.
 
 import Core library "io";
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: OUTPUT-MISMATCH the first parameter copies the field after Bump changes it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   308

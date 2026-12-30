@@ -218,17 +218,13 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT: define i1 @_CCall.Main(ptr %a, ptr %b) #0 !dbg !74 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc13_24.3.temp = alloca { i32, i32 }, align 4, !dbg !82
-// CHECK:STDOUT:   %.loc13_34.3.temp = alloca { i32, i32 }, align 4, !dbg !86
 // CHECK:STDOUT:   %tuple.loc13_24 = alloca { i32, i32 }, align 4, !dbg !82
+// CHECK:STDOUT:   %.loc13_34.3.temp = alloca { i32, i32 }, align 4, !dbg !86
 // CHECK:STDOUT:   %tuple.loc13_34 = alloca { i32, i32 }, align 4, !dbg !86
 // CHECK:STDOUT:   %tuple.elem0.loc13_22.tuple.elem = getelementptr inbounds nuw i8, ptr %a, i64 0, !dbg !81
 // CHECK:STDOUT:   %tuple.elem0.loc13_22.tuple.elem.load = load i32, ptr %tuple.elem0.loc13_22.tuple.elem, align 4, !dbg !81
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_24.3.temp), !dbg !82
 // CHECK:STDOUT:   call void @_CDup.Main.4c62b41e2276f61e(ptr %.loc13_24.3.temp, i32 %tuple.elem0.loc13_22.tuple.elem.load), !dbg !82
-// CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !85
-// CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem.load = load i32, ptr %tuple.elem0.loc13_32.tuple.elem, align 4, !dbg !85
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_34.3.temp), !dbg !86
-// CHECK:STDOUT:   call void @_CDup.Main.4c62b41e2276f61e(ptr %.loc13_34.3.temp, i32 %tuple.elem0.loc13_32.tuple.elem.load), !dbg !86
 // CHECK:STDOUT:   %tuple.elem0.loc13_24.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_24.3.temp, i64 0, !dbg !82
 // CHECK:STDOUT:   %.loc13_24.5 = load i32, ptr %tuple.elem0.loc13_24.tuple.elem, align 4, !dbg !82
 // CHECK:STDOUT:   %tuple.elem1.loc13_24.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_24.3.temp, i64 4, !dbg !82
@@ -238,6 +234,10 @@ fn Call(a: (i32, bool), b: (i32, bool)) -> bool {
 // CHECK:STDOUT:   store i32 %.loc13_24.5, ptr %tuple.loc13_241, align 4, !dbg !82
 // CHECK:STDOUT:   %tuple.loc13_242 = getelementptr inbounds nuw i8, ptr %tuple.loc13_24, i64 4, !dbg !82
 // CHECK:STDOUT:   store i32 %.loc13_24.6, ptr %tuple.loc13_242, align 4, !dbg !82
+// CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem = getelementptr inbounds nuw i8, ptr %b, i64 0, !dbg !85
+// CHECK:STDOUT:   %tuple.elem0.loc13_32.tuple.elem.load = load i32, ptr %tuple.elem0.loc13_32.tuple.elem, align 4, !dbg !85
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc13_34.3.temp), !dbg !86
+// CHECK:STDOUT:   call void @_CDup.Main.4c62b41e2276f61e(ptr %.loc13_34.3.temp, i32 %tuple.elem0.loc13_32.tuple.elem.load), !dbg !86
 // CHECK:STDOUT:   %tuple.elem0.loc13_34.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_34.3.temp, i64 0, !dbg !86
 // CHECK:STDOUT:   %.loc13_34.5 = load i32, ptr %tuple.elem0.loc13_34.tuple.elem, align 4, !dbg !86
 // CHECK:STDOUT:   %tuple.elem1.loc13_34.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_34.3.temp, i64 4, !dbg !86

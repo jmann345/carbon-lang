@@ -201,6 +201,15 @@ programs = [
     "control_flow/match_var_before_failed_field.carbon",
 ]
 
+[pattern-import]
+what = "Import cannot load all the pattern instructions of a function defined in another file"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = ["match-binding-order"]
+programs = [
+    "code_org/struct_pattern_parameter_in_library/main.carbon",
+    "control_flow/expr_import_literal/main.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
@@ -438,8 +447,6 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
-    "code_org/struct_pattern_parameter_in_library/main.carbon",
-    "control_flow/expr_import_literal/main.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",

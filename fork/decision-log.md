@@ -864,14 +864,22 @@ deliberations are archived in git history at commit `cb7821735`.
     (`CanBePartial` in `toolchain/check/handle_operator.cpp`). A specific in
     which that type is no `base` or `abstract` class isn't an error: `partial T`
     then has the representation and the destructor of `T`.
--   In a checked generic, an object of type `partial T` doesn't convert to `T`
-    or to an adapter of `T`, not even with `unsafe as`: only a specific tells
-    whether a vtable pointer has to be stored. A template converts in each
-    specific. A pointer still converts with `unsafe as`.
+-   In a checked generic, the result of an expression that creates an object of
+    type `partial T` doesn't convert to `T` or to an adapter of `T`, not even
+    with `unsafe as`: only a specific tells whether a vtable pointer has to be
+    stored. A template converts in each specific. A pointer, or an object that
+    a variable holds, still converts with `unsafe as`.
+-   For an adapter `Wrap` of `T`, a `partial Wrap(T)` still converts to
+    `Wrap(T)`, and no vtable pointer is stored
+    (`types/partial_completed_in_checked_generic`, and
+    `types/partial_adapter_made_by_interface` for the result of an interface
+    function).
 -   A type has each qualifier once and in one order. `partial (partial C)`,
     which a specific can form, is `partial C`, and `partial (const C)` is
     `const (partial C)`, the only order that can be written (`EvalConstantInst`
-    in `toolchain/check/eval_inst.cpp`).
+    in `toolchain/check/eval_inst.cpp`). Limit: an `impl` for each `partial T`
+    isn't found for that type in a specific
+    (`generics/impl_for_partial_of_const_argument`).
 -   `docs/design/classes.md` allows `partial` for a `base` or `abstract` class
     only. Proposal 7362 intends to relax that, and upstream's prelude has an
     impl for `partial T` as a comment, "uncomment when `partial` can be applied

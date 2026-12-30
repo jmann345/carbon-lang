@@ -429,6 +429,7 @@ programs = [
     "interop/cpp_virtual_takes_unfinished_class.carbon",
     "interop/partial_adapter_over_cpp_base.carbon",
     "types/adapter_of_partial_class_completed.carbon",
+    "types/adapter_of_partial_class_completed_in_two_steps.carbon",
     "types/override_with_struct_pattern.carbon",
     "types/partial_completed_in_checked_generic.carbon",
     "types/partial_object_destroyed.carbon",

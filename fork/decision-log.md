@@ -1045,6 +1045,9 @@ deliberations are archived in git history at commit `cb7821735`.
     adapter of `partial C` to `C` completes the object, and stores the pointer.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
+    -   an adapter of `partial C`, if the step from `partial C` to `C` is an
+        implicit conversion, as in `var c: C = a as (partial C);`
+        (`types/adapter_of_partial_class_completed_in_two_steps`);
     -   a class that extends a C++ class. Clang emits its vtable, for which the
         file that lowers the store needs the C++ declaration
         (`interop/partial_adapter_over_cpp_base`);

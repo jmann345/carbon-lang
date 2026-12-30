@@ -98,6 +98,22 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
+// C++ has no `partial`: an object whose type is `partial` for an imported C++
+// class was constructed by C++, so it is complete, and it is assigned as an
+// object of the class. Returns the type without `partial` for such a type, and
+// `type_id` for any other.
+static auto GetCppAssignmentType(Context& context, SemIR::TypeId type_id)
+    -> SemIR::TypeId {
+  auto [unqual_type_id, quals] =
+      context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+  if (!quals.HasAnyOf(SemIR::TypeQualifiers::Partial) ||
+      !IsImportedCppRecord(context, unqual_type_id)) {
+    return type_id;
+  }
+  quals.Remove(SemIR::TypeQualifiers::Partial);
+  return GetQualifiedType(context, unqual_type_id, quals);
+}
+
 // Returns whether the simple assignment `lhs_id = rhs_id` is performed by
 // `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
 // "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
@@ -143,7 +159,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
     return false;
   }
   if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
-      IsImportedCppRecord(context, lhs_type_id)) {
+      IsImportedCppRecord(context,
+                          GetCppAssignmentType(context, lhs_type_id))) {
     return true;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
@@ -177,6 +194,28 @@ static auto CheckAssignable(Context& context, SemIR::LocId lhs_loc_id,
 static auto BuildAssignWithCall(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> SemIR::InstId {
+  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
+  auto cpp_lhs_type_id = GetCppAssignmentType(context, lhs_type_id);
+  auto cpp_rhs_type_id = GetCppAssignmentType(context, rhs_type_id);
+  bool is_partial =
+      cpp_lhs_type_id != lhs_type_id || cpp_rhs_type_id != rhs_type_id;
+  // An `impl` that names the `partial` type is called with it.
+  if (is_partial &&
+      (IsImportedCppRecord(context, lhs_type_id) ||
+       ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
+                               lhs_type_id,
+                               rhs_type_id) != OperatorImplProbe::Found)) {
+    auto convert = [&](SemIR::InstId operand_id, SemIR::TypeId type_id) {
+      return context.insts().Get(operand_id).type_id() == type_id
+                 ? operand_id
+                 : Convert(context, loc_id, operand_id,
+                           {.kind = ConversionTarget::Kind::ExplicitUnsafeAs,
+                            .type_id = type_id});
+    };
+    lhs_id = convert(lhs_id, cpp_lhs_type_id);
+    rhs_id = convert(rhs_id, cpp_rhs_type_id);
+  }
   SemIR::InstId args[] = {
       context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
   return BuildBinaryOperator(context, loc_id,

@@ -1538,10 +1538,16 @@ literals.
     no value until the assignment.
 -   Exported constructors stay `explicit`, as upstream has them. So
     `return {1};` is an error for a function that returns a `Carbon::Pair`.
+-   A constructor that takes `ref Self`, and nothing else that needs an
+    argument, is a copy constructor for C++, and there is no implicit one. So
+    C++ can't copy a `const` object or a temporary, unless the constructor takes
+    `ref` to a `const Self`. It is `explicit`: `Carbon::Pair b = a;` is an
+    error.
 -   Limits: C++ still learns of some constructors only when it looks for one,
-    and the class is an aggregate before that. This is so for a copy constructor
-    (`interop/cpp_asks_before_carbon_copy_constructor.carbon`), and for a
-    constructor with the result `auto`, if the class is generic
+    and the class is an aggregate before that. This is so for a constructor
+    whose result depends on a template parameter and isn't written as `Self`
+    (`interop/cpp_asks_before_constructor_of_template.carbon`), and for one with
+    the result `auto`, if the class is generic
     (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).

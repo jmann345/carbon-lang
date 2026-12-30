@@ -411,11 +411,11 @@ programs = [
 ]
 
 [cpp-late-constructors]
-what = "C++ learns of a constructor from Carbon only when it looks for one, if the declared result doesn't tell: a copy constructor, or one with a deduced result"
-where = "check/cpp/export.cpp HasCppConstructor, ReturnsObjectOfClass"
+what = "C++ learns of a constructor from Carbon only when it looks for one, if its declaration doesn't tell: a deduced result, or a type that depends on a template parameter"
+where = "check/cpp/export.cpp GetCppConstructorKinds, ReturnsObjectOfClass, IsClassInSpecific"
 needs = []
 programs = [
-    "interop/cpp_asks_before_carbon_copy_constructor.carbon",
+    "interop/cpp_asks_before_constructor_of_template.carbon",
     "interop/cpp_asks_before_deduced_constructor.carbon",
     "interop/cpp_asks_before_deduced_constructor_of_generic.carbon",
 ]
@@ -431,6 +431,7 @@ programs = [
     "generics/val_result_through_witness_lifetime.carbon",
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
+    "interop/cpp_constructor_takes_object_by_value.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",

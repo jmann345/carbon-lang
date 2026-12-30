@@ -137,6 +137,18 @@ class DeducedInGeneric(T: Core.Copy) {
   var a: T;
   fn DeducedInGeneric(a: T) -> auto { return {.a = a} as Self; }
 }
+class CopyOfOther(T: Core.Copy) {
+  var a: i32;
+  fn CopyOfOther(ref other: package.CopyOfOther(i32)) -> Self {
+    return {.a = other.a};
+  }
+}
+class TwoParameters {
+  var a: i32;
+  fn TwoParameters(ref other: Self, b: i32) -> Self {
+    return {.a = other.a + b};
+  }
+}
 class Method {
   var a: i32;
   fn Method(self) -> Self { return {.a = self.a}; }
@@ -164,6 +176,11 @@ static_assert(__is_aggregate(Carbon::GenericReference));
 static_assert(__is_aggregate(Carbon::Alias));
 static_assert(__is_aggregate(Carbon::AliasOfOverloads));
 static_assert(__is_aggregate(Carbon::AliasOfType));
+static_assert(!__is_constructible(Carbon::CopyOfOther<int>, const Carbon::CopyOfOther<int>&));
+static_assert(__is_constructible(Carbon::CopyOfOther<bool>, const Carbon::CopyOfOther<bool>&));
+static_assert(__is_constructible(Carbon::CopyOfOther<bool>, Carbon::CopyOfOther<int>&));
+static_assert(!__is_aggregate(Carbon::TwoParameters));
+static_assert(__is_constructible(Carbon::TwoParameters, const Carbon::TwoParameters&));
 static_assert(__is_aggregate(Carbon::Method));
 static_assert(__is_aggregate(Carbon::OtherResult));
 void Use() {
@@ -179,6 +196,117 @@ void Use() {
   Carbon::AliasOfOverloads no_value_either;
   Carbon::AliasOfType type;
 }
+''';
+
+// --- fail_copy_constructor.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class Copied {
+  var a: i32;
+  fn Copied(ref other: Self) -> Self { return {.a = other.a}; }
+}
+class Generic(T: Core.Copy) {
+  var a: T;
+  fn Generic(ref other: Self, unused b: i32 = 1) -> Self { return {.a = other.a}; }
+}
+
+// As in C++, there is no other copy constructor beside the one of the class. It
+// is `explicit`.
+inline Cpp '''
+void Take(Carbon::Copied copied);
+// CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+15]]:58
+// CHECK:STDERR:        │   fn Copied(ref other: Self) -> Self { return {.a = other.a}; }
+// CHECK:STDERR:        ·                                      ┬
+// CHECK:STDERR:        ·                                      ╰──┤ explicit constructor is not a
+// CHECK:STDERR:        ·                                         │ candidate
+// CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ void Initialize(Carbon::Copied& copied) { Carbon::Copied copy = copied; }
+// CHECK:STDERR:        ·                                                          ┳      ━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: no matching constructor for initialization of 'Carbon::Copied' (aka
+// CHECK:STDERR:        · ┃        'Carbon::Main::Copied')
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void Initialize(Carbon::Copied& copied) { Carbon::Copied copy = copied; }
+// CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+17]]:59
+// CHECK:STDERR:        │   fn Copied(ref other: Self) -> Self { return {.a = other.a}; }
+// CHECK:STDERR:        ·                                      ┬
+// CHECK:STDERR:        ·                                      ╰──┤ candidate constructor not viable: 1st
+// CHECK:STDERR:        ·                                         │ argument ('const Carbon::Copied' (aka
+// CHECK:STDERR:        ·                                         │ 'const Carbon::Main::Copied')) would
+// CHECK:STDERR:        ·                                         │ lose const qualifier
+// CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ void Const(const Carbon::Copied& copied) { Carbon::Copied copy(copied); }
+// CHECK:STDERR:        ·                                                           ┳    ━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: no matching constructor for initialization of 'Carbon::Copied' (aka
+// CHECK:STDERR:        · ┃        'Carbon::Main::Copied')
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void Const(const Carbon::Copied& copied) { Carbon::Copied copy(copied); }
+// CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+14]]:35
+// CHECK:STDERR:        │   fn Copied(ref other: Self) -> Self { return {.a = other.a}; }
+// CHECK:STDERR:        ·                                      ┬
+// CHECK:STDERR:        ·                                      ╰──┤ candidate constructor not viable:
+// CHECK:STDERR:        ·                                         │ expects an lvalue for 1st argument
+// CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ ... { Carbon::Copied copy(static_cast<Carbon::Copied&&>(*(Carbon::Copied*)0))...
+// CHECK:STDERR:        ·                      ┳    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                      ┗━━┫ error: no matching constructor for initialization of
+// CHECK:STDERR:        ·                         ┃        'Carbon::Copied' (aka 'Carbon::Main::Copied')
+// CHECK:STDERR:        ·                         ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void Temporary() { Carbon::Copied copy(static_cast<Carbon::Copied&&>(*(Carbon::Copied*)0)); }
+// CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+21]]:45
+// CHECK:STDERR:        │   fn Copied(ref other: Self) -> Self { return {.a = other.a}; }
+// CHECK:STDERR:        ·                                      ┬
+// CHECK:STDERR:        ·                                      ╰──┤ explicit constructor is not a
+// CHECK:STDERR:        ·                                         │ candidate
+// CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ void Take(Carbon::Copied copied);
+// CHECK:STDERR:        ·                          ┬
+// CHECK:STDERR:        ·                          ╰──┤ passing argument to parameter 'copied' here
+// CHECK:STDERR:        ·                             │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ void ByValue(Carbon::Copied& copied) { Take(copied); }
+// CHECK:STDERR:        ·                                             ┳━━━━━
+// CHECK:STDERR:        ·                                             ┗━━┫ error: no matching constructor
+// CHECK:STDERR:        ·                                                ┃        for initialization of
+// CHECK:STDERR:        ·                                                ┃        'Carbon::Copied' (aka
+// CHECK:STDERR:        ·                                                ┃        'Carbon::Main::Copied')
+// CHECK:STDERR:        ·                                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void ByValue(Carbon::Copied& copied) { Take(copied); }
+// CHECK:STDERR:        ╭─┤ fail_copy_constructor.carbon:[[@LINE+18]]:73
+// CHECK:STDERR:        │ ...ric(ref other: Self, unused b: i32 = 1) -> Self { return {.a = other.a}; }
+// CHECK:STDERR:        ·                                                    ┬
+// CHECK:STDERR:        ·                                                    ╰──┤ candidate constructor
+// CHECK:STDERR:        ·                                                       │ not viable: 1st argument
+// CHECK:STDERR:        ·                                                       │ ('const
+// CHECK:STDERR:        ·                                                       │ Carbon::Generic<int>')
+// CHECK:STDERR:        ·                                                       │ would lose const
+// CHECK:STDERR:        ·                                                       │ qualifier
+// CHECK:STDERR:        ·                                                       │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ ...stGeneric(const Carbon::Generic<int>& g) { Carbon::Generic<int> copy(g); }
+// CHECK:STDERR:        ·                                                                    ┳    ━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: no matching constructor for initialization of 'Carbon::Generic<int>'
+// CHECK:STDERR:        · ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+void ConstGeneric(const Carbon::Generic<int>& g) { Carbon::Generic<int> copy(g); }
 ''';
 
 // --- fail_no_default_constructor.carbon

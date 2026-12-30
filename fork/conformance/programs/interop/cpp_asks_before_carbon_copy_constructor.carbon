@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH a class with a copy constructor from Carbon is trivially copyable for C++ until C++ uses a constructor of it
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   0

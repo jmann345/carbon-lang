@@ -569,103 +569,29 @@ auto EmitRefutableBindingBind(Context& context, Parse::NodeId node_id,
   // owning scope's cleanups discharge it at scope exit instead.
   const auto& alternative = test.alternative;
   bool has_sound_cond = test.cond_id != SemIR::ErrorInst::InstId;
-  if (test.is_binding_arm) {
-    LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
-                      scrutinee_id);
-    context.scope_stack().DeferCleanups();
-  } else if (test.is_irrefutable_var_arm && has_sound_cond) {
-    // A `var` root's storage is emitted by the bind pass on demand, here in
-    // the success block, so each arm gets its own object — `var` case
-    // bindings are not aliased across arms
-    // (docs/design/pattern_matching.md, "Pattern match control flow") —
-    // initialized from the scrutinee where the arm has matched and
-    // destroyed with the owning scope's cleanups. The match-bind walk is
-    // required, not plain `LocalPatternMatch`: the frame-indexed storage
-    // lookup the `let`/`var` path uses is unusable in a refutable context. An
-    // arm whose test errored (for example a tuple-arity mismatch under the
-    // `var`) has nothing sound to bind.
-    MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
-    context.scope_stack().DeferCleanups();
-  } else if (test.is_alternative_payload_arm && has_sound_cond &&
-             alternative->payload_field_index >= 0 &&
-             MatchCasePatternHasBindings(context, pattern_id)) {
-    // Extract this alternative's payload tuple from the scrutinee's payload
-    // region — field 1 of the choice's object representation, with every
-    // alternative's payload tuple overlapping at offset zero
-    // (docs/design/unions.md, "Relationship to choice types") — and initialize
-    // the payload bindings from its elements through the tuple-pattern
-    // machinery. This re-extraction of a trivially copyable payload in the
-    // success block is dominated by the discriminant test, so the read is safe.
-    // A binding-free payload (`case .Success(42)`) has no bind-pass work, so
-    // nothing is extracted. An arm whose test errored (for example an errored
-    // payload element) has nothing sound to bind.
-    auto field_ref_id = EmitChoicePayloadFieldAccess(
-        context, SemIR::LocId(node_id), scrutinee_id,
-        alternative->payload_field_index);
-    // All-binding, `var`-free, struct-free payload trees keep the plain
-    // `LocalPatternMatch` path; trees with expression subpatterns need the
-    // match-bind pruning, trees with `var` patterns need its on-demand
-    // storage (the frame-indexed lookup is unusable here), and trees with
-    // struct subpatterns need the match-bind walk too: a struct subpattern in
-    // payload position makes the payload irrefutable, and running it under
-    // plain `LocalState` would both attempt the impossible conversion to the
-    // pattern's subset type and hit the struct pre-work's non-match fatal.
-    // Rerouted, the bind pass reaches the struct walk's non-struct-element
-    // `case`-pattern TODO.
-    if (alternative->payload_is_irrefutable &&
-        !MatchCasePatternHasVarPattern(context, pattern_id) &&
-        !MatchCasePatternHasStructPattern(context, pattern_id)) {
-      LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
-                        field_ref_id);
-    } else {
-      MatchCaseBindPatternMatch(context, pattern_id, field_ref_id);
+  if (has_sound_cond && (test.is_irrefutable_var_arm ||
+                         MatchCasePatternHasBindings(context, pattern_id))) {
+    if (test.is_alternative_payload_arm || test.is_var_alternative_arm) {
+      if (alternative->payload_field_index < 0) {
+        return;
+      }
+      scrutinee_id = EmitChoicePayloadFieldAccess(
+          context, SemIR::LocId(node_id), scrutinee_id,
+          alternative->payload_field_index);
     }
-    context.scope_stack().DeferCleanups();
-  } else if (test.is_var_alternative_arm && has_sound_cond &&
-             alternative->payload_field_index >= 0 &&
-             MatchCasePatternHasBindings(context, pattern_id)) {
-    // The var-alternative lane: the payload tuple is extracted exactly as
-    // above, and the match-bind walk meets the `VarPattern` root first,
-    // emitting one on-demand storage of the payload tuple's type, initialized
-    // from the field ref and destructured elementwise into the payload's
-    // bindings — the `case var (a: i32, b: i32)` shape over a payload. The
-    // payload of a binding-free `var .None` never reaches here: the
-    // `VariablePattern` handler gates it at pattern time.
-    auto field_ref_id = EmitChoicePayloadFieldAccess(
-        context, SemIR::LocId(node_id), scrutinee_id,
-        alternative->payload_field_index);
-    MatchCaseBindPatternMatch(context, pattern_id, field_ref_id);
-    context.scope_stack().DeferCleanups();
-  } else if (test.is_tuple_arm && has_sound_cond &&
-             MatchCasePatternHasBindings(context, pattern_id)) {
-    // A tuple arm's bindings initialize elementwise from the scrutinee. An
-    // arm whose test errored (for example a tuple-arity mismatch) has
-    // nothing sound to bind. A tree with `var` elements takes the
-    // match-bind walk for its on-demand storage even when wholly
-    // irrefutable, and a tree with a struct SUBPATTERN takes it too: the
-    // `LocalPatternMatch` path converts the scrutinee to the PATTERN's tuple
-    // type, and a field-subset struct element makes that conversion
-    // structurally impossible.
-    if (test.is_irrefutable_tuple_arm &&
-        !MatchCasePatternHasVarPattern(context, pattern_id) &&
+    // The bind walk skips any expressions the test already used. A `var`
+    // needs on-demand storage and a struct can discard fields.
+    bool needs_pruning =
+        (test.is_tuple_arm && !test.is_irrefutable_tuple_arm) ||
+        (test.is_alternative_payload_arm &&
+         !alternative->payload_is_irrefutable);
+    if (!needs_pruning && !MatchCasePatternHasVarPattern(context, pattern_id) &&
         !MatchCasePatternHasStructPattern(context, pattern_id)) {
       LocalPatternMatch(context, SemIR::LocId(pattern_id), pattern_id,
                         scrutinee_id);
     } else {
       MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     }
-    context.scope_stack().DeferCleanups();
-  } else if (test.is_struct_arm && has_sound_cond &&
-             MatchCasePatternHasBindings(context, pattern_id)) {
-    // A struct arm's bindings initialize fieldwise from the scrutinee,
-    // ALWAYS through the match-bind walk, never plain `LocalPatternMatch`:
-    // that path converts the scrutinee to the PATTERN's own struct type,
-    // and a field-subset pattern's type drops scrutinee fields, so
-    // `ConvertStructToStructOrClass` would diagnose the
-    // design-contradicting unexpected-field error instead of implementing
-    // the discard rule. An arm whose test errored (for example a missing-fields
-    // shape error) has nothing sound to bind.
-    MatchCaseBindPatternMatch(context, pattern_id, scrutinee_id);
     context.scope_stack().DeferCleanups();
   }
 }

@@ -12,6 +12,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 -   [Overview](#overview)
 -   [The rules](#the-rules)
+-   [Temporaries in expanded arguments](#temporaries-in-expanded-arguments)
 -   [What a type answers](#what-a-type-answers)
 -   [How an object moves](#how-an-object-moves)
 -   [Not decided yet](#not-decided-yet)
@@ -148,6 +149,86 @@ allow that its destructor runs or does not run, and that it is assigned to.
 
 Something that the toolchain cannot do yet is an error at compile time. It is
 never a leak, a second destruction or a copy of the bytes.
+
+## Temporaries in expanded arguments
+
+[Pack expansion](variadics.md#execution-semantics) repeats the body once
+per element. In `... Use(Make(each n));` each iteration is a statement.
+In `...and` and `...or` each implied assignment ends its own temporaries.
+In `Use(... Read(Make(each n)));` there is one call to `Use`, even when
+`n` is empty. Rule 3 keeps the temporaries made by `Make` alive through
+that call. In `let r: i32 = Sum(... Read(Make(each n)));` they live until
+the scope of `r` ends, including on an early return. The same applies to
+a `var` initializer, with the destruction order in rule 2.
+
+Suppose `Make(n)` makes an object numbered `n` and `Wrap` reads it and
+returns a new object numbered `n + 100`. Both `Read` and `Sum` return
+integers. All parameters are ordinary value bindings.
+
+```carbon
+fn Report(... each n: i32) {
+  Pair(Sum(... Read(Wrap(Make(each n)))),
+       Sum(... Read(Wrap(Make(each n + 10)))));
+}
+```
+
+In `Report(1, 2)` the objects finish initialization in the order
+`1, 101, 2, 102, 11, 111, 12, 112`. Both calls of `Sum` and the call of
+`Pair` finish before any of those objects die. At the semicolon rule 2
+destroys them in the order `112, 12, 111, 11, 102, 2, 101, 1`. A second
+call `Report(3, 4)` uses the same specialization with new objects.
+
+**Fork proposal for 0.1.** Start with expanded arguments of one element
+type in calls the checker can resolve at the definition. The body is a
+single straight-line block with no exit to cleanup partway through. For a
+given specialization all iterations have the same cleanup operations.
+
+-   Record one cleanup for each expansion at its position among the
+    enclosing operands. Transfer the element cleanups into this entry,
+    removing their separate registrations. A result can be materialized
+    after a later argument was checked. Order the objects by when their
+    initialization completed. A borrow adds no owner. A part of a
+    completed object ends with the whole.
+-   Keep the operations to produce the element separate from the operations
+    to destroy its temporaries. As each element finishes, save the typed
+    addresses of its live objects before lowering discards that iteration's
+    locals. Keep the objects in their original storage. Each evaluation of
+    each expansion has its own slots indexed by element and object. A
+    called function owns its own temporaries, including when its definition
+    appears inside an expansion.
+-   When an action is delayed, determine the objects it makes while
+    specializing the body. It can make zero, one or several. Form the
+    address saves and the corresponding cleanup operations while that
+    action's results are available. The next index can replace the
+    compiler's record of the action. Each cleanup must still use the
+    addresses saved for its own expansion and index. Preserve the position
+    of each object among the ordinary operations in the same element.
+-   If an `if` arm or a short-circuit operand contains the expansion, make
+    its slots available before the outermost split in the same function.
+    Clear its live flag there on each evaluation. The straight-line body
+    permits one flag per expansion. Set it only after the last element of
+    a nonempty expansion. Completing an outer arm leaves the flags of
+    skipped inner expansions clear.
+-   At the boundary in rule 3, visit the indices in reverse order and
+    destroy each element's objects in reverse order of completion. Test
+    the flag before reading any guarded address. On an exit after the
+    expansion but before the join, the exiting path does this once. An
+    empty or skipped expansion has nothing to destroy. No user operation
+    runs on a slot. Cleanup never repeats a condition, call or conversion
+    that produced an element.
+
+First implement unconditional expansions with known cleanups in ordinary
+and checked generic functions. Then cover a conditional enclosing the
+expansion. Finally add delayed actions with the same operations at every
+index, checking two specializations that create different numbers of
+objects. Each step needs the complete lifetime, including an enclosing
+binding, before relaxing the corresponding restriction.
+
+Keep the existing restrictions on template-dependent calls with expanded
+arguments, nested expansions and separate pack conversions that need a
+cleanup. Control flow inside the expansion body stays out of scope. An
+exit or unwind partway through would require tracking the completed
+prefix of the current element as well as all preceding elements.
 
 ## What a type answers
 

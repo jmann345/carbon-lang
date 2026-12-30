@@ -243,6 +243,15 @@ programs = [
     "interop/cpp_temporary_in_conditional_arm.carbon",
 ]
 
+[expanded-argument-cleanup]
+what = "One call takes all the expanded arguments, but the checker loses the temporaries that a delayed action made for each element"
+where = "check/handle_pack_expansion.cpp, check/control_flow.cpp and lower/handle_pack_expansion.cpp"
+needs = ["conditional-temporaries"]
+programs = [
+    "generics/templates_pack_expression_cpp_cleanup.carbon",
+    "generics/templates_pack_expression_guarded.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"

@@ -118,10 +118,12 @@ programs = [
 ]
 
 [empty-class-layout]
-what = "An empty Carbon class has zero size, so distinct complete objects can have the same address and an array has zero stride"
-where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
+what = "An empty Carbon class or an adapter of a zero-size type can give distinct objects the same address and arrays zero stride"
+where = "check/type_completion.cpp TypeCompleter::BuildInfoForInst for ClassType; lower/type.cpp BuildTypeForInst for ClassType; sem_ir/read_only_ast_source.cpp ReadOnlyASTSource::layoutRecordType"
 needs = []
 programs = [
+    "interop/cpp_adapter_empty_array_destruction.carbon",
+    "interop/cpp_empty_class_addresses.carbon",
     "interop/cpp_empty_storage_array.carbon",
     "interop/cpp_empty_storage_delete.carbon",
     "interop/cpp_empty_storage_local.carbon",

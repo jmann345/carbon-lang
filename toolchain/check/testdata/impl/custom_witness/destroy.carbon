@@ -166,19 +166,11 @@ alias Tuple = (Element,);
 
 fn F() {
   // TODO: remove ConversionFailureTypeToFacet error, or make it a note.
-  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   Tuple as Core.Destroy;
   // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Tuple as Core.Destroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `(Element,)` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.Destroy;
@@ -202,18 +194,11 @@ class Class {
 fn F() {
   // TODO: remove ConversionFailureTypeToFacet error, or make it a note.
   // the error, so `D`'s fields aren't checked again.
-  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   Class as Core.Destroy;
   // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   Class as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `Class` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Class as Core.Destroy;
@@ -245,25 +230,50 @@ class C {
 fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_missing_op.carbon:[[@LINE+13]]:25
-  // CHECK:STDERR:        │ fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-  // CHECK:STDERR:        ·                                 ───────┬───────
-  // CHECK:STDERR:        ·                                        ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                           │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   CheckTypeImplsDestroy((C,));
-  // CHECK:STDERR:        ·                         ┳━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `(C,)` into type
-  // CHECK:STDERR:        ·                            ┃        implementing `Core.Destroy`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   CheckTypeImplsDestroy((C,));
 }
 
-// --- fail_todo_prelude_without_destroy_impl.carbon
+// --- fail_prelude_destroy_impl_without_op.carbon
+// A `Core` library whose `DestroyImpl` has no `Op`.
+package Core library "[[@TEST_NAME]]";
+
+interface SubobjectDestroy {
+  fn Op(ref self);
+}
+
+interface DestroyImpl {}
+
+class C {}
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+22]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `Unsupported definition of interface DestroyImpl`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `C` declares a custom implementation for `Core.Destroy`, but
+  // CHECK:STDERR:        ·      ┃        doesn't define `Core.Destroy.Op`
+  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_prelude_destroy_impl_without_op.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: semantics TODO: `Unsupported definition of interface DestroyImpl`
+  // CHECK:STDERR:        ·       ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  (C,) as SubobjectDestroy;
+}
+
+// --- prelude_without_destroy_impl.carbon
 // A `Core` library with `SubobjectDestroy` and `DestroyImpl`, but no impl of
-// `DestroyImpl`. Its name starts with `prelude` so that it doesn't import the
+// `DestroyImpl`: the toolchain gives the default. Its name starts with `prelude` so that it doesn't import the
 // prelude.
 package Core library "[[@TEST_NAME]]";
 
@@ -278,13 +288,5 @@ interface DestroyImpl {
 class C {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst66000051` declares a custom implementation for
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   (C,) as SubobjectDestroy;
 }

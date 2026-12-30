@@ -299,6 +299,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21(%self.param: ref %Active) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21(%self.param: ref %const.45e) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_constant.carbon = $nested_constant

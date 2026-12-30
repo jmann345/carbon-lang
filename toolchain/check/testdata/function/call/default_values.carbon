@@ -142,6 +142,8 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc7(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- tuple_defaults_fully_specified.carbon = $tuple_defaults_fully_specified
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -247,6 +249,8 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- single_argument.carbon = $single_argument
 // CHECK:STDOUT:

@@ -532,6 +532,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc12(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- void_callee.carbon = $void_callee
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -853,6 +855,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %ControlFlow.8d5) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14(%self.param: ref %ControlFlow.8d5) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_argument.carbon = $nested_argument
 // CHECK:STDOUT:
@@ -1186,6 +1190,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- same_callee_both_ways.carbon = $same_callee_both_ways
 // CHECK:STDOUT:
@@ -1578,6 +1584,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- paren_operand.carbon = $paren_operand
 // CHECK:STDOUT:
@@ -2061,6 +2069,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- member.carbon = $member
 // CHECK:STDOUT:
@@ -2584,6 +2594,8 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc23(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- reserved_name.carbon = $reserved_name
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2900,4 +2912,6 @@ fn R() -> Core.Result(i32, Cpp.Exception) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31(%self.param: ref %ControlFlow.9be) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc31(%self.param: ref %ControlFlow.9be) = "no_op";
 // CHECK:STDOUT:

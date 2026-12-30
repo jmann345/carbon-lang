@@ -571,6 +571,8 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- import_special_name_call_escpaed.carbon = $import_special_name_call_escpaed
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

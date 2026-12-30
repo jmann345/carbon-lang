@@ -626,17 +626,10 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
     clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
     -> bool {
   auto* primary_context = record_decl->getPrimaryContext();
-  auto class_info =
-      SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
-  if (!class_info) {
-    SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-    return false;
-  }
   // An export can look for the same operator, and finds what there is so far.
   SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-  auto op_decls =
-      ExportOperatorsToCpp(*context_, record_decl, class_info->second,
-                           decl_name.getCXXOverloadedOperator());
+  auto op_decls = ExportOperatorsToCpp(*context_, record_decl,
+                                       decl_name.getCXXOverloadedOperator());
 
   // Only change what is different. Clang can be in the middle of a list that an
   // earlier lookup gave it.
@@ -680,6 +673,14 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       record_decl &&
       !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    if (decl_name.getCXXOverloadedOperator() == clang::OO_EqualEqual) {
+      // The `==` can be a function. Without its `!=`, C++ would also use it
+      // with the operands exchanged.
+      ExportOperatorsForName(
+          record_decl,
+          context_->ast_context().DeclarationNames.getCXXOperatorName(
+              clang::OO_ExclaimEqual));
+    }
     return ExportOperatorsForName(record_decl, decl_name);
   }
 

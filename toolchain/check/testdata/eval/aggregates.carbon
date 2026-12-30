@@ -752,16 +752,15 @@ fn G(generic N: i32) {
 // CHECK:STDOUT:   %specific_impl_fn.fe1: <specific function> = specific_impl_function %impl.elem0.ac8, @DefaultOrUnformed.WithSelf.Op(%DefaultOrUnformed.facet.d6e) [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.864: <witness> = lookup_impl_witness %Array.4f2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f80: <witness> = lookup_impl_witness %Array.4f2, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.864: <witness> = lookup_impl_witness %Array.4f2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.7e3: %Destroy.type = facet_value %Array.4f2, (%DestroyImpl.lookup_impl_witness.864, %SubobjectDestroy.lookup_impl_witness.f80) [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.12b: <witness> = lookup_impl_witness %struct_type.a, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.d21: <witness> = lookup_impl_witness %struct_type.a, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.12b: <witness> = lookup_impl_witness %struct_type.a, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.680: %Destroy.type = facet_value %struct_type.a, (%DestroyImpl.lookup_impl_witness.12b, %SubobjectDestroy.lookup_impl_witness.d21) [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.9c9: <witness> = lookup_impl_witness %tuple.type.4ea, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.6b4: <witness> = lookup_impl_witness %tuple.type.4ea, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.9c9: <witness> = lookup_impl_witness %tuple.type.4ea, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.287: %Destroy.type = facet_value %tuple.type.4ea, (%DestroyImpl.lookup_impl_witness.9c9, %SubobjectDestroy.lookup_impl_witness.6b4) [symbolic]
 // CHECK:STDOUT:   %N.patt.0d4: %pattern_type.d94 = symbolic_binding_pattern N, 0 [symbolic]
 // CHECK:STDOUT:   %N.ff0: %i32 = symbolic_binding N, 0 [symbolic]
@@ -790,8 +789,8 @@ fn G(generic N: i32) {
 // CHECK:STDOUT:   %.e8d: type = fn_type_with_self_type %DefaultOrUnformed.WithSelf.Op.type.f1f, %DefaultOrUnformed.facet.c39 [symbolic]
 // CHECK:STDOUT:   %impl.elem0.3af: %.e8d = impl_witness_access %DefaultOrUnformed.lookup_impl_witness.110, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.f0c: <specific function> = specific_impl_function %impl.elem0.3af, @DefaultOrUnformed.WithSelf.Op(%DefaultOrUnformed.facet.c39) [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.6a3: <witness> = lookup_impl_witness %Array.dee, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.1c1: <witness> = lookup_impl_witness %Array.dee, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.6a3: <witness> = lookup_impl_witness %Array.dee, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.490: %Destroy.type = facet_value %Array.dee, (%DestroyImpl.lookup_impl_witness.6a3, %SubobjectDestroy.lookup_impl_witness.1c1) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1009,10 +1008,6 @@ fn G(generic N: i32) {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %i32.builtin) = "no_op";
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%T.6c2) {
 // CHECK:STDOUT:   %T.patt.loc4_15.2 => constants.%T.patt.4e8

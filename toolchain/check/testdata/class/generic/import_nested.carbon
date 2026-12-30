@@ -158,9 +158,15 @@ fn G(n: bool*) -> bool* {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_44.1(%self.param: ref %ptr.a17) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_44.1(%self.param: ref %ptr.a17) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_44.2(%self.param: ref %ptr.bb2) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_44.2(%self.param: ref %ptr.bb2) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_44.3(%self.param: ref %tuple.type.c99) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_44.3(%self.param: ref %tuple.type.c99) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%n.param: %ptr.bb2) -> out %return.param: %ptr.bb2 {
 // CHECK:STDOUT: !entry:

@@ -250,10 +250,10 @@ fn UseTemplate() {
 // CHECK:STDOUT: !64 = !DILocation(line: 63, column: 3, scope: !63)
 // CHECK:STDOUT: !65 = !DILocation(line: 62, column: 1, scope: !63)
 // CHECK:STDOUT: !66 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !66, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !66, line: 29, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
 // CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !7)
-// CHECK:STDOUT: !70 = !DILocation(line: 33, column: 5, scope: !67)
-// CHECK:STDOUT: !72 = !DILocation(line: 32, column: 1, scope: !67)
+// CHECK:STDOUT: !70 = !DILocation(line: 30, column: 5, scope: !67)
+// CHECK:STDOUT: !72 = !DILocation(line: 29, column: 1, scope: !67)
 // CHECK:STDOUT: !73 = !{!68}
 // CHECK:STDOUT: !74 = distinct !DISubprogram(name: "TemplateNotCalled", linkageName: "_CTemplateNotCalled.Main.98d67e74f0c77bae", scope: null, file: !4, line: 58, type: !19, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !75 = !DILocation(line: 59, column: 3, scope: !74)

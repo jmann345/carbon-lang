@@ -897,7 +897,11 @@ fn F(s: {.n: NoCopy, .k: i32}) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.1(%self.param: ref %ptr.6b6) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_3.1(%self.param: ref %ptr.6b6) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.2(%self.param: ref %struct_type.c) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_3.2(%self.param: ref %struct_type.c) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_init_from_value_user_impl.carbon = $generic_init_from_value_user_impl
 // CHECK:STDOUT:
@@ -943,8 +947,8 @@ fn F(s: {.n: NoCopy, .k: i32}) {
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.943: <witness> = lookup_impl_witness %struct_type.a.g.364, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.26c: <witness> = lookup_impl_witness %struct_type.a.g.364, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.943: <witness> = lookup_impl_witness %struct_type.a.g.364, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %struct_type.a.g.364, (%DestroyImpl.lookup_impl_witness.943, %SubobjectDestroy.lookup_impl_witness.26c) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1062,6 +1066,8 @@ fn F(s: {.n: NoCopy, .k: i32}) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18(%self.param: ref %Tag) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18(%self.param: ref %Tag) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @G(constants.%T.745) {
 // CHECK:STDOUT:   %T.patt.loc17_7.2 => constants.%T.patt.f2b

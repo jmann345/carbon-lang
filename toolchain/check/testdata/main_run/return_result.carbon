@@ -545,5 +545,9 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_11(%self.param: ref %ControlFlow.794) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc9_11(%self.param: ref %ControlFlow.794) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_10(%self.param: ref %Result.1fb) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc9_10(%self.param: ref %Result.1fb) = "no_op";
 // CHECK:STDOUT:

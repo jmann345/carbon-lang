@@ -466,6 +466,17 @@ programs = [
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
+# cpp_vtable_new_function_returns_class also passes a record argument.
+[cpp-vtable-carbon-result]
+what = "A virtual function that Carbon adds to a C++ vtable has only the C++ entry. A Carbon call passes a return slot for a small class that the C++ entry returns in registers. The method can also take the address of the result for its receiver and write through it"
+where = "check/class.cpp BuildVtable; lower/handle_call.cpp HandleVirtualCall"
+needs = []
+programs = [
+    "interop/cpp_reimport_direct_override.carbon",
+    "interop/cpp_reimport_small_result.carbon",
+    "interop/cpp_virtual_result_only.carbon",
+]
+
 [constant-base-class-object]
 what = "The object of a base class in a constant object is a constant of its own, so a virtual call on it could not find the whole object. The vtable pointer in it stays unset"
 where = "check/eval_inst.cpp EvalConstantInst for UpdateInit"

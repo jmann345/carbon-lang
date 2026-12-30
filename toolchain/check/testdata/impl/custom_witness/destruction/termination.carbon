@@ -249,7 +249,9 @@ library "[[@TEST_NAME]]";
 
 // TODO: Reject this where it is written. `Node(T) as Core.Destroy` is a cycle
 // by the acyclic rule for every `T`, but the checked generic is accepted, and
-// the cycle is only found for a specific.
+// the cycle is only found for a specific. The same query through an ordinary
+// interface is rejected in the generic: for a symbolic self, lookup takes the
+// toolchain's default `DestroyImpl` before considering the `impl` for `Own`.
 class Own(T: type) { var p: T*; }
 impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(unused ref self) {} }
 class Node(T: type) { var next: Own(Node(T)); var v: T; }
@@ -296,4 +298,76 @@ class Node(T: type) { var next: Own(Node(T)); var v: T; }
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H[T: Core.Destroy](unused x: T) { Node(T) as Core.Destroy; }
+fn G() { H(()); }
+
+// --- todo_fail_generic_grow.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: Reject this where it is written, as `fail_grow` is rejected.
+class W(T: type) {}
+class Box(T: type) {}
+impl forall [U: Core.Destroy] Box(U*) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class X(T: type) { var b: Box(X(W(T))*); }
+
+fn H[T: Core.Destroy](unused x: T) { X(T) as Core.Destroy; }
+
+// --- fail_generic_grow_used.carbon
+library "[[@TEST_NAME]]";
+
+class W(T: type) {}
+class Box(T: type) {}
+impl forall [U: Core.Destroy] Box(U*) as Core.DestroyImpl { fn Op(unused ref self) {} }
+class X(T: type) { var b: Box(X(W(T))*); }
+
+// CHECK:STDERR:        ╭─┤ fail_generic_grow_used.carbon:[[@LINE+50]]:38
+// CHECK:STDERR:        │ impl forall [U: Core.Destroy] Box(U*) as Core.DestroyImpl { fn Op(unused r...
+// CHECK:STDERR:        · ──┬────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ earlier, this `impl` was considered for `Box(X(W(()))*)` as `DestroyImpl`
+// CHECK:STDERR:        ·      │ [ImplLookupTerminationEarlier]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn H[T: Core.Destroy](unused x: T) { X(T) as Core.Destroy; }
+// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: looking for `Box(X(W(W(())))*)`
+// CHECK:STDERR:        ·                                      │  ┃        as `DestroyImpl` considers an
+// CHECK:STDERR:        ·                                      │  ┃        `impl` again with a strictly
+// CHECK:STDERR:        ·                                      │  ┃        more complicated query
+// CHECK:STDERR:        ·                                      │  ┃        [ImplLookupTermination]
+// CHECK:STDERR:        ·                                      ╰────┤ this query has more uses of `W`, and
+// CHECK:STDERR:        ·                                           │ no fewer of anything
+// CHECK:STDERR:        ·                                           │ [ImplLookupTerminationGrown]
+// CHECK:STDERR:        │ fn G() { H(()); }
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `H(() as Core.Destroy)` here
+// CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_generic_grow_used.carbon:[[@LINE+28]]:38
+// CHECK:STDERR: ->     │ fn H[T: Core.Destroy](unused x: T) { X(T) as Core.Destroy; }
+// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: `inst520002C8` declares a
+// CHECK:STDERR:        ·                                         ┃        custom implementation for
+// CHECK:STDERR:        ·                                         ┃        `Core.Destroy`, but doesn't
+// CHECK:STDERR:        ·                                         ┃        define `Core.Destroy.Op`
+// CHECK:STDERR:        ·                                         ┃        [MissingImplForCoreDestroyOp]
+// CHECK:STDERR:        │ fn G() { H(()); }
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `H(() as Core.Destroy)` here
+// CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_generic_grow_used.carbon:[[@LINE+14]]:38
+// CHECK:STDERR: ->     │ fn H[T: Core.Destroy](unused x: T) { X(T) as Core.Destroy; }
+// CHECK:STDERR:        ·                                      ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                      ┗━━┫ error: `inst520002A9` declares a
+// CHECK:STDERR:        ·                                         ┃        custom implementation for
+// CHECK:STDERR:        ·                                         ┃        `Core.Destroy`, but doesn't
+// CHECK:STDERR:        ·                                         ┃        define `Core.Destroy.Op`
+// CHECK:STDERR:        ·                                         ┃        [MissingImplForCoreDestroyOp]
+// CHECK:STDERR:        │ fn G() { H(()); }
+// CHECK:STDERR:        ·          ┬
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `H(() as Core.Destroy)` here
+// CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn H[T: Core.Destroy](unused x: T) { X(T) as Core.Destroy; }
 fn G() { H(()); }

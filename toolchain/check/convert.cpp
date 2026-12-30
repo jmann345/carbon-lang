@@ -356,6 +356,16 @@ static auto MaterializeTemporary(Context& context, SemIR::LocId loc_id,
                                                .init_id = init_id});
 }
 
+// Don't import destruction interfaces for a cleanup that
+// MaybeAddCleanupForInst would ignore. Imports can run before there is a
+// scope. A delayed action collects temporaries in its own cleanup scope.
+static auto NeedsValueCleanup(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  const auto& scopes = context.scope_stack();
+  return !scopes.IsEmpty() && scopes.IsCleanupScope() &&
+         !HasNoDestroyImplWithWork(context, loc_id, type_id);
+}
+
 // Even without a storage argument, a discarded result can need destruction.
 static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
                                SemIR::InstId init_id) -> void {
@@ -364,7 +374,7 @@ static auto DiscardInitializer(Context& context, SemIR::LocId loc_id,
     CARBON_CHECK(SemIR::GetExprCategory(sem_ir, init_id) ==
                  SemIR::ExprCategory::ReprInitializing);
     auto type_id = sem_ir.insts().Get(init_id).type_id();
-    if (HasNoDestroyImplWithWork(context, loc_id, type_id)) {
+    if (!NeedsValueCleanup(context, loc_id, type_id)) {
       return;
     }
   }
@@ -2748,7 +2758,7 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         CanUseValueOfInitializer(sem_ir, value_type_id, target.kind)) {
       // Leave a nontrivial object intact. Category conversion materializes
       // it once and registers the cleanup before acquiring its value.
-      if (!HasNoDestroyImplWithWork(context, loc_id, value_type_id)) {
+      if (NeedsValueCleanup(context, loc_id, value_type_id)) {
         return value_id;
       }
       return AddInst<SemIR::ValueOfInitializer>(
@@ -3483,7 +3493,7 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
       SemIR::GetExprCategory(context.sem_ir(), expr_id) ==
           SemIR::ExprCategory::ReprInitializing &&
       CanUseValueOfInitializer(context.sem_ir(), target.type_id, target.kind) &&
-      HasNoDestroyImplWithWork(context, loc_id, target.type_id)) {
+      !NeedsValueCleanup(context, loc_id, target.type_id)) {
     expr_id = AddInst<SemIR::ValueOfInitializer>(
         context, loc_id, {.type_id = target.type_id, .init_id = expr_id});
   }

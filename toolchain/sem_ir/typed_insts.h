@@ -258,8 +258,9 @@ struct AssignAction {
 // It is `lhs_id` itself if the initializing representation turns out not to be
 // in-place, because the initializer is then stored after its evaluation, and
 // for a type with `ObjectLayout::has_nontrivial_move`.
-// TODO: Use temporary storage for the latter too, once such an object can be
-// moved. Until then, the right operand must not read `lhs_id`.
+// TODO: Use temporary storage for the latter too, once each such object can be
+// moved. Until then, the right operand must not read `lhs_id`. An assignment
+// that checking knows how to move by parts uses a `TemporaryStorage` instead.
 struct AssignStorage {
   static constexpr auto Kind = InstKind::AssignStorage.Define<Parse::NodeId>(
       {.ir_name = "assign_storage",
@@ -1014,8 +1015,9 @@ struct FieldDecl {
 };
 
 // Completes a simple assignment to `lhs_id` by moving the object in
-// `storage_id`, which is an `AssignStorage` for `lhs_id`, to `lhs_id`. The move
-// ends its lifetime in `storage_id`, so it is not destroyed there.
+// `storage_id` to `lhs_id`. `storage_id` is an `AssignStorage` for `lhs_id`, or
+// a part of a temporary that `MoveObjectByParts` moves. The move ends its
+// lifetime in `storage_id`, so it is not destroyed there.
 struct FinishAssign {
   static constexpr auto Kind = InstKind::FinishAssign.Define<Parse::NodeId>(
       {.ir_name = "finish_assign", .constant_kind = InstConstantKind::Never});

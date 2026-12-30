@@ -1138,22 +1138,17 @@ auto ExportTailPaddingToCpp(Context& context,
     return;
   }
 
-  // Find where the data of the class ends. The tail padding of a C++ base class
-  // is padding of this class too if no field follows, but the one of a field is
-  // not, because C++ doesn't place anything there.
+  // Find the end of the data before rounding the class size.
   auto layout = SemIR::ObjectLayout::Empty();
   int64_t data_size = 0;
   for (const auto& struct_field : class_info.GetStructTypeFields(
            context.sem_ir(), class_type.specific_id)) {
-    layout.AppendField(
-        context.types()
-            .GetCompleteTypeInfo(context.types().GetTypeIdForTypeInstId(
-                struct_field.type_inst_id))
-            .object_layout);
-    data_size = layout.size.bytes();
-    if (struct_field.name_id == SemIR::NameId::Base) {
-      data_size -= layout.tail_padding.bytes();
-    }
+    auto field_type_id =
+        context.types().GetTypeIdForTypeInstId(struct_field.type_inst_id);
+    auto field_layout =
+        context.types().GetCompleteTypeInfo(field_type_id).object_layout;
+    auto placement = layout.AppendField(field_layout, struct_field.name_id);
+    data_size = placement.data_end_bytes;
   }
   layout.AddTailPadding();
 

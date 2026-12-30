@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH a class that ends with a field of an empty C++ class has no byte for that field, so it is behind the end of the object
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

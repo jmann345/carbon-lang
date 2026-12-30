@@ -954,6 +954,13 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
     member, but data that C++ doesn't share. One type trait sees it: a class
     without fields over a C++ class with tail padding has no standard layout.
+-   [Empty Carbon classes](/docs/design/classes.md#empty-carbon-classes)
+    (PR 620) have positive complete size and array stride. An empty base or
+    a C++ `[[no_unique_address]]` member can overlap other data, which a copy
+    must preserve. An ordinary field reserves its full size because C++ can
+    write that many bytes. Exporting it as `[[no_unique_address]]` would lose
+    that guarantee. On Linux x86-64 an empty field before an `i32` costs
+    4 bytes including padding. The toolchain still gives the class size zero.
 -   Not covered: C++ takes some adapters for empty classes, and can place a
     member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We

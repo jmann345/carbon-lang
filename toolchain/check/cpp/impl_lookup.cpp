@@ -813,6 +813,44 @@ static auto BuildCppAssignWithWitness(
                             query_specific_interface, {fn_id});
 }
 
+auto LookupCppMoveConstructor(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXConstructorDecl* {
+  auto* class_decl =
+      TypeAsClassDecl(context, context.types().GetConstantId(type_id));
+  if (!class_decl) {
+    return nullptr;
+  }
+  auto is_usable = [](const clang::CXXMethodDecl* decl) {
+    return decl && !decl->isDeleted() && !decl->isUnavailable() &&
+           decl->getAccess() == clang::AS_public;
+  };
+  auto& clang_sema = context.clang_sema();
+  auto* ctor = clang_sema.LookupMovingConstructor(class_decl, /*Quals=*/0);
+  if (!is_usable(ctor) || ctor->isVariadic() ||
+      ctor->getParamDecl(0)
+          ->getType()
+          .getNonReferenceType()
+          .isVolatileQualified() ||
+      !is_usable(clang_sema.LookupDestructor(class_decl))) {
+    return nullptr;
+  }
+  return ctor;
+}
+
+auto ImportCppMoveConstructor(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> SemIR::InstId {
+  auto* ctor = LookupCppMoveConstructor(context, type_id);
+  CARBON_CHECK(ctor);
+  using enum SemIR::ClangDeclSignature::PassingMode;
+  auto mode =
+      ctor->getParamDecl(0)->getType().getNonReferenceType().isConstQualified()
+          ? ByValue
+          : ByRef;
+  return GetFunctionId(
+      context, loc_id,
+      {.decl = ctor, .signature_id = MakeSignature(context, {mode})});
+}
+
 auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                    SemIR::CoreInterface core_interface,
                    SemIR::ConstantId query_self_const_id,

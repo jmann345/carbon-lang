@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Unions (un-discriminated) + C++ union mapping
-// KNOWN-FAIL: COMPILE-FAIL the union field check counts Cell's Copy even though the array has no elements
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   17

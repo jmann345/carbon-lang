@@ -665,8 +665,8 @@ class Holder {
 }
 
 // The left operand is a Carbon struct, tuple or class, so no C++ `operator=` is
-// looked up for the statement. Its member of type `Cpp.C` is initialized over
-// with a copy of `c`, and the `operator=` of `C` is not called.
+// looked up for the statement. Its member of type `Cpp.C` is moved from a
+// temporary by the constructor of `C`, and the `operator=` of `C` is not called.
 fn F(ref s: {.c: Cpp.C}, ref t: (Cpp.C, i32), ref h: Holder, c: Cpp.C) {
   //@dump-sem-ir-begin
   s = {.c = c};
@@ -2814,11 +2814,13 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Holder: type = class_type @Holder [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
+// CHECK:STDOUT:   %Holder.elem: type = unbound_element_type %Holder, %C [concrete]
 // CHECK:STDOUT:   %struct_type.c.9c9: type = struct_type {.c: %C} [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %tuple.type.d91: type = tuple_type (%C, %i32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %C.C.type: type = fn_type @C.C [concrete]
 // CHECK:STDOUT:   %C.C: %C.C.type = struct_value () [concrete]
@@ -2877,20 +2879,31 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %.loc20_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc20: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
 // CHECK:STDOUT:   %.loc20_14.2: ref %C = splice_block %.loc20_14.4 {
-// CHECK:STDOUT:     %.loc20_5.2: ref %struct_type.c.9c9 = assign_storage %s.ref
-// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.2, element0
+// CHECK:STDOUT:     %.loc20_5.10: ref %struct_type.c.9c9 = temporary_storage
+// CHECK:STDOUT:     %.loc20_14.4: ref %C = struct_access %.loc20_5.10, element0
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc20_13.2: ref %C = value_as_ref %c.ref.loc20
 // CHECK:STDOUT:   %addr.loc20_13.1: %ptr.0a2 = addr_of %.loc20_13.2
 // CHECK:STDOUT:   %.loc20_13.3: %ptr.0d3 = as_compatible %addr.loc20_13.1
 // CHECK:STDOUT:   %.loc20_13.4: %ptr.0d3 = converted %addr.loc20_13.1, %.loc20_13.3
 // CHECK:STDOUT:   %addr.loc20_13.2: %ptr.0a2 = addr_of %.loc20_14.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc20: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
-// CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20
-// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.2 = struct_init (%.loc20_13.5)
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc20_13: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_13.4, %addr.loc20_13.2)
+// CHECK:STDOUT:   %.loc20_13.5: init %C to %.loc20_14.2 = mark_in_place_init %C__carbon_thunk.call.loc20_13
+// CHECK:STDOUT:   %.loc20_14.3: init %struct_type.c.9c9 to %.loc20_5.10 = struct_init (%.loc20_13.5)
 // CHECK:STDOUT:   %.loc20_5.1: init %struct_type.c.9c9 = converted %.loc20_14.1, %.loc20_14.3
-// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.1
-// CHECK:STDOUT:   finish_assign %s.ref, %.loc20_5.2
+// CHECK:STDOUT:   assign %.loc20_5.10, %.loc20_5.1
+// CHECK:STDOUT:   %.loc20_5.2: ref %C = struct_access %s.ref, element0
+// CHECK:STDOUT:   %.loc20_5.3: ref %C = struct_access %.loc20_5.10, element0
+// CHECK:STDOUT:   %.loc20_5.4: ref %C = splice_block %.loc20_5.2 {}
+// CHECK:STDOUT:   %.loc20_5.5: %C = acquire_value %.loc20_5.3
+// CHECK:STDOUT:   %.loc20_5.6: ref %C = value_as_ref %.loc20_5.5
+// CHECK:STDOUT:   %addr.loc20_5.1: %ptr.0a2 = addr_of %.loc20_5.6
+// CHECK:STDOUT:   %.loc20_5.7: %ptr.0d3 = as_compatible %addr.loc20_5.1
+// CHECK:STDOUT:   %.loc20_5.8: %ptr.0d3 = converted %addr.loc20_5.1, %.loc20_5.7
+// CHECK:STDOUT:   %addr.loc20_5.2: %ptr.0a2 = addr_of %.loc20_5.4
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc20_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc20_5.8, %addr.loc20_5.2)
+// CHECK:STDOUT:   %.loc20_5.9: init %C to %.loc20_5.4 = mark_in_place_init %C__carbon_thunk.call.loc20_5
+// CHECK:STDOUT:   assign %.loc20_5.2, %.loc20_5.9
 // CHECK:STDOUT:   %t.ref: ref %tuple.type.d91 = name_ref t, %t
 // CHECK:STDOUT:   %c.ref.loc21: %C = name_ref c, %c
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
@@ -2899,53 +2912,91 @@ fn F(ref a: partial Cpp.Deleted, b: const (partial Cpp.C)*,
 // CHECK:STDOUT:   %bound_method.loc21_8: <bound method> = bound_method %c.ref.loc21, %impl.elem0.loc21_8
 // CHECK:STDOUT:   %.loc21_8.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc21: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
-// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0 {
-// CHECK:STDOUT:     %.loc21_5.2: ref %tuple.type.d91 = assign_storage %t.ref
-// CHECK:STDOUT:     %tuple.elem0: ref %C = tuple_access %.loc21_5.2, element0
+// CHECK:STDOUT:   %.loc21_12.2: ref %C = splice_block %tuple.elem0.loc21_12 {
+// CHECK:STDOUT:     %.loc21_5.9: ref %tuple.type.d91 = temporary_storage
+// CHECK:STDOUT:     %tuple.elem0.loc21_12: ref %C = tuple_access %.loc21_5.9, element0
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21_8.2: ref %C = value_as_ref %c.ref.loc21
 // CHECK:STDOUT:   %addr.loc21_8.1: %ptr.0a2 = addr_of %.loc21_8.2
 // CHECK:STDOUT:   %.loc21_8.3: %ptr.0d3 = as_compatible %addr.loc21_8.1
 // CHECK:STDOUT:   %.loc21_8.4: %ptr.0d3 = converted %addr.loc21_8.1, %.loc21_8.3
 // CHECK:STDOUT:   %addr.loc21_8.2: %ptr.0a2 = addr_of %.loc21_12.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc21: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
-// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_8: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_8.4, %addr.loc21_8.2)
+// CHECK:STDOUT:   %.loc21_8.5: init %C to %.loc21_12.2 = mark_in_place_init %C__carbon_thunk.call.loc21_8
 // CHECK:STDOUT:   %impl.elem0.loc21_12: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc21_12.1: <bound method> = bound_method %int_1, %impl.elem0.loc21_12 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0.loc21_12, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc21_12.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc21_12.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc21_12.3: init %i32 = converted %int_1, %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %tuple.elem1: ref %i32 = tuple_access %.loc21_5.2, element1
-// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.2 = tuple_init (%.loc21_8.5, %.loc21_12.4)
+// CHECK:STDOUT:   %tuple.elem1.loc21_12: ref %i32 = tuple_access %.loc21_5.9, element1
+// CHECK:STDOUT:   %.loc21_12.4: init %i32 to %tuple.elem1.loc21_12 = in_place_init %.loc21_12.3 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc21_12.5: init %tuple.type.d91 to %.loc21_5.9 = tuple_init (%.loc21_8.5, %.loc21_12.4)
 // CHECK:STDOUT:   %.loc21_5.1: init %tuple.type.d91 = converted %.loc21_12.1, %.loc21_12.5
-// CHECK:STDOUT:   assign %.loc21_5.2, %.loc21_5.1
-// CHECK:STDOUT:   finish_assign %t.ref, %.loc21_5.2
+// CHECK:STDOUT:   assign %.loc21_5.9, %.loc21_5.1
+// CHECK:STDOUT:   %tuple.elem0.loc21_5.1: ref %C = tuple_access %t.ref, element0
+// CHECK:STDOUT:   %tuple.elem0.loc21_5.2: ref %C = tuple_access %.loc21_5.9, element0
+// CHECK:STDOUT:   %.loc21_5.2: ref %C = splice_block %tuple.elem0.loc21_5.1 {}
+// CHECK:STDOUT:   %.loc21_5.3: %C = acquire_value %tuple.elem0.loc21_5.2
+// CHECK:STDOUT:   %.loc21_5.4: ref %C = value_as_ref %.loc21_5.3
+// CHECK:STDOUT:   %addr.loc21_5.1: %ptr.0a2 = addr_of %.loc21_5.4
+// CHECK:STDOUT:   %.loc21_5.5: %ptr.0d3 = as_compatible %addr.loc21_5.1
+// CHECK:STDOUT:   %.loc21_5.6: %ptr.0d3 = converted %addr.loc21_5.1, %.loc21_5.5
+// CHECK:STDOUT:   %addr.loc21_5.2: %ptr.0a2 = addr_of %.loc21_5.2
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc21_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc21_5.6, %addr.loc21_5.2)
+// CHECK:STDOUT:   %.loc21_5.7: init %C to %.loc21_5.2 = mark_in_place_init %C__carbon_thunk.call.loc21_5
+// CHECK:STDOUT:   assign %tuple.elem0.loc21_5.1, %.loc21_5.7
+// CHECK:STDOUT:   %tuple.elem1.loc21_5.1: ref %i32 = tuple_access %t.ref, element1
+// CHECK:STDOUT:   %tuple.elem1.loc21_5.2: ref %i32 = tuple_access %.loc21_5.9, element1
+// CHECK:STDOUT:   %.loc21_5.8: %i32 = acquire_value %tuple.elem1.loc21_5.2
+// CHECK:STDOUT:   assign %tuple.elem1.loc21_5.1, %.loc21_5.8
 // CHECK:STDOUT:   %h.ref: ref %Holder = name_ref h, %h
-// CHECK:STDOUT:   %c.ref.loc22: %C = name_ref c, %c
-// CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22)
+// CHECK:STDOUT:   %c.ref.loc22_13: %C = name_ref c, %c
+// CHECK:STDOUT:   %.loc22_14.1: %struct_type.c.9c9 = struct_literal (%c.ref.loc22_13)
 // CHECK:STDOUT:   %impl.elem0.loc22: %.4af = impl_witness_access constants.%custom_witness.2e0, element0 [concrete = constants.%C.Op]
-// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22, %impl.elem0.loc22
+// CHECK:STDOUT:   %bound_method.loc22: <bound method> = bound_method %c.ref.loc22_13, %impl.elem0.loc22
 // CHECK:STDOUT:   %.loc22_13.1: ref %C = temporary_storage
 // CHECK:STDOUT:   %Op.ref.loc22: %C.C.type = name_ref Op, imports.%C.C.decl [concrete = constants.%C.C]
 // CHECK:STDOUT:   %.loc22_14.2: ref %C = splice_block %.loc22_14.4 {
-// CHECK:STDOUT:     %.loc22_5.2: ref %Holder = assign_storage %h.ref
-// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.2, element0
+// CHECK:STDOUT:     %.loc22_5.10: ref %Holder = temporary_storage
+// CHECK:STDOUT:     %.loc22_14.4: ref %C = class_element_access %.loc22_5.10, element0
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22
+// CHECK:STDOUT:   %.loc22_13.2: ref %C = value_as_ref %c.ref.loc22_13
 // CHECK:STDOUT:   %addr.loc22_13.1: %ptr.0a2 = addr_of %.loc22_13.2
 // CHECK:STDOUT:   %.loc22_13.3: %ptr.0d3 = as_compatible %addr.loc22_13.1
 // CHECK:STDOUT:   %.loc22_13.4: %ptr.0d3 = converted %addr.loc22_13.1, %.loc22_13.3
 // CHECK:STDOUT:   %addr.loc22_13.2: %ptr.0a2 = addr_of %.loc22_14.2
-// CHECK:STDOUT:   %C__carbon_thunk.call.loc22: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
-// CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22
-// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.2 = class_init (%.loc22_13.5)
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc22_13: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_13.4, %addr.loc22_13.2)
+// CHECK:STDOUT:   %.loc22_13.5: init %C to %.loc22_14.2 = mark_in_place_init %C__carbon_thunk.call.loc22_13
+// CHECK:STDOUT:   %.loc22_14.3: init %Holder to %.loc22_5.10 = class_init (%.loc22_13.5)
 // CHECK:STDOUT:   %.loc22_5.1: init %Holder = converted %.loc22_14.1, %.loc22_14.3
-// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.1
-// CHECK:STDOUT:   finish_assign %h.ref, %.loc22_5.2
+// CHECK:STDOUT:   assign %.loc22_5.10, %.loc22_5.1
+// CHECK:STDOUT:   %c.ref.loc22_5.1: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:   %.loc22_5.2: ref %C = class_element_access %h.ref, element0
+// CHECK:STDOUT:   %c.ref.loc22_5.2: %Holder.elem = name_ref c, @Holder.%field_decl [concrete = @Holder.%field_decl]
+// CHECK:STDOUT:   %.loc22_5.3: ref %C = class_element_access %.loc22_5.10, element0
+// CHECK:STDOUT:   %.loc22_5.4: ref %C = splice_block %.loc22_5.2 {}
+// CHECK:STDOUT:   %.loc22_5.5: %C = acquire_value %.loc22_5.3
+// CHECK:STDOUT:   %.loc22_5.6: ref %C = value_as_ref %.loc22_5.5
+// CHECK:STDOUT:   %addr.loc22_5.1: %ptr.0a2 = addr_of %.loc22_5.6
+// CHECK:STDOUT:   %.loc22_5.7: %ptr.0d3 = as_compatible %addr.loc22_5.1
+// CHECK:STDOUT:   %.loc22_5.8: %ptr.0d3 = converted %addr.loc22_5.1, %.loc22_5.7
+// CHECK:STDOUT:   %addr.loc22_5.2: %ptr.0a2 = addr_of %.loc22_5.4
+// CHECK:STDOUT:   %C__carbon_thunk.call.loc22_5: init %empty_tuple.type = call imports.%C__carbon_thunk.decl(%.loc22_5.8, %addr.loc22_5.2)
+// CHECK:STDOUT:   %.loc22_5.9: init %C to %.loc22_5.4 = mark_in_place_init %C__carbon_thunk.call.loc22_5
+// CHECK:STDOUT:   assign %.loc22_5.2, %.loc22_5.9
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref %struct_type.c.9c9) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_5.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_5.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_5.3(%self.param: ref %tuple.type.d91) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22(%self.param: ref %Holder) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- carbon_class_seen_by_cpp_is_assigned_directly.carbon = $carbon_class_seen_by_cpp_is_assigned_directly
 // CHECK:STDOUT:

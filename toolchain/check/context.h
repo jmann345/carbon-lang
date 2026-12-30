@@ -661,9 +661,8 @@ class Context {
     return impl_lookup_no_symbolic_final_lookups_;
   }
 
-  // An impl lookup query that resulted in a concrete witness from finding an
-  // `impl` declaration (not though a facet value), and its result. Used to look
-  // for conflicting `impl` declarations.
+  // A concrete lookup and its result, retained to diagnose conflicting impls
+  // declared later in the file.
   struct PoisonedConcreteImplLookupQuery {
     // The location the LookupImplWitness originated from.
     SemIR::LocId loc_id;
@@ -671,6 +670,8 @@ class Context {
     SemIR::LookupImplWitness query;
     // The resulting final witness, or `None` if the query found no impl.
     SemIR::ConstantId witness_id;
+    // A union field relies only on the absence of a user-provided copy.
+    bool ignore_core_impl = false;
   };
   auto poisoned_concrete_impl_lookup_queries()
       -> llvm::SmallVector<PoisonedConcreteImplLookupQuery>& {

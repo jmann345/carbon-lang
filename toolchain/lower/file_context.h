@@ -153,6 +153,11 @@ class FileContext {
                            .object_layout.alignment.bytes());
   }
 
+  // A custom layout can lower to bytes. The LLVM type then gives the right
+  // size but loses the alignment required by the object stored in the global.
+  auto EnsureGlobalAlignment(llvm::GlobalVariable* global,
+                             SemIR::TypeId type_id) -> void;
+
   // Returns both the lowered llvm IR type and the lowered llvm IR debug info
   // type for the given type_id.
   auto GetTypeAndDIType(SemIR::TypeId type_id) const -> LoweredTypes {
@@ -263,6 +268,10 @@ class FileContext {
  private:
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
+
+  // Gives the variables of `InstBlockId::ExtraGlobalVariables` their values.
+  // These are the default values of the functions that C++ sees.
+  auto InitializeDefaultValueVariables() -> void;
 
   // Notes that a C++ function has been referenced for the first time, so we
   // should ask Clang to generate a definition for it if possible.

@@ -237,8 +237,10 @@ this rule. They leave first initialization available.
     `p = &slot unsafe as C(T)*`, already counts as replacement where the layout
     of `C(T)` is fixed. In a checked definition it now also does where the
     layout depends on a parameter and the proof holds without a constraint, for
-    example if `C(T)` only has a `T` in an `array(T, 0)`. The destructor then
-    runs on uninitialized storage. Use `slot unsafe as C(T) = value;` instead.
+    example if `C(T)` only has a `T` in an `array(T, 0)`. The same goes for a
+    concrete type with a C++ part that a constructor has to move, which was
+    built in place before. The destructor then runs on uninitialized storage.
+    Use `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

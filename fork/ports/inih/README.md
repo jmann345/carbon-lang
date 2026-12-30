@@ -45,3 +45,10 @@ zero bytes and errors in continuation lines before a reader joins values.
 To run only the Carbon side with a local compiler, use
 `python3 -B parser_test.py --carbon /path/to/carbon --carbon-only` in this
 directory. The original C implementation runs in CI.
+
+Use `--memcheck` to run each parser invocation under Valgrind. The same
+exit status, standard output and empty standard error are required.
+The manual **Fork ports** run accepts `memcheck` for all three ports.
+It checks every inih trace, the Earcut comparisons and rejections, and
+the civil time examples and invalid inputs. The full civil time cycle
+still runs outside Valgrind.

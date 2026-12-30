@@ -1328,9 +1328,15 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %Acc) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14_3.3(%self.param: ref %Acc) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- alias_of_set.carbon = $alias_of_set
 // CHECK:STDOUT:
@@ -2116,7 +2122,11 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc7_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc7_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- single_member.carbon = $single_member
 // CHECK:STDOUT:
@@ -2570,9 +2580,15 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_30.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc17_30.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_30.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc17_30.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_30.3(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc17_30.3(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- init_in_aggregate_arg.carbon = $init_in_aggregate_arg
 // CHECK:STDOUT:
@@ -2649,11 +2665,19 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_33.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_33.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_33.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_33.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_33.3(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_33.3(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_33.4(%self.param: ref %Wide) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_33.4(%self.param: ref %Wide) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- destroy_arg.carbon = $destroy_arg
 // CHECK:STDOUT:
@@ -2924,7 +2948,11 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_34.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_34.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_34.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19_34.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19_34.3(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
@@ -3247,8 +3275,8 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.ebe: <witness> = lookup_impl_witness %Box, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.5a6: <witness> = lookup_impl_witness %Box, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.ebe: <witness> = lookup_impl_witness %Box, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %Box, (%DestroyImpl.lookup_impl_witness.ebe, %SubobjectDestroy.lookup_impl_witness.5a6) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3924,11 +3952,19 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_8.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc7_8.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_8.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc7_8.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_8.1(%self.param: ref %i64.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_8.1(%self.param: ref %i64.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8_8.2(%self.param: ref %i64) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8_8.2(%self.param: ref %i64) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() {
 // CHECK:STDOUT: !entry:
@@ -3986,7 +4022,11 @@ fn Use() -> i64 { return G(1 as u64); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %.c8d) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14_3.1(%self.param: ref %.c8d) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %U.951) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc14_3.2(%self.param: ref %U.951) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- call_from_generic_body.carbon = $call_from_generic_body
 // CHECK:STDOUT:

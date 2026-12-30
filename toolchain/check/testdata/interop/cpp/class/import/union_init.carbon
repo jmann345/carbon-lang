@@ -196,6 +196,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:   return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %Pair) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- empty_init.carbon = $empty_init
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -235,6 +237,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc12(%self.param: ref %Bar) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- copy.carbon = $copy.2
 // CHECK:STDOUT:
@@ -322,6 +326,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %.loc12_10.6: init %Pair to %.loc9_25.1 = mark_in_place_init %Pair__carbon_thunk.call.loc12
 // CHECK:STDOUT:   return %.loc12_10.6 to %return.param
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %Pair) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- by_value.carbon = $by_value
 // CHECK:STDOUT:
@@ -477,4 +483,6 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc11_23.2(%.loc11_21.2, %.loc11_26.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %Pair) = "no_op";
 // CHECK:STDOUT:

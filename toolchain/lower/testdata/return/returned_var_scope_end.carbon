@@ -121,9 +121,9 @@ fn Make() -> C {
 // CHECK:STDOUT: !30 = !DILocation(line: 36, column: 10, scope: !17)
 // CHECK:STDOUT: !31 = !DILocation(line: 36, column: 3, scope: !17)
 // CHECK:STDOUT: !32 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !32, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.98d67e74f0c77bae", scope: null, file: !32, line: 29, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !39)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !7)
-// CHECK:STDOUT: !36 = !DILocation(line: 33, column: 5, scope: !33)
-// CHECK:STDOUT: !38 = !DILocation(line: 32, column: 1, scope: !33)
+// CHECK:STDOUT: !36 = !DILocation(line: 30, column: 5, scope: !33)
+// CHECK:STDOUT: !38 = !DILocation(line: 29, column: 1, scope: !33)
 // CHECK:STDOUT: !39 = !{!34}
 // CHECK:STDOUT:

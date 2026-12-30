@@ -442,6 +442,8 @@ fn Call() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- call_with_default.carbon = $call_with_default
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -993,6 +995,8 @@ fn Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @X.cpp_destructor(%self.param: ref %X) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %X) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @X.C(%a.param: %i32);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @C__carbon_thunk(%a.param: %i32) [cpp_thunk imports.%X.C.decl];
@@ -1075,4 +1079,6 @@ fn Call() {
 // CHECK:STDOUT:   %bound_method.loc117: <bound method> = bound_method %.loc117_7.2, %D.ref [concrete = constants.%bound_method.118]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc85(%self.param: ref %X) = "no_op";
 // CHECK:STDOUT:

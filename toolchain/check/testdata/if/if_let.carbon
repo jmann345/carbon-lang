@@ -1212,6 +1212,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- var_tuple_root.carbon = $var_tuple_root
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -1414,9 +1416,15 @@ fn F() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc15_7.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc15_7.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc15_7.3(%self.param: ref %tuple.type.35f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc15_7.3(%self.param: ref %tuple.type.35f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- bool_scrutinee.carbon = $bool_scrutinee
 // CHECK:STDOUT:
@@ -2018,6 +2026,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc12(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc12(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- else_if_chain.carbon = $else_if_chain
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2483,7 +2493,11 @@ fn F() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc33_33(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc33_33(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc33_34(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc33_34(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- struct_root.carbon = $struct_root
 // CHECK:STDOUT:
@@ -2880,6 +2894,8 @@ fn F() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_45(%self.param: ref %OptInt) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21(%self.param: ref %OptInt) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_39(%self.param: ref %Owner) = "no_op";
 // CHECK:STDOUT:

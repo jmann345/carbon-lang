@@ -214,6 +214,8 @@ fn F[A: J, B: A](x: C(A, B)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26(%self.param: ref %Goat) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc26(%self.param: ref %Goat) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- facet_access_type_converts_back_to_original_facet_value.carbon = $facet_access_type_converts_back_to_original_facet_value
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

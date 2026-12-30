@@ -230,6 +230,8 @@ fn F() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc30(%self.param: ref %Optional.fd8) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc30(%self.param: ref %Optional.fd8) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- static_method.carbon = $static_method
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

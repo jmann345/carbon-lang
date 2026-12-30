@@ -635,12 +635,12 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !181
 // CHECK:STDOUT:   %.loc26_32.2.vptr = getelementptr inbounds nuw i8, ptr %c.var, i64 0, !dbg !182
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %c.var, ptr align 8 @Local.val.223.loc26_3.1, i64 8, i1 false), !dbg !181
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.92f61a0827ee2c9b(ptr %c.var), !dbg !181
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.77af98d194d2dc72(ptr %c.var), !dbg !181
 // CHECK:STDOUT:   ret void, !dbg !184
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.92f61a0827ee2c9b(ptr %t) #0 !dbg !185 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.77af98d194d2dc72(ptr %t) #0 !dbg !185 {
 // CHECK:STDOUT:   ret void, !dbg !190
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -691,7 +691,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: !181 = !DILocation(line: 26, column: 3, scope: !180)
 // CHECK:STDOUT: !182 = !DILocation(line: 26, column: 31, scope: !180)
 // CHECK:STDOUT: !184 = !DILocation(line: 20, column: 1, scope: !180)
-// CHECK:STDOUT: !185 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.92f61a0827ee2c9b", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !151, retainedNodes: !191)
+// CHECK:STDOUT: !185 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.77af98d194d2dc72", scope: null, file: !12, line: 28, type: !24, spFlags: DISPFlagDefinition, unit: !151, retainedNodes: !191)
 // CHECK:STDOUT: !186 = !DILocalVariable(arg: 1, scope: !185, type: !22)
 // CHECK:STDOUT: !190 = !DILocation(line: 28, column: 1, scope: !185)
 // CHECK:STDOUT: !191 = !{!186}

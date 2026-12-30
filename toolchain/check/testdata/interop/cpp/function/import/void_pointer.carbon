@@ -293,6 +293,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- null_param.carbon = $null_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -406,6 +408,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- nullable_return_value.carbon = $nullable_return_value
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -510,6 +514,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc10(%self.param: ref %Optional.908) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- non_nullable_pointer.carbon = $non_nullable_pointer
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -580,6 +586,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %ptr.6f9) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %ptr.6f9) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- non_nullable_const.carbon = $non_nullable_const
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -649,4 +657,6 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %ptr.e9a) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %ptr.e9a) = "no_op";
 // CHECK:STDOUT:

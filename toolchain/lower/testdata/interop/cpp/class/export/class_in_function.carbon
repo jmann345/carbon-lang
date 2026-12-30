@@ -370,7 +370,7 @@ fn Second() -> i32 {
 // CHECK:STDOUT:   %.loc17_46.7.base = getelementptr inbounds nuw i8, ptr %dog.var, i64 0
 // CHECK:STDOUT:   %.loc17_46.8.vptr = getelementptr inbounds nuw i8, ptr %.loc17_46.7.base, i64 0
 // CHECK:STDOUT:   store ptr getelementptr inbounds inrange(-16, 24) (i8, ptr @_ZTVN6Carbon4Main3DogB21local7d9e3f7c519c7469E, i64 16), ptr %.loc17_46.8.vptr, align 8
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4fbf13194941c44b(ptr %dog.var)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.0d75ed3e685831e1(ptr %dog.var)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -425,7 +425,7 @@ fn Second() -> i32 {
 // CHECK:STDOUT: define weak_odr void @"_COp.635e530e9bdedb8a:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_3.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.80419090f09e79f1(ptr %.loc17_3.1.base)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4eeb827eef837262(ptr %.loc17_3.1.base)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -439,13 +439,13 @@ fn Second() -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4fbf13194941c44b(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.0d75ed3e685831e1(ptr %t) #0 {
 // CHECK:STDOUT:   call void @"_COp.635e530e9bdedb8a:core.SubobjectDestroy.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.80419090f09e79f1(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4eeb827eef837262(ptr %t) #0 {
 // CHECK:STDOUT:   call void @_ZN6AnimalD1Ev(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

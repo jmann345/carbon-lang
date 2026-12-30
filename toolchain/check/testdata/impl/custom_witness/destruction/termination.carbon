@@ -13,8 +13,8 @@
 // The termination rule and destruction. A user's `impl` of `Core.DestroyImpl`
 // that is considered again with a growing query is an error. A type that only
 // reaches itself through a pointer can be destroyed (docs/design/values.md,
-// "`Core.Destroy`"), which isn't done yet: the prelude's default `DestroyImpl`
-// is considered again for the pointer's subobject.
+// "`Core.Destroy`"): its default `DestroyImpl` comes from the toolchain, which
+// no query considers again.
 
 // --- fail_grow.carbon
 library "[[@TEST_NAME]]";
@@ -31,26 +31,25 @@ class Box(T: type) {}
 impl forall [U: Core.Destroy] Box(U*) as Core.DestroyImpl { fn Op(ref self) {} }
 class X(T: type) { var b: Box(X(W(T))*); }
 
-// CHECK:STDERR:        ╭─┤ fail_grow.carbon:[[@LINE+32]]:10
+// CHECK:STDERR:        ╭─┤ fail_grow.carbon:[[@LINE+31]]:10
+// CHECK:STDERR:        │ impl forall [U: Core.Destroy] Box(U*) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        · ──┬────────────────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ earlier, this `impl` was considered for `Box(X(W(()))*)` as `DestroyImpl`
+// CHECK:STDERR:        ·      │ [ImplLookupTerminationEarlier]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `X(W(()))` as `DestroyImpl` considers an `impl`
-// CHECK:STDERR:        ·          │  ┃        again with a strictly more complicated query
+// CHECK:STDERR:        ·          ┗━━┫ error: looking for `Box(X(W(W(())))*)` as `DestroyImpl` considers
+// CHECK:STDERR:        ·          │  ┃        an `impl` again with a strictly more complicated query
 // CHECK:STDERR:        ·          │  ┃        [ImplLookupTermination]
 // CHECK:STDERR:        ·          ╰────┤ this query has more uses of `W`, and no fewer of anything
 // CHECK:STDERR:        ·               │ [ImplLookupTerminationGrown]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ─────────┬──────────────────────────────────────────
-// CHECK:STDERR:        ·            ╰──┤ earlier, this `impl` was considered for `X(())` as `DestroyImpl`
-// CHECK:STDERR:        ·               │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_grow.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst58000217` declares a custom implementation for
+// CHECK:STDERR:        ·          ┗━━┫ error: `inst58000211` declares a custom implementation for
 // CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
@@ -58,9 +57,9 @@ class X(T: type) { var b: Box(X(W(T))*); }
 // CHECK:STDERR:        ╭─┤ fail_grow.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `X(())` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·          ┗━━┫ error: `inst580001EE` declares a custom implementation for
+// CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
+// CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F() { X(()) as Core.Destroy; }
@@ -84,26 +83,25 @@ class Box(T: type) {}
 impl forall [U: I] Box(U*) as Core.DestroyImpl { fn Op(ref self) {} }
 class X(T: type) { var b: Box(X(W(T))*); }
 
-// CHECK:STDERR:        ╭─┤ fail_grow_through_interface.carbon:[[@LINE+32]]:10
+// CHECK:STDERR:        ╭─┤ fail_grow_through_interface.carbon:[[@LINE+31]]:10
+// CHECK:STDERR:        │ impl forall [U: I] Box(U*) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        · ──┬─────────────────────────────────────────────
+// CHECK:STDERR:        ·   ╰──┤ earlier, this `impl` was considered for `Box(X(W(()))*)` as `DestroyImpl`
+// CHECK:STDERR:        ·      │ [ImplLookupTerminationEarlier]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `X(W(()))` as `DestroyImpl` considers an `impl`
-// CHECK:STDERR:        ·          │  ┃        again with a strictly more complicated query
+// CHECK:STDERR:        ·          ┗━━┫ error: looking for `Box(X(W(W(())))*)` as `DestroyImpl` considers
+// CHECK:STDERR:        ·          │  ┃        an `impl` again with a strictly more complicated query
 // CHECK:STDERR:        ·          │  ┃        [ImplLookupTermination]
 // CHECK:STDERR:        ·          ╰────┤ this query has more uses of `W`, and no fewer of anything
 // CHECK:STDERR:        ·               │ [ImplLookupTerminationGrown]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ─────────┬──────────────────────────────────────────
-// CHECK:STDERR:        ·            ╰──┤ earlier, this `impl` was considered for `X(())` as `DestroyImpl`
-// CHECK:STDERR:        ·               │ [ImplLookupTerminationEarlier]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_grow_through_interface.carbon:[[@LINE+16]]:10
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst78000235` declares a custom implementation for
+// CHECK:STDERR:        ·          ┗━━┫ error: `inst78000230` declares a custom implementation for
 // CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
@@ -111,57 +109,65 @@ class X(T: type) { var b: Box(X(W(T))*); }
 // CHECK:STDERR:        ╭─┤ fail_grow_through_interface.carbon:[[@LINE+8]]:10
 // CHECK:STDERR: ->     │ fn F() { X(()) as Core.Destroy; }
 // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `X(())` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-fn F() { X(()) as Core.Destroy; }
-
-// --- fail_todo_self_pointer.carbon
-library "[[@TEST_NAME]]";
-
-// TODO: Accept this.
-class N { var next: N*; }
-
-// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+30]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `N*` as `DestroyImpl` considers an `impl` again
-// CHECK:STDERR:        ·             ┃        with a strictly more complicated query
-// CHECK:STDERR:        ·             ┃        [ImplLookupTermination]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ─────────────┬──────────────────────────────────────
-// CHECK:STDERR:        ·                ╰──┤ earlier, this `impl` was considered for `N` as `DestroyImpl`
-// CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+16]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst44000015` declares a custom implementation for
+// CHECK:STDERR:        ·          ┗━━┫ error: `inst7800020C` declares a custom implementation for
 // CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
 // CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_self_pointer.carbon:[[@LINE+8]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `N` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+fn F() { X(()) as Core.Destroy; }
+
+// --- fail_owning_pointer.carbon
+library "[[@TEST_NAME]]";
+
+// The `impl` for `Own(Node)` asks for `Node as Core.Destroy`, which is the
+// query being answered: a cycle by the acyclic rule.
+class Own(T: type) { var p: T*; }
+// CHECK:STDERR:        ╭─┤ fail_owning_pointer.carbon:[[@LINE+7]]:66
+// CHECK:STDERR: ->     │ impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        ·                                                                  ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ warning: binding `self` unused [UnusedBinding]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(ref self) {} }
+class Node { var next: Own(Node); var v: (); }
+
+// CHECK:STDERR:        ╭─┤ fail_owning_pointer.carbon:[[@LINE+21]]:10
+// CHECK:STDERR:        │ impl forall [T: Core.Destroy] Own(T) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        · ─────────────────────────────┬────────────────────────────
+// CHECK:STDERR:        ·                              ╰──┤ determining if this impl clause matches
+// CHECK:STDERR:        ·                                 │ [ImplLookupCycleNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
+// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: cycle found in search for impl of `Core.Destroy` for type
+// CHECK:STDERR:        ·             ┃        `Node`
+// CHECK:STDERR:        ·             ┃        [ImplLookupCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_owning_pointer.carbon:[[@LINE+8]]:10
+// CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
+// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·          ┗━━┫ error: `inst440000C6` declares a custom implementation for
+// CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
+// CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F() { Node as Core.Destroy; }
+
+// --- self_pointer.carbon
+library "[[@TEST_NAME]]";
+
+class N { var next: N*; }
+
 fn F() { N as Core.Destroy; }
 
-// --- fail_todo_pointer_with_destroyed_field.carbon
+// --- pointer_with_destroyed_field.carbon
 library "[[@TEST_NAME]]";
 
 class Loud {
   var v: ();
-  // CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+7]]:36
+  // CHECK:STDERR:        ╭─┤ pointer_with_destroyed_field.carbon:[[@LINE+7]]:36
   // CHECK:STDERR: ->     │   impl as Core.DestroyImpl { fn Op(ref self) {} }
   // CHECK:STDERR:        ·                                    ━━━━┳━━━
   // CHECK:STDERR:        ·                                        ┗━━┫ warning: binding `self` unused
@@ -170,85 +176,23 @@ class Loud {
   // CHECK:STDERR:
   impl as Core.DestroyImpl { fn Op(ref self) {} }
 }
-// TODO: Accept this.
 class Q { var next: Q*; var l: Loud; }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+30]]:10
-// CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `Q*` as `DestroyImpl` considers an `impl` again
-// CHECK:STDERR:        ·             ┃        with a strictly more complicated query
-// CHECK:STDERR:        ·             ┃        [ImplLookupTermination]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ─────────────┬──────────────────────────────────────
-// CHECK:STDERR:        ·                ╰──┤ earlier, this `impl` was considered for `Q` as `DestroyImpl`
-// CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+16]]:10
-// CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst64000059` declares a custom implementation for
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-// CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_with_destroyed_field.carbon:[[@LINE+8]]:10
-// CHECK:STDERR: ->     │ fn F() { Q as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Q` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F() { Q as Core.Destroy; }
 
-// --- fail_todo_pointer_in_generic_class.carbon
+// --- pointer_in_generic_class.carbon
 library "[[@TEST_NAME]]";
 
 class Link(T: type) { var value: T*; }
-// TODO: Accept this.
 class Node { var next: Link(Node); }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+30]]:10
-// CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `Node*` as `DestroyImpl` considers an `impl`
-// CHECK:STDERR:        ·             ┃        again with a strictly more complicated query
-// CHECK:STDERR:        ·             ┃        [ImplLookupTermination]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ──────────┬─────────────────────────────────────────
-// CHECK:STDERR:        ·             ╰──┤ earlier, this `impl` was considered for `Node` as `DestroyImpl`
-// CHECK:STDERR:        ·                │ [ImplLookupTerminationEarlier]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+16]]:10
-// CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst54000038` declares a custom implementation for
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-// CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_pointer_in_generic_class.carbon:[[@LINE+8]]:10
-// CHECK:STDERR: ->     │ fn F() { Node as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Node` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F() { Node as Core.Destroy; }
 
-// --- fail_todo_user_impl_with_pointer.carbon
+// --- user_impl_with_pointer.carbon
 library "[[@TEST_NAME]]";
 
 class Box(T: type) { var p: Box(T)*; }
-// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+9]]:58
+// CHECK:STDERR:        ╭─┤ user_impl_with_pointer.carbon:[[@LINE+9]]:58
 // CHECK:STDERR: ->     │ impl forall [T: type] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
 // CHECK:STDERR:        ·                                                          ┳━━━━━━━
 // CHECK:STDERR:        ·                                                          ┗━━┫ warning: binding
@@ -258,37 +202,44 @@ class Box(T: type) { var p: Box(T)*; }
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl forall [T: type] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
-// TODO: Accept this.
 class N { var b: Box(N); var next: N*; }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+30]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: looking for `Box(N)*` as `DestroyImpl` considers an `impl`
-// CHECK:STDERR:        ·             ┃        again with a strictly more complicated query
-// CHECK:STDERR:        ·             ┃        [ImplLookupTermination]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        ·   ─────────────┬──────────────────────────────────────
-// CHECK:STDERR:        ·                ╰──┤ earlier, this `impl` was considered for `N` as `DestroyImpl`
-// CHECK:STDERR:        ·                   │ [ImplLookupTerminationEarlier]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+16]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: `inst7400008A` declares a custom implementation for
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-// CHECK:STDERR:        ·             ┃        [MissingImplForCoreDestroyOp]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_user_impl_with_pointer.carbon:[[@LINE+8]]:10
-// CHECK:STDERR: ->     │ fn F() { N as Core.Destroy; }
-// CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `N` into type implementing
-// CHECK:STDERR:        ·             ┃        `Core.Destroy`
-// CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F() { N as Core.Destroy; }
+
+// --- earlier_consideration_ended.carbon
+library "[[@TEST_NAME]]";
+
+// The `impl` for `Box(T)` is rejected for `Box(N)`, so its consideration has
+// ended when the default for `Box(N)` is built, and `Box(W(N))` in the walk of
+// its fields isn't compared with it.
+interface J {}
+class N {}
+class W(T: type) {}
+impl forall [T: type] W(T) as J {}
+class Holder(U: type) { var p: U*; }
+// CHECK:STDERR:        ╭─┤ earlier_consideration_ended.carbon:[[@LINE+7]]:73
+// CHECK:STDERR: ->     │ ...[U: Core.DestroyImpl] Holder(U) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        ·                                                                ━━━━┳━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ warning: binding `self` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl forall [U: Core.DestroyImpl] Holder(U) as Core.DestroyImpl { fn Op(ref self) {} }
+class Box(T: type) { var h: Holder(Box(W(T))); }
+// CHECK:STDERR:        ╭─┤ earlier_consideration_ended.carbon:[[@LINE+9]]:55
+// CHECK:STDERR: ->     │ impl forall [T: J] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
+// CHECK:STDERR:        ·                                                       ┳━━━━━━━
+// CHECK:STDERR:        ·                                                       ┗━━┫ warning: binding
+// CHECK:STDERR:        ·                                                          ┃          `self`
+// CHECK:STDERR:        ·                                                          ┃          unused
+// CHECK:STDERR:        ·                                                          ┃          [UnusedBinding]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl forall [T: J] Box(T) as Core.DestroyImpl { fn Op(ref self) {} }
+
+fn F() { Box(N) as Core.DestroyImpl; }
+
+// --- subobject_destroy_facet.carbon
+library "[[@TEST_NAME]]";
+
+fn F[T: Core.SubobjectDestroy](unused x: T) { T as Core.Destroy; }

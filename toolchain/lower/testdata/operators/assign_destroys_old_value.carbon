@@ -144,14 +144,14 @@ fn Call(ref a: ByCopy, b: ByCopy, ref c: InPlace, d: InPlace) {
 // CHECK:STDOUT: !57 = !DILocation(line: 17, column: 1, scope: !50)
 // CHECK:STDOUT: !58 = !{!51, !52}
 // CHECK:STDOUT: !59 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4354bda0699da040", scope: null, file: !59, line: 32, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !66)
+// CHECK:STDOUT: !60 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4354bda0699da040", scope: null, file: !59, line: 29, type: !10, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !66)
 // CHECK:STDOUT: !61 = !DILocalVariable(arg: 1, scope: !60, type: !6)
-// CHECK:STDOUT: !63 = !DILocation(line: 33, column: 5, scope: !60)
-// CHECK:STDOUT: !65 = !DILocation(line: 32, column: 1, scope: !60)
+// CHECK:STDOUT: !63 = !DILocation(line: 30, column: 5, scope: !60)
+// CHECK:STDOUT: !65 = !DILocation(line: 29, column: 1, scope: !60)
 // CHECK:STDOUT: !66 = !{!61}
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f377efef50755ca1", scope: null, file: !59, line: 32, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f377efef50755ca1", scope: null, file: !59, line: 29, type: !15, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
 // CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !11)
-// CHECK:STDOUT: !70 = !DILocation(line: 33, column: 5, scope: !67)
-// CHECK:STDOUT: !72 = !DILocation(line: 32, column: 1, scope: !67)
+// CHECK:STDOUT: !70 = !DILocation(line: 30, column: 5, scope: !67)
+// CHECK:STDOUT: !72 = !DILocation(line: 29, column: 1, scope: !67)
 // CHECK:STDOUT: !73 = !{!68}
 // CHECK:STDOUT:

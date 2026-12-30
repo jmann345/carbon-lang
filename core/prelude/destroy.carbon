@@ -19,11 +19,8 @@ interface DestroyImpl {
   fn Op(ref self);
 }
 
-// All types implementing `SubobjectDestroy` also implement `Destroy`. The core
-// library provides a default impl for types without custom destruction logic.
-impl forall [T: SubobjectDestroy] T as DestroyImpl {
-  fn Op(ref self) = "no_op";
-}
+// A type that implements `SubobjectDestroy` and has no `impl` of `DestroyImpl`
+// gets one from the toolchain, whose `Op` does nothing.
 
 constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;

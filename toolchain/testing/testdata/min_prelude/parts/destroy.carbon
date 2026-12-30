@@ -65,10 +65,6 @@ match_first {
       (&self unsafe as T*)->(DestroyImpl.Op)();
     }
   }
-
-  impl forall [T: SubobjectDestroy] T as DestroyImpl {
-    fn Op(ref self) = "no_op";
-  }
 }
 
 // The toolchain decides which types implement this. A program can't.

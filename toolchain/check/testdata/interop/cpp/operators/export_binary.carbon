@@ -2019,6 +2019,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_check_during_carbon_lookup.carbon = $nested_check_during_carbon_lookup
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2341,6 +2343,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- converting_constructor.carbon = $converting_constructor
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2409,6 +2413,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc37(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- export_beats_template_by_conversion.carbon = $export_beats_template_by_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2476,6 +2482,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc39(%self.param: ref %Num) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- derived_class_operand.carbon = $derived_class_operand
 // CHECK:STDOUT:
@@ -2723,6 +2731,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc45(%self.param: ref %Other.1a4) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_const_left_operand.carbon = $fail_const_left_operand
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2898,6 +2908,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- late_impl_beats_converted_export.carbon = $late_impl_beats_converted_export
 // CHECK:STDOUT:

@@ -177,7 +177,6 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:   %inst.struct_access.426619.1: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.3e8: ref %Part = struct_access %.1a7, element1
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type.2c6: <witness> = complete_type_witness %struct_type.a.b.86b [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.3: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.b9a: ref %struct_type.a.b.86b = splice_block %.a5e {
 // CHECK:STDOUT:       %.97f: init %struct_type.a.b.86b to %.1a7 = struct_init (@SetP.%Part.Make.call.loc16_26, @SetP.%Part.Make.call.loc16_45)
@@ -186,6 +185,7 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:       finish_assign %.a5e, %.1a7
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %complete_type.2c6: <witness> = complete_type_witness %struct_type.a.b.86b [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.298: ref %struct_type.a.b.86b = splice_block %.b9a {}
 // CHECK:STDOUT:   }
@@ -310,11 +310,19 @@ fn UseTemplate(ref h: Holder) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_4.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_4.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.3(%self.param: ref %Part) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_4.3(%self.param: ref %Part) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_4.4(%self.param: ref %struct_type.a.b.86b) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_4.4(%self.param: ref %struct_type.a.b.86b) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @SetP(constants.%T.d9fe7a.2) {
 // CHECK:STDOUT:   %T.patt.loc15_19.2 => constants.%T.patt.f66dc0.2

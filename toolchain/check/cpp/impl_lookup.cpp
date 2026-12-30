@@ -880,6 +880,11 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
       return BuildCppSubobjectDestroyWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
 
+    case SemIR::CoreInterface::DestroyImpl:
+      // A C++ destructor runs through `SubobjectDestroy`, so the default
+      // `DestroyImpl` applies.
+      return SemIR::InstId::None;
+
     case SemIR::CoreInterface::TrivialDestroyImpl:
       // MakeTrivialDestroyWitness checks both SubobjectDestroy (provided
       // above) and the selected DestroyImpl, which can be user-defined even

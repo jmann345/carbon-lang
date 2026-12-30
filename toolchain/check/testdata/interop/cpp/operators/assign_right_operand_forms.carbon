@@ -162,3 +162,5 @@ fn F(ref a: Cpp.P, t: (i32, i32)) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21(%self.param: ref %Pt) = "no_op";
+// CHECK:STDOUT:

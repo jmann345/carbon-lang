@@ -165,16 +165,16 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !14)
 // CHECK:STDOUT: !28 = !DILocation(line: 8, column: 3, scope: !26)
 // CHECK:STDOUT: !29 = !{!27}
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.02a6b2256080d979", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !36)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.02a6b2256080d979", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !36)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !14)
-// CHECK:STDOUT: !33 = !DILocation(line: 35, column: 5, scope: !30)
-// CHECK:STDOUT: !34 = !DILocation(line: 36, column: 5, scope: !30)
-// CHECK:STDOUT: !35 = !DILocation(line: 34, column: 1, scope: !30)
+// CHECK:STDOUT: !33 = !DILocation(line: 29, column: 5, scope: !30)
+// CHECK:STDOUT: !34 = !DILocation(line: 30, column: 5, scope: !30)
+// CHECK:STDOUT: !35 = !DILocation(line: 28, column: 1, scope: !30)
 // CHECK:STDOUT: !36 = !{!31}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.df756eac53840588", scope: null, file: !4, line: 53, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !44)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.df756eac53840588", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !44)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !14)
-// CHECK:STDOUT: !42 = !DILocation(line: 54, column: 7, scope: !37)
-// CHECK:STDOUT: !43 = !DILocation(line: 53, column: 5, scope: !37)
+// CHECK:STDOUT: !42 = !DILocation(line: 48, column: 7, scope: !37)
+// CHECK:STDOUT: !43 = !DILocation(line: 47, column: 5, scope: !37)
 // CHECK:STDOUT: !44 = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -267,21 +267,21 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !14)
 // CHECK:STDOUT: !56 = !DILocation(line: 16, column: 3, scope: !54)
 // CHECK:STDOUT: !57 = !{!55}
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.67f6c23cec58e037", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !64)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.67f6c23cec58e037", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !64)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !14)
-// CHECK:STDOUT: !61 = !DILocation(line: 35, column: 5, scope: !58)
-// CHECK:STDOUT: !62 = !DILocation(line: 36, column: 5, scope: !58)
-// CHECK:STDOUT: !63 = !DILocation(line: 34, column: 1, scope: !58)
+// CHECK:STDOUT: !61 = !DILocation(line: 29, column: 5, scope: !58)
+// CHECK:STDOUT: !62 = !DILocation(line: 30, column: 5, scope: !58)
+// CHECK:STDOUT: !63 = !DILocation(line: 28, column: 1, scope: !58)
 // CHECK:STDOUT: !64 = !{!59}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c4d738e853489409", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !71)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.c4d738e853489409", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !71)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !14)
-// CHECK:STDOUT: !68 = !DILocation(line: 35, column: 5, scope: !65)
-// CHECK:STDOUT: !70 = !DILocation(line: 34, column: 1, scope: !65)
+// CHECK:STDOUT: !68 = !DILocation(line: 29, column: 5, scope: !65)
+// CHECK:STDOUT: !70 = !DILocation(line: 28, column: 1, scope: !65)
 // CHECK:STDOUT: !71 = !{!66}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.d45bbb0fe6e9d240", scope: null, file: !4, line: 53, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !79)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.d45bbb0fe6e9d240", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !79)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !14)
-// CHECK:STDOUT: !77 = !DILocation(line: 54, column: 7, scope: !72)
-// CHECK:STDOUT: !78 = !DILocation(line: 53, column: 5, scope: !72)
+// CHECK:STDOUT: !77 = !DILocation(line: 48, column: 7, scope: !72)
+// CHECK:STDOUT: !78 = !DILocation(line: 47, column: 5, scope: !72)
 // CHECK:STDOUT: !79 = !{!73}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -352,16 +352,16 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !99 = !DILocation(line: 9, column: 3, scope: !94)
 // CHECK:STDOUT: !100 = !DILocation(line: 5, column: 1, scope: !94)
 // CHECK:STDOUT: !101 = !{!95}
-// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9f3b8ed284857eef", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !108)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9f3b8ed284857eef", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !108)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !14)
-// CHECK:STDOUT: !105 = !DILocation(line: 35, column: 5, scope: !102)
-// CHECK:STDOUT: !106 = !DILocation(line: 36, column: 5, scope: !102)
-// CHECK:STDOUT: !107 = !DILocation(line: 34, column: 1, scope: !102)
+// CHECK:STDOUT: !105 = !DILocation(line: 29, column: 5, scope: !102)
+// CHECK:STDOUT: !106 = !DILocation(line: 30, column: 5, scope: !102)
+// CHECK:STDOUT: !107 = !DILocation(line: 28, column: 1, scope: !102)
 // CHECK:STDOUT: !108 = !{!103}
-// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.c4d738e853489409", scope: null, file: !4, line: 53, type: !16, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !116)
+// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Op", linkageName: "_COp.8ecb2d2ff013603b:DestroyImpl.Core.c4d738e853489409", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !81, retainedNodes: !116)
 // CHECK:STDOUT: !110 = !DILocalVariable(arg: 1, scope: !109, type: !14)
-// CHECK:STDOUT: !114 = !DILocation(line: 54, column: 7, scope: !109)
-// CHECK:STDOUT: !115 = !DILocation(line: 53, column: 5, scope: !109)
+// CHECK:STDOUT: !114 = !DILocation(line: 48, column: 7, scope: !109)
+// CHECK:STDOUT: !115 = !DILocation(line: 47, column: 5, scope: !109)
 // CHECK:STDOUT: !116 = !{!110}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -412,8 +412,8 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !132 = !DILocation(line: 9, column: 3, scope: !127)
 // CHECK:STDOUT: !133 = !DILocation(line: 5, column: 1, scope: !127)
 // CHECK:STDOUT: !134 = !{!128}
-// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.624afce3e9eeba00", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !118, retainedNodes: !141)
+// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.624afce3e9eeba00", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !118, retainedNodes: !141)
 // CHECK:STDOUT: !136 = !DILocalVariable(arg: 1, scope: !135, type: !14)
-// CHECK:STDOUT: !140 = !DILocation(line: 34, column: 1, scope: !135)
+// CHECK:STDOUT: !140 = !DILocation(line: 28, column: 1, scope: !135)
 // CHECK:STDOUT: !141 = !{!136}
 // CHECK:STDOUT:

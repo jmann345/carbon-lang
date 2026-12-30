@@ -122,8 +122,8 @@ fn G(a: A(B)) {
 // CHECK:STDOUT: !47 = !DILocation(line: 12, column: 12, scope: !42)
 // CHECK:STDOUT: !48 = !DILocation(line: 12, column: 5, scope: !42)
 // CHECK:STDOUT: !49 = !{!43}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.58e0a2dbf46f4538", scope: null, file: !12, line: 34, type: !26, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !56)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.58e0a2dbf46f4538", scope: null, file: !12, line: 28, type: !26, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !56)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !24)
-// CHECK:STDOUT: !55 = !DILocation(line: 34, column: 1, scope: !50)
+// CHECK:STDOUT: !55 = !DILocation(line: 28, column: 1, scope: !50)
 // CHECK:STDOUT: !56 = !{!51}
 // CHECK:STDOUT:

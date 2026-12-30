@@ -169,10 +169,10 @@ void F() { Carbon::C c; }
 // CHECK:STDOUT: !26 = !DILocalVariable(arg: 1, scope: !25, type: !14)
 // CHECK:STDOUT: !27 = !DILocation(line: 11, column: 1, scope: !25)
 // CHECK:STDOUT: !28 = !{!26}
-// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !4, line: 34, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !35)
+// CHECK:STDOUT: !29 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.340eaccac037a4a9", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !35)
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !14)
-// CHECK:STDOUT: !32 = !DILocation(line: 35, column: 5, scope: !29)
-// CHECK:STDOUT: !34 = !DILocation(line: 34, column: 1, scope: !29)
+// CHECK:STDOUT: !32 = !DILocation(line: 29, column: 5, scope: !29)
+// CHECK:STDOUT: !34 = !DILocation(line: 28, column: 1, scope: !29)
 // CHECK:STDOUT: !35 = !{!30}
 // CHECK:STDOUT: !36 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !37 = !{!"omnipotent char", !36, i64 0}

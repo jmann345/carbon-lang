@@ -264,7 +264,6 @@ programs = [
     "interop/cpp_field_replace_generic_owner.carbon",
     "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
-    "interop/partial_cpp_object_assigned.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
     "types/assign_through_adapter.carbon",

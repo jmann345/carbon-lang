@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: RUN-FAIL an assignment does not destroy the C++ value it overwrites
 // EXPECT-EXIT: 1
 //
 // Assignment to an object of type `partial Cpp.Handle` ends the old value, as

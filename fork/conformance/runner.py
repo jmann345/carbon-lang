@@ -161,6 +161,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_PROGRAMS_DIR = SCRIPT_DIR / "programs"
 GAP_ANALYSIS = SCRIPT_DIR.parent / "gap-analysis.md"
+CAUSES = SCRIPT_DIR.parent / "causes.toml"
 
 # Multi-unit (split-file) programs: a directory directly containing a file
 # with this name is ONE program; all *.carbon files directly inside are its
@@ -2121,6 +2122,116 @@ def designdocs_samples_self_check(root=REPO_ROOT):
     return ok
 
 
+def causes_failures(text, programs_dir):
+    """What is wrong with `text`, the contents of fork/causes.toml.
+
+    Each line has one of the forms below, each program exists and is listed
+    once, and `needs` names causes. This reads the lines itself, because the
+    Python of the lint job (3.10) has no `tomllib`. Returns a list of failure
+    strings; empty means OK.
+    """
+    failures = []
+    keys_of = {}
+    cause_of = {}
+    needs = []
+    name = None
+    in_programs = False
+    for number, line in enumerate(text.splitlines(), 1):
+        where = f"causes.toml:{number}: "
+        if in_programs:
+            if line == "]":
+                in_programs = False
+            elif match := re.fullmatch(r'    "([^"]+)",', line):
+                program = match[1]
+                path = programs_dir / program
+                # Beside a main.carbon, no other file is a program.
+                if (
+                    not path.is_file()
+                    or path.suffix != ".carbon"
+                    or (
+                        path.name != MAIN_UNIT
+                        and (path.parent / MAIN_UNIT).exists()
+                    )
+                ):
+                    failures.append(f"{where}no program {program}")
+                if program in cause_of:
+                    failures.append(
+                        f"{where}{program} is in [{cause_of[program]}] too"
+                    )
+                cause_of[program] = name
+            else:
+                failures.append(f"{where}not a program: {line!r}")
+        elif match := re.fullmatch(r"\[([a-z0-9-]+)\]", line):
+            name = match[1]
+            if name in keys_of:
+                failures.append(f"{where}a second [{name}]")
+            keys_of[name] = []
+        elif match := re.fullmatch(
+            r'(what|where) = "[^"\\]+"|(needs) = \[(("[^"]+"(, |(?=\])))*)\]'
+            r"|(programs) = \[",
+            line,
+        ):
+            keys_of.setdefault(name, []).append(
+                match[1] or match[2] or match[6]
+            )
+            in_programs = bool(match[6])
+            for need in re.findall(r'"([^"]+)"', match[3] or ""):
+                needs.append((where, need))
+        elif line and not line.startswith("#"):
+            failures.append(f"{where}not a line of a cause: {line!r}")
+    if in_programs:
+        failures.append(f"causes.toml: the programs of [{name}] have no end")
+    for name, keys in keys_of.items():
+        expected = ["what", "where", "needs", "programs"]
+        if name == "isolated":
+            expected = ["programs"]
+        if keys != expected:
+            failures.append(f"causes.toml: [{name}] has {keys}, not {expected}")
+    for where, need in needs:
+        if need not in keys_of or need == "isolated":
+            failures.append(f"{where}no cause [{need}]")
+    return failures
+
+
+def causes_self_check(programs_dir):
+    """Check fork/causes.toml, and that the check finds each kind of mistake."""
+    failures = []
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / "a.carbon").write_text("")
+        (Path(td) / "a.diff.cpp").write_text("")
+        (Path(td) / "d").mkdir()
+        (Path(td) / "d" / "main.carbon").write_text("")
+        (Path(td) / "d" / "unit.carbon").write_text("")
+        cause = '[c]\nwhat = "w"\nwhere = "w"\nneeds = []\nprograms = [\n'
+        a = '    "a.carbon",\n'
+        for text, message in (
+            (cause + a + "]\n", None),
+            (cause + a + "=======\n]\n", "not a program"),
+            (cause + a + "]\n<<<<<<< HEAD\n", "not a line of a cause"),
+            (cause + a, "have no end"),
+            (cause + '    "d/main.carbon",\n]\n', None),
+            (cause + '    "b.carbon",\n]\n', "no program b.carbon"),
+            (cause + '    "a.diff.cpp",\n]\n', "no program a.diff.cpp"),
+            (cause + '    "d/unit.carbon",\n]\n', "no program d/unit.carbon"),
+            (cause + a + a + "]\n", "is in [c] too"),
+            (cause + a + "]\n" + cause + "]\n", "a second [c]"),
+            (cause.replace("[]", '["c", "c"]') + a + "]\n", None),
+            (cause.replace("[]", '["d"]') + a + "]\n", "no cause [d]"),
+            (cause.replace("[]", '["isolated"]') + a + "]\n", "no cause ["),
+            ("[c]\nprograms = [\n]\n", "[c] has ['programs']"),
+        ):
+            found = causes_failures(text, Path(td))
+            if (message is None and found) or (
+                message is not None
+                and (len(found) != 1 or message not in found[0])
+            ):
+                failures.append(
+                    f"causes self-check: {text!r} gives {found}, "
+                    f"not {message!r}"
+                )
+    return failures + causes_failures(CAUSES.read_text("utf-8"), programs_dir)
+
+
 def self_test(programs_dir, filter_substr):
     """Validate all program headers + bullet names without a toolchain."""
     ok = True
@@ -2179,6 +2290,13 @@ def self_test(programs_dir, filter_substr):
     print(
         f"build-script self-check: {'OK' if not build_failures else 'ERRORS'}"
     )
+    # fork/causes.toml names files of the whole tree.
+    if not filter_substr:
+        cause_failures = causes_self_check(programs_dir)
+        for failure in cause_failures:
+            ok = False
+            print(failure, file=sys.stderr)
+        print(f"causes self-check: {'OK' if not cause_failures else 'ERRORS'}")
     # The evaluator guides' samples must equal their programs (EV-1); the
     # checker reads whole pages, so a filtered run skips it.
     if not filter_substr and not evaluator_samples_self_check():

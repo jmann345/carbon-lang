@@ -247,10 +247,15 @@ destination when its layout is known and a copy of its bytes moves the object,
 including in a checked generic with a fixed layout. If the layout depends on a
 parameter, a checked generic destroys the old value only where `Core.Movable` is
 [proven](moves.md#replacement) for the type of the destination (fork work item
-W-160). An object with a C++ subobject whose class is not trivially relocatable,
-such as a tuple of `Cpp.std.string`, is not moved from a temporary: the
-right-hand side initializes it in place, and so must not read it, and its old
-value is not destroyed.
+W-160). A class, tuple or struct with a C++ subobject whose class is not
+trivially relocatable, such as a tuple of `Cpp.std.string`, is
+[moved by its parts](moves.md#how-to-transfer-an-object) where its type is
+concrete. This is not done yet in a checked generic whose layout depends on a
+parameter, if such a subobject is in an array, in a choice or in
+`Core.Optional`, if it is itself the base of a Carbon class, if it has no usable
+constructor for the move, or if the destination is an adapter of a C++ class.
+There, the right-hand side initializes the object in place, and so must not read
+it, and its old value is not destroyed.
 
 For the first write to `s: Core.MaybeUnformed(T)`, use the direct form
 `s unsafe as T = value;`. The toolchain recognizes this as initialization

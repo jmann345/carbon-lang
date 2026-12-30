@@ -6,6 +6,7 @@
 # `needs` names the causes that have to be fixed first (fork/process.md, step 2).
 # A cause is open while one of its programs has a `// KNOWN-FAIL:` line. A fix
 # does not have to edit this file: programs that pass can stay in the list.
+# `runner.py --self-test` checks that each program exists and is listed once.
 
 [cpp-object-rules]
 what = "C++ gets an incomplete copy of how a Carbon class is destroyed and copied"
@@ -228,10 +229,21 @@ programs = [
     "control_flow/expr_import_literal/main.carbon",
 ]
 
+[conditional-temporaries]
+what = "The checker ends an arm's cleanups before its value is used, refuses the value or loses a delayed cleanup"
+where = "check/control_flow.cpp BeginConditionalExprOperand and EndConditionalExprOperand, check/handle_if_expr.cpp and check/handle_operator.cpp"
+needs = []
+programs = [
+    "control_flow/if_expression_call_arms.carbon",
+    "control_flow/short_circuit_temporary_lifetime.carbon",
+    "generics/templates_pack_if_arm_destroyed.carbon",
+    "interop/cpp_temporary_in_conditional_arm.carbon",
+]
+
 [temporary-cleanup]
 what = "A cleanup is recorded when a temporary is materialized, and not when the object is complete"
 where = "check/convert.cpp MaterializeTemporary, DiscardInitializer; check/control_flow.cpp GetOrderedCleanups"
-needs = ["operand-conversions"]
+needs = ["operand-conversions", "conditional-temporaries"]
 programs = [
     "error_handling/question_pending_class_argument.carbon",
     "generics/templates_nested_call_cleanup.carbon",
@@ -239,6 +251,7 @@ programs = [
     "generics/templates_pack_propagate_cleanup.carbon",
     "interop/cpp_discard_enum_result.carbon",
     "types/choice_fresh_unbounded.carbon",
+    "types/choice_relay_selected.carbon",
     "types/cleanup_converted_sources.carbon",
     "types/cleanup_late_literal.carbon",
     "types/cleanup_literal_copy.carbon",
@@ -308,16 +321,15 @@ where = "check/handle_operator.cpp GetDestroyOldValue; sem_ir/type_info.cpp IsAs
 needs = ["choices-own-payloads"]
 programs = [
     "interop/choice_checked_clear.carbon",
-    "interop/cpp_assign_swaps_strings.carbon",
     "interop/cpp_assign_through_base.carbon",
     "interop/cpp_field_replace_generic_owner.carbon",
-    "interop/cpp_full_assignment_early_exit.carbon",
     "interop/cpp_generic_assign_tail_padding.carbon",
+    "interop/cpp_replace_array.carbon",
+    "interop/cpp_replace_native_base.carbon",
     "stdlib/optional_cpp_clear.carbon",
     "types/assign_in_generic_destroys_old_value.carbon",
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
-    "types/class_assign_destroys_old_value.carbon",
     "types/clear_owning_choice.carbon",
 ]
 
@@ -448,6 +460,7 @@ where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClas
 needs = []
 programs = [
     "interop/cpp_copies_class_with_virtual_function.carbon",
+    "interop/cpp_default_value_of_class_with_virtual_function.carbon",
     "interop/inherit_carbon_root_virtual_from_cpp.carbon",
 ]
 
@@ -458,6 +471,15 @@ needs = []
 programs = [
     "types/constant_object_of_derived_adapter_dispatches.carbon",
     "types/eval_fn_result_of_derived_adapter_dispatches.carbon",
+]
+
+[import-address-of]
+what = "The importer has no case for the address of a variable (`AddrOf`), so a file can't import a constant that is one: an alias, a default value, or a value of an associated constant"
+where = "check/import_ref.cpp TryResolveInstCanonical"
+needs = []
+programs = [
+    "code_org/default_value_is_address_in_library/main.carbon",
+    "code_org/import_pointer_alias/main.carbon",
 ]
 
 [cpp-late-constructors]
@@ -492,6 +514,8 @@ programs = [
     "interop/cpp_class_function_callback.carbon",
     "interop/cpp_class_in_generic_function.carbon",
     "interop/cpp_constructor_takes_object_by_value.carbon",
+    "interop/cpp_default_value_depends_on_parameter.carbon",
+    "interop/cpp_default_value_of_move_only_class.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",
     "interop/cpp_member_function_pointer_value.carbon",

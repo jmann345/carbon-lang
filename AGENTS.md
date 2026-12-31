@@ -40,10 +40,9 @@ here through pull requests and PR review comments under the owner's account.
 
 -   Post the record as it came, as a comment on the pull request. What each
     verdict allows is in [fork/process.md](/fork/process.md) ("What a review
-    allows"). A `PASS` with a green `Gate Result` is merged at once,
-    after its `FIX` findings are done, unless a batch is on its way (step 7).
-    Never write
-    a `PASS` yourself, and never wait for the owner to approve a merge.
+    allows"). A `PASS` lands with the next batch, after its `FIX` findings are
+    done (step 7). Never write a `PASS` yourself, and never wait for the owner
+    to approve a merge.
 
 ## What the Owner Allows
 

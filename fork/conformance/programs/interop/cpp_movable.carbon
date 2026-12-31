@@ -9,15 +9,17 @@
 //   0
 //   0
 //   0
-//   0
+//   1
 //   1
 //   0
 //   1
-//   0
+//   1
 //   0
 
 // The bytes of a C++ class move its value if it is trivially copyable. A class
-// that can point into itself doesn't qualify, also if it is `trivial_abi`.
+// that can point into itself doesn't qualify, also if it is `trivial_abi`. Its
+// constructor can move it as a part of another object, but not yet if C++ passes
+// it in registers: a `choice` could hold that object, and moves only bytes.
 
 import Core library "io";
 import Cpp inline '''c++

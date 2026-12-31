@@ -67,7 +67,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Measured on GitHub Actions on 2026-12-07: a job skipped by
 # its `if` is reported with its name expression unevaluated, so a skipped
 # aggregator does not report as `Gate Result`. The expression also names the
-# draft case, so the same holds if GitHub starts to evaluate it.
+# cases of a draft and of a change outside of a batch, so the same holds if
+# GitHub starts to evaluate it.
 #
 # This guards against weakening the gate by accident while editing the
 # workflow. It is not a defence against an author who sets out to cheat: this
@@ -220,16 +221,23 @@ CLASSIFIER_STEP: dict[str, str] = {
     ),
 }
 
-OTHER_NAME = "Fork CI Summary (draft or manual run, not the merge gate)"
-AGGREGATOR_NAME = (
-    "${{ github.event_name == 'pull_request' && "
+OTHER_NAME = "Fork CI Summary (not the merge gate)"
+# The pull requests that the gate runs for. A change of code lands in a batch
+# (fork/process.md, step 7), so the full suite runs for the batch alone. For
+# another pull request with code, the aggregator is skipped, and the required
+# check stays missing.
+GATED_PULL_REQUEST = (
+    "github.event_name == 'pull_request' && "
     "github.event.pull_request.draft == false && "
-    f"'{REQUIRED_CHECK}' || '{OTHER_NAME}' }}}}"
+    "(startsWith(github.head_ref, 'dev/batch-') || "
+    "needs.lint.outputs.has_code == 'false')"
+)
+AGGREGATOR_NAME = (
+    f"${{{{ {GATED_PULL_REQUEST} && '{REQUIRED_CHECK}' || '{OTHER_NAME}' }}}}"
 )
 AGGREGATOR_IF = (
     "always() && ((github.event_name == 'workflow_dispatch' && "
-    "inputs.mode == 'gate') || (github.event_name == 'pull_request' && "
-    "github.event.pull_request.draft == false))"
+    f"inputs.mode == 'gate') || ({GATED_PULL_REQUEST}))"
 )
 AGGREGATOR_RUNS_ON = "ubuntu-22.04"
 AGGREGATOR_TIMEOUT_MINUTES = 5

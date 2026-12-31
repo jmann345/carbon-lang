@@ -164,6 +164,7 @@ struct TerminationKey {
     Class,
     Interface,
     NamedConstraint,
+    Function,
     Int,
     IntValue,
     Struct,
@@ -264,6 +265,11 @@ static auto CountTerminationKeys(Context& context,
       }
       case CARBON_KIND(Step::ClassStartOnly start): {
         add_class(start.type_id);
+        break;
+      }
+      case CARBON_KIND(Step::FunctionStart start): {
+        add(TerminationKey::Function, start.function_id.index,
+            context.functions().Get(start.function_id).name_id);
         break;
       }
       case CARBON_KIND(Step::InterfaceStart start): {

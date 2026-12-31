@@ -27,10 +27,14 @@ base class DynamicBox(T: Core.Destroy) {
   var v: T;
   virtual fn F(unused self) {}
 }
+class Derived(T: Core.Destroy) { extend base: Dynamic; var v: T; }
 class Slot(T: Core.Destroy) { var v: Core.MaybeUnformed(T); }
 class Adapter(T: Core.Destroy) { adapt T; }
 class AdapterOfFinal { adapt FinalDynamic; }
 class AdapterOfAdapter { adapt Adapter(Dynamic); }
+// The storage can be empty, so only its bytes could move, and these include a
+// vptr.
+class NotMovable { adapt Core.MaybeUnformed(Dynamic); }
 
 fn Require[T: Core.Movable](unused p: T*) {}
 fn RequireDestroy[T: Core.Destroy](unused p: T*) {}
@@ -50,6 +54,13 @@ fn F() {
   Dynamic* as Core.Movable;
   const Dynamic* as Core.Movable;
   partial Extensible as Core.Movable;
+  // The parts of a base move without the vptr.
+  Dynamic as Core.Movable;
+  DerivedDynamic as Core.Movable;
+  partial Dynamic as Core.Movable;
+  Adapter(Dynamic) as Core.Movable;
+  AdapterOfAdapter as Core.Movable;
+  DynamicBox(Final) as Core.Movable;
   // Each part is a complete object.
   (Final, Dynamic) as Core.Movable;
   {.a: Dynamic} as Core.Movable;
@@ -70,36 +81,6 @@ class Incomplete;
 
 fn F() {
   // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Dynamic as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Dynamic` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Dynamic as Core.Movable;
-
-  // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   DerivedDynamic as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `DerivedDynamic` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  DerivedDynamic as Core.Movable;
-
-  // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   partial Dynamic as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `partial Dynamic` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  partial Dynamic as Core.Movable;
-
-  // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   const Final as Core.Movable;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `const Final` into type implementing
@@ -110,34 +91,14 @@ fn F() {
   const Final as Core.Movable;
 
   // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Adapter(Dynamic) as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter(Dynamic as Core.Destroy)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.Movable`
+  // CHECK:STDERR: ->     │   Adapter(NotMovable) as Core.Movable;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter(NotMovable as Core.Destroy)` into
+  // CHECK:STDERR:        ·      ┃        type implementing `Core.Movable`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  Adapter(Dynamic) as Core.Movable;
-
-  // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   AdapterOfAdapter as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AdapterOfAdapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  AdapterOfAdapter as Core.Movable;
-
-  // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   DynamicBox(Final) as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `DynamicBox(Final as Core.Destroy)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  DynamicBox(Final) as Core.Movable;
+  Adapter(NotMovable) as Core.Movable;
 
   // CHECK:STDERR:        ╭─┤ fail_not_movable.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Core.MaybeUnformed(Dynamic) as Core.Movable;
@@ -166,13 +127,18 @@ library "[[@TEST_NAME]]";
 import library "types";
 
 fn Bound[T: Core.Movable](p: T*, a: (T, T*)*, b: {.a: T}*, c: Box(T)*,
-                          d: Adapter(T)*, e: Adapter(Box(T))*) {
+                          d: Adapter(T)*, e: Adapter(Box(T))*,
+                          f: DynamicBox(T)*, g: partial T*,
+                          h: Derived(T)*) {
   Require(p);
   Require(a);
   Require(b);
   Require(c);
   Require(d);
   Require(e);
+  Require(f);
+  Require(g);
+  Require(h);
   RequireDestroy(p);
   RequireDestroy(c);
 }
@@ -204,9 +170,13 @@ fn Required[T: RequiresMovable](p: T*) {
   Require(p);
 }
 
-fn Call(p: Box(Dynamic)*, q: (Box(Dynamic), {})*, r: Final*) {
+fn Call(p: Box(Dynamic)*, q: (Box(Dynamic), {})*, r: Final*, a: Dynamic*,
+        b: (Dynamic, Dynamic*)*, c: {.a: Dynamic}*, d: Adapter(Dynamic)*,
+        e: Adapter(Box(Dynamic))*, f: DynamicBox(Dynamic)*,
+        g: partial Dynamic*, h: Derived(Dynamic)*) {
   OfBox(p, q);
   Required(r);
+  Bound(a, b, c, p, d, e, f, g, h);
 }
 
 // --- fail_not_bounded.carbon
@@ -281,7 +251,7 @@ fn OnlyTrivialDestroy[T: Core.TrivialDestroy](p: T*) {
   Require(p);
 }
 
-fn Bound[T: Core.Movable](p: Slot(T)*, q: DynamicBox(T)*, r: const T*) {
+fn Bound[T: Core.Movable](p: Slot(T)*, q: const T*) {
   // CHECK:STDERR:        ╭─┤ fail_not_bounded.carbon:[[@LINE+14]]:3
   // CHECK:STDERR: ->     │   Require(p);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
@@ -301,22 +271,6 @@ fn Bound[T: Core.Movable](p: Slot(T)*, q: DynamicBox(T)*, r: const T*) {
   // CHECK:STDERR:        ╭─┤ fail_not_bounded.carbon:[[@LINE+14]]:3
   // CHECK:STDERR: ->     │   Require(q);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `DynamicBox(T as Core.Destroy)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ types.carbon
-  // CHECK:STDERR:        │ fn Require[T: Core.Movable](unused p: T*) {}
-  // CHECK:STDERR:        ·    ───┬───
-  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Require(q);
-
-  // CHECK:STDERR:        ╭─┤ fail_not_bounded.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR: ->     │   Require(r);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `const T` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.Movable`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
@@ -328,7 +282,7 @@ fn Bound[T: Core.Movable](p: Slot(T)*, q: DynamicBox(T)*, r: const T*) {
   // CHECK:STDERR:        ·          │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  Require(r);
+  Require(q);
 }
 
 // The box moves its member as a complete object, which says nothing about a
@@ -371,26 +325,26 @@ fn OfBox[T: Core.Destroy where Box(.Self) impls Core.Movable](
 
 interface HasAssociated { let A: Core.Movable; }
 // CHECK:STDERR:        ╭─┤ fail_not_bounded.carbon:[[@LINE+9]]:40
-// CHECK:STDERR: ->     │ impl Final as HasAssociated where .A = Dynamic {}
-// CHECK:STDERR:        ·                                        ┳━━━━━━
-// CHECK:STDERR:        ·                                        ┗━━┫ error: cannot convert type `Dynamic`
-// CHECK:STDERR:        ·                                           ┃        into type implementing
-// CHECK:STDERR:        ·                                           ┃        `Core.Movable`
+// CHECK:STDERR: ->     │ impl Final as HasAssociated where .A = NotMovable {}
+// CHECK:STDERR:        ·                                        ┳━━━━━━━━━
+// CHECK:STDERR:        ·                                        ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                           ┃        `NotMovable` into type
+// CHECK:STDERR:        ·                                           ┃        implementing `Core.Movable`
 // CHECK:STDERR:        ·                                           ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-impl Final as HasAssociated where .A = Dynamic {}
+impl Final as HasAssociated where .A = NotMovable {}
 
 interface RequiresMovable { require impls Core.Movable; }
 // CHECK:STDERR:        ╭─┤ fail_not_bounded.carbon:[[@LINE+8]]:1
-// CHECK:STDERR: ->     │ impl Dynamic as RequiresMovable {}
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR: ->     │ impl NotMovable as RequiresMovable {}
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: interface `RequiresMovable` being implemented requires that
-// CHECK:STDERR:        ·    ┃        `Dynamic` implements `Core.Movable`
+// CHECK:STDERR:        ·    ┃        `NotMovable` implements `Core.Movable`
 // CHECK:STDERR:        ·    ┃        [InterfaceRequireImplsNotImplemented]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-impl Dynamic as RequiresMovable {}
+impl NotMovable as RequiresMovable {}
 
 // --- fail_template.carbon
 library "[[@TEST_NAME]]";
@@ -403,13 +357,13 @@ fn Template[template T: type](p: T*) {
   // CHECK:STDERR:        ╭─┤ fail_template.carbon:[[@LINE+19]]:3
   // CHECK:STDERR: ->     │   Require(p);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Dynamic` into type implementing
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NotMovable` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.Movable`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   Template(bad);
   // CHECK:STDERR:        ·   ────┬───
-  // CHECK:STDERR:        ·       ╰──┤ in monomorphization of `Template(Dynamic)` here
+  // CHECK:STDERR:        ·       ╰──┤ in monomorphization of `Template(NotMovable)` here
   // CHECK:STDERR:        ·          │ [ResolvingSpecificHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ types.carbon
@@ -422,7 +376,7 @@ fn Template[template T: type](p: T*) {
   Require(p);
 }
 
-fn F(good: Final*, also_good: HoldsDynamic*, bad: Dynamic*) {
+fn F(good: Dynamic*, also_good: HoldsDynamic*, bad: NotMovable*) {
   Template(good);
   Template(also_good);
   Template(bad);
@@ -435,8 +389,8 @@ class C {
   // CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   impl as Core.Movable {}
   // CHECK:STDERR:        ·   ━━━━━━━━━━━┳━━━━━━━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: impl as 0 interfaces, expected 1
-  // CHECK:STDERR:        ·                 ┃        [ImplOfNotOneInterface]
+  // CHECK:STDERR:        ·              ┗━━┫ error: only the toolchain can implement `MovableImpl`
+  // CHECK:STDERR:        ·                 ┃        [ImplOfToolchainInterface]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   impl as Core.Movable {}
@@ -457,10 +411,11 @@ constraint Named { extend require impls Core.Movable; }
 
 class E {}
 
-// CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+6]]:1
+// CHECK:STDERR:        ╭─┤ fail_impl.carbon:[[@LINE+7]]:1
 // CHECK:STDERR: ->     │ impl E as Named {}
 // CHECK:STDERR:        · ━━━━━━━━┳━━━━━━━━
-// CHECK:STDERR:        ·         ┗━━┫ error: impl as 0 interfaces, expected 1 [ImplOfNotOneInterface]
+// CHECK:STDERR:        ·         ┗━━┫ error: only the toolchain can implement `MovableImpl`
+// CHECK:STDERR:        ·            ┃        [ImplOfToolchainInterface]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl E as Named {}
@@ -506,3 +461,14 @@ class D {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl D as Named {}
+
+// --- without_destroy.carbon
+library "[[@TEST_NAME]]";
+
+interface Make { fn Op() -> Self; }
+
+// The interface alone isn't the proof, because the old value has to be
+// destroyed. So this assignment is the same as without a constraint.
+fn Replace[T: Make & Core.MovableImpl](p: T*) {
+  *p = T.Op();
+}

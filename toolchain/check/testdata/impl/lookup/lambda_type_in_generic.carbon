@@ -49,6 +49,53 @@ fn Make[T: type](unused x: T) -> i32 {
 
 fn Run() -> i32 { return Make(1 as i32); }
 
+// --- witness_per_specific.carbon
+library "[[@TEST_NAME]]";
+
+interface HasValue { fn Value() -> i32; }
+fn GetValue(generic T: HasValue) -> i32 { return T.Value(); }
+
+interface Num { fn N() -> i32; }
+impl i32 as Num { fn N() -> i32 { return 1; } }
+impl () as Num { fn N() -> i32 { return 2; } }
+
+fn Make[T: Num](unused x: T) -> i32 {
+  let unnamed: auto = fn () {};
+  // Each specific of `Make` gets its own witness, which uses its own `T`.
+  impl typeof(unnamed) as HasValue {
+    fn Value() -> i32 { return T.N(); }
+  }
+  return GetValue(typeof(unnamed));
+}
+
+fn Run() {
+  let unused a: i32 = Make(1 as i32);
+  let unused b: i32 = Make(());
+}
+
+// --- method_of_generic_class.carbon
+library "[[@TEST_NAME]]";
+
+interface HasValue { fn Value() -> i32; }
+fn GetValue(generic T: HasValue) -> i32 { return T.Value(); }
+
+class C(T: type) { fn M() {} }
+
+// The function type of a method of a generic class has the class's specific,
+// so `T` is deduced from it, and the more specialized impl is chosen for
+// `C(i32)`.
+impl forall [T: type] typeof(C(T).M) as HasValue {
+  fn Value() -> i32 { return 1; }
+}
+impl typeof(C(i32).M) as HasValue {
+  fn Value() -> i32 { return 2; }
+}
+
+fn Run() {
+  let unused a: i32 = GetValue(typeof(C(()).M));
+  let unused b: i32 = GetValue(typeof(C(i32).M));
+}
+
 // --- fail_other_lambda_type.carbon
 library "[[@TEST_NAME]]";
 

@@ -74,3 +74,5 @@ fn RefOfRefParam(ref arr: array(C, 2)) -> ref C { return arr[0]; }
 fn RefOfGlobal() -> ref C { return garr[1]; }
 fn ValOfRefParam(ref arr: array(C, 2)) -> val C { return arr[0]; }
 fn ValOfGlobal() -> val C { return garr[1]; }
+// An element of a value parameter is reached through `ValueAsRef`.
+fn ValOfValParam(arr: array(C, 2)) -> val C { return arr[0]; }

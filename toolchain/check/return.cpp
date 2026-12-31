@@ -117,7 +117,8 @@ struct ConvertedReturnExpr {
 }  // namespace
 
 // Returns whether `ref_id` names a local variable or a temporary, possibly
-// through member accesses. Their objects end when the function returns.
+// through member, element or index accesses. Their objects end when the
+// function returns.
 static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   while (true) {
     CARBON_KIND_SWITCH(context.insts().Get(ref_id)) {

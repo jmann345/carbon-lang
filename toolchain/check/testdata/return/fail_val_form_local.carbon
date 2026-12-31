@@ -280,6 +280,18 @@ fn NestedElement(n: i32) -> val C {
   // CHECK:STDERR:
   return t.0.0;
 }
+fn FieldOfElement(n: i32) -> val C {
+  let t: (D, i32) = ({.c = {.a = n}, .n = n}, n);
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return t.0.c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return t.0.c;
+}
 
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
@@ -324,6 +336,20 @@ fn OtherElementOfLet(c: C) -> val C {
 }
 fn FieldOfParam(d: D) -> val C { return d.c; }
 fn ElementOfTupleParam(t: (C, i32)) -> val C { return t.0; }
+fn NestedOtherElement(c: C, n: i32) -> val C {
+  let t: ((C, C), i32) = ((Make(), c), n);
+  return t.0.1;
+}
+fn IfOtherElement(b: bool, c: C) -> val C {
+  var v: C = {.a = 8};
+  let t: (C, C) = if b then (v, c) else (v, c);
+  return t.1;
+}
+fn StructNestedOther(c: C) -> val C {
+  var v: C = {.a = 7};
+  let s: {.x: {.l: C, .p: C}, .n: i32} = {.x = {.l = v, .p = c}, .n = 1};
+  return s.x.p;
+}
 
 // --- copied_value.carbon
 library "[[@TEST_NAME]]";

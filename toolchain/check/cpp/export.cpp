@@ -1083,14 +1083,16 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
           get_size(context.types().GetTypeIdForTypeInstId(field.type_inst_id)));
     }
   } else if (class_info.adapt_id.has_value()) {
+    // C++ also gets an object that has a `Core.Copy` of its own, but that needs
+    // no destruction. As for a class with fields, it copies the bytes then.
     // TODO: Export the object of the other adapters, once C++ copies and
     // destroys a Carbon object as Carbon does. Until then, C++ takes them for
     // empty classes.
     context.inst_block_stack().Push();
-    bool is_trivially_copyable = IsTriviallyCopyable(
+    bool has_trivial_object = IsTriviallyCopyableIgnoringCopyImpls(
         context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
     context.inst_block_stack().PopAndDiscard();
-    if (!is_trivially_copyable) {
+    if (!has_trivial_object) {
       return;
     }
   } else if (!class_info.is_choice) {

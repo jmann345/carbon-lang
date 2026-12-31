@@ -5987,12 +5987,6 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::DefaultValuePattern inst): {
       return TryResolveTypedInst(resolver, inst);
     }
-    case SemIR::ExprPattern::Kind: {
-      // TODO: Import this once a parameter can have such a pattern. Until then,
-      // its declaration has an error.
-      return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
-                                 SemIR::ErrorInst::InstId);
-    }
     case CARBON_KIND(SemIR::ExportDecl inst): {
       return TryResolveTypedInst(resolver, inst);
     }

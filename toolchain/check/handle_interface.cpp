@@ -333,6 +333,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::AddAssignWith:
       case SemIR::CoreInterface::AddWith:
       case SemIR::CoreInterface::AssignWith:
+      case SemIR::CoreInterface::CompleteMovableImpl:
       case SemIR::CoreInterface::Copy:
       case SemIR::CoreInterface::CppContiguousRange:
       case SemIR::CoreInterface::CppRangeForIterate:

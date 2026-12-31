@@ -218,7 +218,8 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   } else if (auto return_slot = pattern.TryAs<SemIR::ReturnSlotPattern>()) {
     new_pattern_id = CloneInstId(context, specific_id, pattern_id);
   } else {
-    CARBON_CHECK(pattern.Is<SemIR::ErrorInst>(),
+    // The declaration of a function with an expression pattern has an error.
+    CARBON_CHECK((pattern.IsOneOf<SemIR::ErrorInst, SemIR::ExprPattern>()),
                  "Unexpected pattern {0} in function signature", pattern);
     return SemIR::ErrorInst::InstId;
   }

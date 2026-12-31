@@ -167,15 +167,17 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
             context.sem_ir(), specific_id, pattern_id)));
   }
   if (default_value) {
-    auto subpattern_id = ClonePattern(
-        context, specific_id, default_value->subpattern_id, outer_loc_id);
+    auto loc_id = SemIR::LocId(pattern_id);
+    auto subpattern_id =
+        ClonePattern(context, specific_id, default_value->subpattern_id,
+                     loc_id.has_value() ? loc_id : outer_loc_id);
     if (subpattern_id == SemIR::ErrorInst::InstId) {
       return SemIR::ErrorInst::InstId;
     }
     return AddInst(
         context,
         SemIR::LocIdAndInst::RuntimeVerified(
-            context.sem_ir(), SemIR::LocId(pattern_id),
+            context.sem_ir(), loc_id,
             SemIR::DefaultValuePattern{
                 .type_id = context.insts().Get(subpattern_id).type_id(),
                 .subpattern_id = subpattern_id,

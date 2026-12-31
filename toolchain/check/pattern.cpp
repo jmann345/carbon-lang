@@ -316,7 +316,7 @@ auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int {
   while (!worklist.empty()) {
     auto inner_id = LookThroughDefaultValue(context, worklist.pop_back_val());
     if (inner_id == SemIR::ErrorInst::InstId) {
-      // A thunk has this in place of a pattern with an error.
+      // A pattern with an error can be the error itself, as in a thunk.
       continue;
     }
     auto elements_id = GetAggregatePatternElements(context, inner_id);

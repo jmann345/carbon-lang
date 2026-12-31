@@ -385,6 +385,7 @@ needs = []
 programs = [
     "code_org/private_classes_in_two_impl_files/main.carbon",
     "code_org/private_generic_classes_in_two_impl_files/main.carbon",
+    "interop/cpp_member_function_pointer_in_two_impl_files/main.carbon",
 ]
 
 [private-storage-destruction]

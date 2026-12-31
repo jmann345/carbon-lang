@@ -162,7 +162,8 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
 
 // Returns whether the value `value_id` is acquired from a local variable or a
 // temporary: directly, through `let` bindings, or in an arm of an `if`
-// expression in the current function.
+// expression in the current function. Like `IsLocalStorage`, which it ends in,
+// it follows `NameRef` and `WrapperBinding`; keep the two walks in step.
 static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
     -> bool {
   llvm::SmallVector<SemIR::InstId> worklist = {value_id};

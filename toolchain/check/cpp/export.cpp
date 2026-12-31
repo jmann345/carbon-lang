@@ -354,6 +354,10 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   for (auto [pos, generic_binding_id] : llvm::enumerate(bindings)) {
     auto binding_inst_id =
         context.constant_values().GetConstantInstId(generic_binding_id);
+    if (binding_inst_id == SemIR::ErrorInst::InstId) {
+      // The type of the binding has an error.
+      return nullptr;
+    }
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 
@@ -2447,6 +2451,17 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     clang::CXXRecordDecl* parent,
                                     SemIR::FunctionId function_id)
     -> clang::CXXMethodDecl* {
+  // The thunk for an override has the error in place of a pattern with one. So
+  // it has fewer parameters than the function that it overrides has in C++.
+  const auto& function = context.functions().Get(function_id);
+  if (function.thunk_id().has_value() &&
+      llvm::any_of(context.inst_blocks().GetOrEmpty(function.param_patterns_id),
+                   [&](SemIR::InstId pattern_id) {
+                     return context.constant_values().Get(pattern_id) ==
+                            SemIR::ErrorInst::ConstantId;
+                   })) {
+    return nullptr;
+  }
   FunctionInfo target(context, function_id, SemIR::SpecificId::None,
                       SemIR::SpecificId::None,
                       context.functions().Get(function_id), parent,

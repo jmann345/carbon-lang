@@ -585,6 +585,15 @@ programs = [
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.
+[cpp-moves-base-of-temporary]
+what = "Carbon copies the base of a temporary C++ object into a new object, where C++ moves it"
+where = "check/convert.cpp, the conversion of an object to the class of its base, and ConvertDerivedToBase"
+needs = []
+programs = [
+    "interop/cpp_moves_base_of_temporary.carbon",
+    "interop/cpp_moves_move_only_base_of_temporary.carbon",
+]
+
 [isolated]
 programs = [
     "functions/struct_pattern_initializes_var.carbon",

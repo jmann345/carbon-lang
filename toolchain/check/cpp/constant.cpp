@@ -260,6 +260,8 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
 
     // Cast to a function pointer type.
     // TODO: For a non-static member function, we should create a member access.
+    // Without one, Clang doesn't evaluate the call. The result of a conversion
+    // function then needs the conversion to its `converted_result_type`.
     auto function_ptr_type =
         context.ast_context().getPointerType(function_decl->getType());
     auto* implicit_cast_expr = clang::ImplicitCastExpr::Create(

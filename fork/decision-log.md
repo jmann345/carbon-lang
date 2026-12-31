@@ -1694,8 +1694,10 @@ literals.
     (`interop/cpp_conversion_function_to_null_pointer.carbon`).
 -   Limits: if the conversion function returns an object of a derived class,
     Carbon converts it to its base (F-031, F-032). Where C++ then moves the base
-    into a new object, Carbon copies it
-    (`interop/cpp_moves_base_of_temporary.carbon`). Carbon's rules still apply
-    to the argument of a constructor: an `f64` doesn't convert to a class with a
-    constructor for `int`.
+    into a new object, Carbon copies it, as for the result of any C++ function
+    (`interop/cpp_moves_base_of_temporary.carbon`). If the base can only be
+    moved, that is an error
+    (`interop/cpp_moves_move_only_base_of_temporary.carbon`). Carbon's rules
+    still apply to the argument of a constructor: an `f64` doesn't convert to a
+    class with a constructor for `int`.
 -   Prune when upstream says which conversions of C++ objects are implicit.

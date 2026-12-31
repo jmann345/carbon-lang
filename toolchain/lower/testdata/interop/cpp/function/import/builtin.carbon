@@ -10,6 +10,8 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/interop/cpp/function/import/builtin.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/function/import/builtin.carbon
+// CHECK:STDERR: error: '__builtin_ia32_vzeroupper' needs target feature avx [CppInteropParseError]
+// CHECK:STDERR:
 
 // --- std_move.carbon
 library "[[@TEST_NAME]]";
@@ -51,13 +53,25 @@ fn CallAbs(n: i32) -> i32 {
   return Cpp.abs(n);
 }
 
-// --- todo_fail_target_feature.carbon
+// --- compiler_builtin.carbon
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// TODO: Diagnose this builtin, which needs a CPU feature that the target does
-// not have. Code generation for a thunk that calls it would fail.
+// `__builtin_ffs` has no symbol: Clang expands a call to it in place, so the
+// call goes through a thunk.
+fn CallFfs(n: i32) -> i32 {
+  return Cpp.__builtin_ffs(n);
+}
+
+// --- fail_target_feature.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// This builtin needs a CPU feature that the target does not have. Clang
+// diagnoses the call in its thunk.
+// TODO: Give the diagnostic the location of the Carbon call.
 fn CallTargetBuiltin() {
   Cpp.__builtin_ia32_vzeroupper();
 }
@@ -191,23 +205,37 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT: !85 = !{!78}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
-// CHECK:STDOUT: ; ModuleID = 'todo_fail_target_feature.carbon'
-// CHECK:STDOUT: source_filename = "todo_fail_target_feature.carbon"
+// CHECK:STDOUT: ; ModuleID = 'compiler_builtin.carbon'
+// CHECK:STDOUT: source_filename = "compiler_builtin.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCallTargetBuiltin.Main() #0 !dbg !90 {
+// CHECK:STDOUT: define i32 @_CCallFfs.Main(i32 %n) #0 !dbg !88 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @__builtin_ia32_vzeroupper(), !dbg !91
-// CHECK:STDOUT:   ret void, !dbg !92
+// CHECK:STDOUT:   %__builtin_ffs__carbon_thunk.call = call i32 @_Z13__builtin_ffs.carbon_thunk._(i32 %n), !dbg !94
+// CHECK:STDOUT:   ret i32 %__builtin_ffs__carbon_thunk.call, !dbg !95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: declare void @__builtin_ia32_vzeroupper() #1
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
+// CHECK:STDOUT: define internal noundef i32 @_Z13__builtin_ffs.carbon_thunk._(i32 noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !97
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !97
+// CHECK:STDOUT:   %2 = call i32 @llvm.cttz.i32(i32 %1, i1 true)
+// CHECK:STDOUT:   %3 = add i32 %2, 1
+// CHECK:STDOUT:   %iszero = icmp eq i32 %1, 0
+// CHECK:STDOUT:   %ffs = select i1 %iszero, i32 0, i32 %3
+// CHECK:STDOUT:   ret i32 %ffs
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+// CHECK:STDOUT: declare i32 @llvm.cttz.i32(i32, i1 immarg) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!87}
 // CHECK:STDOUT: !llvm.module.flags = !{!67, !68, !69, !70, !2, !3}
@@ -215,6 +243,7 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
 // CHECK:STDOUT: !59 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !60 = !{!"omnipotent char", !59, i64 0}
 // CHECK:STDOUT: !61 = !{!"int", !60, i64 0}
@@ -224,11 +253,14 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT: !70 = !{i32 7, !"uwtable", i32 2}
 // CHECK:STDOUT: !71 = !{!"__libc_errno", !61, i64 0}
 // CHECK:STDOUT: !72 = !{!71, !61, i64 0}
-// CHECK:STDOUT: !86 = !DIFile(filename: "todo_fail_target_feature.carbon", directory: "")
+// CHECK:STDOUT: !75 = !{!22, !22}
+// CHECK:STDOUT: !76 = !DISubroutineType(types: !75)
+// CHECK:STDOUT: !86 = !DIFile(filename: "compiler_builtin.carbon", directory: "")
 // CHECK:STDOUT: !87 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !86, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !88 = !{null}
-// CHECK:STDOUT: !89 = !DISubroutineType(types: !88)
-// CHECK:STDOUT: !90 = distinct !DISubprogram(name: "CallTargetBuiltin", linkageName: "_CCallTargetBuiltin.Main", scope: null, file: !86, line: 7, type: !89, spFlags: DISPFlagDefinition, unit: !87)
-// CHECK:STDOUT: !91 = !DILocation(line: 8, column: 3, scope: !90)
-// CHECK:STDOUT: !92 = !DILocation(line: 7, column: 1, scope: !90)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "CallFfs", linkageName: "_CCallFfs.Main", scope: null, file: !86, line: 7, type: !76, spFlags: DISPFlagDefinition, unit: !87, retainedNodes: !96)
+// CHECK:STDOUT: !89 = !DILocalVariable(arg: 1, scope: !88, type: !22)
+// CHECK:STDOUT: !94 = !DILocation(line: 8, column: 10, scope: !88)
+// CHECK:STDOUT: !95 = !DILocation(line: 8, column: 3, scope: !88)
+// CHECK:STDOUT: !96 = !{!89}
+// CHECK:STDOUT: !97 = !{!61, !61, i64 0}
 // CHECK:STDOUT:

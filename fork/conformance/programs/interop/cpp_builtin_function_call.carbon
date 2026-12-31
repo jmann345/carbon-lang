@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: LINK-FAIL a call of a Clang builtin is a call of a function that does not exist
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   8

@@ -209,8 +209,11 @@ static auto EntityHasParamError(Context& context, const DeclParams& info)
     if (param_patterns_id.has_value() &&
         param_patterns_id != SemIR::InstBlockId::Empty) {
       for (auto param_id : context.inst_blocks().Get(param_patterns_id)) {
+        // If only the default value has an error, the type has none.
         if (context.insts().Get(param_id).type_id() ==
-            SemIR::ErrorInst::TypeId) {
+                SemIR::ErrorInst::TypeId ||
+            context.constant_values().Get(param_id) ==
+                SemIR::ErrorInst::ConstantId) {
           return true;
         }
       }
@@ -226,23 +229,16 @@ struct DeclaredParamPattern {
   // The pattern this one wraps: the subpattern of a `DefaultValuePattern`, of a
   // `var` pattern or of a `WrapperBindingPattern`; `None` for any other.
   SemIR::InstId subpattern_id = SemIR::InstId::None;
-  // The kind of the pattern this one wraps if that is a `TuplePattern`, a
-  // `StructPattern` or an `ExprPattern` of an import IR. It is not imported, as
-  // upstream cannot import an `ExprPattern` or a pattern that holds one;
-  // `subpattern_id` is then `None`.
-  std::optional<SemIR::InstKind> unimported_subpattern_kind = std::nullopt;
 };
 
 // Returns the parameter pattern `pattern_id`, whose constant value is
 // `const_inst`, as declared. A pattern with an error has the error as its
 // constant value, so it is read from the instruction that declares it, and the
-// subpattern of an imported one is imported in turn, unless it is a
-// `TuplePattern`, a `StructPattern` or an `ExprPattern` (see
-// `unimported_subpattern_kind`). Returns
-// `std::nullopt` only for a parameter that is the error itself, as one declared
-// with a form that has an error is (`y:? form(ref Undefined)`). The kinds with
-// a subpattern are those of `CheckRedeclParam`'s switch; a kind with a
-// subpattern that it gains is added here too.
+// subpattern of an imported one is imported in turn. Returns `std::nullopt`
+// only for a parameter that is the error itself, as one declared with a form
+// that has an error is (`y:? form(ref Undefined)`). The kinds with a subpattern
+// are those of `CheckRedeclParam`'s switch; a kind with a subpattern that it
+// gains is added here too.
 static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
                                     SemIR::Inst const_inst)
     -> std::optional<DeclaredParamPattern> {
@@ -260,14 +256,6 @@ static auto GetDeclaredParamPattern(Context& context, SemIR::InstId pattern_id,
     if (ir_id == SemIR::ImportIRId::Local || !subpattern_id.has_value()) {
       return DeclaredParamPattern{.kind = inst.kind(),
                                   .subpattern_id = subpattern_id};
-    }
-    const auto& import_insts = context.import_irs().Get(ir_id).sem_ir->insts();
-    auto subpattern_kind = import_insts.Get(subpattern_id).kind();
-    if (subpattern_kind == SemIR::TuplePattern::Kind ||
-        subpattern_kind == SemIR::StructPattern::Kind ||
-        subpattern_kind == SemIR::ExprPattern::Kind) {
-      return DeclaredParamPattern{
-          .kind = inst.kind(), .unimported_subpattern_kind = subpattern_kind};
     }
     auto local_id =
         AddImportRef(context, SemIR::ImportIRInst(ir_id, subpattern_id),
@@ -407,35 +395,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                                                         prev_type_id)) {
           return false;
         }
-        // A wrapped pattern that isn't imported is compared with the pattern
-        // in its place in the other by its kind alone.
-        if (new_declared->unimported_subpattern_kind ||
-            prev_declared->unimported_subpattern_kind) {
-          auto subpattern_kind = [&](const DeclaredParamPattern& declared,
-                                     SemIR::SpecificId specific_id)
-              -> std::optional<SemIR::InstKind> {
-            if (declared.unimported_subpattern_kind ||
-                !declared.subpattern_id.has_value()) {
-              return declared.unimported_subpattern_kind;
-            }
-            auto subpattern =
-                GetDeclaredParamPattern(context, declared.subpattern_id,
-                                        context.constant_values().GetInst(
-                                            SemIR::GetConstantValueInSpecific(
-                                                context.sem_ir(), specific_id,
-                                                declared.subpattern_id)));
-            if (!subpattern) {
-              return std::nullopt;
-            }
-            return subpattern->kind;
-          };
-          auto new_kind = subpattern_kind(*new_declared, new_specific_id);
-          auto prev_kind = subpattern_kind(*prev_declared, prev_specific_id);
-          if (new_kind && prev_kind && *new_kind != *prev_kind) {
-            return false;
-          }
-          continue;
-        }
         if (new_declared->subpattern_id.has_value() &&
             prev_declared->subpattern_id.has_value()) {
           pattern_stack.push_back({.prev_id = prev_declared->subpattern_id,
@@ -529,6 +488,14 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
         break;
       }
       case CARBON_KIND_ANY(SemIR::AnyLeafParamPattern, _): {
+        if (!check_for_type_mismatch()) {
+          return false;
+        }
+        break;
+      }
+      case SemIR::ExprPattern::Kind: {
+        // A parameter has to be an irrefutable pattern, so both declarations
+        // have an error, and their values don't matter.
         if (!check_for_type_mismatch()) {
           return false;
         }

@@ -863,23 +863,27 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
   }
 
   clang::ExprResult call;
-  if (auto info = callee_info.decl ? clang::getConstructorInfo(callee_info.decl)
-                                   : clang::ConstructorInfo{};
-      info.Constructor) {
+  if (auto* ctor =
+          dyn_cast_if_present<clang::CXXConstructorDecl>(callee_info.decl)) {
     // In C++, there are no direct calls to constructors, only initialization,
     // so we need to type-check and build the call ourselves.
-    auto type = sema.Context.getCanonicalTagType(
-        cast<clang::CXXRecordDecl>(callee_info.decl->getParent()));
+    auto type = sema.Context.getCanonicalTagType(ctor->getParent());
+    // Clang builds the call of an inherited constructor from the constructor of
+    // the base class, which has the default arguments.
+    clang::NamedDecl* found_decl = ctor;
+    if (auto inherited = ctor->getInheritedConstructor()) {
+      found_decl = inherited.getShadowDecl();
+      ctor = inherited.getConstructor();
+    }
     llvm::SmallVector<clang::Expr*> converted_args;
     converted_args.reserve(call_args.size());
-    if (sema.CompleteConstructorCall(info.Constructor, type, call_args,
-                                     clang_loc, converted_args)) {
+    if (sema.CompleteConstructorCall(ctor, type, call_args, clang_loc,
+                                     converted_args)) {
       return clang::ExprError();
     }
     call = sema.BuildCXXConstructExpr(
-        clang_loc, type, callee_info.decl, info.Constructor, converted_args,
-        false, false, false, false, clang::CXXConstructionKind::Complete,
-        clang_loc);
+        clang_loc, type, found_decl, ctor, converted_args, false, false, false,
+        false, clang::CXXConstructionKind::Complete, clang_loc);
   } else {
     call = sema.BuildCallExpr(nullptr, callee.get(), clang_loc, call_args,
                               clang_loc);

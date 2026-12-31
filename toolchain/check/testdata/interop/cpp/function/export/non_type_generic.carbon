@@ -87,6 +87,70 @@ inline Cpp '''
 void CallSmall() { Carbon::Small<300>(); }
 ''';
 
+// --- fail_error_in_param.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// CHECK:STDERR:        ╭─┤ fail_error_in_param.carbon:[[@LINE+7]]:24
+// CHECK:STDERR: ->     │ fn F(unused generic N: UndefinedInFunction, unused a: i32) {}
+// CHECK:STDERR:        ·                        ━━━━━━━━━┳━━━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: name `UndefinedInFunction` not found
+// CHECK:STDERR:        ·                                    ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic N: UndefinedInFunction, unused a: i32) {}
+// CHECK:STDERR:        ╭─┤ fail_error_in_param.carbon:[[@LINE+6]]:12
+// CHECK:STDERR: ->     │ class C(N: UndefinedInClass) {}
+// CHECK:STDERR:        ·            ━━━━━━━━┳━━━━━━━
+// CHECK:STDERR:        ·                    ┗━━┫ error: name `UndefinedInClass` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C(N: UndefinedInClass) {}
+
+inline Cpp '''c++
+inline void Call() {
+  // CHECK:STDERR:        ╭─┤ fail_error_in_param.carbon:[[@LINE+16]]:11
+  // CHECK:STDERR:        │ fn F(unused generic N: UndefinedInFunction, unused a: i32) {}
+  // CHECK:STDERR:        ·                                                            ┬
+  // CHECK:STDERR:        ·                                                            ╰──┤ 'F' has been
+  // CHECK:STDERR:        ·                                                               │ explicitly
+  // CHECK:STDERR:        ·                                                               │ marked deleted
+  // CHECK:STDERR:        ·                                                               │ here
+  // CHECK:STDERR:        ·                                                               │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Carbon::F<1>(2);
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: attempt to use a deleted function: Carbon declares this
+  // CHECK:STDERR:        ·              ┃        name for something that is not supported in C++
+  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::F<1>(2);
+  // CHECK:STDERR:        ╭─┤ fail_error_in_param.carbon:[[@LINE+19]]:11
+  // CHECK:STDERR:        │ class C(N: UndefinedInClass) {}
+  // CHECK:STDERR:        ·                              ┬
+  // CHECK:STDERR:        ·                              ╰──┤ 'C' has been explicitly marked deleted here
+  // CHECK:STDERR:        ·                                 │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Carbon::C<1>();
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: attempt to use a deleted function: Carbon declares this
+  // CHECK:STDERR:        ·              ┃        name for something that is not supported in C++
+  // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_error_in_param.carbon:[[@LINE+6]]:16
+  // CHECK:STDERR: ->     │   Carbon::C<1>();
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: expected expression [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::C<1>();
+}
+''';
+
 // --- class_param.carbon
 library "[[@TEST_NAME]]";
 

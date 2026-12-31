@@ -3273,6 +3273,29 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::ExprPattern inst,
+                                SemIR::InstId import_inst_id) -> ResolveResult {
+  auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  // As for the type of a field, the region has a reference to the result, and
+  // no blocks. The code of the expression belongs to the function that matches
+  // the pattern, which is checked in its own file. A call never needs the code,
+  // because a parameter has to be an irrefutable pattern.
+  const auto& import_region =
+      resolver.import_expr_regions().Get(inst.expr_region_id);
+  auto expr_region_id = resolver.local_expr_regions().Add(
+      {.result_id = AddImportRef(resolver, import_region.result_id)});
+  return ResolveResult::Unique<SemIR::ExprPattern>(
+      resolver, import_inst_id,
+      {.type_id =
+           resolver.local_types().GetTypeIdForTypeConstantId(type_const_id),
+       .expr_region_id = expr_region_id});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::FieldDecl inst,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   auto import_expr_region =
@@ -5989,6 +6012,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     }
     case CARBON_KIND(SemIR::ExportDecl inst): {
       return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::ExprPattern inst): {
+      return TryResolveTypedInst(resolver, inst, constant_inst_id);
     }
     case CARBON_KIND(SemIR::FacetAccessType inst): {
       return TryResolveTypedInst(resolver, inst);

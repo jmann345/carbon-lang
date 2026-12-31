@@ -16,8 +16,9 @@
 //   7
 //
 // Each field of a struct literal matches the part of the pattern with its name.
-// The fields are evaluated in the order in which they are written, and nothing
-// is copied.
+// A field with a call can be written in another place than its part, as long as
+// no two calls change their order, which is an error by design
+// (docs/design/pattern_matching.md, "Evaluation order"). Nothing is copied.
 
 import Core library "io";
 
@@ -62,8 +63,9 @@ fn Nested({.a = (var item: Item, n: i32), .b = {.to = ref to: i32}}) {
 }
 
 fn InOtherOrder() {
+  let two: Printed = MakePrinted(2);
   let {.x = var x: Printed, .y = y: Printed} =
-      {.y = MakePrinted(2), .x = MakePrinted(1)};
+      {.y = two, .x = MakePrinted(1)};
   Core.Print(x.n * 10 + y.n);
 }
 

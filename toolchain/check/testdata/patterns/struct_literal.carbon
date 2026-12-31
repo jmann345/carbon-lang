@@ -98,3 +98,15 @@ fn F[template T: type]({.a = unused a: T.X, .b = unused b: T}) {}
 fn Call() {
   F({.a = 1, .b = {} as NoX});
 }
+
+// --- todo_fail_calls_out_of_order.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Make(n: i32) -> i32;
+
+fn Call() {
+  // The patterns are visited in their order, but `Make(2)` is called first. By
+  // docs/design/pattern_matching.md, "Evaluation order", this is ill-formed.
+  let {.x = unused x: i32, .y = unused y: i32} = {.y = Make(2), .x = Make(1)};
+}

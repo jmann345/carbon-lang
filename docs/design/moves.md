@@ -27,10 +27,12 @@ This is the fork's design for the move in
 part of it. [Below](#one-transfer-operation-for-each-type) is what the
 constraint `Core.Movable` doesn't accept yet. A direct replacement in a checked
 definition follows the steps below where the constraint is proven for the
-destination type. Without the proof there is no error yet, and if the layout of
-that type depends on a parameter, the old object is not destroyed. The error
-waits until the types that such definitions replace today can have the proof: a
-C++ object by itself that a constructor has to move, and `Core.Optional`.
+destination type, except for a
+[class with virtual functions and a fixed layout](#one-transfer-operation-for-each-type).
+Without the proof there is no error yet, and if the layout of that type depends
+on a parameter, the old object is not destroyed. The error waits until the types
+that such definitions replace today can have the proof: a C++ object by itself
+that a constructor has to move, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -194,11 +196,20 @@ owner.
 ## One transfer operation for each type
 
 This section is the plan for the toolchain. Today an assignment to a class,
-tuple, struct or array calls the generated functions, also in a checked generic
-with the proof. In `Core` the interfaces are `CompleteMovableImpl` and
-`MovableImpl`. Every destination so far is an object that was just destroyed, so
-the complete transfer doesn't write a virtual table pointer yet, and it doesn't
-accept a C++ base that a constructor has to move.
+tuple, struct or array calls the generated functions if a constructor has to
+move a part of it. In a checked generic with the proof, it also calls them if
+the layout depends on a parameter. In `Core` the interfaces are
+`CompleteMovableImpl` and `MovableImpl`. Every destination so far is an object
+that was just destroyed, so the complete transfer doesn't write a virtual table
+pointer yet, and it doesn't accept a C++ base that a constructor has to move.
+
+Any other assignment copies the bytes of the new value. For an extensible class
+with virtual functions that is wrong: the copy includes the virtual table
+pointer of the temporary. After a replacement through a pointer to the base of a
+derived object, a virtual call no longer reaches the derived class.
+`Core.Movable` accepts such a class, and its generated functions keep the
+pointer, but an assignment doesn't call them yet, also not in a checked generic
+with the proof.
 
 A `choice` can't use the functions yet, because that needs a test of its
 discriminant. It moves by its bytes, and only accepts a payload that C++ can

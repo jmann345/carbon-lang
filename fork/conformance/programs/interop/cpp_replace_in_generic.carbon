@@ -29,6 +29,9 @@
 //   new1 new2 live2
 //   new3 end1 move3 end0 2 7 live2
 //   end2 end3 live0
+//   new1 live1
+//   new3 end1 move3 end0 2 7 live1
+//   end3 live0
 //
 // A checked generic with `T: Core.Movable` replaces objects whose C++ parts a
 // constructor has to move (docs/design/moves.md): a `T`, and an object of each
@@ -171,6 +174,29 @@ fn OfBase() {
   Cpp.Line();
 }
 
+base class DynamicBox(T: Core.Destroy) {
+  var v: T;
+  virtual fn Id(unused self) -> i32 { return 1; }
+}
+class Derived {
+  extend base: DynamicBox(Owner);
+  var k: i32;
+  override fn Id(unused self) -> i32 { return 2; }
+}
+fn SetDynamicBox[T: Source & Core.Movable](p: DynamicBox(T)*, n: i32) {
+  *p = {.v = T.Make(n)};
+}
+fn CallBoxId(p: DynamicBox(Owner)*) -> i32 { return p->Id(); }
+fn OfDependentBase() {
+  var d: Derived = {.base = {.v = MakeOwner(1)}, .k = 7};
+  Cpp.Line();
+  let p: DynamicBox(Owner)* = &d;
+  SetDynamicBox(p, 3);
+  Cpp.Show(CallBoxId(p));
+  Cpp.Show(d.k);
+  Cpp.Line();
+}
+
 fn Run() {
   Value();
   Cpp.Line();
@@ -187,5 +213,7 @@ fn Run() {
   BesideBase();
   Cpp.Line();
   OfBase();
+  Cpp.Line();
+  OfDependentBase();
   Cpp.Line();
 }

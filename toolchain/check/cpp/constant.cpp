@@ -4,6 +4,8 @@
 
 #include "toolchain/check/cpp/constant.h"
 
+#include <algorithm>
+
 #include "clang/Basic/DiagnosticSema.h"
 #include "clang/Sema/Sema.h"
 #include "toolchain/check/cpp/import.h"
@@ -143,6 +145,28 @@ static auto MapAPValueToConstantForConstexpr(Context& context,
   return MapAPValueToConstant(context, loc_id, ap_value, type, is_lvalue);
 }
 
+// Returns whether `MapAPValueToConstantForConstexpr` supports a value.
+static auto IsSupportedConstexprValue(const clang::APValue& ap_value,
+                                      clang::QualType type) -> bool {
+  if (!ap_value.isLValue()) {
+    return ap_value.isInt() || ap_value.isFloat();
+  }
+  // A pointer or reference to a variable, or to a field in one that Carbon code
+  // can name.
+  return (type->isPointerType() || type->isReferenceType()) &&
+         isa_and_nonnull<clang::VarDecl>(
+             ap_value.getLValueBase().dyn_cast<const clang::ValueDecl*>()) &&
+         ap_value.hasLValuePath() && !ap_value.isLValueOnePastTheEnd() &&
+         !ap_value.getLValueBase().getType()->isArrayType() &&
+         llvm::all_of(ap_value.getLValuePath(), [](const auto& entry) {
+           const auto* field = dyn_cast_or_null<clang::FieldDecl>(
+               entry.getAsBaseOrMember().getPointer());
+           return field && field->getIdentifier() &&
+                  field->getAccess() == clang::AS_public &&
+                  !field->getType()->isArrayType();
+         });
+}
+
 auto EvalCppVarDecl(Context& context, SemIR::LocId loc_id,
                     const clang::VarDecl* var_decl, SemIR::TypeId type_id)
     -> SemIR::ConstantId {
@@ -153,6 +177,11 @@ auto EvalCppVarDecl(Context& context, SemIR::LocId loc_id,
       if (clang_type.isNull()) {
         context.TODO(loc_id, "failed to map C++ type to Carbon");
         return SemIR::ErrorInst::ConstantId;
+      }
+
+      if (!IsSupportedConstexprValue(*ap_value, clang_type)) {
+        // The value can be read at run time instead.
+        return SemIR::ConstantId::NotConstant;
       }
 
       return MapAPValueToConstantForConstexpr(context, loc_id, *ap_value,
@@ -226,6 +255,13 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
   const auto& args = context.inst_blocks().Get(args_id);
 
   auto* function_decl = cast<clang::FunctionDecl>(clang_decl.decl());
+  if (auto* method = dyn_cast<clang::CXXMethodDecl>(function_decl);
+      method && !method->isStatic() &&
+      !isa<clang::CXXConstructorDecl>(method)) {
+    // TODO: Create a member access. This needs the object, which `args` can
+    // lack.
+    return SemIR::ConstantId::NotConstant;
+  }
   auto loc = GetCppLocation(context, loc_id);
 
   // Convert the arguments to exprs.
@@ -238,6 +274,28 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
     } else {
       return SemIR::ConstantId::NotConstant;
     }
+  }
+
+  // The call can leave out arguments that have a default. A constructor that a
+  // class inherits doesn't have them, but that of the base class does.
+  clang::FunctionDecl* default_args_decl = function_decl;
+  if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(function_decl)) {
+    if (auto inherited = ctor->getInheritedConstructor()) {
+      default_args_decl = inherited.getConstructor();
+    }
+  }
+  for (auto* parm_var_decl :
+       default_args_decl->parameters().drop_front(arg_exprs.size())) {
+    if (parm_var_decl->hasUninstantiatedDefaultArg()) {
+      // The thunk for the call instantiates it. That was an error.
+      return SemIR::ConstantId::NotConstant;
+    }
+    auto default_arg = context.clang_sema().BuildCXXDefaultArgExpr(
+        loc, default_args_decl, parm_var_decl);
+    if (default_arg.isInvalid()) {
+      return SemIR::ErrorInst::ConstantId;
+    }
+    arg_exprs.push_back(default_arg.get());
   }
 
   // Create an expr to call the function.
@@ -259,7 +317,6 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
         /*NameLoc=*/loc, function_decl->getType(), clang::VK_LValue);
 
     // Cast to a function pointer type.
-    // TODO: For a non-static member function, we should create a member access.
     auto function_ptr_type =
         context.ast_context().getPointerType(function_decl->getType());
     auto* implicit_cast_expr = clang::ImplicitCastExpr::Create(
@@ -289,8 +346,19 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::ConstantId;
   }
 
+  auto result_type = function_decl->getCallResultType();
+  if (!IsSupportedConstexprValue(eval_result.Val, result_type)) {
+    if (function_decl->isConsteval()) {
+      context.TODO(loc_id,
+                   "unsupported type of the result of a `consteval` "
+                   "function");
+      return SemIR::ErrorInst::ConstantId;
+    }
+    // The call can happen at run time instead.
+    return SemIR::ConstantId::NotConstant;
+  }
   return MapAPValueToConstantForConstexpr(context, loc_id, eval_result.Val,
-                                          function_decl->getCallResultType());
+                                          result_type);
 }
 
 auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
@@ -300,6 +368,7 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
       .callee_id = call.callee_id,
       .args = sem_ir.inst_blocks().Get(call.args_id)};
   clang::FunctionDecl* function_decl = nullptr;
+  auto signature_id = SemIR::ClangDeclSignatureId::None;
   SemIR::InstId thunk_callee_inst_id = SemIR::InstId::None;
 
   // Check if the callee is a C++ thunk for a constexpr function. If so,
@@ -325,10 +394,8 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
       // C++ callee.
       return result;
     }
-    function_decl = cast<clang::FunctionDecl>(
-        sem_ir.clang_decls()
-            .Lookup(thunk_callee_function.first_decl_id())
-            ->decl());
+    function_decl = cast<clang::FunctionDecl>(clang_decl_info->decl());
+    signature_id = clang_decl_info->key.signature_id;
 
     if (!(function_decl->isConstexpr() || function_decl->isConsteval())) {
       return result;
@@ -341,11 +408,12 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
     return result;
   }
 
-  auto thunk_args = result.args;
-
   // Get the new call arguments. This drops the return slot arg, if
-  // present. It also remaps arguments that are a pointer in the thunk,
-  // but a non-pointer in the callee.
+  // present, which follows those that the call passes. It also remaps arguments
+  // that are a pointer in the thunk, but a non-pointer in the callee.
+  auto num_params = sem_ir.clang_decl_signatures().Get(signature_id).num_params;
+  auto thunk_args = result.args.take_front(
+      std::min(result.args.size(), static_cast<size_t>(num_params)));
   for (auto [arg_inst_id, parm_var_decl] :
        llvm::zip(thunk_args, function_decl->parameters())) {
     auto parm_type = parm_var_decl->getType();

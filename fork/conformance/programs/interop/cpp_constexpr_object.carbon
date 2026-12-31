@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL a `constexpr` C++ object of class type cannot be used as a value
 // EXPECT-EXIT: 42
 //
 // A `constexpr` C++ object of class type initializes a Carbon variable. A C++

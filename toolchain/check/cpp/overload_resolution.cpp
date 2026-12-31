@@ -301,16 +301,16 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
   CARBON_FATAL("Unexpected kind of implicit conversion sequence");
 }
 
-// Diagnoses an argument whose conversion to the type of `param` is ambiguous
-// for overload resolution. As in Clang, the error is the one of the
-// initialization of the parameter.
-// TODO: The initialization can succeed, because it also considers functions
-// that overload resolution doesn't, such as the constructors of the class for a
-// reference. The call is valid then, and needs a passing mode.
-static auto DiagnoseAmbiguousArgument(Context& context,
-                                      clang::SourceLocation loc,
-                                      clang::ParmVarDecl* param,
-                                      clang::Expr* arg_expr) -> void {
+// Returns the passing mode for an argument whose conversion to the type of
+// `param` is ambiguous for overload resolution. As in Clang, the initialization
+// of the parameter decides whether that is an error, which this diagnoses. It
+// also considers functions that overload resolution doesn't, such as the
+// constructors of the class for a reference.
+static auto GetPassingModeForAmbiguousArgument(Context& context,
+                                               clang::SourceLocation loc,
+                                               clang::ParmVarDecl* param,
+                                               clang::Expr* arg_expr)
+    -> std::optional<SemIR::ClangDeclSignature::PassingMode> {
   if (auto arg_loc = arg_expr->getBeginLoc(); arg_loc.isValid()) {
     loc = arg_loc;
   }
@@ -320,9 +320,26 @@ static auto DiagnoseAmbiguousArgument(Context& context,
   auto kind = clang::InitializationKind::CreateCopy(
       loc, /*EqualLoc=*/clang::SourceLocation());
   clang::InitializationSequence init(sema, entity, kind, arg_expr);
-  bool diagnosed = init.Diagnose(sema, entity, kind, arg_expr);
-  CARBON_CHECK(diagnosed, "Ambiguous conversion initialized `{0}`",
-               param->getType().getAsString());
+  // For a reference, the initialization can succeed with an ambiguous step.
+  // Only performing it reports that.
+  if (init.Failed() || llvm::any_of(init.steps(), [](const auto& step) {
+        return step.Kind ==
+                   clang::InitializationSequence::SK_ConversionSequence &&
+               step.ICS->isAmbiguous();
+      })) {
+    auto result = init.Perform(sema, entity, kind, arg_expr);
+    CARBON_CHECK(result.isInvalid(), "Ambiguous conversion initialized `{0}`",
+                 param->getType().getAsString());
+    return std::nullopt;
+  }
+
+  // The parameter is, or refers to, an object that the conversion makes.
+  auto type = param->getType();
+  bool by_value = type->isReferenceType()
+                      ? type->getPointeeType().isConstQualified()
+                      : IsMoveEquivalentToCopy(type);
+  return by_value ? SemIR::ClangDeclSignature::PassingMode::ByValue
+                  : SemIR::ClangDeclSignature::PassingMode::ByVar;
 }
 
 auto ComputeClangDeclSignatureFromBestViableFunction(
@@ -352,12 +369,16 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
     }
     // Only an explicit object parameter can have a user-defined conversion.
     if (candidate->Conversions[0].isAmbiguous()) {
-      DiagnoseAmbiguousArgument(
+      auto passing_mode = GetPassingModeForAmbiguousArgument(
           context, loc, candidate->Function->getParamDecl(0), self_expr);
-      return SemIR::ClangDeclSignatureId::None;
+      if (!passing_mode) {
+        return SemIR::ClangDeclSignatureId::None;
+      }
+      signature.self_passing_mode = *passing_mode;
+    } else {
+      signature.self_passing_mode =
+          GetPassingModeForCppParameter(candidate->Conversions[0], self_expr);
     }
-    signature.self_passing_mode =
-        GetPassingModeForCppParameter(candidate->Conversions[0], self_expr);
   }
 
   for (auto [i, arg_expr] : llvm::enumerate(arg_exprs)) {
@@ -373,10 +394,14 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
 
     const auto& conversion = candidate->Conversions[conversion_index];
     if (conversion.isAmbiguous()) {
-      DiagnoseAmbiguousArgument(context, loc,
-                                candidate->Function->getNonObjectParameter(i),
-                                arg_expr);
-      return SemIR::ClangDeclSignatureId::None;
+      auto passing_mode = GetPassingModeForAmbiguousArgument(
+          context, loc, candidate->Function->getNonObjectParameter(i),
+          arg_expr);
+      if (!passing_mode) {
+        return SemIR::ClangDeclSignatureId::None;
+      }
+      signature.passing_modes.push_back(*passing_mode);
+      continue;
     }
     signature.passing_modes.push_back(
         GetPassingModeForCppParameter(conversion, arg_expr));

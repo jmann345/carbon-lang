@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes, because it takes the conversion from overload resolution, where it is ambiguous
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
+//   3
+//   3
 //   3
 //   3
 //
@@ -26,16 +27,31 @@ struct Source {
   operator Any() const { return Any(1); }
   operator const Any() const { return Any(2); }
 };
+struct Mover {
+  operator Any() const { return Any(1); }
+  operator Any&&() const {
+    static Any any(2);
+    return static_cast<Any&&>(any);
+  }
+};
 inline int F(const Any& a) { return a.v; }
-inline int FromCpp() {
+inline int G(Any&& a) { return a.v; }
+inline int FFromCpp() {
   Source s;
   return F(s);
+}
+inline int GFromCpp() {
+  Mover m;
+  return G(m);
 }
 ''';
 
 fn Run() -> i32 {
   var s: Cpp.Source = Cpp.Source.Source();
-  Core.Print(Cpp.FromCpp());
+  Core.Print(Cpp.FFromCpp());
   Core.Print(Cpp.F(s));
+  var m: Cpp.Mover = Cpp.Mover.Mover();
+  Core.Print(Cpp.GFromCpp());
+  Core.Print(Cpp.G(m));
   return 0;
 }

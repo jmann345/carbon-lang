@@ -103,7 +103,8 @@ auto GetSelfSpecificForInterfaceMemberWithSelfType(
     auto subst_const_id = SubstConstant(
         context, loc_id, context.constant_values().Get(arg_id), substitutions);
     auto new_arg_id = context.constant_values().GetInstId(subst_const_id);
-    if (index_delta) {
+    // A parameter whose type has an error is the error.
+    if (index_delta && new_arg_id != SemIR::ErrorInst::InstId) {
       // If this parameter would have a new index in the context described by
       // `enclosing_specific_id`, form a new binding with an adjusted index.
       auto bind_name = context.insts().GetAs<SemIR::SymbolicBinding>(

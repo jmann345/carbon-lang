@@ -687,6 +687,15 @@ auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)
       add_error_binding();
     };
 
+    if (context.classes().Get(class_id).self_type_id ==
+        SemIR::ErrorInst::TypeId) {
+      // A parameter of the choice has an error, so there is no type to
+      // construct.
+      add_error_binding();
+      function_alternatives.push_back(std::move(info));
+      continue;
+    }
+
     auto patterns = context.inst_blocks().Get(name_component.param_patterns_id);
     info.metadata.unchecked_parts.resize(patterns.size());
     for (auto [part, pattern_id] : llvm::enumerate(patterns)) {

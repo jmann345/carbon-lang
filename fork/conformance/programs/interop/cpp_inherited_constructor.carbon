@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: COMPILE-FAIL a C++ constructor inherited with `using Base::Base` makes a `Base`
 // EXPECT-EXIT: 42
 //
 // A C++ class is built with a constructor that it inherits from its base: a

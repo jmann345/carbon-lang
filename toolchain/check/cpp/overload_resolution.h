@@ -39,6 +39,17 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
     SemIR::ClangDeclSignature::Kind kind = SemIR::ClangDeclSignature::Normal)
     -> SemIR::ClangDeclSignatureId;
 
+// Returns the function that C++ calls if overload resolution selects
+// `function`, which it found as `found_decl`. This is another function if a
+// class inherits a constructor (`using Base::Base`): overload resolution
+// selects the constructor of the base class, and C++ calls the one of the
+// derived class that Clang makes from it at `loc`. Only the former has the
+// default arguments. The latter can be deleted, which isn't diagnosed here.
+auto GetSelectedCppFunction(Context& context, clang::SourceLocation loc,
+                            clang::DeclAccessPair found_decl,
+                            clang::FunctionDecl* function)
+    -> clang::FunctionDecl*;
+
 // Resolves which function to call using Clang overload resolution. Returns an
 // instruction referring to that function, or an error instruction if overload
 // resolution failed.

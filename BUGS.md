@@ -1130,6 +1130,28 @@ One bug each, newest last. Numbers are never used again. Each entry has:
 -   **Where:** `toolchain/check/handle_operator.cpp`, `GetDestroyOldValue` (line
     315).
 
+### BUG-044: Assigning an object of a class that is only declared crashes the compiler
+
+-   **Effect:** The compiler crashes instead of ending with an error. The
+    program is invalid.
+
+-   **Evidence:** "CHECK failure at toolchain/check/convert.cpp:4350:
+    !target.is_initializer(): Initialization of incomplete types is expected to
+    be caught elsewhere.":
+
+    ```carbon
+    class J;
+    fn F(p: J*) { *p = *p; }
+    fn Run() {}
+    ```
+
+    A generic `class J(T: type);` and a `p: J(T)*` crash in the same way, also
+    if the definition of `J` comes after `F`. With the definition before `F` it
+    compiles.
+
+-   **Where:** `toolchain/check/convert.cpp`, at the check for a complete target
+    type (line 4350).
+
 ## Areas searched
 
 | Date | Area | Entries |
@@ -1137,7 +1159,7 @@ One bug each, newest last. Numbers are never used again. Each entry has:
 | 2026-12-28 | Lifetime and category of expressions: `convert.cpp`, `control_flow.cpp`, `pattern_match.cpp`, `scope_stack.h`, `action.cpp` and `handle_question.cpp` in `toolchain/check` | BUG-001 to BUG-007 |
 | 2026-12-29 | Names and imports across files: `import.cpp`, `import_ref.cpp`, `name_lookup.cpp`, `member_access.cpp` and `merge.cpp` in `toolchain/check` | BUG-008 to BUG-018 |
 | 2026-12-29 | Not a search: the ownership report of that day, with programs for leaks, double destruction, lost values and crashes | BUG-019 to BUG-025 |
-| 2026-12-30 | Generics, impl lookup and constant evaluation: `impl_lookup.cpp`, `impl_validation.cpp`, `impl.cpp`, `deduce.cpp`, `type_structure.cpp` and `eval.cpp` in `toolchain/check`, calls of builtins in `toolchain/lower/handle_call.cpp`, and the number types in `core/prelude`. BUG-041 to BUG-043 came from reviews (#644 and #663) | BUG-026 to BUG-043 |
+| 2026-12-30 | Generics, impl lookup and constant evaluation: `impl_lookup.cpp`, `impl_validation.cpp`, `impl.cpp`, `deduce.cpp`, `type_structure.cpp` and `eval.cpp` in `toolchain/check`, calls of builtins in `toolchain/lower/handle_call.cpp`, and the number types in `core/prelude`. BUG-041 to BUG-044 came from reviews (#644, #663 and #672) | BUG-026 to BUG-044 |
 
 ## Pattern reviews
 

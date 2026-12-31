@@ -25,8 +25,8 @@ Before you add a rule, name the defect that got through without it. Older rules
     that only makes one program pass is not finished.
 -   **R2. Green `Fork CI` before every merge.** `Gate Result`
     (`.github/workflows/fork_ci.yaml`) covers lint, all Bazel tests, the
-    conformance suite and `clangd-tidy`, on a branch that is up to date with
-    `trunk`; the ruleset
+    conformance suite and `clangd-tidy`, on a batch that is up to date with
+    `trunk` ([process.md](/fork/process.md), step 7); the ruleset
     ([trunk_ruleset.json](/fork/ci/trunk_ruleset.json)) enforces it. A test is
     never skipped, weakened or run again until it passes: a red check has a
     cause, find it.

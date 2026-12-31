@@ -15,7 +15,7 @@
 #include "clang/AST/Mangle.h"
 #include "clang/AST/TextNodeDumper.h"
 #include "clang/AST/Type.h"
-#include "clang/Basic/TargetInfo.h"
+#include "clang/Basic/TargetCXXABI.h"
 #include "common/hashtable_key_context.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
@@ -295,7 +295,7 @@ auto ClangDeclStore::CollectMemUsage(MemUsage& mem_usage,
 auto ClangFunctionPointerTypeInfo::HasThisAdjustment(
     const clang::ASTContext& ast_context) const -> bool {
   return clang_type->isMemberFunctionPointerType() &&
-         ast_context.getTargetInfo().getCXXABI().isItaniumFamily();
+         clang::TargetCXXABI(ast_context.getCXXABIKind()).isItaniumFamily();
 }
 
 }  // namespace Carbon::SemIR

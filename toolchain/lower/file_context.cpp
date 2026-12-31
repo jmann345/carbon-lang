@@ -1575,7 +1575,7 @@ auto FileContext::GetVtable(SemIR::VtableId vtable_id,
   if (!vtable.carbon_native_vtable) {
     return llvm_vtable;
   }
-  auto pointer_size = llvm_module().getDataLayout().getPointerSize();
+  uint64_t pointer_size = llvm_module().getDataLayout().getPointerSize();
   return llvm::ConstantExpr::getInBoundsPtrAdd(
       llvm_vtable,
       llvm::ConstantInt::get(llvm::Type::getInt64Ty(llvm_context()),

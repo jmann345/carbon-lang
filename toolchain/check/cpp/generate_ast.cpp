@@ -1158,13 +1158,17 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     context_->TODO(class_info.first_decl_id(),
                    "generic class overriding methods from a C++ virtual class");
   } else {
+    int num_errors = context_->emitter().num_errors();
     for (auto virtual_fn : pending_virtual_functions) {
       DefineExportedVirtualFunction(*context_, virtual_fn.loc_id,
                                     virtual_fn.function_id,
                                     virtual_fn.method_decl);
     }
-    for (auto function_id : pending_cpp_entries) {
-      DefineCppVtableEntry(*context_, function_id, class_decl);
+    // An entry would have the same errors as the method.
+    if (context_->emitter().num_errors() == num_errors) {
+      for (auto function_id : pending_cpp_entries) {
+        DefineCppVtableEntry(*context_, function_id, class_decl);
+      }
     }
   }
 

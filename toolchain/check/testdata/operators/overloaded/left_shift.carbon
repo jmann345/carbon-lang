@@ -90,11 +90,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Other: type = symbolic_binding Other, 0 [symbolic]
-// CHECK:STDOUT:   %LeftShiftWith.type.b25: type = facet_type <@LeftShiftWith, @LeftShiftWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.14f: %LeftShiftWith.type.b25 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %LeftShiftWith.assoc_type.fae: type = assoc_entity_type @LeftShiftWith, @LeftShiftWith(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.0ab: %LeftShiftWith.assoc_type.fae = assoc_entity element1, imports.%Core.Op.8ec [symbolic]
-// CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type.299: type = fn_type @LeftShiftWith.WithSelf.Op, @LeftShiftWith.WithSelf(%Other, %Self.14f) [symbolic]
+// CHECK:STDOUT:   %LeftShiftWith.type.b25ff0.1: type = facet_type <@LeftShiftWith, @LeftShiftWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.14fe4c.1: %LeftShiftWith.type.b25ff0.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %LeftShiftWith.assoc_type.fae9aa.1: type = assoc_entity_type @LeftShiftWith, @LeftShiftWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.0abf4d.1: %LeftShiftWith.assoc_type.fae9aa.1 = assoc_entity element1, imports.%Core.Op.8ec [symbolic]
+// CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type.299: type = fn_type @LeftShiftWith.WithSelf.Op, @LeftShiftWith.WithSelf(%Other, %Self.14fe4c.1) [symbolic]
 // CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.249: %LeftShiftWith.WithSelf.Op.type.299 = struct_value () [symbolic]
 // CHECK:STDOUT:   %LeftShiftWith.type.1fd: type = facet_type <@LeftShiftWith, @LeftShiftWith(%C)> [concrete]
 // CHECK:STDOUT:   %LeftShiftWith.assoc_type.deb: type = assoc_entity_type @LeftShiftWith, @LeftShiftWith(%C) [concrete]
@@ -108,11 +108,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %C.as.LeftShiftWith.impl.Op: %C.as.LeftShiftWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %LeftShiftWith.facet.267: %LeftShiftWith.type.1fd = facet_value %C, (%LeftShiftWith.impl_witness.fa3) [concrete]
 // CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type.aa6: type = fn_type @LeftShiftWith.WithSelf.Op, @LeftShiftWith.WithSelf(%C, %LeftShiftWith.facet.267) [concrete]
-// CHECK:STDOUT:   %LeftShiftAssignWith.type.41e: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.022: %LeftShiftAssignWith.type.41e = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %LeftShiftAssignWith.type.41ea0a.1: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.022fc1.1: %LeftShiftAssignWith.type.41ea0a.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type.1d7: type = assoc_entity_type @LeftShiftAssignWith, @LeftShiftAssignWith(%Other) [symbolic]
 // CHECK:STDOUT:   %assoc0.8d3: %LeftShiftAssignWith.assoc_type.1d7 = assoc_entity element0, imports.%Core.Op.2ea [symbolic]
-// CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type.9a5: type = fn_type @LeftShiftAssignWith.WithSelf.Op, @LeftShiftAssignWith.WithSelf(%Other, %Self.022) [symbolic]
+// CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type.9a5: type = fn_type @LeftShiftAssignWith.WithSelf.Op, @LeftShiftAssignWith.WithSelf(%Other, %Self.022fc1.1) [symbolic]
 // CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.20a: %LeftShiftAssignWith.WithSelf.Op.type.9a5 = struct_value () [symbolic]
 // CHECK:STDOUT:   %LeftShiftAssignWith.type.3ec: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%C)> [concrete]
 // CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness.85a: <witness> = impl_witness @C.as.LeftShiftAssignWith.impl.%LeftShiftAssignWith.impl_witness_table [concrete]
@@ -258,7 +258,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.54a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.883, @From.as_type.as.ImplicitAs.impl(%int_32, %facet_value) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value %i32, (%ImplicitAs.impl_witness.54a) [concrete]
 // CHECK:STDOUT:   %LeftShiftAssignWith.type.c41: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%i32)> [concrete]
-// CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness.98d: <witness> = impl_witness imports.%LeftShiftAssignWith.impl_witness_table, @Int.as.LeftShiftAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness.98d: <witness> = impl_witness imports.%LeftShiftAssignWith.impl_witness_table.15b, @Int.as.LeftShiftAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %LeftShiftAssign.facet.bf9: %LeftShiftAssign.type = facet_value %i32, (%LeftShiftAssignWith.impl_witness.98d) [concrete]
 // CHECK:STDOUT:   %a.param_patt.977: %pattern_type.7dc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.b70: %pattern_type.7dc = wrapper_binding_pattern a, %a.param_patt.977 [concrete]
@@ -285,15 +285,15 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.e2b: @LeftShiftWith.WithSelf.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.fae) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @LeftShiftWith.WithSelf.%assoc1 (constants.%assoc1.0ab)]
+// CHECK:STDOUT:   %Core.import_ref.e2b: @LeftShiftWith.WithSelf.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.fae9aa.1) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @LeftShiftWith.WithSelf.%assoc1 (constants.%assoc1.0abf4d.1)]
 // CHECK:STDOUT:   %Core.Op.8ec: @LeftShiftWith.WithSelf.%LeftShiftWith.WithSelf.Op.type (%LeftShiftWith.WithSelf.Op.type.299) = import_ref Core//prelude/operators/bitwise, Op, loaded [symbolic = @LeftShiftWith.WithSelf.%LeftShiftWith.WithSelf.Op (constants.%LeftShiftWith.WithSelf.Op.249)]
-// CHECK:STDOUT:   %Core.import_ref.865: @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.1d7) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @LeftShiftAssignWith.WithSelf.%assoc0 (constants.%assoc0.8d3)]
-// CHECK:STDOUT:   %Core.Op.2ea: @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.WithSelf.Op.type (%LeftShiftAssignWith.WithSelf.Op.type.9a5) = import_ref Core//prelude/operators/bitwise, Op, loaded [symbolic = @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.WithSelf.Op (constants.%LeftShiftAssignWith.WithSelf.Op.20a)]
+// CHECK:STDOUT:   %Core.import_ref.865: @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.1d7) = import_ref Core//prelude/operators/bitwise_assign, loc{{\d+_\d+}}, loaded [symbolic = @LeftShiftAssignWith.WithSelf.%assoc0 (constants.%assoc0.8d3)]
+// CHECK:STDOUT:   %Core.Op.2ea: @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.WithSelf.Op.type (%LeftShiftAssignWith.WithSelf.Op.type.9a5) = import_ref Core//prelude/operators/bitwise_assign, Op, loaded [symbolic = @LeftShiftAssignWith.WithSelf.%LeftShiftAssignWith.WithSelf.Op (constants.%LeftShiftAssignWith.WithSelf.Op.20a)]
 // CHECK:STDOUT:   %Core.import_ref.3f9: type = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.LeftShiftWith.impl.bee.%Int (constants.%Int.f670f2.1)]
 // CHECK:STDOUT:   %Core.import_ref.ba8: @Int.as.LeftShiftWith.impl.bee.%Int.as.LeftShiftWith.impl.Op.type (%Int.as.LeftShiftWith.impl.Op.type.8f1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.LeftShiftWith.impl.bee.%Int.as.LeftShiftWith.impl.Op (constants.%Int.as.LeftShiftWith.impl.Op.ea7)]
 // CHECK:STDOUT:   %LeftShiftWith.impl_witness_table.9c8 = impl_witness_table (%Core.import_ref.3f9, %Core.import_ref.ba8), @Int.as.LeftShiftWith.impl.bee [concrete]
 // CHECK:STDOUT:   %Core.import_ref.e4da: @Int.as.LeftShiftAssignWith.impl.%Int.as.LeftShiftAssignWith.impl.Op.type.2 (%Int.as.LeftShiftAssignWith.impl.Op.type.164958.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.LeftShiftAssignWith.impl.%Int.as.LeftShiftAssignWith.impl.Op.2 (constants.%Int.as.LeftShiftAssignWith.impl.Op.59a29f.1)]
-// CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.e4da), @Int.as.LeftShiftAssignWith.impl [concrete]
+// CHECK:STDOUT:   %LeftShiftAssignWith.impl_witness_table.15b = impl_witness_table (%Core.import_ref.e4da), @Int.as.LeftShiftAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.043a: @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert.type (%From.as_type.as.ImplicitAs.impl.Convert.type.021) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert (constants.%From.as_type.as.ImplicitAs.impl.Convert.c43)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.883 = impl_witness_table (%Core.import_ref.043a), @From.as_type.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.f5f: Core.IntLiteral = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AnyInt.impl.%N (constants.%N)]
@@ -366,7 +366,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.18e) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.18e) = name_ref b, %b
 // CHECK:STDOUT:     %LeftShiftWith.type.loc65_12.1: type = facet_type <@LeftShiftWith, @LeftShiftWith(constants.%T.as_type.18e)> [symbolic = %LeftShiftWith.type.loc65_12.2 (constants.%LeftShiftWith.type.9fe33f.2)]
-// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.51b60d.2) = specific_constant imports.%Core.import_ref.e2b, @LeftShiftWith.WithSelf(constants.%T.as_type.18e, constants.%Self.14f) [symbolic = %assoc1 (constants.%assoc1.81f9f7.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.51b60d.2) = specific_constant imports.%Core.import_ref.e2b, @LeftShiftWith.WithSelf(constants.%T.as_type.18e, constants.%Self.14fe4c.1) [symbolic = %assoc1 (constants.%assoc1.81f9f7.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.51b60d.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.81f9f7.2)]
 // CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.dbc) = impl_witness_access constants.%LeftShiftWith.lookup_impl_witness.72c, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.b25)]
 // CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
@@ -400,7 +400,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_51.1 (%T.as_type.10f) = deref %a.ref
 // CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_51.1 (%T.as_type.10f) = name_ref b, %b
 // CHECK:STDOUT:     %LeftShiftAssignWith.type.loc71_6.1: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(constants.%T.as_type.10f)> [symbolic = %LeftShiftAssignWith.type.loc71_6.2 (constants.%LeftShiftAssignWith.type.7f153a.2)]
-// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.0bee88.2) = specific_constant imports.%Core.import_ref.865, @LeftShiftAssignWith.WithSelf(constants.%T.as_type.10f, constants.%Self.022) [symbolic = %assoc0 (constants.%assoc0.d1a7f9.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.0bee88.2) = specific_constant imports.%Core.import_ref.865, @LeftShiftAssignWith.WithSelf(constants.%T.as_type.10f, constants.%Self.022fc1.1) [symbolic = %assoc0 (constants.%assoc0.d1a7f9.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.0bee88.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.d1a7f9.2)]
 // CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.972) = impl_witness_access constants.%LeftShiftAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.9db)]
 // CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1

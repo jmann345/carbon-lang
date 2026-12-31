@@ -120,8 +120,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
-// CHECK:STDOUT:   %.510: type = cpp_fn_ptr_type clang_function_pointer_type55000000 [concrete]
-// CHECK:STDOUT:   %.a69: type = cpp_fn_ptr_type clang_function_pointer_type55000001 [concrete]
+// CHECK:STDOUT:   %.510: type = cpp_fn_ptr_type clang_function_pointer_type75000000 [concrete]
+// CHECK:STDOUT:   %.a69: type = cpp_fn_ptr_type clang_function_pointer_type75000001 [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %TakePointFn.type: type = fn_type @TakePointFn [concrete]
 // CHECK:STDOUT:   %TakePointFn: %TakePointFn.type = struct_value () [concrete]

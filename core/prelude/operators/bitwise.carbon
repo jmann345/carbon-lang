@@ -27,15 +27,6 @@ constraint BitAnd {
   extend require impls BitAndWith(Self) where .Result = Self;
 }
 
-// Bitwise AND with assignment: `a &= b`.
-interface BitAndAssignWith(Other: type) {
-  fn Op(ref self, other: Other);
-}
-
-constraint BitAndAssign {
-  extend require impls BitAndAssignWith(Self);
-}
-
 // Bitwise OR: `a | b`.
 interface BitOrWith(Other: type) {
   let Result: type;
@@ -44,15 +35,6 @@ interface BitOrWith(Other: type) {
 
 constraint BitOr {
   extend require impls BitOrWith(Self) where .Result = Self;
-}
-
-// Bitwise OR with assignment: `a |= b`.
-interface BitOrAssignWith(Other: type) {
-  fn Op(ref self, other: Other);
-}
-
-constraint BitOrAssign {
-  extend require impls BitOrAssignWith(Self);
 }
 
 // Bitwise XOR: `a ^ b`.
@@ -65,15 +47,6 @@ constraint BitXor {
   extend require impls BitXorWith(Self) where .Result = Self;
 }
 
-// Bitwise XOR with assignment: `a ^= b`.
-interface BitXorAssignWith(Other: type) {
-  fn Op(ref self, other: Other);
-}
-
-constraint BitXorAssign {
-  extend require impls BitXorAssignWith(Self);
-}
-
 // Left shift: `a << b`.
 interface LeftShiftWith(Other: type) {
   let Result: type;
@@ -82,15 +55,6 @@ interface LeftShiftWith(Other: type) {
 
 constraint LeftShift {
   extend require impls LeftShiftWith(Self) where .Result = Self;
-}
-
-// Left shift with assignment: `a <<= b`.
-interface LeftShiftAssignWith(Other: type) {
-  fn Op(ref self, other: Other);
-}
-
-constraint LeftShiftAssign {
-  extend require impls LeftShiftAssignWith(Self);
 }
 
 // Right shift: `a >> b`.
@@ -102,16 +66,6 @@ interface RightShiftWith(Other: type) {
 constraint RightShift {
   extend require impls RightShiftWith(Self) where .Result = Self;
 }
-
-// Right shift with assignment: `a >>= b`.
-interface RightShiftAssignWith(Other: type) {
-  fn Op(ref self, other: Other);
-}
-
-constraint RightShiftAssign {
-  extend require impls RightShiftAssignWith(Self);
-}
-
 
 // Operations for IntLiteral. These need to be here because IntLiteral has no
 // associated library of its own.

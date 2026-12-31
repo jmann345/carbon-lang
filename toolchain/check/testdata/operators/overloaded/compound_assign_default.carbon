@@ -52,6 +52,50 @@ fn G[T: Core.AddAssignWith(i32)](ref a: T, k: i32) { a += k; }
 
 fn CallG(ref a: C, k: i32) { G(ref a, k); }
 
+// --- bitwise_default_from_op_and_assign.carbon
+
+library "[[@TEST_NAME]]";
+
+class M {
+  var n: i32;
+  impl as Core.AssignWith(Self) { fn Op(ref self, m: Self) { self.n = m.n; } }
+  impl as Core.BitAndWith(Self) where .Result = Self {
+    fn Op(self, m: Self) -> Self { return {.n = self.n & m.n}; }
+  }
+  impl as Core.BitOrWith(Self) where .Result = Self {
+    fn Op(self, m: Self) -> Self { return {.n = self.n | m.n}; }
+  }
+  impl as Core.BitXorWith(Self) where .Result = Self {
+    fn Op(self, m: Self) -> Self { return {.n = self.n ^ m.n}; }
+  }
+  impl as Core.LeftShiftWith(i32) where .Result = Self {
+    fn Op(self, k: i32) -> Self { return {.n = self.n << k}; }
+  }
+  impl as Core.RightShiftWith(i32) where .Result = Self {
+    fn Op(self, k: i32) -> Self { return {.n = self.n >> k}; }
+  }
+}
+
+fn F(ref a: M, b: M, k: i32) {
+  a &= b;
+  a |= b;
+  a ^= b;
+  a <<= k;
+  a >>= k;
+}
+
+fn G[T: Core.BitXorAssignWith(i32)](ref a: T, k: i32) { a ^= k; }
+
+class X {
+  var n: i32;
+  impl as Core.AssignWith(Self) { fn Op(ref self, x: Self) { self.n = x.n; } }
+  impl as Core.BitXorWith(i32) where .Result = Self {
+    fn Op(self, k: i32) -> Self { return {.n = self.n ^ k}; }
+  }
+}
+
+fn CallG(ref a: X, k: i32) { G(ref a, k); }
+
 // --- own_impl_takes_precedence.carbon
 
 library "[[@TEST_NAME]]";

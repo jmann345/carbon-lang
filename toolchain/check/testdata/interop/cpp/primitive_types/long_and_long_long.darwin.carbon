@@ -2482,7 +2482,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %SubAssignWith.impl_witness.887: <witness> = impl_witness imports.%SubAssignWith.impl_witness_table.f5a, @Cpp.long.as.SubAssignWith.impl(%ImplicitAs.facet.c8f) [concrete]
 // CHECK:STDOUT:   %SubAssignWith.facet.923: %SubAssignWith.type.f88 = facet_value %Cpp.long, (%SubAssignWith.impl_witness.887) [concrete]
 // CHECK:STDOUT:   %SubAssignWith.WithSelf.Op.type.02b: type = fn_type @SubAssignWith.WithSelf.Op, @SubAssignWith.WithSelf(%Cpp.long, %SubAssignWith.facet.923) [concrete]
-// CHECK:STDOUT:   %.2fe: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.02b, %SubAssignWith.facet.923 [concrete]
+// CHECK:STDOUT:   %.2fea: type = fn_type_with_self_type %SubAssignWith.WithSelf.Op.type.02b, %SubAssignWith.facet.923 [concrete]
 // CHECK:STDOUT:   %Cpp.long.as.SubAssignWith.impl.Op.type.001c2c.1: type = fn_type @Cpp.long.as.SubAssignWith.impl.Op.2, @Cpp.long.as.SubAssignWith.impl(%ImplicitAs.facet.c8f) [concrete]
 // CHECK:STDOUT:   %Cpp.long.as.SubAssignWith.impl.Op.34508a.1: %Cpp.long.as.SubAssignWith.impl.Op.type.001c2c.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %Cpp.long.as.SubAssignWith.impl.Op.type.001c2c.2: type = fn_type @Cpp.long.as.SubAssignWith.impl.Op.1, @Cpp.long.as.SubAssignWith.impl(%ImplicitAs.facet.c8f) [concrete]
@@ -2705,7 +2705,7 @@ fn CopyUnsignedLong() {
 // CHECK:STDOUT:   %Cpp.long.as.AddAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method.loc11_5.3(%a.ref.loc11, %.loc11_8)
 // CHECK:STDOUT:   %a.ref.loc12: ref %Cpp.long = name_ref a, %a
 // CHECK:STDOUT:   %b.ref.loc12: ref %Cpp.long = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem0.loc12: %.2fe = impl_witness_access constants.%SubAssignWith.impl_witness.887, element0 [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.34508a.2]
+// CHECK:STDOUT:   %impl.elem0.loc12: %.2fea = impl_witness_access constants.%SubAssignWith.impl_witness.887, element0 [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.34508a.2]
 // CHECK:STDOUT:   %bound_method.loc12_5.1: <bound method> = bound_method %a.ref.loc12, %impl.elem0.loc12
 // CHECK:STDOUT:   %specific_fn.loc12: <specific function> = specific_function %impl.elem0.loc12, @Cpp.long.as.SubAssignWith.impl.Op.1(constants.%ImplicitAs.facet.c8f) [concrete = constants.%Cpp.long.as.SubAssignWith.impl.Op.specific_fn.2c6c92.1]
 // CHECK:STDOUT:   %bound_method.loc12_5.2: <bound method> = bound_method %a.ref.loc12, %specific_fn.loc12

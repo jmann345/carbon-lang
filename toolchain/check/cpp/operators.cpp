@@ -377,9 +377,6 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
           SK_ConstructorInitializationFromList: {
         auto* function = GetSelectedCppFunction(
             context, loc, step.Function.FoundDecl, step.Function.Function);
-        if (!function) {
-          return SemIR::ErrorInst::InstId;
-        }
         if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(function)) {
           if (ctor->isCopyOrMoveConstructor()) {
             // Skip copy / move constructor calls. They shouldn't be performed
@@ -432,7 +429,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
           }
         }
 
-        if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc)) {
+        if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc) ||
+            (function->isDeleted() &&
+             sema.DiagnoseUseOfOverloadedDecl(function, loc))) {
           return SemIR::ErrorInst::InstId;
         }
 

@@ -168,15 +168,12 @@ auto GetSelectedCppFunction(Context& context, clang::SourceLocation loc,
                             clang::DeclAccessPair found_decl,
                             clang::FunctionDecl* function)
     -> clang::FunctionDecl* {
-  auto* shadow =
-      dyn_cast<clang::ConstructorUsingShadowDecl>(found_decl.getDecl());
-  if (!shadow) {
-    return function;
+  if (auto* shadow =
+          dyn_cast<clang::ConstructorUsingShadowDecl>(found_decl.getDecl())) {
+    return context.clang_sema().findInheritingConstructor(
+        loc, cast<clang::CXXConstructorDecl>(function), shadow);
   }
-  auto& sema = context.clang_sema();
-  auto* ctor = sema.findInheritingConstructor(
-      loc, cast<clang::CXXConstructorDecl>(function), shadow);
-  return sema.DiagnoseUseOfOverloadedDecl(ctor, loc) ? nullptr : ctor;
+  return function;
 }
 
 // Computes the passing mode for a C++ function parameter that is a reference.
@@ -723,7 +720,8 @@ auto PerformCppOverloadResolution(
 
       auto* function = GetSelectedCppFunction(
           context, loc, best_viable_fn->FoundDecl, best_viable_fn->Function);
-      if (!function) {
+      if (function->isDeleted() &&
+          sema.DiagnoseUseOfOverloadedDecl(function, loc)) {
         return SemIR::ErrorInst::InstId;
       }
       SemIR::InstId result_id =

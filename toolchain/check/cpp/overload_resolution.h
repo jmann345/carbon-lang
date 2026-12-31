@@ -43,9 +43,8 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
 // `function`, which it found as `found_decl`. This is another function if a
 // class inherits a constructor (`using Base::Base`): overload resolution
 // selects the constructor of the base class, and C++ calls the one of the
-// derived class that Clang makes from it. Only the former has the default
-// arguments. If the latter is deleted, diagnoses that at `loc` and returns
-// null.
+// derived class that Clang makes from it at `loc`. Only the former has the
+// default arguments. The latter can be deleted, which isn't diagnosed here.
 auto GetSelectedCppFunction(Context& context, clang::SourceLocation loc,
                             clang::DeclAccessPair found_decl,
                             clang::FunctionDecl* function)

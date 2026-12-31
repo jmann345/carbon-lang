@@ -16,6 +16,8 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/cpp/import.h"
+#include "toolchain/check/cpp/location.h"
+#include "toolchain/check/cpp/overload_resolution.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/function.h"
@@ -282,8 +284,13 @@ static auto ImportSingleCppOverloadCandidate(
   }
   auto signature_id = context.clang_decl_signatures().Add(std::move(signature));
 
+  auto* selected_fn = GetSelectedCppFunction(
+      context, GetCppLocation(context, loc_id), candidate, clang_fn);
+  if (selected_fn->isDeleted()) {
+    return SemIR::InstId::None;
+  }
   auto fn_decl_id =
-      ImportCppFunctionDecl(context, loc_id, clang_fn, signature_id);
+      ImportCppFunctionDecl(context, loc_id, selected_fn, signature_id);
   if (fn_decl_id == SemIR::ErrorInst::InstId) {
     return SemIR::InstId::None;
   }

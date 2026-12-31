@@ -3307,11 +3307,7 @@ static auto ImportConstructorsIntoScope(Context& context, SemIR::LocId loc_id,
   clang::UnresolvedSet<4> overload_set;
   for (auto* decl : constructors_lookup) {
     auto info = clang::getConstructorInfo(decl);
-    // The copy and move constructors of a base class don't copy or move this
-    // class.
-    if (!info.Constructor ||
-        (info.Constructor->isCopyOrMoveConstructor() &&
-         !isa<clang::ConstructorUsingShadowDecl>(info.FoundDecl.getDecl()))) {
+    if (!info.Constructor || info.Constructor->isCopyOrMoveConstructor()) {
       continue;
     }
     overload_set.addDecl(info.FoundDecl, info.FoundDecl.getAccess());

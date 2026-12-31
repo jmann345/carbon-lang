@@ -1123,7 +1123,8 @@ struct FunctionType {
       InstKind::FunctionType.Define<Parse::AnyFunctionDeclId>(
           {.ir_name = "fn_type",
            .is_type = InstIsType::Always,
-           .constant_kind = InstConstantKind::WheneverPossible});
+           .constant_kind = InstConstantKind::WheneverPossible,
+           .deduce_through = true});
 
   TypeId type_id;
   FunctionId function_id;

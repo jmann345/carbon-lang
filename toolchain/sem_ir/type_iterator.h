@@ -119,6 +119,13 @@ class TypeIterator::Step {
     ClassId class_id;
     TypeId type_id;
   };
+  // Followed by the arguments of the function's specific. A function type is
+  // only a start when the specific has arguments, as for a lambda in a
+  // generic function.
+  struct FunctionStart {
+    FunctionId function_id;
+    TypeId type_id;
+  };
   // Followed by its fields.
   struct StructStart {
     TypeId type_id;
@@ -227,9 +234,9 @@ class TypeIterator::Step {
       ConcreteType, SymbolicType, TemplateType, TypeWrapper, ConcreteValue,
       SymbolicValue, StructFieldName, ClassStartOnly, StructStartOnly,
       TupleStartOnly, InterfaceStartOnly, NamedConstraintStartOnly, ClassStart,
-      StructStart, TupleStart, InterfaceStart, NamedConstraintStart, IntStart,
-      ArrayStart, ConstStart, MaybeUnformedStart, PartialStart, PointerStart,
-      End, Done, Error>;
+      FunctionStart, StructStart, TupleStart, InterfaceStart,
+      NamedConstraintStart, IntStart, ArrayStart, ConstStart,
+      MaybeUnformedStart, PartialStart, PointerStart, End, Done, Error>;
 
   template <typename T>
   auto Is() const -> bool {

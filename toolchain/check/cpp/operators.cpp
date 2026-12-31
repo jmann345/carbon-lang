@@ -349,11 +349,6 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
   if (dest_type.isNull()) {
     return SemIR::InstId::None;
   }
-  if (dest_type->isHalfType()) {
-    // TODO: `f16` should map to `_Float16`, the only type that is imported as
-    // `f16`, everywhere. `__fp16` can't be the result of a function.
-    dest_type = context.ast_context().Float16Ty;
-  }
 
   auto* arg_expr = InventClangArg(context, source_id);
   // If we can't map the argument, we can't perform the conversion.

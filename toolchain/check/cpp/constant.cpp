@@ -4,6 +4,8 @@
 
 #include "toolchain/check/cpp/constant.h"
 
+#include <algorithm>
+
 #include "clang/Basic/DiagnosticSema.h"
 #include "clang/Sema/Sema.h"
 #include "toolchain/check/cpp/import.h"
@@ -17,30 +19,52 @@
 
 namespace Carbon::Check {
 
+// Returns the constant for the variable, or the field of a variable, that
+// `ap_value` refers to. If there is none, diagnoses that and returns an error,
+// or returns `NotConstant` if `diagnose` is false.
 static auto MapLValueToConstant(Context& context, SemIR::LocId loc_id,
                                 const clang::APValue& ap_value,
-                                clang::QualType type) -> SemIR::ConstantId {
+                                clang::QualType type, bool diagnose)
+    -> SemIR::ConstantId {
   CARBON_CHECK(ap_value.isLValue(), "not an LValue");
 
-  const auto* value_decl =
-      ap_value.getLValueBase().get<const clang::ValueDecl*>();
+  auto unsupported = [&](const std::string& message) -> SemIR::ConstantId {
+    if (!diagnose) {
+      return SemIR::ConstantId::NotConstant;
+    }
+    context.TODO(loc_id, message);
+    return SemIR::ErrorInst::ConstantId;
+  };
+  // Importing a variable or a field diagnoses an unsupported type.
+  auto can_import_type = [&](clang::QualType qual_type) -> bool {
+    return diagnose ||
+           ImportCppType(context, loc_id, qual_type).type_id.has_value();
+  };
 
   if (!ap_value.hasLValuePath()) {
-    context.TODO(loc_id, "lvalue has no path");
-    return SemIR::ErrorInst::ConstantId;
+    return unsupported("lvalue has no path");
   }
 
   if (ap_value.isLValueOnePastTheEnd()) {
-    context.TODO(loc_id, "one-past-the-end lvalue");
-    return SemIR::ErrorInst::ConstantId;
+    return unsupported("one-past-the-end lvalue");
+  }
+
+  // Clang only emits a variable of a function together with the function.
+  const auto* var_decl = dyn_cast_or_null<clang::VarDecl>(
+      ap_value.getLValueBase().dyn_cast<const clang::ValueDecl*>());
+  if (!var_decl || var_decl->isStaticLocal()) {
+    return unsupported("lvalue is not a variable outside of a function");
+  }
+  if (!can_import_type(var_decl->getType())) {
+    return unsupported("lvalue is a variable of an unsupported type");
   }
 
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       // TODO: can this const_cast be avoided?
-      const_cast<clang::ValueDecl*>(value_decl));
+      const_cast<clang::VarDecl*>(var_decl));
 
   auto inst_id = ImportCppDecl(context, loc_id, key);
-  if (ap_value.getLValuePath().empty()) {
+  if (ap_value.getLValuePath().empty() || inst_id == SemIR::ErrorInst::InstId) {
     return context.constant_values().Get(inst_id);
   }
 
@@ -54,36 +78,40 @@ static auto MapLValueToConstant(Context& context, SemIR::LocId loc_id,
   clang::QualType qual_type = ap_value.getLValueBase().getType();
   for (const auto& entry : ap_value.getLValuePath()) {
     if (qual_type->isArrayType()) {
-      context.TODO(loc_id, "lvalue path contains an array type");
-    } else {
-      const auto* decl =
-          cast<clang::Decl>(entry.getAsBaseOrMember().getPointer());
-
-      const auto* field_decl = dyn_cast<clang::FieldDecl>(decl);
-      if (!field_decl) {
-        context.TODO(loc_id, "lvalue path contains a base class subobject");
-        return SemIR::ErrorInst::ConstantId;
-      }
-
-      auto field_inst_id =
-          ImportCppDecl(context, loc_id,
-                        SemIR::ClangDeclKey::ForNonFunctionDecl(
-                            const_cast<clang::FieldDecl*>(field_decl)));
-
-      if (field_inst_id == SemIR::ErrorInst::InstId) {
-        context.TODO(loc_id,
-                     "unsupported field in lvalue path: " +
-                         ap_value.getAsString(context.ast_context(), type));
-        return SemIR::ErrorInst::ConstantId;
-      }
-
-      const SemIR::FieldDecl& field_decl_inst =
-          context.insts().GetAs<SemIR::FieldDecl>(field_inst_id);
-      const auto& field = context.fields().Get(field_decl_inst.field_id);
-
-      qual_type = field_decl->getType();
-      inst_id = PerformMemberAccess(context, loc_id, inst_id, field.name_id);
+      return unsupported("lvalue path contains an array type");
     }
+    const auto* decl =
+        cast<clang::Decl>(entry.getAsBaseOrMember().getPointer());
+
+    const auto* field_decl = dyn_cast<clang::FieldDecl>(decl);
+    if (!field_decl) {
+      return unsupported("lvalue path contains a base class subobject");
+    }
+
+    // Carbon code accesses the field by its name.
+    if (!field_decl->getIdentifier() ||
+        field_decl->getAccess() != clang::AS_public ||
+        !can_import_type(field_decl->getType())) {
+      return unsupported(
+          diagnose ? "unsupported field in lvalue path: " +
+                         ap_value.getAsString(context.ast_context(), type)
+                   : "");
+    }
+
+    auto field_inst_id =
+        ImportCppDecl(context, loc_id,
+                      SemIR::ClangDeclKey::ForNonFunctionDecl(
+                          const_cast<clang::FieldDecl*>(field_decl)));
+    if (field_inst_id == SemIR::ErrorInst::InstId) {
+      return SemIR::ErrorInst::ConstantId;
+    }
+
+    const SemIR::FieldDecl& field_decl_inst =
+        context.insts().GetAs<SemIR::FieldDecl>(field_inst_id);
+    const auto& field = context.fields().Get(field_decl_inst.field_id);
+
+    qual_type = field_decl->getType();
+    inst_id = PerformMemberAccess(context, loc_id, inst_id, field.name_id);
   }
 
   return context.constant_values().Get(inst_id);
@@ -91,16 +119,20 @@ static auto MapLValueToConstant(Context& context, SemIR::LocId loc_id,
 
 auto MapAPValueToConstant(Context& context, SemIR::LocId loc_id,
                           const clang::APValue& ap_value, clang::QualType type,
-                          bool is_lvalue) -> SemIR::ConstantId {
+                          bool is_lvalue, bool diagnose) -> SemIR::ConstantId {
   SemIR::TypeId type_id = ImportCppType(context, loc_id, type).type_id;
   if (!type_id.has_value()) {
     return SemIR::ConstantId::NotConstant;
   }
 
   if (is_lvalue) {
-    return MapLValueToConstant(context, loc_id, ap_value, type);
+    return MapLValueToConstant(context, loc_id, ap_value, type, diagnose);
   } else if (type->isPointerType()) {
-    auto const_id = MapLValueToConstant(context, loc_id, ap_value, type);
+    auto const_id =
+        MapLValueToConstant(context, loc_id, ap_value, type, diagnose);
+    if (!const_id.is_constant()) {
+      return const_id;
+    }
     auto inst_id = AddInst<SemIR::AddrOf>(
         context, loc_id,
         {.type_id = type_id,
@@ -124,23 +156,25 @@ auto MapAPValueToConstant(Context& context, SemIR::LocId loc_id,
         context, SemIR::FloatValue{.type_id = type_id, .float_id = float_id});
   } else {
     // TODO: support other types.
+    if (!diagnose) {
+      return SemIR::ConstantId::NotConstant;
+    }
     context.TODO(loc_id, "unsupported conversion to constant from APValue " +
                              ap_value.getAsString(context.ast_context(), type));
     return SemIR::ErrorInst::ConstantId;
   }
 }
 
-static auto MapAPValueToConstantForConstexpr(Context& context,
-                                             SemIR::LocId loc_id,
-                                             const clang::APValue& ap_value,
-                                             clang::QualType type)
-    -> SemIR::ConstantId {
+static auto MapAPValueToConstantForConstexpr(
+    Context& context, SemIR::LocId loc_id, const clang::APValue& ap_value,
+    clang::QualType type, bool diagnose) -> SemIR::ConstantId {
   bool is_lvalue = false;
   if (type->isReferenceType()) {
     is_lvalue = true;
     type = type.getNonReferenceType();
   }
-  return MapAPValueToConstant(context, loc_id, ap_value, type, is_lvalue);
+  return MapAPValueToConstant(context, loc_id, ap_value, type, is_lvalue,
+                              diagnose);
 }
 
 auto EvalCppVarDecl(Context& context, SemIR::LocId loc_id,
@@ -155,8 +189,9 @@ auto EvalCppVarDecl(Context& context, SemIR::LocId loc_id,
         return SemIR::ErrorInst::ConstantId;
       }
 
+      // Without a constant, the variable is read at run time.
       return MapAPValueToConstantForConstexpr(context, loc_id, *ap_value,
-                                              clang_type);
+                                              clang_type, /*diagnose=*/false);
     }
   }
 
@@ -240,6 +275,12 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
     }
   }
 
+  if (arg_exprs.size() < function_decl->getNumParams()) {
+    // TODO: Evaluate the default arguments that the call uses. They depend on
+    // the scope of the declaration that it found.
+    return SemIR::ConstantId::NotConstant;
+  }
+
   // Create an expr to call the function.
   clang::Expr* call_expr;
   if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(function_decl)) {
@@ -291,8 +332,10 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::ConstantId;
   }
 
-  return MapAPValueToConstantForConstexpr(context, loc_id, eval_result.Val,
-                                          function_decl->getCallResultType());
+  // Without a constant, the call happens at run time.
+  return MapAPValueToConstantForConstexpr(
+      context, loc_id, eval_result.Val, function_decl->getCallResultType(),
+      /*diagnose=*/function_decl->isConsteval());
 }
 
 auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
@@ -302,6 +345,7 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
       .callee_id = call.callee_id,
       .args = sem_ir.inst_blocks().Get(call.args_id)};
   clang::FunctionDecl* function_decl = nullptr;
+  auto signature_id = SemIR::ClangDeclSignatureId::None;
   SemIR::InstId thunk_callee_inst_id = SemIR::InstId::None;
 
   // Check if the callee is a C++ thunk for a constexpr function. If so,
@@ -327,10 +371,8 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
       // C++ callee.
       return result;
     }
-    function_decl = cast<clang::FunctionDecl>(
-        sem_ir.clang_decls()
-            .Lookup(thunk_callee_function.first_decl_id())
-            ->decl());
+    function_decl = cast<clang::FunctionDecl>(clang_decl_info->decl());
+    signature_id = clang_decl_info->key.signature_id;
 
     if (!(function_decl->isConstexpr() || function_decl->isConsteval())) {
       return result;
@@ -343,11 +385,12 @@ auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
     return result;
   }
 
-  auto thunk_args = result.args;
-
   // Get the new call arguments. This drops the return slot arg, if
-  // present. It also remaps arguments that are a pointer in the thunk,
-  // but a non-pointer in the callee.
+  // present, which follows those that the call passes. It also remaps arguments
+  // that are a pointer in the thunk, but a non-pointer in the callee.
+  auto num_params = sem_ir.clang_decl_signatures().Get(signature_id).num_params;
+  auto thunk_args = result.args.take_front(
+      std::min(result.args.size(), static_cast<size_t>(num_params)));
   for (auto [arg_inst_id, parm_var_decl] :
        llvm::zip(thunk_args, function_decl->parameters())) {
     auto parm_type = parm_var_decl->getType();

@@ -134,6 +134,26 @@ fn F() {
   let unused a: Cpp.Account = 1;
 }
 
+// --- todo_fail_unavailable_call.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Id {
+  __attribute__((unavailable("Too old"))) Id(int);
+};
+struct Account : Id {
+  using Id::Id;
+};
+''';
+
+fn F() {
+  // TODO: No call by name asks whether the C++ function can be used. These
+  // should be errors.
+  Cpp.Id.Id(1);
+  Cpp.Account.Account(1);
+}
+
 // --- friends.carbon
 
 library "[[@TEST_NAME]]";

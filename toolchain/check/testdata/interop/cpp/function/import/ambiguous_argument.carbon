@@ -519,6 +519,7 @@ struct Any {
 struct Source {
   operator Any() const;
   operator const Any() const;
+  operator Any&&() const;
 };
 void ConstRef(const Any&);
 void RValueRef(Any&&);
@@ -530,6 +531,46 @@ fn Call() {
   var s: Cpp.Source = Cpp.Source.Source();
   Cpp.ConstRef(s);
   Cpp.RValueRef(s);
+}
+
+// --- warns_once.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Source;
+struct Any {
+  Any(int);
+  template <class T> [[deprecated]] Any(T&&);
+};
+struct Source {
+  operator Any() const;
+  operator const Any() const;
+};
+void ConstRef(const Any&);
+''';
+
+fn Call() {
+  var s: Cpp.Source = Cpp.Source.Source();
+  // CHECK:STDERR:        ╭─┤ warns_once.carbon:[[@LINE+18]]:16
+  // CHECK:STDERR:        │   template <class T> {{\[\[}}deprecated]] Any(T&&);
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ 'Any<Source &>' has been explicitly marked
+  // CHECK:STDERR:        ·                           │ deprecated here
+  // CHECK:STDERR:        ·                           │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ void ConstRef(const Any&);
+  // CHECK:STDERR:        ·                         ┬
+  // CHECK:STDERR:        ·                         ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.ConstRef(s);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ warning: 'Any<Source &>' is deprecated
+  // CHECK:STDERR:        ·                   ┃          [CppInteropParseWarning]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.ConstRef(s);
 }
 
 // --- fail_operator.carbon

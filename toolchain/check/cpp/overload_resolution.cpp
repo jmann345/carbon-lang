@@ -289,8 +289,16 @@ static auto GetPassingModeForAmbiguousArgument(Context& context,
   auto kind = clang::InitializationKind::CreateCopy(
       loc, /*EqualLoc=*/clang::SourceLocation());
   clang::InitializationSequence init(sema, entity, kind, arg_expr);
-  // For a reference, only performing the initialization finds the ambiguity.
-  if (init.Perform(sema, entity, kind, arg_expr).isInvalid()) {
+  // For a reference, the initialization can succeed with an ambiguous step.
+  // Only performing it reports that.
+  if (init.Failed() || llvm::any_of(init.steps(), [](const auto& step) {
+        return step.Kind ==
+                   clang::InitializationSequence::SK_ConversionSequence &&
+               step.ICS->isAmbiguous();
+      })) {
+    auto result = init.Perform(sema, entity, kind, arg_expr);
+    CARBON_CHECK(result.isInvalid(), "Ambiguous conversion initialized `{0}`",
+                 param->getType().getAsString());
     return std::nullopt;
   }
 

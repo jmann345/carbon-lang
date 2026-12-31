@@ -171,26 +171,53 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_pattern.carbon:[[@LINE+16]]:22
+// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_pattern.carbon:[[@LINE+7]]:22
 // CHECK:STDERR: ->     │ fn F((unused a: i32, 5), unused b: i32) {}
 // CHECK:STDERR:        ·                      ┳
 // CHECK:STDERR:        ·                      ┗━━┫ error: semantics TODO: `expression pattern`
 // CHECK:STDERR:        ·                         ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_pattern.carbon:[[@LINE+9]]:22
-// CHECK:STDERR: ->     │ fn F((unused a: i32, 5), unused b: i32) {}
-// CHECK:STDERR:        ·      ─────────┬──────┳─
-// CHECK:STDERR:        ·               │      ┗━━┫ error: semantics TODO: `expression pattern`
-// CHECK:STDERR:        ·               │         ┃        [SemanticsTodo]
-// CHECK:STDERR:        ·               ╰───────────┤ initializing function parameter
-// CHECK:STDERR:        ·                           │ [InCallToFunctionParam]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F((unused a: i32, 5), unused b: i32) {}
 
 inline Cpp '''c++
 inline void Call() { Carbon::F(1, 2); }
+''';
+
+// --- fail_todo_expression_in_override.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class Base {
+  // CHECK:STDERR:        ╭─┤ fail_todo_expression_in_override.carbon:[[@LINE+7]]:31
+  // CHECK:STDERR: ->     │   virtual fn F(self, (a: i32, 5), b: i32);
+  // CHECK:STDERR:        ·                               ┳
+  // CHECK:STDERR:        ·                               ┗━━┫ error: semantics TODO: `expression pattern`
+  // CHECK:STDERR:        ·                                  ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn F(self, (a: i32, 5), b: i32);
+}
+
+// The thunk for `F` doesn't have the parameters that C++ expects.
+class Derived {
+  extend base: Base;
+  // CHECK:STDERR:        ╭─┤ fail_todo_expression_in_override.carbon:[[@LINE+8]]:46
+  // CHECK:STDERR: ->     │   override fn F(unused self, (unused a: i32, 5), unused b: i32) {}
+  // CHECK:STDERR:        ·                                              ┳
+  // CHECK:STDERR:        ·                                              ┗━━┫ error: semantics TODO:
+  // CHECK:STDERR:        ·                                                 ┃        `expression pattern`
+  // CHECK:STDERR:        ·                                                 ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(unused self, (unused a: i32, 5), unused b: i32) {}
+}
+
+inline Cpp '''c++
+inline void Call(Carbon::Base* b) { b->F(1, 2); }
+static_assert(sizeof(Carbon::Derived) > 0);
 ''';
 
 // --- fail_incomplete_type_in_pattern.carbon

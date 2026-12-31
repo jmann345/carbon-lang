@@ -176,17 +176,23 @@ class Derived {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.Converted.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.decl.loc20_56.2
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%Base.Converted
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Converts.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%Base.F
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Converts.%Converts.Converted.decl.loc26_60.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

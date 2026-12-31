@@ -73,6 +73,7 @@ fn Use() { Make(1); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.9e7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

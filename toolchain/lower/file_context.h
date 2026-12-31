@@ -339,6 +339,15 @@ class FileContext {
                          const FunctionInfo& function_info)
       -> llvm::DISubprogram*;
 
+  // Asks Clang to define the functions that vtables have as the entries for
+  // calls from C++, for the classes that this file shows to C++.
+  auto DeclareCppVtableEntries() -> void;
+
+  // Returns the entry with the given name for calls from C++. If this file
+  // doesn't show the class to C++, another one can define the entry. If none
+  // does, nothing calls it.
+  auto GetCppVtableEntry(const std::string& name) -> llvm::Constant*;
+
   // Returns the linkage of the definition of a vtable with Carbon's layout. If
   // it is external, the file that defines the class owns the vtable: it defines
   // the vtable, and other files only declare it. Otherwise each file that uses

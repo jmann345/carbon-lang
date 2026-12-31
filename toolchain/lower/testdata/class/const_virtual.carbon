@@ -39,9 +39,9 @@ fn Make() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @struct.582.loc31_3 = internal constant { ptr, i32 } { ptr @"_CBase.Main.$vtable", i32 1 }
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @_CF.Base.Main]
+// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @"_CF:thunk:Base.Main:Derived.Main"]
+// CHECK:STDOUT: @struct.582.loc31_3 = internal constant { ptr, i32 } { ptr getelementptr inbounds (i8, ptr @"_CBase.Main.$vtable", i64 16), i32 1 }
 // CHECK:STDOUT: @struct.b5e.loc32_51.8 = internal constant { { ptr, i32 }, i32 } { { ptr, i32 } { ptr null, i32 2 }, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -90,13 +90,15 @@ fn Make() -> i32 {
 // CHECK:STDOUT:   %.loc32_51.9.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !41
 // CHECK:STDOUT:   %.loc32_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.9.base, i64 0, !dbg !41
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @struct.b5e.loc32_51.8, i64 24, i1 false), !dbg !41
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.10.vptr, align 8, !dbg !41
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CDerived.Main.$vtable", i64 16), ptr %.loc32_51.10.vptr, align 8, !dbg !41
 // CHECK:STDOUT:   %Use.call.loc33_16 = call i32 @_CUse.Main(ptr %b.var), !dbg !46
 // CHECK:STDOUT:   %.loc33_24.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !48
 // CHECK:STDOUT:   %Use.call.loc33_26 = call i32 @_CUse.Main(ptr %.loc33_24.2.base), !dbg !49
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Use.call.loc33_16, %Use.call.loc33_26, !dbg !46
 // CHECK:STDOUT:   ret i32 %Int.as.AddWith.impl.Op.call, !dbg !50
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Base.Main:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
@@ -105,7 +107,7 @@ fn Make() -> i32 {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @"_CBase.Main.$vtable", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CF.Base.Main:cpp_entry", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:

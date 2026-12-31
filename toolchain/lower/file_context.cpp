@@ -110,6 +110,11 @@ static auto GetCppFunctionDecl(const SemIR::File& sem_ir,
 
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
+  // The C++ entries have to exist before a vtable refers to them.
+  if (OwnsCppCodeGenerator()) {
+    DeclareCppVtableEntries();
+  }
+
   // Lower all types that were required to be complete.
   for (auto type_id : sem_ir_->types().complete_types()) {
     if (type_id.index >= 0) {
@@ -153,7 +158,7 @@ auto FileContext::PrepareToLower() -> void {
 // TODO: Move this to lower.cpp.
 auto FileContext::LowerDefinitions() -> void {
   // Lower the vtable definitions that this file owns: those of the classes that
-  // it defines. Clang defines the vtables with the C++ layout.
+  // it defines.
   for (const auto& [id, vtable] : sem_ir_->vtables().enumerate()) {
     const auto& class_info = sem_ir().classes().Get(vtable.class_id);
     if (vtable.carbon_native_vtable &&
@@ -1526,6 +1531,14 @@ auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
   return context().GetLocForDI(abs_node_ref);
 }
 
+// The number of entries before the address of a vtable that an object has: the
+// offset of the object in the complete one, and the type information.
+static constexpr int VtableHeaderSize = 2;
+
+// The end of the name of the variable that has the address of a C++ entry if
+// the target has no weak references. See `GetCppVtableEntry`.
+static constexpr llvm::StringLiteral CppVtableEntryAddressSuffix = ":address";
+
 auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
     -> llvm::GlobalValue::LinkageTypes {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
@@ -1544,11 +1557,11 @@ auto FileContext::GetVtableLinkage(const SemIR::Vtable& vtable) const
 
 auto FileContext::GetVtable(SemIR::VtableId vtable_id,
                             SemIR::SpecificId specific_id) -> llvm::Constant* {
+  const auto& vtable = sem_ir().vtables().Get(vtable_id);
   auto*& llvm_vtable = specific_id.has_value()
                            ? specific_vtables_.Get(specific_id)
                            : vtables_.Get(vtable_id);
   if (!llvm_vtable) {
-    const auto& vtable = sem_ir().vtables().Get(vtable_id);
     llvm_vtable = BuildVtableDecl(vtable, specific_id);
     // Each file that uses this vtable defines it. We might have already done so
     // while lowering a different file.
@@ -1559,7 +1572,14 @@ auto FileContext::GetVtable(SemIR::VtableId vtable_id,
       }
     }
   }
-  return llvm_vtable;
+  if (!vtable.carbon_native_vtable) {
+    return llvm_vtable;
+  }
+  auto pointer_size = llvm_module().getDataLayout().getPointerSize();
+  return llvm::ConstantExpr::getInBoundsPtrAdd(
+      llvm_vtable,
+      llvm::ConstantInt::get(llvm::Type::getInt64Ty(llvm_context()),
+                             VtableHeaderSize * pointer_size));
 }
 
 auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
@@ -1594,8 +1614,9 @@ auto FileContext::BuildVtableDecl(const SemIR::Vtable& vtable,
   }
 
   auto* table_type = llvm::ArrayType::get(
-      llvm::IntegerType::getInt32Ty(llvm_context()),
-      sem_ir().inst_blocks().Get(vtable.virtual_functions_id).size());
+      llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0),
+      VtableHeaderSize +
+          sem_ir().inst_blocks().Get(vtable.virtual_functions_id).size());
   auto* llvm_vtable =
       new llvm::GlobalVariable(llvm_module(), table_type, /*isConstant=*/true,
                                llvm::GlobalValue::ExternalLinkage,
@@ -1622,16 +1643,78 @@ auto FileContext::GetAbstractFunctionStub() -> llvm::Function* {
   return stub;
 }
 
+auto FileContext::DeclareCppVtableEntries() -> void {
+  for (const auto& clang_decl : sem_ir().clang_decls().values()) {
+    const auto* record = dyn_cast<clang::CXXRecordDecl>(clang_decl.decl());
+    if (!record || !record->isCompleteDefinition() ||
+        !record->isDynamicClass() ||
+        !SemIR::GetAsCarbonOwnedClass(sem_ir(), record)) {
+      continue;
+    }
+    for (auto* decl : record->noload_decls()) {
+      auto* method = dyn_cast<clang::CXXMethodDecl>(decl);
+      if (!method || !method->getIdentifier() ||
+          !method->getName().ends_with(SemIR::CppVtableEntrySuffix)) {
+        continue;
+      }
+      auto* entry = HandleReferencedCppFunction(method);
+      if (llvm_module().getTargetTriple().isOSBinFormatMachO()) {
+        new llvm::GlobalVariable(
+            llvm_module(), entry->getType(), /*isConstant=*/false,
+            llvm::GlobalValue::WeakODRLinkage, entry,
+            method->getName() + CppVtableEntryAddressSuffix);
+      }
+    }
+  }
+}
+
+auto FileContext::GetCppVtableEntry(const std::string& name)
+    -> llvm::Constant* {
+  auto* void_type = llvm::Type::getVoidTy(llvm_context());
+  if (!llvm_module().getTargetTriple().isOSBinFormatMachO()) {
+    if (auto* entry = llvm_module().getFunction(name)) {
+      return entry;
+    }
+    return llvm::Function::Create(
+        llvm::FunctionType::get(void_type, /*isVarArg=*/false),
+        llvm::GlobalValue::ExternalWeakLinkage, name, llvm_module());
+  }
+
+  // The linker rejects a reference to a function that nothing defines, also if
+  // it is weak. But a definition of a variable replaces a common one. So jump
+  // to the function that such a variable points to, with all arguments.
+  std::string jump_name = name + ":jump";
+  if (auto* jump = llvm_module().getFunction(jump_name)) {
+    return jump;
+  }
+  auto* ptr_type = llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0);
+  std::string address_name = name + CppVtableEntryAddressSuffix.str();
+  auto* address = llvm_module().getNamedGlobal(address_name);
+  if (!address) {
+    address = new llvm::GlobalVariable(
+        llvm_module(), ptr_type, /*isConstant=*/false,
+        llvm::GlobalValue::CommonLinkage,
+        llvm::ConstantPointerNull::get(ptr_type), address_name);
+  }
+  auto* jump_type =
+      llvm::FunctionType::get(void_type, {ptr_type}, /*isVarArg=*/true);
+  auto* jump = llvm::Function::Create(
+      jump_type, llvm::GlobalValue::InternalLinkage, jump_name, llvm_module());
+  jump->addFnAttr("thunk");
+  llvm::IRBuilder<> builder(
+      llvm::BasicBlock::Create(llvm_context(), "entry", jump));
+  auto* call = builder.CreateCall(
+      jump_type, builder.CreateLoad(ptr_type, address), {jump->getArg(0)});
+  call->setTailCallKind(llvm::CallInst::TCK_MustTail);
+  builder.CreateRetVoid();
+  return jump;
+}
+
 auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                         SemIR::SpecificId specific_id,
                                         llvm::GlobalVariable* llvm_vtable)
     -> void {
   llvm_vtable->setLinkage(GetVtableLinkage(vtable));
-
-  auto* i32_type = llvm::IntegerType::getInt32Ty(llvm_context());
-  auto* i64_type = llvm::IntegerType::getInt64Ty(llvm_context());
-  auto* vtable_const_int =
-      llvm::ConstantExpr::getPtrToInt(llvm_vtable, i64_type);
 
   // An imported vtable only has references to its functions. Read them in the
   // file that defines the class.
@@ -1645,17 +1728,31 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
           .vtable_id);
   auto vtable_inst_block =
       class_ir->inst_blocks().Get(class_vtable.virtual_functions_id);
-  llvm::SmallVector<llvm::Constant*> vfuncs;
-  vfuncs.reserve(vtable_inst_block.size());
+  auto* type = cast<llvm::ArrayType>(llvm_vtable->getValueType());
+  // TODO: Define the type information that C++ expects in the header.
+  llvm::SmallVector<llvm::Constant*> entries(
+      VtableHeaderSize, llvm::Constant::getNullValue(type->getElementType()));
+  entries.reserve(type->getNumElements());
 
-  for (auto entry_id : vtable_inst_block) {
+  for (auto [i, entry_id] : llvm::enumerate(vtable_inst_block)) {
+    // The entry for calls from C++ comes before the one for calls from Carbon.
+    bool is_cpp_entry = !entry_id.has_value();
     // A function that depends on a parameter of the class is in this file, as
     // the specific is. Any other is in the file that defines the class.
     auto [fn_ir, fn_const_id] = SemIR::GetConstantValueInSpecific(
-        sem_ir(), specific_id, *class_ir, entry_id);
+        sem_ir(), specific_id, *class_ir,
+        is_cpp_entry ? class_vtable.GetIntroducerId(*class_ir, i + 1)
+                     : entry_id);
     auto [_1, _2, fn_id, fn_specific_id] = DecomposeVirtualFunction(
         *fn_ir, fn_ir->constant_values().GetInstId(fn_const_id),
         SemIR::SpecificId::None);
+    if (is_cpp_entry) {
+      entries.push_back(
+          GetCppVtableEntry(context().GetFileContext(fn_ir).mangler().Mangle(
+                                fn_id, fn_specific_id) +
+                            SemIR::CppVtableEntrySuffix.str()));
+      continue;
+    }
 
     // The definition of a specific function is lowered here too, but types in
     // its signature might only be complete in the file that defines the generic
@@ -1681,15 +1778,10 @@ auto FileContext::BuildVtableDefinition(const SemIR::Vtable& vtable,
                                            definition_context, definition_fn_id)
                   ->llvm_function;
 
-    vfuncs.push_back(llvm::ConstantExpr::getTrunc(
-        llvm::ConstantExpr::getSub(
-            llvm::ConstantExpr::getPtrToInt(llvm_function, i64_type),
-            vtable_const_int),
-        i32_type));
+    entries.push_back(llvm_function);
   }
 
-  llvm_vtable->setInitializer(llvm::ConstantArray::get(
-      cast<llvm::ArrayType>(llvm_vtable->getValueType()), vfuncs));
+  llvm_vtable->setInitializer(llvm::ConstantArray::get(type, entries));
 }
 
 }  // namespace Carbon::Lower

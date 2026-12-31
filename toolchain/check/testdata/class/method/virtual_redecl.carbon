@@ -293,6 +293,7 @@ virtual fn Final.F(unused self) -> i32 { return 1; }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl.loc7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

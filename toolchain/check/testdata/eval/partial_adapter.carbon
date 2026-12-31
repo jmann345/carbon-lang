@@ -105,6 +105,7 @@ let a: Adapter = Make(1);
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -176,10 +177,12 @@ let a: Adapter = Make(1);
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%Base.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

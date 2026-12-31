@@ -836,42 +836,8 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
   CARBON_FATAL("Unsupported builtin call.");
 }
 
-// Returns whether a virtual call to `function` reads an Itanium-compatible C++
-// vtable rather than a Carbon relative vtable. A class keeps its base's vtable
-// layout, so this holds both for a C++ method and for a Carbon function of a
-// class whose vtable comes from a C++ base.
-static auto CallsThroughCppVtable(const SemIR::File& sem_ir,
-                                  const SemIR::Function& function) -> bool {
-  if (const auto* clang_decl =
-          sem_ir.clang_decls().Lookup(function.first_decl_id());
-      clang_decl && clang_decl->is_imported) {
-    return true;
-  }
-  // Read the vtable in the file that defines the class, where it is a local
-  // instruction rather than an import that may not have been loaded.
-  auto [class_file, class_inst_id] = SemIR::GetCanonicalFileAndInstId(
-      &sem_ir, sem_ir.name_scopes().Get(function.parent_scope_id).inst_id());
-  auto class_decl =
-      class_file->insts().TryGetAs<SemIR::ClassDecl>(class_inst_id);
-  if (!class_decl) {
-    return false;
-  }
-  const auto& class_info = class_file->classes().Get(class_decl->class_id);
-  if (!class_info.vtable_decl_id.has_value()) {
-    return false;
-  }
-  auto vtable_decl = class_file->insts().TryGetAs<SemIR::VtableDecl>(
-      class_info.vtable_decl_id);
-  if (!vtable_decl) {
-    return false;
-  }
-  return !class_file->vtables()
-              .Get(vtable_decl->vtable_id)
-              .carbon_native_vtable;
-}
-
-// Returns whether the function being lowered is the C++ thunk of `callee`. C++
-// reaches that thunk through the vtable, so its call to `callee` is direct.
+// Returns whether the function being lowered is the C++ thunk of `callee` that
+// C++ reaches through the vtable, so that its call to `callee` is direct.
 static auto IsCallFromOwnCppThunk(FunctionContext& context,
                                   const SemIR::File& callee_file,
                                   const SemIR::Function& callee) -> bool {
@@ -881,11 +847,12 @@ static auto IsCallFromOwnCppThunk(FunctionContext& context,
   if (!cpp_thunk_id.has_value()) {
     return false;
   }
-  auto thunk_callee_id =
-      context.specific_sem_ir().thunks().Get(cpp_thunk_id).callee_id;
-  return SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
-                                          thunk_callee_id) ==
-         SemIR::GetCanonicalFileAndInstId(&callee_file, callee.first_decl_id());
+  const auto& thunk = context.specific_sem_ir().thunks().Get(cpp_thunk_id);
+  return !thunk.is_virtual_call &&
+         SemIR::GetCanonicalFileAndInstId(&context.specific_sem_ir(),
+                                          thunk.callee_id) ==
+             SemIR::GetCanonicalFileAndInstId(&callee_file,
+                                              callee.first_decl_id());
 }
 
 // Returns whether `function` is a C++ destructor. Carbon calls one to destroy
@@ -960,7 +927,6 @@ static auto TryEmitCppCopy(FunctionContext& context,
 
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
-                              const SemIR::File& function_file,
                               const SemIR::Function& function,
                               const FunctionInfo& function_info)
     -> llvm::CallInst* {
@@ -981,35 +947,12 @@ static auto HandleVirtualCall(FunctionContext& context,
   // TODO: Use `context.LoadObject`.
   auto* vtable = context.builder().CreateLoad(ptr_type, self, "vtable");
   auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
-  auto* pointer_type =
-      llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
-  llvm::Value* virtual_fn;
-  if (CallsThroughCppVtable(function_file, function)) {
-    // Use absolute vtables for clang interop - the itanium vtable contains
-    // function pointers.
-    auto* virtual_function_pointer_address = context.builder().CreateGEP(
-        pointer_type, vtable,
-        {llvm::ConstantInt::get(
-            i32_type, static_cast<uint64_t>(function.virtual_index))});
-    virtual_fn = context.builder().CreateLoad(
-        pointer_type, virtual_function_pointer_address, "memptr.virtualfn");
-  } else {
-    // For Carbon, use Relative VTables as pioneered by Fuchsia:
-    // https://llvm.org/devmtg/2021-11/slides/2021-RelativeVTablesinC.pdf
-    // In this case, the vtable contains an offset from the vtable itself to the
-    // function in question. This avoids the use of link-time relocations in the
-    // vtable (making object files smaller, improving link time) - at the cost
-    // of extra instructions to resolve the offset at the call-site.
-    // This uses the `llvm.load.relative` intrinsic (
-    // https://llvm.org/docs/LangRef.html#llvm-load-relative-intrinsic ) that
-    // essentially does the arithmetic in one-shot: ptr + *(ptr + offset)
-    virtual_fn = context.builder().CreateCall(
-        llvm::Intrinsic::getOrInsertDeclaration(
-            &context.llvm_module(), llvm::Intrinsic::load_relative, {i32_type}),
-        {vtable,
-         llvm::ConstantInt::get(
-             i32_type, static_cast<uint64_t>(function.virtual_index) * 4)});
-  }
+  auto* virtual_function_pointer_address = context.builder().CreateGEP(
+      ptr_type, vtable,
+      {llvm::ConstantInt::get(i32_type,
+                              static_cast<uint64_t>(function.virtual_index))});
+  auto* virtual_fn = context.builder().CreateLoad(
+      ptr_type, virtual_function_pointer_address, "memptr.virtualfn");
   auto* call =
       context.builder().CreateCall(function_info.type, virtual_fn, args);
   // The calling convention of the return slot depends on this attribute, which
@@ -1161,8 +1104,7 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       call = context.builder().CreateCall(callee_type, llvm_callee, args);
     }
   } else {
-    call = HandleVirtualCall(context, args, *callee_file, function,
-                             *function_info);
+    call = HandleVirtualCall(context, args, function, *function_info);
   }
 
   context.SetLocal(inst_id, call);

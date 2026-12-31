@@ -935,10 +935,12 @@ fn Test() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @TrivialDynamicClass.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.9a7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%TrivialDynamicClass.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -515,7 +515,6 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
          llvm::enumerate(base_vtable_inst_block)) {
       if (!base_vtable_entry_id.has_value()) {
         // Only actual functions participate in override matching.
-        CARBON_CHECK(!carbon_native_vtable);
         continue;
       }
 
@@ -613,6 +612,10 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
     auto& fn = context.functions().Get(fn_decl.function_id);
     if (fn.virtual_modifier !=
         SemIR::FunctionFields::VirtualModifier::Override) {
+      if (carbon_native_vtable) {
+        // The entry through which C++ calls the function.
+        vtable.push_back(SemIR::InstId::None);
+      }
       fn.virtual_index = vtable.size();
       vtable.push_back(build_specific_function(inst_id));
     } else if (!implemented_impls.Lookup(fn_decl.function_id)) {

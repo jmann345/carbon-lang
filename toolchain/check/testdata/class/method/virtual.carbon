@@ -776,11 +776,14 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.H.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Abstract.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Abstract.%Abstract.J.decl
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Abstract.%Abstract.K.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -870,10 +873,12 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Modifiers.import_ref.b2d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.H.decl.loc9_22.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -952,6 +957,7 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Modifiers.import_ref.a91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1039,6 +1045,7 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1163,14 +1170,17 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @AbstractBase.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @AbstractBase.%AbstractBase.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @AbstractIntermediate.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%AbstractBase.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.decl.loc15_22.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1235,14 +1245,17 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @VirtualBase.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @VirtualBase.%VirtualBase.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @VirtualIntermediate.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%VirtualBase.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.decl.loc15_22.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1315,10 +1328,12 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.decl.loc23_28.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1393,6 +1408,7 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @T1.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @T1.%T1.F.specific_fn.loc8_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1494,6 +1510,7 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @T1.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @T1.%T1.F.specific_fn.loc8_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1604,10 +1621,12 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.specific_fn.loc6_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @D1.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @D1.%D1.F.decl.loc11_51.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1721,10 +1740,12 @@ class T2(G2: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.specific_fn.loc6_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.specific_fn.loc12_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

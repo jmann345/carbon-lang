@@ -1281,6 +1281,7 @@ fn Test() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @NonTrivialDynamicClass.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @NonTrivialDynamicClass.%NonTrivialDynamicClass.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

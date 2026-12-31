@@ -889,6 +889,17 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 }
 
+// Returns whether a class with a Carbon root introduced `method`, a virtual
+// function. Then the entry for calls from Carbon follows its vtable entry.
+static auto HasCarbonVtableEntry(const clang::CXXMethodDecl* method) -> bool {
+  while (method->size_overridden_methods() > 0) {
+    method = *method->begin_overridden_methods();
+  }
+  const auto* next =
+      dyn_cast_or_null<clang::CXXMethodDecl>(method->getNextDeclInContext());
+  return next && IsCarbonVtableEntry(next);
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -1002,9 +1013,13 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     clang::CXXMethodDecl* method_decl;
   };
   llvm::SmallVector<PendingVirtualFunction> pending_virtual_functions;
+  // The functions that need an entry for calls from C++ in the vtables that
+  // Carbon defines.
+  llvm::SmallVector<SemIR::FunctionId> pending_cpp_entries;
   // The vtable index Carbon gave each exported virtual function.
   llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
       exported_virtual_indexes;
+  bool has_missing_function = false;
 
   if (auto table_id = LoadClassVtable(*context_, class_info);
       table_id.has_value()) {
@@ -1029,9 +1044,23 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
               *context_, SemIR::LocId(vtable_entry_id), class_decl,
               callee_function.function_id));
       if (!method_decl) {
+        // This was diagnosed. C++ numbers the other functions differently now.
+        has_missing_function = true;
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
+      if (vtable.carbon_native_vtable &&
+          function.virtual_modifier !=
+              SemIR::Function::VirtualModifier::Override) {
+        exported_virtual_indexes.push_back(
+            {DeclareCarbonVtableEntry(*context_, callee_function.function_id,
+                                      class_decl),
+             function.virtual_index});
+        // TODO: Define the entry for a specific of a generic class.
+        if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
+          pending_cpp_entries.push_back(callee_function.function_id);
+        }
+      }
       exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(
@@ -1108,14 +1137,18 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // slots lays out the class's vtable now, during check; that is not yet
   // supported with a virtual base.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
-      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0) {
+      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0 &&
+      !has_missing_function) {
     auto& vtable_context = *llvm::cast<clang::ItaniumVTableContext>(
         context_->ast_context().getVTableContext());
     for (auto [method_decl, virtual_index] : exported_virtual_indexes) {
       uint64_t clang_index = vtable_context.getMethodVTableIndex(method_decl);
-      CARBON_CHECK(clang_index == static_cast<uint64_t>(virtual_index),
-                   "Carbon and C++ give `{0}` different vtable slots",
-                   method_decl->getName());
+      // The entry for calls from Carbon can be the next one.
+      uint64_t offset = virtual_index - clang_index;
+      CARBON_CHECK(
+          offset == 0 || (offset == 1 && HasCarbonVtableEntry(method_decl)),
+          "Carbon and C++ give `{0}` different vtable slots",
+          method_decl->getName());
     }
   }
 
@@ -1129,6 +1162,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       DefineExportedVirtualFunction(*context_, virtual_fn.loc_id,
                                     virtual_fn.function_id,
                                     virtual_fn.method_decl);
+    }
+    for (auto function_id : pending_cpp_entries) {
+      DefineCppVtableEntry(*context_, function_id, class_decl);
     }
   }
 

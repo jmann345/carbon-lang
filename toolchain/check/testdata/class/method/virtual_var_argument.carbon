@@ -157,10 +157,12 @@ fn Call(d: Derived*, ref x: Token) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.Take.decl.loc10_56.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

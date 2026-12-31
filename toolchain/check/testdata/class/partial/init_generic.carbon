@@ -155,6 +155,7 @@ fn LocalHolder[T: Core.Destroy](unused p: Holder(T)*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Base.%Base.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

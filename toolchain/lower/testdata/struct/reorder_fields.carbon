@@ -50,7 +50,7 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.V.Main to i64), i64 ptrtoint (ptr @"_CV.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.V.Main:cpp_entry", ptr @_CF.V.Main]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.V.Main(ptr %self) #0 !dbg !28 {
@@ -95,7 +95,7 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT:   %.loc37_29.4.a = getelementptr inbounds nuw i8, ptr %v.var, i64 8, !dbg !64
 // CHECK:STDOUT:   store i32 %n, ptr %.loc37_29.4.a, align 4, !dbg !64
 // CHECK:STDOUT:   %.loc37_29.7.b = getelementptr inbounds nuw i8, ptr %v.var, i64 12, !dbg !64
-// CHECK:STDOUT:   store ptr @"_CV.Main.$vtable", ptr %.loc37_29.2.vptr, align 8, !dbg !64
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CV.Main.$vtable", i64 16), ptr %.loc37_29.2.vptr, align 8, !dbg !64
 // CHECK:STDOUT:   store i32 1, ptr %.loc37_29.7.b, align 4, !dbg !64
 // CHECK:STDOUT:   %.loc38_11.1.a = getelementptr inbounds nuw i8, ptr %v.var, i64 8, !dbg !66
 // CHECK:STDOUT:   %.loc38_11.2 = load i32, ptr %.loc38_11.1.a, align 4, !dbg !66
@@ -125,6 +125,8 @@ fn ConvertStruct(n: i32) -> i32 {
 // CHECK:STDOUT:   %.loc44_11.2 = load i32, ptr %.loc44_11.1.a, align 4, !dbg !81
 // CHECK:STDOUT:   ret i32 %.loc44_11.2, !dbg !82
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.V.Main:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1

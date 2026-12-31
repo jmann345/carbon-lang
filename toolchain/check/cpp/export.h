@@ -177,6 +177,25 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
                                    SemIR::FunctionId callee_function_id,
                                    clang::CXXMethodDecl* method_decl) -> void;
 
+// Declares the vtable entry for calls from Carbon of a virtual function that
+// `class_decl`, a class with a Carbon root, introduces. It follows the entry of
+// the C++ method.
+//
+// TODO: Define it, as a call of the C++ method. Until then, a call from Carbon
+// stops the program if C++ made the object.
+auto DeclareCarbonVtableEntry(Context& context, SemIR::FunctionId function_id,
+                              clang::CXXRecordDecl* class_decl)
+    -> clang::CXXMethodDecl*;
+
+// Returns whether `method` was declared by `DeclareCarbonVtableEntry`.
+auto IsCarbonVtableEntry(const clang::CXXMethodDecl* method) -> bool;
+
+// Defines the function that the vtables of Carbon classes have as the entry for
+// calls from C++ of a virtual function that `class_decl` introduces. It calls
+// the entry for calls from Carbon.
+auto DefineCppVtableEntry(Context& context, SemIR::FunctionId function_id,
+                          clang::CXXRecordDecl* class_decl) -> void;
+
 // Creates a C++ function template specialization for a generic Carbon
 // function.
 //

@@ -26,6 +26,10 @@ struct ThunkInfo {
   // If this is a thunk for a virtual function override, the type of the
   // `self` parameter of the override.
   TypeId override_self_type_id = TypeId::None;
+
+  // Whether a CppThunk for a virtual function calls the function of the
+  // object's class, and not the callee itself.
+  bool is_virtual_call = false;
 };
 
 using ThunkStore = ValueStore<ThunkId, ThunkInfo, Tag<CheckIRId>>;

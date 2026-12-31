@@ -144,8 +144,9 @@ static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
 // specific as needed. The resulting pattern behaves like a newly-created
 // pattern, so is suitable for running `CalleePatternMatch` against.
 //
-// The recursion goes through the elements of tuple and struct patterns. If they
-// have no location, they get `outer_loc_id`, that of the pattern around them.
+// The recursion goes through the elements of tuple and struct patterns, and the
+// pattern that a default value belongs to. If they have no location, they get
+// `outer_loc_id`, that of the pattern around them.
 // NOLINTNEXTLINE(misc-no-recursion)
 static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
                          SemIR::InstId pattern_id,
@@ -153,6 +154,35 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
     -> SemIR::InstId {
   if (!pattern_id.has_value()) {
     return SemIR::InstId::None;
+  }
+
+  // A call of the thunk can also leave out an argument with a default value.
+  // The default value of an imported pattern is in the pattern's constant
+  // value.
+  auto default_value =
+      context.insts().TryGetAs<SemIR::DefaultValuePattern>(pattern_id);
+  if (!default_value) {
+    default_value = context.insts().TryGetAsIfValid<SemIR::DefaultValuePattern>(
+        context.constant_values().GetInstId(SemIR::GetConstantValueInSpecific(
+            context.sem_ir(), specific_id, pattern_id)));
+  }
+  if (default_value) {
+    auto loc_id = SemIR::LocId(pattern_id);
+    auto subpattern_id =
+        ClonePattern(context, specific_id, default_value->subpattern_id,
+                     loc_id.has_value() ? loc_id : outer_loc_id);
+    if (subpattern_id == SemIR::ErrorInst::InstId) {
+      return SemIR::ErrorInst::InstId;
+    }
+    return AddInst(
+        context,
+        SemIR::LocIdAndInst::RuntimeVerified(
+            context.sem_ir(), loc_id,
+            SemIR::DefaultValuePattern{
+                .type_id = context.insts().Get(subpattern_id).type_id(),
+                .subpattern_id = subpattern_id,
+                .value_id = CloneInstId(context, specific_id,
+                                        default_value->value_id)}));
   }
 
   auto get_type = [&](SemIR::InstId inst_id) -> SemIR::TypeId {
@@ -303,6 +333,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
               .return_specifier_node_id = signature.return_specifier_node_id,
+              .default_value_arity = signature.default_value_arity,
           },
           {
               .call_param_patterns_id = match_results.call_param_patterns_id,

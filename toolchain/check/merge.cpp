@@ -209,8 +209,11 @@ static auto EntityHasParamError(Context& context, const DeclParams& info)
     if (param_patterns_id.has_value() &&
         param_patterns_id != SemIR::InstBlockId::Empty) {
       for (auto param_id : context.inst_blocks().Get(param_patterns_id)) {
+        // If only the default value has an error, the type has none.
         if (context.insts().Get(param_id).type_id() ==
-            SemIR::ErrorInst::TypeId) {
+                SemIR::ErrorInst::TypeId ||
+            context.constant_values().Get(param_id) ==
+                SemIR::ErrorInst::ConstantId) {
           return true;
         }
       }

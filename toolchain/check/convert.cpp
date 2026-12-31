@@ -4345,9 +4345,6 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   if (ConversionNeedsCompleteTarget(context, expr_id, target)) {
     if (target.diagnose) {
       if (!RequireCompleteType(context, target.type_id, loc_id, [&] {
-            CARBON_CHECK(!target.is_initializer(),
-                         "Initialization of incomplete types is expected to be "
-                         "caught elsewhere.");
             CARBON_DIAGNOSTIC(IncompleteTypeInValueConversion, Error,
                               "forming value of incomplete type {0}",
                               SemIR::TypeId);

@@ -592,7 +592,9 @@ programs = [
 # shared cause.
 [isolated]
 programs = [
+    "generics/default_value_from_parameter_of_interface/main.carbon",
     "generics/impl_for_partial_of_const_argument.carbon",
+    "generics/impl_of_generic_function_with_other_type.carbon",
     "generics/member_result_type_from_eval_fn.carbon",
     "generics/partial_adapter_of_symbolic_constant.carbon",
     "generics/val_result_through_witness_lifetime.carbon",

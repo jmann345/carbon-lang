@@ -3,10 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Single authoritative CI workflow for jmann345/carbon-lang on GitHub-hosted
-# runners (free and unlimited for public repositories, 4 vCPU / 16 GB RAM).
+# runners (free for public repositories, 4 vCPU / 16 GB RAM). They aren't
+# unlimited: on 2026-12-31 GitHub stopped Actions for this repository because
+# of the scale of its use, 195 hours of runs in a day. So the full suite runs
+# only for a batch (`dev/batch-*`), which is how a change of code lands.
 #
 # Verification layers:
-#   - Every non-draft PR:
+#   - Every non-draft PR gets 1, 2 and 5, and a batch gets all of them:
 #       1. Mechanical anti-Goodhart diff guard (run from base revision when
 #          present) + tracked workflow inventory check
 #       2. Conformance runner self-test + prek lint/format/links
@@ -24,8 +27,9 @@
 #       6. `Gate Result` aggregator job, the one check the `trunk` ruleset
 #          (fork/ci/trunk_ruleset.json) requires. GitHub counts a skipped
 #          check as passing, so the job reports under that exact name only in
-#          a run that executes the gate: a pull_request run of a non-draft PR.
-#          A draft run (every job skipped) and a manual dispatch do not.
+#          a run that executes the gate: a pull_request run of a batch, or of
+#          a non-draft PR that changes only documents. A draft run (every job
+#          skipped), another PR with code and a manual dispatch do not.
 #          The job is generated: fork/ci/check_gate_wiring.py, run in the lint
 #          job, holds the policy table, requires the job below to equal the
 #          one generated from it, and checks the triggers, the checkout and
@@ -187,7 +191,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.mode == 'gate') ||
       (github.event_name == 'pull_request' && needs.lint.outputs.has_code ==
-      'true')
+      'true' && startsWith(github.head_ref, 'dev/batch-'))
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
@@ -385,7 +389,9 @@ jobs:
     # on 2026-12-07: GitHub reports a skipped job under its unevaluated name
     # expression, which is not `Gate Result`; the expression names the draft
     # case as well, in case that changes. A manual dispatch does not run the
-    # pull-request guard and gets the other name too.
+    # pull-request guard and gets the other name too. So does a pull request
+    # with code that is no batch: this job is skipped there, the required check
+    # stays missing, and the change lands in a batch.
     #
     # Do not edit this job by hand. fork/ci/check_gate_wiring.py requires it
     # to equal, as parsed YAML, the job generated from its policy table: to add
@@ -395,13 +401,15 @@ jobs:
     # change the copy of the table in check_gate_wiring_test.py.
     name: >-
       ${{ github.event_name == 'pull_request' && github.event.pull_request.draft
-      == false && 'Gate Result' || 'Fork CI Summary (draft or manual run, not
-      the merge gate)' }}
+      == false && (startsWith(github.head_ref, 'dev/batch-') ||
+      needs.lint.outputs.has_code == 'false') && 'Gate Result' || 'Fork CI
+      Summary (not the merge gate)' }}
     needs: [lint, toolchain-gate, tidy]
     if: >-
       always() && ((github.event_name == 'workflow_dispatch' && inputs.mode ==
       'gate') || (github.event_name == 'pull_request' &&
-      github.event.pull_request.draft == false))
+      github.event.pull_request.draft == false && (startsWith(github.head_ref,
+      'dev/batch-') || needs.lint.outputs.has_code == 'false')))
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:

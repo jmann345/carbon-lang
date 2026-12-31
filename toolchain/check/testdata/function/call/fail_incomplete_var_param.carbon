@@ -74,3 +74,71 @@ fn Call(p: Incomplete*) {
   // CHECK:STDERR:
   Value({}, 1);
 }
+
+// --- fail_call_with_incomplete_part.carbon
+
+library "[[@TEST_NAME]]";
+
+class Incomplete;
+
+// CHECK:STDERR:        ╭─┤ fail_call_with_incomplete_part.carbon:[[@LINE+17]]:11
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Tuple((var a: Incomplete, b: i32));
+// CHECK:STDERR:        ·          ─┳━━━━━━━━━━━━━━━━─────────
+// CHECK:STDERR:        ·           ┗━━┫ error: initializing `var` parameter of incomplete type
+// CHECK:STDERR:        ·           │  ┃        `Incomplete`
+// CHECK:STDERR:        ·           │  ┃        [IncompleteTypeInVarParam]
+// CHECK:STDERR:        ·           ╰────┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   Tuple((*p, 1));
+// CHECK:STDERR:        ·          ─┬
+// CHECK:STDERR:        ·           ╰──┤ argument passed here [InCallArgForVarParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Tuple((var a: Incomplete, b: i32));
+// CHECK:STDERR:        ╭─┤ fail_call_with_incomplete_part.carbon:[[@LINE+17]]:17
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Struct({.a = var a: Incomplete, .b = b: i32});
+// CHECK:STDERR:        ·           ──────┳━━━━━━━━━━━━━━━━──────────────
+// CHECK:STDERR:        ·                 ┗━━┫ error: initializing `var` parameter of incomplete type
+// CHECK:STDERR:        ·                 │  ┃        `Incomplete`
+// CHECK:STDERR:        ·                 │  ┃        [IncompleteTypeInVarParam]
+// CHECK:STDERR:        ·                 ╰────┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   Struct({.b = 1, .a = *p});
+// CHECK:STDERR:        ·                        ─┬
+// CHECK:STDERR:        ·                         ╰──┤ argument passed here [InCallArgForVarParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Struct({.a = var a: Incomplete, .b = b: i32});
+// CHECK:STDERR:        ╭─┤ fail_call_with_incomplete_part.carbon:[[@LINE+18]]:23
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Nested({.a = {.b = var b: Incomplete}, .c = (c: i32,)});
+// CHECK:STDERR:        ·           ────────────┳━━━━━━━━━━━━━━━━──────────────────
+// CHECK:STDERR:        ·                       ┗━━┫ error: initializing `var` parameter of incomplete
+// CHECK:STDERR:        ·                       │  ┃        type `Incomplete`
+// CHECK:STDERR:        ·                       │  ┃        [IncompleteTypeInVarParam]
+// CHECK:STDERR:        ·                       ╰────┤ initializing function parameter
+// CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │   Nested({.c = (1,), .a = {.b = 1}});
+// CHECK:STDERR:        ·                                 ┬
+// CHECK:STDERR:        ·                                 ╰──┤ argument passed here [InCallArgForVarParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn Nested({.a = {.b = var b: Incomplete}, .c = (c: i32,)});
+
+fn Call(p: Incomplete*) {
+  Tuple((*p, 1));
+  Struct({.b = 1, .a = *p});
+  Nested({.c = (1,), .a = {.b = 1}});
+}

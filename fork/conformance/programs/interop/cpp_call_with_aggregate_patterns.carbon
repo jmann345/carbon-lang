@@ -8,7 +8,7 @@
 //   1234
 //   1234
 //   1234
-//   7
+//   17
 //   7123
 //   7123
 //   123
@@ -34,6 +34,7 @@ fn Nested((a: i32, {.x = (b: i32, ()), .y = c: i32}), {}, d: i32) -> i32 {
   return a * 1000 + b * 100 + c * 10 + d;
 }
 fn Reference((a: i32, ref b: i32), c: i32) { b = a + c; }
+fn StructReference({.n = n: i32, .to = ref to: i32}) { to += n; }
 
 base class Shape {
   var size: i32;
@@ -84,6 +85,7 @@ inline int UseNested() { return Carbon::Nested(1, 2, 3, 4); }
 inline int UseReference() {
   int n = 0;
   Carbon::Reference(3, n, 4);
+  Carbon::StructReference(10, n);
   return n;
 }
 inline Carbon::Shape MakeShape() { return Carbon::Shape(0, 0, 7); }

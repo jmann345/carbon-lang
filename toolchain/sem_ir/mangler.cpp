@@ -272,6 +272,13 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
     return;
   }
 
+  // No declaration names this function, so give it a name that no declaration
+  // can mangle to: a mangled name never has `:` right after `_C`.
+  if (function_id == sem_ir().entry_point_result_destroy_id()) {
+    os << "_C:destroy_result.main";
+    return;
+  }
+
   // Clang should emit C++ function declarations for us.
   if (function_id != sem_ir().global_ctor_id()) {
     const auto* clang_decl =

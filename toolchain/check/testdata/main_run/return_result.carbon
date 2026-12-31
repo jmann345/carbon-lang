@@ -103,7 +103,7 @@ impl Code as Core.Copy {
   fn Op(self) -> Self = "primitive_copy";
 }
 
-// CHECK:STDERR:        ╭─┤ fail_adapter_success_type.carbon:[[@LINE+9]]:1
+// CHECK:STDERR:        ╭─┤ fail_adapter_success_type.carbon:[[@LINE+27]]:1
 // CHECK:STDERR: ->     │ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)`,
@@ -112,8 +112,68 @@ impl Code as Core.Copy {
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunReturnType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/result.carbon:29:1
+// CHECK:STDERR: ->     │ choice Result(T: type, E: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Box(E as Core.Copy)` is not
+// CHECK:STDERR:        ·    ┃        trivially copyable and destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_rejected_payload.carbon
+// CHECK:STDERR:        │ fn Run() -> Core.Result(i32, Box(E)) {
+// CHECK:STDERR:        ·          ┬──────────────────────────
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `Core.Result(i32, Box(E as Core.Copy))`
+// CHECK:STDERR:        ·          │  │ here
+// CHECK:STDERR:        ·          │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·          ╰────┤ in completion of type `Core.Result(i32, Box(E as Core.Copy))`
+// CHECK:STDERR:        ·               │ here
+// CHECK:STDERR:        ·               │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Run() -> Core.Result(Code, i32) {
   return Core.Result(Code, i32).Failure(1);
+}
+
+// --- destroyed_result.carbon
+library "[[@TEST_NAME]]";
+
+// The result's destruction does something, so check builds
+// `__destroy_result` for lowering to call after it reads the exit code.
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+fn Run() -> Core.Result(i32, E) {
+  return Core.Result(i32, E).Failure((1 as i32) as E);
+}
+
+// --- fail_rejected_payload.carbon
+library "[[@TEST_NAME]]";
+
+// A `Result` whose payload is rejected gets no destroy function, and so no
+// second diagnostic.
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+class Box(T: Core.Copy) {
+  var a: T;
+}
+
+fn Run() -> Core.Result(i32, Box(E)) {
+  return Core.Result(i32, Box(E)).Success(0);
 }
 
 // CHECK:STDOUT: --- unit_success.carbon = $unit_success

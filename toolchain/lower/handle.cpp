@@ -537,8 +537,9 @@ static auto EmitEntryPointResultEpilogue(
       context.llvm_context(), "run.result.failure", &context.llvm_function());
   builder.CreateCondBr(is_success, success_block, failure_block);
 
-  // The entry point owns the result. Check builds the function that destroys
-  // it, unless that does nothing (`BuildEntryPointResultDestroy`).
+  // The entry point must destroy the result like any other object
+  // (docs/design/values.md, "Object destruction"). Check builds the function
+  // that does so, unless that does nothing (`BuildEntryPointResultDestroy`).
   auto destroy_result = [&] {
     auto destroy_id = sem_ir.entry_point_result_destroy_id();
     if (!destroy_id.has_value()) {

@@ -14,6 +14,7 @@
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/interface.h"
 #include "toolchain/check/literal.h"
@@ -1431,10 +1432,38 @@ auto HandleFunctionDefinitionResume(
       context, node_id, suspended_fn.function_id, suspended_fn.decl_id);
 }
 
+// Returns whether a complete `type_id` implements both parts of `Core.Destroy`,
+// without diagnosing. A type whose checking failed, such as a `Result` with a
+// rejected payload, does not.
+static auto ImplementsDestroy(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  if (!context.types().IsComplete(type_id)) {
+    return false;
+  }
+  auto type_const_id = context.types().GetConstantId(type_id);
+  for (auto name :
+       {CoreIdentifier::DestroyImpl, CoreIdentifier::SubobjectDestroy}) {
+    auto interface_id = GetCoreInterfaceId(context, loc_id, name);
+    if (!interface_id.has_value()) {
+      return false;
+    }
+    auto witness = LookupImplWitness(
+        context, loc_id, type_const_id,
+        GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witness.has_value() || witness.has_error_value()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // The entry point reads the exit code from the result of a `Result`-returning
-// `Main.Run`, and then owns that result and must destroy it (decision D10 of
-// docs/design/error_handling.md). Builds the function that lowering calls on
-// the return slot for that, unless the destruction does nothing.
+// `Main.Run` (decision D10 of docs/design/error_handling.md), and then must
+// destroy that object like any other (docs/design/values.md, "Object
+// destruction"). Builds the function that lowering calls on the return slot
+// for that, unless the destruction does nothing.
 static auto BuildEntryPointResultDestroy(Context& context,
                                          SemIR::FunctionId function_id)
     -> void {
@@ -1453,6 +1482,9 @@ static auto BuildEntryPointResultDestroy(Context& context,
     return;
   }
   SemIR::LocId loc_id(function.latest_decl_id());
+  if (!ImplementsDestroy(context, loc_id, type_id)) {
+    return;
+  }
   auto trivial = HasTrivialDestruction(context, loc_id, type_id);
   if (!trivial || *trivial) {
     return;

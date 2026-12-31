@@ -180,6 +180,9 @@ auto ClangDeclSignature::Print(llvm::raw_ostream& out) const -> void {
     out << ", self_mode: ";
     print_mode(self_passing_mode);
   }
+  if (!converted_result_type.isNull()) {
+    out << ", converted_result_type: " << converted_result_type.getAsString();
+  }
   out << "}";
 }
 

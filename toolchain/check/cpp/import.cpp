@@ -2240,8 +2240,10 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
                            .type_component_inst_id = type_component_inst_id};
     return context.constant_values().GetInstId(TryEvalInst(context, inst));
   };
-  clang::QualType orig_ret_type = function_info.function_type->getReturnType();
-  if (!orig_ret_type->isVoidType()) {
+  auto* ctor =
+      dyn_cast_if_present<clang::CXXConstructorDecl>(function_info.decl);
+  clang::QualType orig_ret_type = function_info.effective_return_type;
+  if (!ctor && !orig_ret_type->isVoidType()) {
     bool is_reference = orig_ret_type->isReferenceType();
     if (is_reference) {
       orig_ret_type = orig_ret_type->getPointeeType();
@@ -2264,8 +2266,6 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
     return result;
   }
 
-  auto* ctor =
-      dyn_cast_if_present<clang::CXXConstructorDecl>(function_info.decl);
   if (!ctor) {
     // void.
     return {.form_inst_id = SemIR::InstId::None,
@@ -2653,6 +2653,12 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
         callee_info.signature->has_prepared_value()) {
       context.TODO(loc_id,
                    "could not build C++ thunk for a prepared parameter");
+      return SemIR::ErrorInst::InstId;
+    }
+    // Only the thunk converts the result. If Clang rejects the conversion, it
+    // says why.
+    if (!imported_function.cpp_thunk_decl_id().has_value() &&
+        !callee_info.signature->converted_result_type.isNull()) {
       return SemIR::ErrorInst::InstId;
     }
     // A potentially-throwing callee must not fall back to an unfenced

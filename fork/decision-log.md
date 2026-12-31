@@ -1700,6 +1700,43 @@ literals.
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
 
+### F-084: C++ converts the result of a conversion function (2026-12-30)
+
+-   A C++ class with an `operator double` also converts to `int`: C++ calls the
+    function and applies a standard conversion to the result. The design says
+    that `ImplicitAs`
+    ["corresponds to implicit conversions in C++"](/docs/design/README.md#operator-overloading-1),
+    and doesn't mention this second conversion. Upstream accepts it, because
+    Clang looks for the conversion function, but then it uses the result as if
+    it had the other type. That gives a wrong value or a crash.
+-   Decision: the whole conversion belongs to C++. A C++ object converts to
+    another type if C++ converts it, and the value is that of C++, except for
+    the limits below, also where Carbon has no such implicit conversion, as from
+    `f64` to `i32`. Carbon's own implicit conversions are
+    [lossless](/docs/design/expressions/implicit_conversions.md#lossless), and
+    this one isn't.
+-   With Carbon's rules for the result, programs that work would become errors,
+    such as an `operator bool` for an `int` parameter. Carbon also has no
+    conversion from `f64` to `i32` with `as` that could replace it.
+-   Exception: if an `operator T*()` returns a null pointer, it still gets into
+    a Carbon `T*`, as with upstream. Proposal
+    [#6357](/proposals/p006357-c-interop-mapping-pointer-types.md#rationale)
+    forbids that, and only a function that returns a `_Nonnull` pointer should
+    convert to a `T*`. A change of its own will do this
+    (`interop/cpp_conversion_function_to_null_pointer.carbon`).
+-   Limits: if the conversion function returns an object of a derived class,
+    Carbon converts it to its base (F-031, F-032). Where C++ then moves the base
+    into a new object, Carbon copies it, as for the result of any C++ function
+    (`interop/cpp_moves_base_of_temporary.carbon`). If the base can only be
+    moved, that is an error
+    (`interop/cpp_moves_move_only_base_of_temporary.carbon`). If the base has a
+    constructor that takes the derived class, C++ calls it, and Carbon still
+    copies the base, which can give another value
+    (`interop/cpp_constructor_of_base_takes_derived.carbon`). Carbon's rules
+    still apply to the argument of a constructor: an `f64` doesn't convert to a
+    class with a constructor for `int`.
+-   Prune when upstream says which conversions of C++ objects are implicit.
+
 ### F-085: C++ passes each part of a tuple or struct pattern on its own (2026-12-30)
 
 -   `fn Area((width: i32, height: i32), {.scale = scale: i32})` has two

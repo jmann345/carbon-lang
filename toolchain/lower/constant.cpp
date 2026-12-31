@@ -67,6 +67,10 @@ class ConstantContext {
     return file_context_->GetFunction(function_id);
   }
 
+  auto GetCppAddrOfFunction(SemIR::CppAddrOfFunction inst) -> llvm::Constant* {
+    return file_context_->GetCppAddrOfFunction(inst);
+  }
+
   // Returns the address of the value constant `const_id`, as function lowering
   // forms it when the value representation is a pointer (a cached internal
   // global), or null when the value representation is not a pointer, so no
@@ -308,7 +312,7 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::AddrOf inst)
 
 static auto EmitAsConstant(ConstantContext& context,
                            SemIR::CppAddrOfFunction inst) -> llvm::Constant* {
-  return context.GetFunction(inst.function_id);
+  return context.GetCppAddrOfFunction(inst);
 }
 
 static auto EmitAsConstant(ConstantContext& context, SemIR::VtablePtr inst)

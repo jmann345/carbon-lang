@@ -150,6 +150,32 @@ fn G() {
   var unused ptr: Cpp.MethodPtrType = F;
 }
 
+// --- fail_todo_convert_virtual_method.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class C {
+  virtual fn Method(self);
+}
+
+inline Cpp '''c++
+using MethodPtrType = void(Carbon::C::*)() const;
+''';
+
+fn G() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_convert_virtual_method.carbon:[[@LINE+9]]:39
+  // CHECK:STDERR: ->     │   var unused ptr: Cpp.MethodPtrType = C.Method;
+  // CHECK:STDERR:        ·                                       ━━━━┳━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO:
+  // CHECK:STDERR:        · ┃        `can't convert virtual method to a C++ member function pointer`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var unused ptr: Cpp.MethodPtrType = C.Method;
+}
+
 // --- fail_wrong_parent_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -419,7 +445,7 @@ fn G() {
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %C.Method.type: type = fn_type @C.Method [concrete]
 // CHECK:STDOUT:   %C.Method: %C.Method.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.c8a: type = cpp_fn_ptr_type clang_function_pointer_type7D000000 [concrete]
+// CHECK:STDOUT:   %.c8a: type = cpp_fn_ptr_type clang_function_pointer_type43000000 [concrete]
 // CHECK:STDOUT:   %pattern_type.5d4: type = pattern_type %.c8a [concrete]
 // CHECK:STDOUT:   %ptr.patt: %pattern_type.5d4 = ref_binding_pattern ptr [concrete]
 // CHECK:STDOUT:   %ptr.var_patt: %pattern_type.5d4 = var_pattern %ptr.patt [concrete]

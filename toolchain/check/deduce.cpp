@@ -134,6 +134,7 @@ class DeductionWorklist {
     CARBON_KIND_SWITCH(param) {
       case SemIR::IdKind::None:
       case SemIR::IdKind::For<SemIR::ClassId>:
+      case SemIR::IdKind::For<SemIR::FunctionId>:
       case SemIR::IdKind::For<SemIR::IntKind>:
         break;
       case CARBON_KIND(SemIR::InstId inst_id): {

@@ -1202,12 +1202,15 @@ deliberations are archived in git history at commit `cb7821735`.
 ### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
 
 -   Shipping default: the C++ class of a choice has one private member, an array
-    that covers the whole object. So has that of an adapter whose object can be
-    copied by its bytes and whose destruction does nothing, whatever type it
-    adapts (`ExportObjectBytesToCpp` in `toolchain/check/cpp/export.cpp`). C++
-    copies, passes and returns the bytes of such an object. An `impl` of
-    `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type itself,
-    or for a C++ class, is not looked at, so C++ does not use it.
+    that covers the whole object. So has that of an adapter whose destruction
+    does nothing, whatever type it adapts, unless that is a C++ class that can't
+    be copied by its bytes (`ExportObjectBytesToCpp` in
+    `toolchain/check/cpp/export.cpp`), or a type for which the toolchain doesn't
+    find out that the destruction does nothing, such as `Core.Optional(i32)`
+    (`interop/cpp_adapter_of_optional`). C++ copies, passes and returns the
+    bytes of such an object, also if it has a `Core.Copy` of its own. An `impl`
+    of `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type
+    itself, or for a C++ class, is not looked at, so C++ does not use it.
 -   Before, both were classes without data for C++. So every use by value was
     wrong, and nothing reported it: C++ got another alternative than the one
     that a Carbon function returned.
@@ -1221,10 +1224,12 @@ deliberations are archived in git history at commit `cb7821735`.
     expression any more, as for each exported class with fields.
     `std::has_unique_object_representations` stays false, because some of the
     bytes can be padding. For that, the array has vectors of one byte.
--   What C++ sees of an adapter depends on `Core.Copy` for the type that it
-    adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
-    completes an adapter of `Box(i32)`; after it, it is an error, as it already
-    was for `Core.DestroyImpl`.
+-   Until 2026-12-31, an adapter with a `Core.Copy` of its own was an empty
+    class, too. An adapter of a number needs one to be copied at all, and C++
+    got another number than the one that a Carbon function returned.
+-   What C++ sees of an adapter depends on `Core.DestroyImpl` for the type that
+    it adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
+    completes an adapter of `Box(i32)`; after it, it is an error.
 -   Why bytes, also if the adapted type has a C++ type: a member of that type
     takes operations away from the adapter that it has today, such as the
     default constructor if a C++ class has none.
@@ -1242,11 +1247,13 @@ deliberations are archived in git history at commit `cb7821735`.
     1.  Adapters of types that only C++ copies and destroys, such as
         `std::string`: a member of the adapted type, after PR 231
         (`interop/cpp_adapter_of_cpp_string`).
-    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`
-        (`interop/cpp_copies_class_with_own_copy`).
+    2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`, of
+        an adapter or of a class with fields
+        (`interop/cpp_copies_adapter_with_own_copy` and
+        `cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
         `cpp_adapter_of_destructible_abstract_base`,
-        `cpp_adapter_with_own_copy`, `cpp_adapter_of_tuple_with_destructor`,
+        `cpp_adapter_of_tuple_with_destructor`,
         `cpp_adapter_of_tuple_with_own_destructor` and
         `cpp_adapter_of_cpp_class_with_carbon_destructor`).
 -   Prune when upstream exports choices and adapters: adopt its form.
@@ -1667,3 +1674,27 @@ literals.
     uses the class before the function is defined
     (`interop/cpp_asks_before_deduced_constructor.carbon`).
 -   Prune when upstream settles how C++ sees the constructors of a class.
+
+### F-085: C++ passes each part of a tuple or struct pattern on its own (2026-12-30)
+
+-   `fn Area((width: i32, height: i32), {.scale = scale: i32})` has two
+    parameters in Carbon. No design page says what C++ sees. Upstream declares a
+    function with three `int` parameters for C++, one for each `Call` parameter
+    (`toolchain/docs/check/pattern_matching.md`), but the call that it builds
+    from them is an error.
+-   Decision: keep this signature, and make the call work. C++ has a parameter
+    for each part that is no tuple or struct pattern itself, in the order in
+    which they are written, with the type and the kind that a parameter of its
+    own has. A pattern without parts, such as `()`, has none, and Carbon gets
+    the empty tuple or struct.
+-   Alternatives: one parameter for the pattern, a `std::tuple` or a class that
+    C++ initializes with `{3, 4}` as proposal #5545 considers. A `std::tuple`
+    can't have a `ref` part that an lvalue binds to by itself, the fields of a
+    struct would lose their names all the same, and each call would make an
+    object that the Carbon function doesn't have. A parameter that isn't a
+    pattern, such as `size: (i32, i32)`, still has no C++ type.
+-   Limits: C++ has no default value for a part of a tuple or struct pattern, or
+    for a whole one, so it has to pass them. A `var` in front of a whole
+    pattern, `var (a: i32, b: i32)`, is one parameter with a tuple type, which
+    C++ doesn't have.
+-   Prune when upstream says how C++ passes a tuple form.

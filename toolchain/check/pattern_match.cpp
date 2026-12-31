@@ -234,10 +234,15 @@ class MatchContext {
   // Adds the elements of the pattern `entry`, whose scrutinee is not known
   // because of an error that was diagnosed. In a declaration they are still
   // visited, so that each `var` pattern among them takes its storage, and in a
-  // call, so that it has an argument for each parameter.
+  // call, so that it has an argument for each parameter. In a thunk, the
+  // pattern has no parameters, and its argument is the error.
   auto AddWorkAfterError(State state,
                          llvm::ArrayRef<SemIR::InstId> subpattern_ids,
                          WorkItem entry) -> void {
+    if (std::holds_alternative<ThunkState*>(state)) {
+      results_stack_.AppendToTop(SemIR::ErrorInst::InstId);
+      return;
+    }
     if (!std::holds_alternative<LocalState*>(state) &&
         !std::holds_alternative<CallerState*>(state)) {
       return;
@@ -1582,6 +1587,11 @@ auto MatchContext::DoPreWork(State state, SemIR::ExprPattern expr_pattern,
     // and already emitted their conditions.
     return;
   }
+  if (std::holds_alternative<ThunkState*>(state)) {
+    // The declaration of the function has the error below.
+    results_stack_.AppendToTop(SemIR::ErrorInst::InstId);
+    return;
+  }
   context_.TODO(entry.pattern_id, "expression pattern");
 }
 
@@ -1923,6 +1933,20 @@ auto MatchContext::DoVarPreWorkImpl(State state, SemIR::TypeId expected_type_id,
                                     "argument passed here");
             builder.Attach(arg_loc_id, InCallArgForVarParam);
           });
+      // A function that is only declared can have a parameter of an incomplete
+      // type.
+      if (!RequireCompleteType(
+              context_, expected_type_id, SemIR::LocId(entry.pattern_id), [&] {
+                CARBON_DIAGNOSTIC(IncompleteTypeInVarParam, Error,
+                                  "initializing `var` parameter of incomplete "
+                                  "type {0}",
+                                  SemIR::TypeId);
+                return context_.emitter().Build(entry.pattern_id,
+                                                IncompleteTypeInVarParam,
+                                                expected_type_id);
+              })) {
+        return SemIR::ErrorInst::InstId;
+      }
       // TODO: This variable's lifetime should end at the end of the call or the
       // full-expression. We don't use a temporary here, because temporaries are
       // treated as being immutable.
@@ -2285,6 +2309,44 @@ static auto GetLiteralElements(Context& context, SemIR::InstId literal_id)
   return SemIR::InstBlockId::None;
 }
 
+// If `scrutinee_id` is a struct literal with the fields of the struct type
+// `type_id` in any order, returns its elements in the order of the type.
+static auto GetStructLiteralElementsByName(Context& context,
+                                           SemIR::InstId scrutinee_id,
+                                           SemIR::TypeId type_id)
+    -> std::optional<llvm::SmallVector<SemIR::InstId>> {
+  auto literal = context.insts().TryGetAs<SemIR::StructLiteral>(scrutinee_id);
+  if (!literal) {
+    return std::nullopt;
+  }
+  auto literal_type =
+      context.types().TryGetAsIfValid<SemIR::StructType>(literal->type_id);
+  auto type = context.types().TryGetAsIfValid<SemIR::StructType>(type_id);
+  if (!literal_type || !type) {
+    // A field has an error.
+    return std::nullopt;
+  }
+  auto literal_fields =
+      context.struct_type_fields().Get(literal_type->fields_id);
+  auto type_fields = context.struct_type_fields().Get(type->fields_id);
+  if (literal_fields.size() != type_fields.size()) {
+    return std::nullopt;
+  }
+  auto literal_elements = context.inst_blocks().Get(literal->elements_id);
+  llvm::SmallVector<SemIR::InstId> elements;
+  for (auto type_field : type_fields) {
+    const auto* it =
+        llvm::find_if(literal_fields, [&](const SemIR::StructTypeField& field) {
+          return field.name_id == type_field.name_id;
+        });
+    if (it == literal_fields.end()) {
+      return std::nullopt;
+    }
+    elements.push_back(literal_elements[it - literal_fields.begin()]);
+  }
+  return elements;
+}
+
 auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                              SemIR::InstId scrutinee_id, WorkItem entry)
     -> void {
@@ -2331,14 +2393,6 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
                    .allow_unmarked_ref = entry.allow_unmarked_ref});
         }
       };
-  if (auto** caller_state = std::get_if<CallerState*>(&state);
-      caller_state && (*caller_state)->forward_var_args) {
-    // The thunk formed the literal from this pattern, and the conversion below
-    // would make values of the elements.
-    add_all_subscrutinees(
-        context_.inst_blocks().Get(GetLiteralElements(context_, scrutinee_id)));
-    return;
-  }
 
   // TODO: Handle `_` fields in the pattern struct. If the final field is `_`,
   // then number of fields in the expected type will be less than, or equal to,
@@ -2347,13 +2401,15 @@ auto MatchContext::DoPreWork(State state, SemIR::StructPattern struct_pattern,
   auto expected_type_id = GetExpectedScrutineeTypeInSpecific(
       context_, entry.pattern_id, specific_id_stack_.back());
 
-  // TODO: This conversion is required to convert a StructLiteral into a
-  // StructValue, because a StructLiteral scrutinee will produce a
-  // StructAccess inst with a `Mixed` expression category, which can fail when
-  // performing type conversions on fields (E.g., let {.a = b: i32} = {.a = 1}
-  // needs to convert the IntLiteral `1` to an i32). If we can compute the
-  // category of a StructAccess, where the struct being accessed as a `Mixed`
-  // category, then we should be able to remove this conversion.
+  // Match the elements of a literal one by one, as for a tuple pattern: each of
+  // them can initialize a `var` part, or bind to a `ref` one. If the names of
+  // the fields differ, the conversion below diagnoses that.
+  if (auto elements = GetStructLiteralElementsByName(context_, scrutinee_id,
+                                                     expected_type_id)) {
+    add_all_subscrutinees(*elements);
+    return;
+  }
+
   scrutinee_id = ConvertToValueOrRefOfType(
       context_, SemIR::LocId(entry.pattern_id), scrutinee_id, expected_type_id);
 

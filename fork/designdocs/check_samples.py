@@ -541,6 +541,12 @@ SAMPLES = [
         BLOCK,
         "R33_cpp_export_nontype_generic.carbon",
     ),
+    (
+        INTEROP,
+        "Tuple and struct patterns as parameters",
+        PROGRAM,
+        "design_docs_carbon_patterns_from_cpp.carbon",
+    ),
     (INTEROP, "Integers", PROGRAM, "design_docs_cpp_integers.carbon"),
     (INTEROP, "Integers", BLOCK, "R28_cpp_long_long.carbon"),
     (

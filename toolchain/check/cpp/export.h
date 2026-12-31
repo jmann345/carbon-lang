@@ -115,10 +115,11 @@ auto ExportTailPaddingToCpp(Context& context,
                             clang::CXXRecordDecl* class_decl) -> void;
 
 // Adds a private member that covers the whole object to the C++ class of a
-// choice, and of an adapter whose objects can be copied as bytes. Neither has
-// Carbon fields that C++ can see, and Clang doesn't copy or pass the bytes of a
-// class without members. A union gets such a member if its fields don't cover
-// its tail padding, which C++ could otherwise use for something else.
+// choice, and of an adapter for which `IsTriviallyCopyableIgnoringCopyImpls` is
+// true. Neither has Carbon fields that C++ can see, and Clang doesn't copy or
+// pass the bytes of a class without members. A union gets such a member if its
+// fields don't cover its tail padding, which C++ could otherwise use for
+// something else.
 auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
                             clang::CXXRecordDecl* class_decl) -> void;
 

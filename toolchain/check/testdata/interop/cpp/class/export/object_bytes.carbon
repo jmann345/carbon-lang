@@ -11,7 +11,8 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/object_bytes.carbon
 
 // C++ cannot name what is in a choice or in an adapter. It sees one member that
-// covers the whole object, if copying the bytes of the object copies it.
+// covers the whole object, unless the object needs destruction or has a C++ class
+// that can't be copied by its bytes.
 
 // --- classes.carbon
 library "[[@TEST_NAME]]";
@@ -55,11 +56,7 @@ union NestedPrivatePadding {
   var b: array(i32, 3);
 }
 
-// These are not copied as bytes. TODO: C++ has to know their bytes too.
-class OwnDestroy {
-  adapt Data;
-  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
-}
+// C++ copies the bytes of these. TODO: It has to use their `Core.Copy`.
 class OwnCopy {
   adapt Data;
   impl as Core.Copy {
@@ -68,8 +65,16 @@ class OwnCopy {
     }
   }
 }
-class OfOwnDestroy { adapt OwnDestroy; }
 class OfOwnCopy { adapt (OwnCopy, i32); }
+class Number { adapt i32; }
+impl Number as Core.Copy { fn Op(self) -> Self = "primitive_copy"; }
+
+// These are not copied as bytes. TODO: C++ has to know their bytes too.
+class OwnDestroy {
+  adapt Data;
+  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
+}
+class OfOwnDestroy { adapt OwnDestroy; }
 class OfCppCopy { adapt Cpp.CppCopy; }
 
 inline Cpp '''c++
@@ -123,9 +128,10 @@ static_assert(!IsShared<Carbon::NestedPrivatePadding>());
 static_assert(__is_aggregate(Carbon::NestedPrivatePadding));
 
 static_assert(__is_empty(Carbon::OwnDestroy));
-static_assert(__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::Number));
 static_assert(__is_empty(Carbon::OfOwnDestroy));
-static_assert(__is_empty(Carbon::OfOwnCopy));
+static_assert(!__is_empty(Carbon::OfOwnCopy));
 static_assert(__is_empty(Carbon::OfCppCopy));
 ''';
 
@@ -142,7 +148,8 @@ static_assert(!__is_empty(Carbon::OfLeaf));
 static_assert(!__is_empty(Carbon::OfTuple));
 static_assert(!__is_empty(Carbon::OfAdapter));
 static_assert(__is_empty(Carbon::OwnDestroy));
-static_assert(__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::Number));
 ''';
 
 // --- fail_name_member.carbon

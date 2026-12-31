@@ -234,10 +234,15 @@ class MatchContext {
   // Adds the elements of the pattern `entry`, whose scrutinee is not known
   // because of an error that was diagnosed. In a declaration they are still
   // visited, so that each `var` pattern among them takes its storage, and in a
-  // call, so that it has an argument for each parameter.
+  // call, so that it has an argument for each parameter. In a thunk, the
+  // pattern has no parameters, and its argument is the error.
   auto AddWorkAfterError(State state,
                          llvm::ArrayRef<SemIR::InstId> subpattern_ids,
                          WorkItem entry) -> void {
+    if (std::holds_alternative<ThunkState*>(state)) {
+      results_stack_.AppendToTop(SemIR::ErrorInst::InstId);
+      return;
+    }
     if (!std::holds_alternative<LocalState*>(state) &&
         !std::holds_alternative<CallerState*>(state)) {
       return;
@@ -1582,6 +1587,11 @@ auto MatchContext::DoPreWork(State state, SemIR::ExprPattern expr_pattern,
     // and already emitted their conditions.
     return;
   }
+  if (std::holds_alternative<ThunkState*>(state)) {
+    // The declaration of the function has the error below.
+    results_stack_.AppendToTop(SemIR::ErrorInst::InstId);
+    return;
+  }
   context_.TODO(entry.pattern_id, "expression pattern");
 }
 
@@ -1923,6 +1933,20 @@ auto MatchContext::DoVarPreWorkImpl(State state, SemIR::TypeId expected_type_id,
                                     "argument passed here");
             builder.Attach(arg_loc_id, InCallArgForVarParam);
           });
+      // A function that is only declared can have a parameter of an incomplete
+      // type.
+      if (!RequireCompleteType(
+              context_, expected_type_id, SemIR::LocId(entry.pattern_id), [&] {
+                CARBON_DIAGNOSTIC(IncompleteTypeInVarParam, Error,
+                                  "initializing `var` parameter of incomplete "
+                                  "type {0}",
+                                  SemIR::TypeId);
+                return context_.emitter().Build(entry.pattern_id,
+                                                IncompleteTypeInVarParam,
+                                                expected_type_id);
+              })) {
+        return SemIR::ErrorInst::InstId;
+      }
       // TODO: This variable's lifetime should end at the end of the call or the
       // full-expression. We don't use a temporary here, because temporaries are
       // treated as being immutable.

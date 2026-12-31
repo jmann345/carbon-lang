@@ -122,7 +122,8 @@ auto GetAggregatePatternElements(Context& context, SemIR::InstId pattern_id)
 
 // Returns the number of parameters that a call at run time has for a parameter
 // pattern: one for each leaf of a tuple or struct pattern, and none for a
-// compile-time binding.
+// compile-time binding, an expression, or a tuple or struct pattern with an
+// error.
 auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int;
 
 // Adds a parameter pattern with the specified name and type information. The

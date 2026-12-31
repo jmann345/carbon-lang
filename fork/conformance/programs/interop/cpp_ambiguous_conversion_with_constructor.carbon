@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: COMPILE-FAIL the compiler crashes, because it takes the conversion from overload resolution, where it is ambiguous
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

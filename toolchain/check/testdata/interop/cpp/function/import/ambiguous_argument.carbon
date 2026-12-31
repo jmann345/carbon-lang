@@ -423,6 +423,115 @@ fn CallOnObject(t: Cpp.ToBool) {
   t.ExplicitObject();
 }
 
+// --- fail_constructors.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+// For an `int`, neither constructor is better.
+struct Number {
+  Number(long);
+  Number(short);
+};
+void Value(Number);
+void ConstRef(const Number&);
+void RValueRef(Number&&);
+''';
+
+fn Call(n: i32) {
+  // CHECK:STDERR:        ╭─┤ fail_constructors.carbon:[[@LINE+18]]:13
+  // CHECK:STDERR:        │   Number(long);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        │   Number(short);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        │ };
+  // CHECK:STDERR:        │ void Value(Number);
+  // CHECK:STDERR:        ·                  ┬
+  // CHECK:STDERR:        ·                  ╰──┤ passing argument to parameter here [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.Value(n);
+  // CHECK:STDERR:        ·             ┳
+  // CHECK:STDERR:        ·             ┗━━┫ error: conversion from 'int' to 'Number' is ambiguous
+  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.Value(n);
+  // Overload resolution doesn't report these. The initialization does.
+  // CHECK:STDERR:        ╭─┤ fail_constructors.carbon:[[@LINE+14]]:16
+  // CHECK:STDERR:        │   Number(long);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        │   Number(short);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.ConstRef(n);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: conversion from 'int' to 'const Number' is ambiguous
+  // CHECK:STDERR:        ·                   ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.ConstRef(n);
+  // CHECK:STDERR:        ╭─┤ fail_constructors.carbon:[[@LINE+14]]:16
+  // CHECK:STDERR:        │   Number(long);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        │   Number(short);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.ConstRef(5);
+  // CHECK:STDERR:        ·                ┳
+  // CHECK:STDERR:        ·                ┗━━┫ error: conversion from 'int' to 'const Number' is ambiguous
+  // CHECK:STDERR:        ·                   ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.ConstRef(5);
+  // CHECK:STDERR:        ╭─┤ fail_constructors.carbon:[[@LINE+14]]:17
+  // CHECK:STDERR:        │   Number(long);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        │   Number(short);
+  // CHECK:STDERR:        ·   ┬
+  // CHECK:STDERR:        ·   ╰──┤ candidate constructor [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.RValueRef(n);
+  // CHECK:STDERR:        ·                 ┳
+  // CHECK:STDERR:        ·                 ┗━━┫ error: conversion from 'int' to 'Number' is ambiguous
+  // CHECK:STDERR:        ·                    ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.RValueRef(n);
+}
+
+// --- constructor_is_better.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Source;
+struct Any {
+  Any(int);
+  template <class T> Any(T&&);
+};
+struct Source {
+  operator Any() const;
+  operator const Any() const;
+};
+void ConstRef(const Any&);
+void RValueRef(Any&&);
+''';
+
+// Overload resolution only considers the conversion functions, which are equally
+// good. The initialization also considers the constructors.
+fn Call() {
+  var s: Cpp.Source = Cpp.Source.Source();
+  Cpp.ConstRef(s);
+  Cpp.RValueRef(s);
+}
+
 // --- fail_operator.carbon
 
 library "[[@TEST_NAME]]";

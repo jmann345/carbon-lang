@@ -37,6 +37,39 @@ static auto HandleUnaryOperator(Context& context, Parse::AnyExprId expr_node_id,
 }
 
 // Common logic for binary operator handlers.
+// For a comparison of a tuple or struct with a tuple or struct literal of
+// another type, such as `p == (0, 0)` for a `p: (i32, i32)`, converts the
+// literal to the type of the other operand when it converts implicitly. The
+// literal's elements, such as integer literals, are then converted where they
+// are still constants, and the comparison uses the impl for the other
+// operand's type. The result is the same as comparing element by element.
+static auto ConvertLiteralOperandForComparison(Context& context,
+                                               SemIR::LocId loc_id,
+                                               SemIR::InstId& lhs_id,
+                                               SemIR::InstId& rhs_id) -> void {
+  auto is_aggregate_literal = [&](SemIR::InstId id) {
+    return context.insts().IsOneOf<SemIR::TupleLiteral, SemIR::StructLiteral>(
+        id);
+  };
+  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
+  if (lhs_type_id == rhs_type_id ||
+      is_aggregate_literal(lhs_id) == is_aggregate_literal(rhs_id)) {
+    return;
+  }
+  auto& literal_id = is_aggregate_literal(lhs_id) ? lhs_id : rhs_id;
+  auto other_type_id = is_aggregate_literal(lhs_id) ? rhs_type_id : lhs_type_id;
+  if (!context.types().IsOneOf<SemIR::TupleType, SemIR::StructType>(
+          other_type_id)) {
+    return;
+  }
+  auto converted_id =
+      TryConvertToValueOfType(context, loc_id, literal_id, other_type_id);
+  if (converted_id != SemIR::ErrorInst::InstId) {
+    literal_id = converted_id;
+  }
+}
+
 static auto HandleBinaryOperator(Context& context,
                                  Parse::AnyExprId expr_node_id,
                                  CoreIdentifier interface_name,
@@ -44,6 +77,10 @@ static auto HandleBinaryOperator(Context& context,
     -> bool {
   auto rhs_id = context.node_stack().PopExpr();
   auto lhs_id = context.node_stack().PopExpr();
+  if (interface_name == CoreIdentifier::EqWith ||
+      interface_name == CoreIdentifier::OrderedWith) {
+    ConvertLiteralOperandForComparison(context, expr_node_id, lhs_id, rhs_id);
+  }
   // All the `*With` binary operator interfaces take a single argument that is
   // the type of the RHS operand. `as` has different rules and we don't call
   // this function for it.

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Stdlib: tuple/array library parts
-// KNOWN-FAIL: COMPILE-FAIL a tuple cannot be compared with a tuple literal
 // EXPECT-EXIT: 10
 //
 // A tuple is compared with a tuple literal element by element: an `i32` with an

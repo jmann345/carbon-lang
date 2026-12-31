@@ -166,7 +166,8 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
 }
 
 // Returns whether the value `value_id` is acquired from a local variable or a
-// temporary: directly, through `let` bindings, or in an arm of an `if`
+// temporary, or is a tuple or struct value built in the current function, which
+// is stored there: directly, through `let` bindings, or in an arm of an `if`
 // expression in the current function. Like `IsLocalStorage`, which it ends in,
 // it follows `NameRef` and `WrapperBinding`; keep the two walks in step.
 static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
@@ -185,6 +186,18 @@ static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
       }
       case CARBON_KIND(SemIR::WrapperBinding binding): {
         worklist.push_back(binding.value_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::Converted converted): {
+        worklist.push_back(converted.result_id);
+        break;
+      }
+      case SemIR::StructValue::Kind:
+      case SemIR::TupleValue::Kind: {
+        // A constant is stored in a global.
+        if (!context.constant_values().Get(inst_id).is_constant()) {
+          return true;
+        }
         break;
       }
       case CARBON_KIND(SemIR::AcquireValue acquire): {

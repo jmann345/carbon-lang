@@ -201,6 +201,72 @@ fn F(e: bool, d: C, ... each b: bool) -> val C {
   return d;
 }
 
+// --- fail_aggregate.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+
+fn Make() -> C { return {.a = 1}; }
+
+// The tuple or struct value is stored in the function, even when its elements
+// are not.
+// CHECK:STDERR:        ╭─┤ fail_aggregate.carbon:[[@LINE+9]]:41
+// CHECK:STDERR: ->     │ fn TupleOfParam(c: C) -> val (C, i32) { return (c, 1); }
+// CHECK:STDERR:        ·                                         ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                         ┗━━┫ error: returned value refers to a
+// CHECK:STDERR:        ·                                            ┃        local object that ends when
+// CHECK:STDERR:        ·                                            ┃        the function returns
+// CHECK:STDERR:        ·                                            ┃        [ReturnValueOfLocal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn TupleOfParam(c: C) -> val (C, i32) { return (c, 1); }
+// CHECK:STDERR:        ╭─┤ fail_aggregate.carbon:[[@LINE+11]]:50
+// CHECK:STDERR: ->     │ fn StructOfParam(c: C) -> val {.c: C, .n: i32} { return {.c = c, .n = 1}; }
+// CHECK:STDERR:        ·                                                  ┳━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: returned value
+// CHECK:STDERR:        ·                                                     ┃        refers to a local
+// CHECK:STDERR:        ·                                                     ┃        object that ends
+// CHECK:STDERR:        ·                                                     ┃        when the function
+// CHECK:STDERR:        ·                                                     ┃        returns
+// CHECK:STDERR:        ·                                                     ┃        [ReturnValueOfLocal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn StructOfParam(c: C) -> val {.c: C, .n: i32} { return {.c = c, .n = 1}; }
+fn TupleOfLocal() -> val (C, i32) {
+  var c: C = {.a = 1};
+  // CHECK:STDERR:        ╭─┤ fail_aggregate.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return (c, 1);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (c, 1);
+}
+// CHECK:STDERR:        ╭─┤ fail_aggregate.carbon:[[@LINE+9]]:41
+// CHECK:STDERR: ->     │ fn TupleOfTemporary() -> val (C, i32) { return (Make(), 1); }
+// CHECK:STDERR:        ·                                         ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                         ┗━━┫ error: returned value refers to a
+// CHECK:STDERR:        ·                                            ┃        local object that ends when
+// CHECK:STDERR:        ·                                            ┃        the function returns
+// CHECK:STDERR:        ·                                            ┃        [ReturnValueOfLocal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn TupleOfTemporary() -> val (C, i32) { return (Make(), 1); }
+fn LetOfTuple(c: C) -> val (C, i32) {
+  let t: (C, i32) = (c, 1);
+  // CHECK:STDERR:        ╭─┤ fail_aggregate.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return t;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return t;
+}
+
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -230,6 +296,14 @@ fn IfOfParams(b: bool, c: C, d: C) -> val C { return if b then c else d; }
 fn IfOfGlobal(b: bool, d: C) -> val C { return if b then g else d; }
 fn NestedIfOfParams(b: bool, e: bool, c: C, d: C) -> val C {
   return if b then (if e then c else d) else c;
+}
+fn TupleParam(t: (C, i32)) -> val (C, i32) { return t; }
+fn IfOfTupleParams(b: bool, t: (C, i32), u: (C, i32)) -> val (C, i32) {
+  return if b then t else u;
+}
+// A constant tuple is stored in a global.
+fn ConstantTuple() -> val (i32, i32, i32, i32, i32, i32, i32, i32) {
+  return (1, 2, 3, 4, 5, 6, 7, 8);
 }
 
 // --- copied_value.carbon

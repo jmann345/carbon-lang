@@ -16,11 +16,13 @@
 #include "clang/AST/CanonicalType.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
+#include "clang/AST/Mangle.h"
 #include "clang/CodeGen/CGFunctionInfo.h"
 #include "clang/CodeGen/CodeGenABITypes.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
+#include "common/raw_string_ostream.h"
 #include "common/set.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
@@ -255,6 +257,7 @@ auto FileContext::Finalize() -> bool {
     if (!generator->GetModule()) {
       return false;
     }
+    ExportAddressedCppMethods();
   }
 
   // Find equivalent specifics (from the same generic), replace all uses and
@@ -262,6 +265,69 @@ auto FileContext::Finalize() -> bool {
   coalescer_.CoalesceEquivalentSpecifics(lowered_specifics_,
                                          specific_functions_);
   return true;
+}
+
+// The suffix of the symbol for the function that a C++ pointer to a Carbon
+// method points to.
+static constexpr llvm::StringLiteral CppMethodSuffix = ".carbon_method";
+
+auto FileContext::GetCppAddrOfFunction(SemIR::CppAddrOfFunction inst)
+    -> llvm::Constant* {
+  auto* pointer_type = dyn_cast<llvm::StructType>(GetType(inst.type_id));
+  if (!pointer_type) {
+    return GetFunction(inst.function_id);
+  }
+
+  // C++ calls a method with its own calling convention, and takes a pointer
+  // that holds an odd address for one to a virtual function. So the pointer
+  // holds the address of the function that Clang makes for the method.
+  const auto* clang_decl = sem_ir().clang_decls().Lookup(
+      sem_ir().functions().Get(inst.function_id).first_decl_id());
+  CARBON_CHECK(clang_decl, "Missing C++ declaration for {0}", inst);
+  auto* clang_method = clang_decl->decl()->getAsFunction();
+  llvm::Constant* method = nullptr;
+  if (OwnsCppCodeGenerator()) {
+    method = HandleReferencedCppFunction(clang_method);
+    addressed_cpp_methods_.push_back(method);
+  } else {
+    // This lowers a constant of another file, which defines the function.
+    RawStringOstream name;
+    cpp_file()->mangle_context().mangleName(CreateGlobalDecl(clang_method),
+                                            name);
+    name << CppMethodSuffix;
+    auto* type = llvm::FunctionType::get(llvm::Type::getVoidTy(llvm_context()),
+                                         /*isVarArg=*/false);
+    method = cast<llvm::Constant>(
+        llvm_module().getOrInsertFunction(name.TakeStr(), type).getCallee());
+  }
+
+  // The class of the pointer is the class of the method, so the rest of the
+  // pointer, which adjusts `this`, is zero.
+  llvm::SmallVector<llvm::Constant*> parts;
+  for (auto* type : pointer_type->elements()) {
+    parts.push_back(parts.empty()
+                        ? llvm::ConstantExpr::getPtrToInt(method, type)
+                        : llvm::Constant::getNullValue(type));
+  }
+  return llvm::ConstantStruct::get(pointer_type, parts);
+}
+
+auto FileContext::ExportAddressedCppMethods() -> void {
+  for (llvm::Value* value : addressed_cpp_methods_) {
+    auto* method = llvm::dyn_cast_or_null<llvm::Function>(value);
+    if (!method || !method->hasInternalLinkage()) {
+      // The method is in the list twice.
+      continue;
+    }
+    std::string name = (method->getName() + CppMethodSuffix).str();
+    if (auto* declaration = llvm_module().getFunction(name)) {
+      declaration->replaceAllUsesWith(method);
+      declaration->eraseFromParent();
+    }
+    method->setName(name);
+    method->setLinkage(llvm::GlobalValue::WeakODRLinkage);
+    method->setDSOLocal(false);
+  }
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,

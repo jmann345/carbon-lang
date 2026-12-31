@@ -3108,6 +3108,19 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
+  // C++ calls a virtual function through the vtable of the object, and the
+  // vtable of a Carbon class can have another layout.
+  if (src_ptr_type->isMemberFunctionPointerType() &&
+      context.functions().Get(src_type.function_id).virtual_modifier !=
+          SemIR::Function::VirtualModifier::None) {
+    if (diagnose) {
+      context.TODO(
+          src_id,
+          "can't convert virtual method to a C++ member function pointer");
+    }
+    return false;
+  }
+
   return true;
 }
 

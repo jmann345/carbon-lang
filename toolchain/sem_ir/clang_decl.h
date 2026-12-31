@@ -284,6 +284,13 @@ class ClangDeclStore {
 struct ClangFunctionPointerTypeInfo {
   auto GetAsKey() const -> const clang::Type* { return clang_type; }
 
+  // Returns whether this is a pointer to a member function that also holds an
+  // adjustment of `this`, so that it is larger than a pointer to a function.
+  // TODO: Do this for the Microsoft C++ ABI, too. There, the size depends on
+  // the bases of the class, and Clang only knows it after it completed the
+  // class.
+  auto HasThisAdjustment(const clang::ASTContext& ast_context) const -> bool;
+
   // The function pointer type. This should be a canonical type.
   //
   // TODO: figure out how to get a canonical type that preserves nullability

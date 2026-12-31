@@ -3,14 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — exporting Carbon functions/methods to C++
-// KNOWN-FAIL: COMPILE-FAIL a call from C++ gives the argument for the next parameter to a pattern without elements that has a default value
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3
 //   8
 //
-// C++ has no parameter for `() = ()`. The pattern gets its default value, as it
-// does in a function that also has a compile-time parameter.
+// C++ has no parameter for `() = ()`, so the argument is that of `b`.
 
 import Core library "io";
 import Cpp;

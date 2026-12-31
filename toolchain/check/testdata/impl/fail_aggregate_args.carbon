@@ -30,17 +30,17 @@ impl C as I {
 }
 
 fn FieldType(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_struct.carbon:[[@LINE+13]]:11
+  // CHECK:STDERR:        ╭─┤ fail_struct.carbon:[[@LINE+13]]:25
   // CHECK:STDERR:        │   fn F(self, {.a = a: i32, .b = b: i32}, c: i32) -> i32;
   // CHECK:STDERR:        ·              ─────────────┬────────────
   // CHECK:STDERR:        ·                           ╰──┤ initializing function parameter
   // CHECK:STDERR:        ·                              │ [InCallToFunctionParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   c.(I.F)({.a = 1, .b = true}, 3);
-  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: cannot implicitly convert expression of type `bool` to
-  // CHECK:STDERR:        ·              ┃        `i32`
-  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                         ┳━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                            ┃        `bool` to `i32`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   c.(I.F)({.a = 1, .b = true}, 3);
@@ -181,36 +181,33 @@ impl C as I {
 }
 
 fn InnerType(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_nested.carbon:[[@LINE+13]]:21
+  // CHECK:STDERR:        ╭─┤ fail_nested.carbon:[[@LINE+23]]:25
   // CHECK:STDERR:        │   fn F(self, (a: i32, {.b = (b: i32, c: i32)}), d: i32) -> i32;
   // CHECK:STDERR:        ·              ────────────────┬────────────────
   // CHECK:STDERR:        ·                              ╰──┤ initializing function parameter
   // CHECK:STDERR:        ·                                 │ [InCallToFunctionParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   c.(I.F)((1, {.b = (2, true)}), 4);
-  // CHECK:STDERR:        ·                     ┳━━━━━━━━
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        ┃        `bool` to `i32`
-  // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                         ┳━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                            ┃        `bool` to `i32`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested.carbon:[[@LINE-26]]:29
+  // CHECK:STDERR: ->     │   fn F(self, (a: i32, {.b = (b: i32, c: i32)}), d: i32) -> i32;
+  // CHECK:STDERR:        ·              ───────────────┳━━━━━━━━━━━━━━━──
+  // CHECK:STDERR:        ·                             ┗━━┫ error: tuple pattern expects 2 elements, but
+  // CHECK:STDERR:        ·                             │  ┃        tuple literal has 3
+  // CHECK:STDERR:        ·                             │  ┃        [TuplePatternSizeDoesntMatchLiteral]
+  // CHECK:STDERR:        ·                             ╰────┤ initializing function parameter
+  // CHECK:STDERR:        ·                                  │ [InCallToFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   c.(I.F)((1, {.b = (2, true)}), 4);
 }
 
 fn InnerCount(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_nested.carbon:[[@LINE+13]]:21
-  // CHECK:STDERR:        │   fn F(self, (a: i32, {.b = (b: i32, c: i32)}), d: i32) -> i32;
-  // CHECK:STDERR:        ·              ────────────────┬────────────────
-  // CHECK:STDERR:        ·                              ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                 │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   c.(I.F)((1, {.b = (2, 3, 4)}), 4);
-  // CHECK:STDERR:        ·                     ┳━━━━━━━━
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot initialize tuple of 2 elements from tuple
-  // CHECK:STDERR:        ·                        ┃        with 3 elements
-  // CHECK:STDERR:        ·                        ┃        [TupleInitElementCountMismatch]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   c.(I.F)((1, {.b = (2, 3, 4)}), 4);
 }
 

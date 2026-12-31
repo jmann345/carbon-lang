@@ -11,7 +11,7 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/primitive_types/float16.carbon
 
 // `f16` is C++'s `_Float16`, in both directions. `__fp16` has the same format,
-// but C++ can't pass or return it.
+// but it is another type.
 
 // --- import.carbon
 
@@ -90,4 +90,45 @@ fn Call(x: f16) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.Overloaded(x);
+}
+
+// --- fail_ambiguous_overloads.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+void Overloaded(float);
+void Overloaded(double);
+''';
+
+fn Call(x: f16) {
+  // In C++, the conversions of a `_Float16` to `float` and to `double` have the
+  // same rank.
+  // CHECK:STDERR:        ╭─┤ fail_ambiguous_overloads.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ void Overloaded(float);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        │ void Overloaded(double);
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate function [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Cpp.Overloaded(x);
+  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: call to 'Overloaded' is ambiguous [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.Overloaded(x);
+}
+
+// --- choose_overload.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+void Overloaded(float);
+void Overloaded(double);
+''';
+
+fn Call(x: f16) {
+  Cpp.Overloaded(x as f32);
 }

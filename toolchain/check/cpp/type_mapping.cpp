@@ -295,8 +295,9 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type,
         }
         case SemIR::NumericTypeLiteralInfo::Float: {
           if (bit_width == 16) {
-            // Clang would give `__fp16`, which only exists in memory: C++ can't
-            // pass or return it. The importer maps `_Float16` to `f16`.
+            // The importer maps `_Float16` to `f16`. Clang would give `__fp16`,
+            // which is another type, and which C++ can't pass or return on some
+            // targets.
             return ast_context.Float16Ty;
           }
           return ast_context.getRealTypeForBitwidth(

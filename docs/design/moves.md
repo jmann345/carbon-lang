@@ -193,11 +193,13 @@ owner.
 
 ## One transfer operation for each type
 
-This section is the plan for the toolchain. Today `MoveObjectByParts` writes the
-moves of the parts into the function that has the assignment. That works for a
-concrete class, tuple or struct. An array needs a loop, a `choice` a test of its
-discriminant, and a checked generic doesn't know the parts before it has a
-specific.
+This section is the plan for the toolchain. Today an assignment to a concrete
+class, tuple, struct or array calls the generated functions. A `choice`, which
+needs a test of its discriminant, and a checked generic with a type whose bytes
+don't move its value can't use them yet. In `Core` the interfaces are
+`CompleteMovableImpl` and `MovableImpl`. Every destination so far is an object
+that was just destroyed, so the complete transfer doesn't write a virtual table
+pointer yet, and it doesn't accept a C++ base that a constructor has to move.
 
 Destruction has none of these limits, because each type has its own generated
 operation behind an `impl` witness, and the loop over an array is in `Core`.

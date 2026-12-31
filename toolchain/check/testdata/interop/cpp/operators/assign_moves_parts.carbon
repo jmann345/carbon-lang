@@ -100,6 +100,7 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT:   %C.elem.b84: type = unbound_element_type %C, %tuple.type.35f [concrete]
 // CHECK:STDOUT:   %Move: type = class_type @Move [concrete]
 // CHECK:STDOUT:   %C.elem.d3e: type = unbound_element_type %C, %Move [concrete]
+// CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %Make.type: type = fn_type @Make [concrete]
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Copy.cpp_destructor.type: type = fn_type @Copy.cpp_destructor [concrete]
@@ -109,6 +110,8 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT:   %Move.cpp_destructor.type: type = fn_type @Move.cpp_destructor [concrete]
 // CHECK:STDOUT:   %Move.cpp_destructor: %Move.cpp_destructor.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.342: <witness> = custom_witness (%Move.cpp_destructor), @SubobjectDestroy [concrete]
+// CHECK:STDOUT:   %self.param_patt.99a: %pattern_type.98b = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %self.patt.cbd: %pattern_type.98b = wrapper_binding_pattern self, %self.param_patt.99a [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.4: type = fn_type @SubobjectDestroy.WithSelf.Op.loc18_5.4 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.4: %SubobjectDestroy.WithSelf.Op.type.2cb159.4 = struct_value () [concrete]
 // CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.type.dc99b6.4: type = fn_type @DestroyImpl.WithSelf.Op.loc18_5.4 [concrete]
@@ -124,6 +127,10 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT:   %DestroyImpl.WithSelf.Op.54989c.6: %DestroyImpl.WithSelf.Op.type.dc99b6.6 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.07e1bc.6: <witness> = custom_witness (%DestroyImpl.WithSelf.Op.54989c.6), @DestroyImpl [concrete]
 // CHECK:STDOUT:   %Destroy.facet.5d9: %Destroy.type = facet_value %C, (%custom_witness.d60edf.4, %custom_witness.07e1bc.6) [concrete]
+// CHECK:STDOUT:   %_.param_patt.6b5: %pattern_type.98b = ref_param_pattern [concrete]
+// CHECK:STDOUT:   %_.patt.437: %pattern_type.98b = wrapper_binding_pattern _, %_.param_patt.6b5 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.type.b77: type = fn_type @MovableImpl.WithSelf.MoveTo.loc18 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.761: %MovableImpl.WithSelf.MoveTo.type.b77 = struct_value () [concrete]
 // CHECK:STDOUT:   %const.808: type = const_type %Copy [concrete]
 // CHECK:STDOUT:   %ptr.75c: type = ptr_type %const.808 [concrete]
 // CHECK:STDOUT:   %ptr.fcc: type = ptr_type %Copy [concrete]
@@ -132,6 +139,8 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT:   %ptr.030: type = ptr_type %Move [concrete]
 // CHECK:STDOUT:   %Move__carbon_thunk.type: type = fn_type @Move__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Move__carbon_thunk: %Move__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.type.c61: type = fn_type @MovableImpl.WithSelf.EndSource.loc18 [concrete]
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.b79: %MovableImpl.WithSelf.EndSource.type.c61 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -147,60 +156,44 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generated {
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.decl: %MovableImpl.WithSelf.MoveTo.type.b77 = fn_decl @MovableImpl.WithSelf.MoveTo.loc18 [concrete = constants.%MovableImpl.WithSelf.MoveTo.761] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.98b = ref_param_pattern [concrete = constants.%self.param_patt.99a]
+// CHECK:STDOUT:     %self.patt: %pattern_type.98b = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.cbd]
+// CHECK:STDOUT:     %_.param_patt: %pattern_type.98b = ref_param_pattern [concrete = constants.%_.param_patt.6b5]
+// CHECK:STDOUT:     %_.patt: %pattern_type.98b = wrapper_binding_pattern _, %_.param_patt [concrete = constants.%_.patt.437]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %C = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %C = wrapper_binding self, %self.param
+// CHECK:STDOUT:     %_.param: ref %C = ref_param call_param1
+// CHECK:STDOUT:     %_: ref %C = wrapper_binding _, %_.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.decl: %MovableImpl.WithSelf.EndSource.type.c61 = fn_decl @MovableImpl.WithSelf.EndSource.loc18 [concrete = constants.%MovableImpl.WithSelf.EndSource.b79] {
+// CHECK:STDOUT:     %self.param_patt: %pattern_type.98b = ref_param_pattern [concrete = constants.%self.param_patt.99a]
+// CHECK:STDOUT:     %self.patt: %pattern_type.98b = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.cbd]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %self.param: ref %C = ref_param call_param0
+// CHECK:STDOUT:     %self: ref %C = wrapper_binding self, %self.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @Assign(%c.param: ref %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: ref %C = name_ref c, %c
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %.loc18_5.1: ref %C = temporary_storage
-// CHECK:STDOUT:   %Make.call: init %C to %.loc18_5.1 = call %Make.ref()
-// CHECK:STDOUT:   assign %.loc18_5.1, %Make.call
+// CHECK:STDOUT:   %.loc18_5: ref %C = temporary_storage
+// CHECK:STDOUT:   %Make.call: init %C to %.loc18_5 = call %Make.ref()
+// CHECK:STDOUT:   assign %.loc18_5, %Make.call
 // CHECK:STDOUT:   %Destroy.facet.loc18_3.1: %Destroy.type = facet_value constants.%C, (constants.%custom_witness.d60edf.4, constants.%custom_witness.07e1bc.6) [concrete = constants.%Destroy.facet.5d9]
 // CHECK:STDOUT:   %.loc18_3.1: %Destroy.type = converted constants.%C, %Destroy.facet.loc18_3.1 [concrete = constants.%Destroy.facet.5d9]
 // CHECK:STDOUT:   %Destroy.facet.loc18_3.2: %Destroy.type = facet_value constants.%C, (constants.%custom_witness.d60edf.4, constants.%custom_witness.07e1bc.6) [concrete = constants.%Destroy.facet.5d9]
 // CHECK:STDOUT:   %.loc18_3.2: %Destroy.type = converted constants.%C, %Destroy.facet.loc18_3.2 [concrete = constants.%Destroy.facet.5d9]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc18_3: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%c.ref)
-// CHECK:STDOUT:   %copy.ref.loc18_5.1: %C.elem.2f6 = name_ref copy, @C.%field_decl.loc7 [concrete = @C.%field_decl.loc7]
-// CHECK:STDOUT:   %.loc18_5.2: ref %Copy = class_element_access %c.ref, element0
-// CHECK:STDOUT:   %copy.ref.loc18_5.2: %C.elem.2f6 = name_ref copy, @C.%field_decl.loc7 [concrete = @C.%field_decl.loc7]
-// CHECK:STDOUT:   %.loc18_5.3: ref %Copy = class_element_access %.loc18_5.1, element0
-// CHECK:STDOUT:   %.loc18_5.4: ref %Copy = splice_block %.loc18_5.2 {}
-// CHECK:STDOUT:   %.loc18_5.5: %Copy = acquire_value %.loc18_5.3
-// CHECK:STDOUT:   %.loc18_5.6: ref %Copy = value_as_ref %.loc18_5.5
-// CHECK:STDOUT:   %addr.loc18_5.1: %ptr.fcc = addr_of %.loc18_5.6
-// CHECK:STDOUT:   %.loc18_5.7: %ptr.75c = as_compatible %addr.loc18_5.1
-// CHECK:STDOUT:   %.loc18_5.8: %ptr.75c = converted %addr.loc18_5.1, %.loc18_5.7
-// CHECK:STDOUT:   %addr.loc18_5.2: %ptr.fcc = addr_of %.loc18_5.4
-// CHECK:STDOUT:   %Copy__carbon_thunk.call: init %empty_tuple.type = call imports.%Copy__carbon_thunk.decl(%.loc18_5.8, %addr.loc18_5.2)
-// CHECK:STDOUT:   %.loc18_5.9: init %Copy to %.loc18_5.4 = mark_in_place_init %Copy__carbon_thunk.call
-// CHECK:STDOUT:   assign %.loc18_5.2, %.loc18_5.9
-// CHECK:STDOUT:   %n.ref.loc18_5.1: %C.elem.b84 = name_ref n, @C.%field_decl.loc8 [concrete = @C.%field_decl.loc8]
-// CHECK:STDOUT:   %.loc18_5.10: ref %tuple.type.35f = class_element_access %c.ref, element1
-// CHECK:STDOUT:   %n.ref.loc18_5.2: %C.elem.b84 = name_ref n, @C.%field_decl.loc8 [concrete = @C.%field_decl.loc8]
-// CHECK:STDOUT:   %.loc18_5.11: ref %tuple.type.35f = class_element_access %.loc18_5.1, element1
-// CHECK:STDOUT:   finish_assign %.loc18_5.10, %.loc18_5.11
-// CHECK:STDOUT:   %move.ref.loc18_5.1: %C.elem.d3e = name_ref move, @C.%field_decl.loc9 [concrete = @C.%field_decl.loc9]
-// CHECK:STDOUT:   %.loc18_5.12: ref %Move = class_element_access %c.ref, element2
-// CHECK:STDOUT:   %move.ref.loc18_5.2: %C.elem.d3e = name_ref move, @C.%field_decl.loc9 [concrete = @C.%field_decl.loc9]
-// CHECK:STDOUT:   %.loc18_5.13: ref %Move = class_element_access %.loc18_5.1, element2
-// CHECK:STDOUT:   %.loc18_5.14: ref %Move = splice_block %.loc18_5.12 {}
-// CHECK:STDOUT:   %addr.loc18_5.3: %ptr.030 = addr_of %.loc18_5.13
-// CHECK:STDOUT:   %addr.loc18_5.4: %ptr.030 = addr_of %.loc18_5.14
-// CHECK:STDOUT:   %Move__carbon_thunk.call: init %empty_tuple.type = call imports.%Move__carbon_thunk.decl(%addr.loc18_5.3, %addr.loc18_5.4)
-// CHECK:STDOUT:   %.loc18_5.15: init %Move to %.loc18_5.14 = mark_in_place_init %Move__carbon_thunk.call
-// CHECK:STDOUT:   assign %.loc18_5.12, %.loc18_5.15
-// CHECK:STDOUT:   %Destroy.facet.loc18_5.1: %Destroy.type = facet_value constants.%Move, (constants.%custom_witness.342, constants.%custom_witness.07e1bc.4) [concrete = constants.%Destroy.facet.e51]
-// CHECK:STDOUT:   %.loc18_5.16: %Destroy.type = converted constants.%Move, %Destroy.facet.loc18_5.1 [concrete = constants.%Destroy.facet.e51]
-// CHECK:STDOUT:   %Destroy.facet.loc18_5.2: %Destroy.type = facet_value constants.%Move, (constants.%custom_witness.342, constants.%custom_witness.07e1bc.4) [concrete = constants.%Destroy.facet.e51]
-// CHECK:STDOUT:   %.loc18_5.17: %Destroy.type = converted constants.%Move, %Destroy.facet.loc18_5.2 [concrete = constants.%Destroy.facet.e51]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc18_5.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc18_5.13)
-// CHECK:STDOUT:   %Destroy.facet.loc18_5.3: %Destroy.type = facet_value constants.%Copy, (constants.%custom_witness.fa2, constants.%custom_witness.07e1bc.5) [concrete = constants.%Destroy.facet.235]
-// CHECK:STDOUT:   %.loc18_5.18: %Destroy.type = converted constants.%Copy, %Destroy.facet.loc18_5.3 [concrete = constants.%Destroy.facet.235]
-// CHECK:STDOUT:   %Destroy.facet.loc18_5.4: %Destroy.type = facet_value constants.%Copy, (constants.%custom_witness.fa2, constants.%custom_witness.07e1bc.5) [concrete = constants.%Destroy.facet.235]
-// CHECK:STDOUT:   %.loc18_5.19: %Destroy.type = converted constants.%Copy, %Destroy.facet.loc18_5.4 [concrete = constants.%Destroy.facet.235]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc18_5.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%.loc18_5.3)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%c.ref)
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.bound: <bound method> = bound_method %.loc18_5, generated.%MovableImpl.WithSelf.MoveTo.decl
+// CHECK:STDOUT:   %MovableImpl.WithSelf.MoveTo.call: init %empty_tuple.type = call %MovableImpl.WithSelf.MoveTo.bound(%.loc18_5, %c.ref)
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.bound: <bound method> = bound_method %.loc18_5, generated.%MovableImpl.WithSelf.EndSource.decl
+// CHECK:STDOUT:   %MovableImpl.WithSelf.EndSource.call: init %empty_tuple.type = call %MovableImpl.WithSelf.EndSource.bound(%.loc18_5)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -244,6 +237,63 @@ fn AssignMoveDeleted(ref t: (Cpp.MoveDeleted, i32)) {
 // CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18_5.5(%self.param: ref %Copy) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc18_5.6(%self.param: ref %C) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.MoveTo.loc18(%self.param: ref %C, %_.param: ref %C) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %copy.ref.loc18_5.1: %C.elem.2f6 = name_ref copy, @C.%field_decl.loc7 [concrete = @C.%field_decl.loc7]
+// CHECK:STDOUT:   %.loc18_5.1: ref %Copy = class_element_access %_.param, element0
+// CHECK:STDOUT:   %copy.ref.loc18_5.2: %C.elem.2f6 = name_ref copy, @C.%field_decl.loc7 [concrete = @C.%field_decl.loc7]
+// CHECK:STDOUT:   %.loc18_5.2: ref %Copy = class_element_access %self.param, element0
+// CHECK:STDOUT:   %.loc18_5.3: ref %Copy = splice_block %.loc18_5.1 {}
+// CHECK:STDOUT:   %.loc18_5.4: %Copy = acquire_value %.loc18_5.2
+// CHECK:STDOUT:   %.loc18_5.5: ref %Copy = value_as_ref %.loc18_5.4
+// CHECK:STDOUT:   %addr.loc18_5.1: %ptr.fcc = addr_of %.loc18_5.5
+// CHECK:STDOUT:   %.loc18_5.6: %ptr.75c = as_compatible %addr.loc18_5.1
+// CHECK:STDOUT:   %.loc18_5.7: %ptr.75c = converted %addr.loc18_5.1, %.loc18_5.6
+// CHECK:STDOUT:   %addr.loc18_5.2: %ptr.fcc = addr_of %.loc18_5.3
+// CHECK:STDOUT:   %Copy__carbon_thunk.call: init %empty_tuple.type = call imports.%Copy__carbon_thunk.decl(%.loc18_5.7, %addr.loc18_5.2)
+// CHECK:STDOUT:   %.loc18_5.8: init %Copy to %.loc18_5.3 = mark_in_place_init %Copy__carbon_thunk.call
+// CHECK:STDOUT:   assign %.loc18_5.1, %.loc18_5.8
+// CHECK:STDOUT:   %n.ref.loc18_5.1: %C.elem.b84 = name_ref n, @C.%field_decl.loc8 [concrete = @C.%field_decl.loc8]
+// CHECK:STDOUT:   %.loc18_5.9: ref %tuple.type.35f = class_element_access %_.param, element1
+// CHECK:STDOUT:   %n.ref.loc18_5.2: %C.elem.b84 = name_ref n, @C.%field_decl.loc8 [concrete = @C.%field_decl.loc8]
+// CHECK:STDOUT:   %.loc18_5.10: ref %tuple.type.35f = class_element_access %self.param, element1
+// CHECK:STDOUT:   finish_assign %.loc18_5.9, %.loc18_5.10
+// CHECK:STDOUT:   %move.ref.loc18_5.1: %C.elem.d3e = name_ref move, @C.%field_decl.loc9 [concrete = @C.%field_decl.loc9]
+// CHECK:STDOUT:   %.loc18_5.11: ref %Move = class_element_access %_.param, element2
+// CHECK:STDOUT:   %move.ref.loc18_5.2: %C.elem.d3e = name_ref move, @C.%field_decl.loc9 [concrete = @C.%field_decl.loc9]
+// CHECK:STDOUT:   %.loc18_5.12: ref %Move = class_element_access %self.param, element2
+// CHECK:STDOUT:   %.loc18_5.13: ref %Move = splice_block %.loc18_5.11 {}
+// CHECK:STDOUT:   %addr.loc18_5.3: %ptr.030 = addr_of %.loc18_5.12
+// CHECK:STDOUT:   %addr.loc18_5.4: %ptr.030 = addr_of %.loc18_5.13
+// CHECK:STDOUT:   %Move__carbon_thunk.call: init %empty_tuple.type = call imports.%Move__carbon_thunk.decl(%addr.loc18_5.3, %addr.loc18_5.4)
+// CHECK:STDOUT:   %.loc18_5.14: init %Move to %.loc18_5.13 = mark_in_place_init %Move__carbon_thunk.call
+// CHECK:STDOUT:   assign %.loc18_5.11, %.loc18_5.14
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @MovableImpl.WithSelf.EndSource.loc18(%self.param: ref %C) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %copy.ref: %C.elem.2f6 = name_ref copy, @C.%field_decl.loc7 [concrete = @C.%field_decl.loc7]
+// CHECK:STDOUT:   %.loc18_5.1: ref %Copy = class_element_access %self.param, element0
+// CHECK:STDOUT:   %n.ref: %C.elem.b84 = name_ref n, @C.%field_decl.loc8 [concrete = @C.%field_decl.loc8]
+// CHECK:STDOUT:   %.loc18_5.2: ref %tuple.type.35f = class_element_access %self.param, element1
+// CHECK:STDOUT:   %move.ref: %C.elem.d3e = name_ref move, @C.%field_decl.loc9 [concrete = @C.%field_decl.loc9]
+// CHECK:STDOUT:   %.loc18_5.3: ref %Move = class_element_access %self.param, element2
+// CHECK:STDOUT:   %Destroy.facet.loc18_5.1: %Destroy.type = facet_value constants.%Move, (constants.%custom_witness.342, constants.%custom_witness.07e1bc.4) [concrete = constants.%Destroy.facet.e51]
+// CHECK:STDOUT:   %.loc18_5.4: %Destroy.type = converted constants.%Move, %Destroy.facet.loc18_5.1 [concrete = constants.%Destroy.facet.e51]
+// CHECK:STDOUT:   %Destroy.facet.loc18_5.2: %Destroy.type = facet_value constants.%Move, (constants.%custom_witness.342, constants.%custom_witness.07e1bc.4) [concrete = constants.%Destroy.facet.e51]
+// CHECK:STDOUT:   %.loc18_5.5: %Destroy.type = converted constants.%Move, %Destroy.facet.loc18_5.2 [concrete = constants.%Destroy.facet.e51]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc18_5.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc18_5.3)
+// CHECK:STDOUT:   %Destroy.facet.loc18_5.3: %Destroy.type = facet_value constants.%Copy, (constants.%custom_witness.fa2, constants.%custom_witness.07e1bc.5) [concrete = constants.%Destroy.facet.235]
+// CHECK:STDOUT:   %.loc18_5.6: %Destroy.type = converted constants.%Copy, %Destroy.facet.loc18_5.3 [concrete = constants.%Destroy.facet.235]
+// CHECK:STDOUT:   %Destroy.facet.loc18_5.4: %Destroy.type = facet_value constants.%Copy, (constants.%custom_witness.fa2, constants.%custom_witness.07e1bc.5) [concrete = constants.%Destroy.facet.235]
+// CHECK:STDOUT:   %.loc18_5.7: %Destroy.type = converted constants.%Copy, %Destroy.facet.loc18_5.4 [concrete = constants.%Destroy.facet.235]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc18_5.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc18_5.1)
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- first_write_to_raw_storage.carbon = $first_write_to_raw_storage
 // CHECK:STDOUT:

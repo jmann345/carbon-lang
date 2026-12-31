@@ -12,6 +12,7 @@
 #include "clang/AST/Expr.h"
 #include "clang/Basic/DiagnosticSema.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/Sema/Initialization.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/ADT/ArrayRef.h"
@@ -269,11 +270,34 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
   CARBON_FATAL("Unexpected kind of implicit conversion sequence");
 }
 
-// Computes the signature for a C++ function candidate based on the conversions
-// performed on the arguments.
+// Diagnoses an argument whose conversion to the type of `param` is ambiguous
+// for overload resolution. As in Clang, the error is the one of the
+// initialization of the parameter.
+// TODO: The initialization can succeed, because it also considers functions
+// that overload resolution doesn't, such as the constructors of the class for a
+// reference. The call is valid then, and needs a passing mode.
+static auto DiagnoseAmbiguousArgument(Context& context,
+                                      clang::SourceLocation loc,
+                                      clang::ParmVarDecl* param,
+                                      clang::Expr* arg_expr) -> void {
+  if (auto arg_loc = arg_expr->getBeginLoc(); arg_loc.isValid()) {
+    loc = arg_loc;
+  }
+  auto& sema = context.clang_sema();
+  auto entity = clang::InitializedEntity::InitializeParameter(
+      context.ast_context(), param);
+  auto kind = clang::InitializationKind::CreateCopy(
+      loc, /*EqualLoc=*/clang::SourceLocation());
+  clang::InitializationSequence init(sema, entity, kind, arg_expr);
+  bool diagnosed = init.Diagnose(sema, entity, kind, arg_expr);
+  CARBON_CHECK(diagnosed, "Ambiguous conversion initialized `{0}`",
+               param->getType().getAsString());
+}
+
 auto ComputeClangDeclSignatureFromBestViableFunction(
-    Context& context, clang::OverloadCandidateSet::iterator candidate,
-    clang::Expr* self_expr, llvm::ArrayRef<clang::Expr*> arg_exprs,
+    Context& context, clang::SourceLocation loc,
+    clang::OverloadCandidateSet::iterator candidate, clang::Expr* self_expr,
+    llvm::ArrayRef<clang::Expr*> arg_exprs,
     SemIR::ClangDeclSignature::Kind kind) -> SemIR::ClangDeclSignatureId {
   // Arguments matching the ellipsis have no parameter to import. Build
   // the fixed signature so the importer can diagnose the variadic function.
@@ -287,6 +311,24 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   signature.num_params = static_cast<int32_t>(arg_exprs.size());
   signature.passing_modes.reserve(signature.num_params);
 
+  if (IsObjectMemberFunction(*candidate->Function)) {
+    const auto* method = cast<clang::CXXMethodDecl>(candidate->Function);
+    if (!self_expr) {
+      context.clang_sema().Diag(loc,
+                                clang::diag::err_member_call_without_object)
+          << method->isExplicitObjectMemberFunction();
+      return SemIR::ClangDeclSignatureId::None;
+    }
+    // Only an explicit object parameter can have a user-defined conversion.
+    if (candidate->Conversions[0].isAmbiguous()) {
+      DiagnoseAmbiguousArgument(
+          context, loc, candidate->Function->getParamDecl(0), self_expr);
+      return SemIR::ClangDeclSignatureId::None;
+    }
+    signature.self_passing_mode =
+        GetPassingModeForCppParameter(candidate->Conversions[0], self_expr);
+  }
+
   for (auto [i, arg_expr] : llvm::enumerate(arg_exprs)) {
     // Compute which conversion sequence corresponds to this argument.
     // TODO: Clang should expose a way to compute this.
@@ -298,13 +340,15 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
       ++conversion_index;
     }
 
-    signature.passing_modes.push_back(GetPassingModeForCppParameter(
-        candidate->Conversions[conversion_index], arg_expr));
-  }
-
-  if (IsObjectMemberFunction(*candidate->Function)) {
-    signature.self_passing_mode =
-        GetPassingModeForCppParameter(candidate->Conversions[0], self_expr);
+    const auto& conversion = candidate->Conversions[conversion_index];
+    if (conversion.isAmbiguous()) {
+      DiagnoseAmbiguousArgument(context, loc,
+                                candidate->Function->getNonObjectParameter(i),
+                                arg_expr);
+      return SemIR::ClangDeclSignatureId::None;
+    }
+    signature.passing_modes.push_back(
+        GetPassingModeForCppParameter(conversion, arg_expr));
   }
 
   return context.clang_decl_signatures().Add(std::move(signature));
@@ -632,7 +676,10 @@ auto PerformCppOverloadResolution(
       CARBON_CHECK(!best_viable_fn->RewriteKind);
       SemIR::ClangDeclSignatureId signature_id =
           ComputeClangDeclSignatureFromBestViableFunction(
-              context, best_viable_fn, self_expr, arg_exprs);
+              context, loc, best_viable_fn, self_expr, arg_exprs);
+      if (!signature_id.has_value()) {
+        return SemIR::ErrorInst::InstId;
+      }
 
       if (!self_expr && !arg_ids.empty() &&
           arg_ids.size() == arg_exprs.size() &&

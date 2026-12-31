@@ -603,6 +603,7 @@ programs = [
     "interop/cpp_constructor_takes_object_by_value.carbon",
     "interop/cpp_default_value_depends_on_parameter.carbon",
     "interop/cpp_default_value_of_move_only_class.carbon",
+    "interop/cpp_default_argument_of_later_declaration.carbon",
     "interop/cpp_enum_destroy_in_client/main.carbon",
     "interop/cpp_function_pointer_constant_from_library/main.carbon",
     "interop/cpp_function_pointer_noreturn_impl.carbon",

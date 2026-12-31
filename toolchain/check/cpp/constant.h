@@ -17,10 +17,13 @@ class VarDecl;
 
 namespace Carbon::Check {
 
-// Converts an `APValue` to a Carbon `ConstantId`.
+// Converts an `APValue` to a Carbon `ConstantId`. If Carbon has no constant
+// with the value, diagnoses that and returns an error, or returns `NotConstant`
+// if `diagnose` is false.
 auto MapAPValueToConstant(Context& context, SemIR::LocId loc_id,
                           const clang::APValue& ap_value, clang::QualType type,
-                          bool is_lvalue) -> SemIR::ConstantId;
+                          bool is_lvalue, bool diagnose = true)
+    -> SemIR::ConstantId;
 
 // Converts a Carbon constant instruction to an `APValue`.
 auto MapConstantToAPValue(Context& context, SemIR::InstId const_inst_id,

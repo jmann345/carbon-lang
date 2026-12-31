@@ -141,6 +141,112 @@ fn Call() -> i32 {
   return Cpp.Next(1 as i32);
 }
 
+
+// --- fail_bad_default_arg.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+// CHECK:STDERR:        ╭─┤ fail_bad_default_arg.carbon:[[@LINE+8]]:35
+// CHECK:STDERR: ->     │ constexpr int Next(int a, int b = undefined_name) noexcept { return a + b; }
+// CHECK:STDERR:        ·                                   ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                   ┗━━┫ error: use of undeclared identifier
+// CHECK:STDERR:        ·                                      ┃        'undefined_name'
+// CHECK:STDERR:        ·                                      ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+constexpr int Next(int a, int b = undefined_name) noexcept { return a + b; }
+''';
+
+fn Call() -> i32 {
+  return Cpp.Next(1);
+}
+
+// --- pointers.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+struct Pair {
+  int first;
+  int second;
+};
+inline Pair pair;
+typedef int Vec __attribute__((vector_size(16)));
+inline Vec vec;
+
+constexpr int* _Nonnull ToField(int) { return &pair.second; }
+constexpr const int* _Nonnull ToLocal(int) {
+  // CHECK:STDERR:        ╭─┤ pointers.carbon:[[@LINE+8]]:24
+  // CHECK:STDERR: ->     │   static constexpr int local = 6;
+  // CHECK:STDERR:        ·                        ┳
+  // CHECK:STDERR:        ·                        ┗━━┫ warning: definition of a static variable in a
+  // CHECK:STDERR:        ·                           ┃          constexpr function is a C++23 extension
+  // CHECK:STDERR:        ·                           ┃          [CppInteropParseWarning]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  static constexpr int local = 6;
+  return &local;
+}
+constexpr void* _Nonnull ToUnsupported(int) { return &vec; }
+void Take(const void* _Nonnull);
+''';
+
+//@dump-sem-ir-begin
+fn Constant() -> i32* { return Cpp.ToField(1); }
+//@dump-sem-ir-end
+
+// Carbon can't name what these point to, so there is no constant.
+fn AtRunTime() {
+  Cpp.Take(Cpp.ToLocal(1));
+  Cpp.Take(Cpp.ToUnsupported(1));
+}
+
+// --- fail_todo_macros.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+void Function();
+#define NOTHING ((int*)0)
+#define FUNCTION (&Function)
+''';
+
+fn Use() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_macros.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   Cpp.NOTHING;
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: semantics TODO: `lvalue is not a variable outside of a function`
+  // CHECK:STDERR:        ·     │  ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·     ╰────┤ in `Cpp` name lookup for `NOTHING` [InCppNameLookup]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_todo_macros.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   Cpp.NOTHING;
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: member name `NOTHING` not found in `Cpp`
+  // CHECK:STDERR:        ·           ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.NOTHING;
+  // CHECK:STDERR:        ╭─┤ fail_todo_macros.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   Cpp.FUNCTION;
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: semantics TODO: `lvalue is not a variable outside of a function`
+  // CHECK:STDERR:        ·     │  ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ·     ╰────┤ in `Cpp` name lookup for `FUNCTION` [InCppNameLookup]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_todo_macros.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   Cpp.FUNCTION;
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: member name `FUNCTION` not found in `Cpp`
+  // CHECK:STDERR:        ·            ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Cpp.FUNCTION;
+}
+
 // CHECK:STDOUT: --- default_args.carbon = $default_args
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -297,5 +403,109 @@ fn Call() -> i32 {
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- pointers.carbon = $pointers
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
+// CHECK:STDOUT:   %.43c: Core.Form = init_form %ptr.a17 [concrete]
+// CHECK:STDOUT:   %pattern_type.7dc: type = pattern_type %ptr.a17 [concrete]
+// CHECK:STDOUT:   %return.param_patt.6e5: %pattern_type.7dc = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.1b4: %pattern_type.7dc = return_slot_pattern %return.param_patt.6e5, %ptr.a17 [concrete]
+// CHECK:STDOUT:   %Constant.type: type = fn_type @Constant [concrete]
+// CHECK:STDOUT:   %Constant: %Constant.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ToField.cpp_overload_set.type: type = cpp_overload_set_type @ToField.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToField.cpp_overload_set.value: %ToField.cpp_overload_set.type = cpp_overload_set_value @ToField.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
+// CHECK:STDOUT:   %ToField__carbon_thunk.type: type = fn_type @ToField__carbon_thunk [concrete]
+// CHECK:STDOUT:   %ToField__carbon_thunk: %ToField__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c07: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.196: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.6f9, @Core.IntLiteral.as.ImplicitAs.impl.0da(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet.d40: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.196) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.3a0: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet.d40) [concrete]
+// CHECK:STDOUT:   %.be9: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.3a0, %ImplicitAs.facet.d40 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.cf4: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl.0da(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.cf4 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %int_1.5b8, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
+// CHECK:STDOUT:   %Pair: type = class_type @Pair [concrete]
+// CHECK:STDOUT:   %pattern_type.64c: type = pattern_type %Pair [concrete]
+// CHECK:STDOUT:   %pair.patt: %pattern_type.64c = ref_binding_pattern pair [concrete]
+// CHECK:STDOUT:   %pair.var_patt: %pattern_type.64c = var_pattern %pair.patt [concrete]
+// CHECK:STDOUT:   %Pair.elem: type = unbound_element_type %Pair, %i32 [concrete]
+// CHECK:STDOUT:   %.5df: ref %i32 = class_element_access imports.%pair.var, element1 [concrete]
+// CHECK:STDOUT:   %addr: %ptr.a17 = addr_of %.5df [concrete]
+// CHECK:STDOUT:   %Take.cpp_overload_set.type: type = cpp_overload_set_type @Take.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %Take.cpp_overload_set.value: %Take.cpp_overload_set.type = cpp_overload_set_value @Take.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToLocal.cpp_overload_set.type: type = cpp_overload_set_type @ToLocal.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToLocal.cpp_overload_set.value: %ToLocal.cpp_overload_set.type = cpp_overload_set_value @ToLocal.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToUnsupported.cpp_overload_set.type: type = cpp_overload_set_type @ToUnsupported.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ToUnsupported.cpp_overload_set.value: %ToUnsupported.cpp_overload_set.type = cpp_overload_set_value @ToUnsupported.cpp_overload_set [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .ToField = %ToField.cpp_overload_set.value
+// CHECK:STDOUT:     .Take = %Take.cpp_overload_set.value
+// CHECK:STDOUT:     .ToLocal = %ToLocal.cpp_overload_set.value
+// CHECK:STDOUT:     .ToUnsupported = %ToUnsupported.cpp_overload_set.value
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %ToField.cpp_overload_set.value: %ToField.cpp_overload_set.type = cpp_overload_set_value @ToField.cpp_overload_set [concrete = constants.%ToField.cpp_overload_set.value]
+// CHECK:STDOUT:   %ToField__carbon_thunk.decl: %ToField__carbon_thunk.type = fn_decl @ToField__carbon_thunk [concrete = constants.%ToField__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.6f5: @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
+// CHECK:STDOUT:   %pair.patt: %pattern_type.64c = ref_binding_pattern pair [concrete = constants.%pair.patt]
+// CHECK:STDOUT:   %pair.var_patt: %pattern_type.64c = var_pattern %pair.patt [concrete = constants.%pair.var_patt]
+// CHECK:STDOUT:   %pair.var: ref %Pair = var_storage %pair.var_patt [concrete]
+// CHECK:STDOUT:   %Take.cpp_overload_set.value: %Take.cpp_overload_set.type = cpp_overload_set_value @Take.cpp_overload_set [concrete = constants.%Take.cpp_overload_set.value]
+// CHECK:STDOUT:   %ToLocal.cpp_overload_set.value: %ToLocal.cpp_overload_set.type = cpp_overload_set_value @ToLocal.cpp_overload_set [concrete = constants.%ToLocal.cpp_overload_set.value]
+// CHECK:STDOUT:   %ToUnsupported.cpp_overload_set.value: %ToUnsupported.cpp_overload_set.type = cpp_overload_set_value @ToUnsupported.cpp_overload_set [concrete = constants.%ToUnsupported.cpp_overload_set.value]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %Constant.decl: %Constant.type = fn_decl @Constant [concrete = constants.%Constant] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.7dc = out_param_pattern [concrete = constants.%return.param_patt.6e5]
+// CHECK:STDOUT:     %return.patt: %pattern_type.7dc = return_slot_pattern %return.param_patt, %ptr [concrete = constants.%return.patt.1b4]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %i32.loc31: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:     %ptr: type = ptr_type %i32.loc31 [concrete = constants.%ptr.a17]
+// CHECK:STDOUT:     %.loc31_21: Core.Form = init_form %ptr [concrete = constants.%.43c]
+// CHECK:STDOUT:     %return.param: ref %ptr.a17 = out_param call_param0
+// CHECK:STDOUT:     %return: ref %ptr.a17 = return_slot %return.param
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Constant() -> out %return.param: %ptr.a17 {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %ToField.ref: %ToField.cpp_overload_set.type = name_ref ToField, imports.%ToField.cpp_overload_set.value [concrete = constants.%ToField.cpp_overload_set.value]
+// CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
+// CHECK:STDOUT:   %impl.elem0: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
+// CHECK:STDOUT:   %bound_method.loc31_44.1: <bound method> = bound_method %int_1, %impl.elem0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc31_44.2: <bound method> = bound_method %int_1, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc31_44.2(%int_1) [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc31_44.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   %.loc31_44.2: %i32 = converted %int_1, %.loc31_44.1 [concrete = constants.%int_1.68a]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %second.ref: %Pair.elem = name_ref second, @Pair.%field_decl.2 [concrete = @Pair.%field_decl.2]
+// CHECK:STDOUT:   %.loc31_45: ref %i32 = class_element_access imports.%pair.var, element1 [concrete = constants.%.5df]
+// CHECK:STDOUT:   %addr: %ptr.a17 = addr_of constants.%.5df [concrete = constants.%addr]
+// CHECK:STDOUT:   %ToField__carbon_thunk.call: init %ptr.a17 = call imports.%ToField__carbon_thunk.decl(%.loc31_44.2) [concrete = constants.%addr]
+// CHECK:STDOUT:   return %ToField__carbon_thunk.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

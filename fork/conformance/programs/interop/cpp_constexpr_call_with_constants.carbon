@@ -16,6 +16,8 @@
 //   1
 //   52
 //   85
+//   6
+//   1
 //
 // A call of a `constexpr` C++ function with constant arguments has the value of
 // C++, whatever the function returns, and whether or not the call leaves out
@@ -52,6 +54,17 @@ constexpr const int* NoNumber(int) { return nullptr; }
 inline bool IsNull(const int* number) { return number == nullptr; }
 
 constexpr double Scale(double by, double value = 17.0) { return by * value; }
+
+constexpr const int* Pick(int a, int b = 1) {
+  static constexpr int one = 6, two = 7;
+  return a == b ? &one : &two;
+}
+typedef int Vector __attribute__((vector_size(16)));
+inline Vector vector = {1, 2, 3, 4};
+constexpr const void* First(int a, int b = 1) {
+  return a == b ? &vector : &vector + 1;
+}
+inline int Read(const void* number) { return *static_cast<const int*>(number); }
 ''';
 
 fn Print(p: Cpp.Point) { Core.Print(p.x * 10 + p.y); }
@@ -72,4 +85,6 @@ fn Run() {
   Core.Print(if Cpp.IsNull(Cpp.NoNumber(1)) then 1 else 0);
   Print(5 as Cpp.Point);
   Core.Print(Cpp.Scale(5.0) unsafe as i32);
+  Core.Print(Cpp.Read(Cpp.Pick(1)));
+  Core.Print(Cpp.Read(Cpp.First(1)));
 }

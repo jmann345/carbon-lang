@@ -42,6 +42,7 @@ fn Convert() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Shape.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Shape.%Shape.Get.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

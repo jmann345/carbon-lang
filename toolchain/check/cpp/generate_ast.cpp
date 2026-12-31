@@ -889,6 +889,17 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 }
 
+// Returns whether a class with a Carbon root introduced `method`, a virtual
+// function. Then the entry for calls from Carbon follows its vtable entry.
+static auto HasCarbonVtableEntry(const clang::CXXMethodDecl* method) -> bool {
+  while (method->size_overridden_methods() > 0) {
+    method = *method->begin_overridden_methods();
+  }
+  const auto* next =
+      dyn_cast_or_null<clang::CXXMethodDecl>(method->getNextDeclInContext());
+  return next && IsCarbonVtableEntry(next);
+}
+
 auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // As in `ExportClassToCpp`.
   Diagnostics::UntrapScope untrap(&context_->emitter());
@@ -1002,6 +1013,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     clang::CXXMethodDecl* method_decl;
   };
   llvm::SmallVector<PendingVirtualFunction> pending_virtual_functions;
+  // The functions that need an entry for calls from C++ in the vtables that
+  // Carbon defines.
+  llvm::SmallVector<SemIR::FunctionId> pending_cpp_entries;
   // The vtable index Carbon gave each exported virtual function.
   llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
       exported_virtual_indexes;
@@ -1038,6 +1052,18 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
+      if (vtable.carbon_native_vtable &&
+          function.virtual_modifier !=
+              SemIR::Function::VirtualModifier::Override) {
+        exported_virtual_indexes.push_back(
+            {DeclareCarbonVtableEntry(*context_, callee_function.function_id,
+                                      class_decl),
+             function.virtual_index});
+        // TODO: Define the entry for a specific of a generic class.
+        if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
+          pending_cpp_entries.push_back(callee_function.function_id);
+        }
+      }
       exported_virtual_indexes.push_back({method_decl, function.virtual_index});
       context_->clang_decls().Add(
           {.key = SemIR::ClangDeclKey::ForFunctionDecl(
@@ -1120,9 +1146,12 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
         context_->ast_context().getVTableContext());
     for (auto [method_decl, virtual_index] : exported_virtual_indexes) {
       uint64_t clang_index = vtable_context.getMethodVTableIndex(method_decl);
-      CARBON_CHECK(clang_index == static_cast<uint64_t>(virtual_index),
-                   "Carbon and C++ give `{0}` different vtable slots",
-                   method_decl->getName());
+      // The entry for calls from Carbon can be the next one.
+      uint64_t offset = virtual_index - clang_index;
+      CARBON_CHECK(
+          offset == 0 || (offset == 1 && HasCarbonVtableEntry(method_decl)),
+          "Carbon and C++ give `{0}` different vtable slots",
+          method_decl->getName());
     }
   }
 
@@ -1132,10 +1161,17 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     context_->TODO(class_info.first_decl_id(),
                    "generic class overriding methods from a C++ virtual class");
   } else {
+    int num_errors = context_->emitter().num_errors();
     for (auto virtual_fn : pending_virtual_functions) {
       DefineExportedVirtualFunction(*context_, virtual_fn.loc_id,
                                     virtual_fn.function_id,
                                     virtual_fn.method_decl);
+    }
+    // An entry would have the same errors as the method.
+    if (context_->emitter().num_errors() == num_errors) {
+      for (auto function_id : pending_cpp_entries) {
+        DefineCppVtableEntry(*context_, function_id, class_decl);
+      }
     }
   }
 

@@ -116,7 +116,9 @@ fn Call(shape: Shape*, buffer: Buffer(2)*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Shape.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.765
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.a64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

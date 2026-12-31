@@ -128,9 +128,9 @@ fn Use() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CV.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CV.Base.Main:cpp_entry", ptr @_CV.Base.Main]
+// CHECK:STDOUT: @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable" = internal unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CV.Base.Main:cpp_entry", ptr @"_CV:thunk:Base.Main:Local:enclosed.44430f8144a2fb54"]
+// CHECK:STDOUT: @"_CLocal:enclosed.28108266cf0a3d9d.$vtable" = internal unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CV.Base.Main:cpp_entry", ptr @"_CV:thunk:Base.Main:Local:enclosed.5035cd1822605387"]
 // CHECK:STDOUT: @Local.val.216.loc16_29.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT: @Local.val.60d.loc33_31.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:
@@ -150,7 +150,7 @@ fn Use() {
 // CHECK:STDOUT:   %.loc16_29.6.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !32
 // CHECK:STDOUT:   %.loc16_29.7.vptr = getelementptr inbounds nuw i8, ptr %.loc16_29.6.base, i64 0, !dbg !32
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.216.loc16_29.5, i64 8, i1 false), !dbg !32
-// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable", ptr %.loc16_29.7.vptr, align 8, !dbg !32
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CLocal:enclosed.e399a6cfdbb1123b.$vtable", i64 16), ptr %.loc16_29.7.vptr, align 8, !dbg !32
 // CHECK:STDOUT:   call void @_CCallG.Main.6c10542f0bb09098(), !dbg !35
 // CHECK:STDOUT:   br i1 %b, label %if.then, label %if.else, !dbg !37
 // CHECK:STDOUT:
@@ -197,7 +197,7 @@ fn Use() {
 // CHECK:STDOUT:   %.loc33_31.6.base = getelementptr inbounds nuw i8, ptr %_.var, i64 0, !dbg !58
 // CHECK:STDOUT:   %.loc33_31.7.vptr = getelementptr inbounds nuw i8, ptr %.loc33_31.6.base, i64 0, !dbg !58
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var, ptr align 8 @Local.val.60d.loc33_31.5, i64 8, i1 false), !dbg !58
-// CHECK:STDOUT:   store ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable", ptr %.loc33_31.7.vptr, align 8, !dbg !58
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CLocal:enclosed.28108266cf0a3d9d.$vtable", i64 16), ptr %.loc33_31.7.vptr, align 8, !dbg !58
 // CHECK:STDOUT:   call void @_CCallG.Main.83bc23528a6bebf6(), !dbg !61
 // CHECK:STDOUT:   ret void, !dbg !62
 // CHECK:STDOUT: }
@@ -247,6 +247,8 @@ fn Use() {
 // CHECK:STDOUT:   ret void, !dbg !84
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CV.Base.Main:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
@@ -275,6 +277,7 @@ fn Use() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CV.Base.Main:cpp_entry", { 0, 2, 1 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:

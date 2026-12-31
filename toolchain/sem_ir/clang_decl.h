@@ -267,6 +267,8 @@ class ClangDeclStore {
     return nullptr;
   }
 
+  auto values() const -> auto { return values_.values(); }
+
   auto OutputYaml() const -> Yaml::OutputMapping;
 
   auto CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const

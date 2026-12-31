@@ -139,8 +139,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @_CF.Base.Main]
+// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @"_CF:thunk:Base.Main:Derived.Main"]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Base.Main(ptr %self) #0 !dbg !25 {
@@ -160,6 +160,11 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   call void @_CF.Derived.Main(ptr %self), !dbg !38
 // CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Base.Main:cpp_entry"()
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CF.Base.Main:cpp_entry", { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
@@ -193,9 +198,9 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CDerived.Main.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CDerived.Main.$vtable" = external unnamed_addr constant [4 x ptr]
 // CHECK:STDOUT: @Derived.val.loc9_31.5 = internal constant { { ptr } } zeroinitializer
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [4 x ptr]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main() #0 !dbg !44 {
@@ -207,7 +212,7 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   %.loc9_31.6.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !46
 // CHECK:STDOUT:   %.loc9_31.7.vptr = getelementptr inbounds nuw i8, ptr %.loc9_31.6.base, i64 0, !dbg !46
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @Derived.val.loc9_31.5, i64 8, i1 false), !dbg !46
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc9_31.7.vptr, align 8, !dbg !46
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CDerived.Main.$vtable", i64 16), ptr %.loc9_31.7.vptr, align 8, !dbg !46
 // CHECK:STDOUT:   %.loc10_12.2.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !50
 // CHECK:STDOUT:   call void @_CCall.Main.6944efcfbb6a8360(ptr %.loc10_12.2.base), !dbg !51
 // CHECK:STDOUT:   ret void, !dbg !52
@@ -222,8 +227,9 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CCall.Main.6944efcfbb6a8360(ptr %b) #0 !dbg !53 {
 // CHECK:STDOUT:   %vtable = load ptr, ptr %b, align 8, !dbg !56
-// CHECK:STDOUT:   %1 = call ptr @llvm.load.relative.i32(ptr %vtable, i32 0), !dbg !56
-// CHECK:STDOUT:   call void %1(ptr %b), !dbg !56
+// CHECK:STDOUT:   %1 = getelementptr i8, ptr %vtable, i64 8, !dbg !56
+// CHECK:STDOUT:   %memptr.virtualfn = load ptr, ptr %1, align 8, !dbg !56
+// CHECK:STDOUT:   call void %memptr.virtualfn(ptr %b), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -233,12 +239,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CF:thunk:Base.Main:Derived.Main"(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #2
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!41}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -272,8 +274,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
-// CHECK:STDOUT: @Generic.val.loc10_12 = internal constant { ptr } { ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" }
+// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [6 x ptr] [ptr null, ptr null, ptr @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CF.Generic.Main.6944efcfbb6a8360, ptr @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CG.Generic.Main.6944efcfbb6a8360]
+// CHECK:STDOUT: @Generic.val.loc10_12 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360", i64 16) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CMake.Main(ptr sret({ ptr }) %return) #0 !dbg !63 {
@@ -283,11 +285,15 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   ret void, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Generic.Main.6944efcfbb6a8360(ptr %self) #0 !dbg !68 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Generic.Main.6944efcfbb6a8360(ptr %self) #0 !dbg !73 {
@@ -331,10 +337,10 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
-// CHECK:STDOUT: @"_CGeneric.Main.$vtable.e43630e9a6c38c3f" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.e43630e9a6c38c3f to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.e43630e9a6c38c3f" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.Generic.Main.e43630e9a6c38c3f to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.e43630e9a6c38c3f" to i64)) to i32)]
-// CHECK:STDOUT: @Generic.val.30a.loc9_3 = internal constant { ptr } { ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" }
-// CHECK:STDOUT: @Generic.val.508.loc10_3 = internal constant { ptr } { ptr @"_CGeneric.Main.$vtable.e43630e9a6c38c3f" }
+// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [6 x ptr] [ptr null, ptr null, ptr @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CF.Generic.Main.6944efcfbb6a8360, ptr @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CG.Generic.Main.6944efcfbb6a8360]
+// CHECK:STDOUT: @"_CGeneric.Main.$vtable.e43630e9a6c38c3f" = linkonce_odr unnamed_addr constant [6 x ptr] [ptr null, ptr null, ptr @"_CF.Generic.Main.e43630e9a6c38c3f:cpp_entry", ptr @_CF.Generic.Main.e43630e9a6c38c3f, ptr @"_CG.Generic.Main.e43630e9a6c38c3f:cpp_entry", ptr @_CG.Generic.Main.e43630e9a6c38c3f]
+// CHECK:STDOUT: @Generic.val.30a.loc9_3 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360", i64 16) }
+// CHECK:STDOUT: @Generic.val.508.loc10_3 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CGeneric.Main.$vtable.e43630e9a6c38c3f", i64 16) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main() #0 !dbg !81 {
@@ -350,6 +356,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   ret void, !dbg !88
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({ ptr }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -357,15 +365,21 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   ret void, !dbg !92
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Generic.Main.6944efcfbb6a8360(ptr %self) #0 !dbg !94 {
 // CHECK:STDOUT:   ret void, !dbg !98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Generic.Main.e43630e9a6c38c3f:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Generic.Main.e43630e9a6c38c3f(ptr %self) #0 !dbg !100 {
 // CHECK:STDOUT:   ret void, !dbg !103
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.Generic.Main.e43630e9a6c38c3f:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Generic.Main.e43630e9a6c38c3f(ptr %self) #0 !dbg !105 {
@@ -427,8 +441,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CExtendGeneric.Main.$vtable" = unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CExtendGeneric.Main.$vtable" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CG:thunk:Generic.6944efcfbb6a8360.Main:ExtendGeneric.Main" to i64), i64 ptrtoint (ptr @"_CExtendGeneric.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [2 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32), i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.Generic.Main.6944efcfbb6a8360 to i64), i64 ptrtoint (ptr @"_CGeneric.Main.$vtable.6944efcfbb6a8360" to i64)) to i32)]
+// CHECK:STDOUT: @"_CExtendGeneric.Main.$vtable" = unnamed_addr constant [6 x ptr] [ptr null, ptr null, ptr @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CF.Generic.Main.6944efcfbb6a8360, ptr @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @"_CG:thunk:Generic.6944efcfbb6a8360.Main:ExtendGeneric.Main"]
+// CHECK:STDOUT: @"_CGeneric.Main.$vtable.6944efcfbb6a8360" = linkonce_odr unnamed_addr constant [6 x ptr] [ptr null, ptr null, ptr @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CF.Generic.Main.6944efcfbb6a8360, ptr @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry", ptr @_CG.Generic.Main.6944efcfbb6a8360]
 // CHECK:STDOUT: @ExtendGeneric.val.loc12_44.5 = internal constant { { ptr } } zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -454,9 +468,11 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   %.loc12_44.6.base = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !126
 // CHECK:STDOUT:   %.loc12_44.7.vptr = getelementptr inbounds nuw i8, ptr %.loc12_44.6.base, i64 0, !dbg !126
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %d.var, ptr align 8 @ExtendGeneric.val.loc12_44.5, i64 8, i1 false), !dbg !126
-// CHECK:STDOUT:   store ptr @"_CExtendGeneric.Main.$vtable", ptr %.loc12_44.7.vptr, align 8, !dbg !126
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CExtendGeneric.Main.$vtable", i64 16), ptr %.loc12_44.7.vptr, align 8, !dbg !126
 // CHECK:STDOUT:   ret void, !dbg !129
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Generic.Main.6944efcfbb6a8360:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({ ptr }))
 // CHECK:STDOUT:
@@ -464,6 +480,8 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: define linkonce_odr void @_CF.Generic.Main.6944efcfbb6a8360(ptr %self) #0 !dbg !130 {
 // CHECK:STDOUT:   ret void, !dbg !133
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.Generic.Main.6944efcfbb6a8360:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CG.Generic.Main.6944efcfbb6a8360(ptr %self) #0 !dbg !135 {
@@ -475,9 +493,6 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder i64 ptrtoint (ptr @_CF.Generic.Main.6944efcfbb6a8360 to i64), { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
@@ -538,14 +553,16 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CImplBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main to i64), i64 ptrtoint (ptr @"_CImplBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CForwardDeclared.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.ImplBase.Main to i64), i64 ptrtoint (ptr @"_CForwardDeclared.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CImplBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.ImplBase.Main:cpp_entry", ptr @_CF.ImplBase.Main]
+// CHECK:STDOUT: @"_CForwardDeclared.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.ImplBase.Main:cpp_entry", ptr @_CF.ImplBase.Main]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.ImplBase.Main(ptr %self) #0 !dbg !145 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret void, !dbg !148
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.ImplBase.Main:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
@@ -570,12 +587,12 @@ fn CallGenericFunction() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CLocal:enclosed.999a7e14bc330cae.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF.Local:enclosed.9996e1e87ee0496f" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CG.Local:enclosed.83e7760804bbea44" to i64), i64 ptrtoint (ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" = internal unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360" to i64), i64 ptrtoint (ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" to i64)) to i32)]
-// CHECK:STDOUT: @Local.val.939.loc10_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable" }
-// CHECK:STDOUT: @Local.val.93c.loc17_3 = internal constant { ptr } { ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" }
-// CHECK:STDOUT: @Local.val.223.loc26_3.1 = internal constant { ptr } { ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" }
+// CHECK:STDOUT: @"_CLocal:enclosed.999a7e14bc330cae.$vtable" = internal unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Local:enclosed.9996e1e87ee0496f:cpp_entry", ptr @"_CF.Local:enclosed.9996e1e87ee0496f"]
+// CHECK:STDOUT: @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable" = internal unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CG.Local:enclosed.83e7760804bbea44:cpp_entry", ptr @"_CG.Local:enclosed.83e7760804bbea44"]
+// CHECK:STDOUT: @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360" = internal unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360:cpp_entry", ptr @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360"]
+// CHECK:STDOUT: @Local.val.939.loc10_3 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CLocal:enclosed.999a7e14bc330cae.$vtable", i64 16) }
+// CHECK:STDOUT: @Local.val.93c.loc17_3 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CLocal:enclosed.d9ef7ec86d3802ab.$vtable", i64 16) }
+// CHECK:STDOUT: @Local.val.223.loc26_3.1 = internal constant { ptr } { ptr getelementptr inbounds (i8, ptr @"_CLocal.Outer:enclosed.8c77221b2110cecb.$vtable.6944efcfbb6a8360", i64 16) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CInFunction.Main() #0 !dbg !152 {
@@ -615,6 +632,12 @@ fn CallGenericFunction() {
 // CHECK:STDOUT:   call void @_CInGenericFunction.Main.6944efcfbb6a8360(), !dbg !173
 // CHECK:STDOUT:   ret void, !dbg !174
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Local:enclosed.9996e1e87ee0496f:cpp_entry"()
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.Local:enclosed.83e7760804bbea44:cpp_entry"()
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_CH.Local.Outer:enclosed.9ae89b30087d43c6.6944efcfbb6a8360"(ptr %self) #0 !dbg !175 {

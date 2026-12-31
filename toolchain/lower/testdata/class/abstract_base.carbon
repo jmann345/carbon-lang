@@ -47,8 +47,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CShape.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_C$abstract_function" to i64), i64 ptrtoint (ptr @"_CShape.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CRect.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CArea:thunk:Shape.Main:Rect.Main" to i64), i64 ptrtoint (ptr @"_CRect.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CShape.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CArea.Shape.Main:cpp_entry", ptr @"_C$abstract_function"]
+// CHECK:STDOUT: @"_CRect.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CArea.Shape.Main:cpp_entry", ptr @"_CArea:thunk:Shape.Main:Rect.Main"]
 // CHECK:STDOUT: @Rect.val.loc40_51.8 = internal constant { { ptr, { i32 } }, i32 } { { ptr, { i32 } } { ptr null, { i32 } { i32 1 } }, i32 6 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -84,8 +84,9 @@ fn Use() -> i32 {
 // CHECK:STDOUT: define i32 @_CArea.Main(ptr %s) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Shape.Area.call.vtable = load ptr, ptr %s, align 8, !dbg !42
-// CHECK:STDOUT:   %Shape.Area.call = call ptr @llvm.load.relative.i32(ptr %Shape.Area.call.vtable, i32 0), !dbg !42
-// CHECK:STDOUT:   %Shape.Area.call1 = call i32 %Shape.Area.call(ptr %s), !dbg !42
+// CHECK:STDOUT:   %Shape.Area.call = getelementptr i8, ptr %Shape.Area.call.vtable, i64 8, !dbg !42
+// CHECK:STDOUT:   %Shape.Area.call.memptr.virtualfn = load ptr, ptr %Shape.Area.call, align 8, !dbg !42
+// CHECK:STDOUT:   %Shape.Area.call1 = call i32 %Shape.Area.call.memptr.virtualfn(ptr %s), !dbg !42
 // CHECK:STDOUT:   ret i32 %Shape.Area.call1, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -102,7 +103,7 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   %.loc40_51.9.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !49
 // CHECK:STDOUT:   %.loc40_51.10.vptr = getelementptr inbounds nuw i8, ptr %.loc40_51.9.base, i64 0, !dbg !49
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %r.var, ptr align 8 @Rect.val.loc40_51.8, i64 24, i1 false), !dbg !49
-// CHECK:STDOUT:   store ptr @"_CRect.Main.$vtable", ptr %.loc40_51.10.vptr, align 8, !dbg !49
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CRect.Main.$vtable", i64 16), ptr %.loc40_51.10.vptr, align 8, !dbg !49
 // CHECK:STDOUT:   %.loc41_15.2.base = getelementptr inbounds nuw i8, ptr %r.var, i64 0, !dbg !54
 // CHECK:STDOUT:   %Area.call = call i32 @_CArea.Main(ptr %.loc41_15.2.base), !dbg !55
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.16de0e4ecd1ec377(ptr %r.var), !dbg !48
@@ -126,6 +127,8 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !63
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CArea.Shape.Main:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: noreturn nounwind
 // CHECK:STDOUT: define internal void @"_C$abstract_function"() #2 {
 // CHECK:STDOUT: entry:
@@ -136,14 +139,11 @@ fn Use() -> i32 {
 // CHECK:STDOUT: ; Function Attrs: cold noreturn nounwind memory(inaccessiblemem: write)
 // CHECK:STDOUT: declare void @llvm.trap() #3
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #4
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #5
+// CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.16de0e4ecd1ec377(ptr %t) #0 !dbg !66 {
@@ -170,12 +170,14 @@ fn Use() -> i32 {
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CArea.Shape.Main:cpp_entry", { 1, 0 }
+// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #2 = { noreturn nounwind }
 // CHECK:STDOUT: attributes #3 = { cold noreturn nounwind memory(inaccessiblemem: write) }
-// CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
-// CHECK:STDOUT: attributes #5 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

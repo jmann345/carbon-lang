@@ -313,10 +313,10 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
       break;
 
     case SemIR::Function::SpecialFunctionKind::CppThunk: {
-      os << ":cpp_thunk";
       CARBON_CHECK(!specific_id.has_value(),
                    "C++ thunk should not itself be generic");
       const auto& thunk_info = sem_ir().thunks().Get(function.cpp_thunk_id());
+      os << (thunk_info.is_virtual_call ? ":cpp_virtual_thunk" : ":cpp_thunk");
       specific_id = thunk_info.specific_id;
       // Each file that needs the thunk declares it, so only its callee knows
       // which library it is for.

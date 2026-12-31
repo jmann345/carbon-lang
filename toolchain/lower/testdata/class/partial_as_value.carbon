@@ -37,8 +37,8 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CF.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
-// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @"_CF:thunk:Base.Main:Derived.Main" to i64), i64 ptrtoint (ptr @"_CDerived.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @_CF.Base.Main]
+// CHECK:STDOUT: @"_CDerived.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CF.Base.Main:cpp_entry", ptr @"_CF:thunk:Base.Main:Derived.Main"]
 // CHECK:STDOUT: @struct.367.loc18_46 = internal constant { ptr, i32 } { ptr null, i32 3 }
 // CHECK:STDOUT: @struct.31d.loc24_56 = internal constant { { ptr, i32 } } { { ptr, i32 } { ptr null, i32 4 } }
 // CHECK:STDOUT:
@@ -86,8 +86,9 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %b) #0 !dbg !61 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Base.F.call.vtable = load ptr, ptr %b, align 8, !dbg !66
-// CHECK:STDOUT:   %Base.F.call = call ptr @llvm.load.relative.i32(ptr %Base.F.call.vtable, i32 0), !dbg !66
-// CHECK:STDOUT:   %Base.F.call1 = call i32 %Base.F.call(ptr %b), !dbg !66
+// CHECK:STDOUT:   %Base.F.call = getelementptr i8, ptr %Base.F.call.vtable, i64 8, !dbg !66
+// CHECK:STDOUT:   %Base.F.call.memptr.virtualfn = load ptr, ptr %Base.F.call, align 8, !dbg !66
+// CHECK:STDOUT:   %Base.F.call1 = call i32 %Base.F.call.memptr.virtualfn(ptr %b), !dbg !66
 // CHECK:STDOUT:   ret i32 %Base.F.call1, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -98,7 +99,7 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc30_45.1.temp), !dbg !72
 // CHECK:STDOUT:   call void @_CMake.Base.Main(ptr %.loc30_45.1.temp), !dbg !72
 // CHECK:STDOUT:   %.loc30_45.2.vptr = getelementptr inbounds nuw i8, ptr %.loc30_45.1.temp, i64 0, !dbg !72
-// CHECK:STDOUT:   store ptr @"_CBase.Main.$vtable", ptr %.loc30_45.2.vptr, align 8, !dbg !72
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CBase.Main.$vtable", i64 16), ptr %.loc30_45.2.vptr, align 8, !dbg !72
 // CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc30_45.1.temp), !dbg !73
 // CHECK:STDOUT:   ret i32 %Use.call, !dbg !74
 // CHECK:STDOUT: }
@@ -111,29 +112,28 @@ fn PassDerived() -> i32 { return Use(Derived.Make()); }
 // CHECK:STDOUT:   call void @_CMake.Derived.Main(ptr %.loc32_51.1.temp), !dbg !78
 // CHECK:STDOUT:   %.loc32_51.2.base = getelementptr inbounds nuw i8, ptr %.loc32_51.1.temp, i64 0, !dbg !78
 // CHECK:STDOUT:   %.loc32_51.3.vptr = getelementptr inbounds nuw i8, ptr %.loc32_51.2.base, i64 0, !dbg !78
-// CHECK:STDOUT:   store ptr @"_CDerived.Main.$vtable", ptr %.loc32_51.3.vptr, align 8, !dbg !78
+// CHECK:STDOUT:   store ptr getelementptr inbounds (i8, ptr @"_CDerived.Main.$vtable", i64 16), ptr %.loc32_51.3.vptr, align 8, !dbg !78
 // CHECK:STDOUT:   %.loc32_51.7.base = getelementptr inbounds nuw i8, ptr %.loc32_51.1.temp, i64 0, !dbg !78
 // CHECK:STDOUT:   %Use.call = call i32 @_CUse.Main(ptr %.loc32_51.7.base), !dbg !79
 // CHECK:STDOUT:   ret i32 %Use.call, !dbg !80
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CF.Base.Main:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #2
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_CF.Base.Main:cpp_entry", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

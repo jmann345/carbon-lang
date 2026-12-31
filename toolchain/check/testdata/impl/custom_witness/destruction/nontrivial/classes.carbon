@@ -1485,6 +1485,7 @@ fn Test() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @NonTrivialDynamicClass.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @NonTrivialDynamicClass.%NonTrivialDynamicClass.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1562,10 +1563,12 @@ fn Test() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @NonTrivialDynamicClass.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @NonTrivialDynamicClass.%NonTrivialDynamicClass.F.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%NonTrivialDynamicClass.F
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -527,7 +527,7 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CG.V.Main to i64), i64 ptrtoint (ptr @"_CV.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CV.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CG.V.Main:cpp_entry", ptr @_CG.V.Main]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr sret({ i32 }) %return, ptr %self) #0 !dbg !196 {
@@ -547,8 +547,9 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT:   %.loc20_9.1.temp = alloca { i32 }, align 4, !dbg !208
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_9.1.temp), !dbg !208
 // CHECK:STDOUT:   %V.G.call.vtable = load ptr, ptr %self, align 8, !dbg !208
-// CHECK:STDOUT:   %V.G.call = call ptr @llvm.load.relative.i32(ptr %V.G.call.vtable, i32 0), !dbg !208
-// CHECK:STDOUT:   call void %V.G.call(ptr sret({ i32 }) %.loc20_9.1.temp, ptr %self), !dbg !208
+// CHECK:STDOUT:   %V.G.call = getelementptr i8, ptr %V.G.call.vtable, i64 8, !dbg !208
+// CHECK:STDOUT:   %V.G.call.memptr.virtualfn = load ptr, ptr %V.G.call, align 8, !dbg !208
+// CHECK:STDOUT:   call void %V.G.call.memptr.virtualfn(ptr sret({ i32 }) %.loc20_9.1.temp, ptr %self), !dbg !208
 // CHECK:STDOUT:   call void @"_CConvert.A.Main:ImplicitAs.a6a60dfee2d7d273.Core"(ptr %return, ptr %.loc20_9.1.temp), !dbg !208
 // CHECK:STDOUT:   ret void, !dbg !208
 // CHECK:STDOUT: }
@@ -560,16 +561,14 @@ fn Test(v: V) -> B {
 // CHECK:STDOUT:   ret void, !dbg !216
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CG.V.Main:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!195}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

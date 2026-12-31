@@ -67,7 +67,7 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CGet.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CGet.Base.Main:cpp_entry", ptr @_CGet.Base.Main]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CGet.Base.Main(ptr sret({ i32, i32 }), ptr, i32)
 // CHECK:STDOUT:
@@ -77,22 +77,21 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT:   %.loc12_23.1.temp = alloca { i32, i32 }, align 4, !dbg !33
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc12_23.1.temp), !dbg !33
 // CHECK:STDOUT:   %Base.Get.call.vtable = load ptr, ptr %object, align 8, !dbg !33
-// CHECK:STDOUT:   %Base.Get.call = call ptr @llvm.load.relative.i32(ptr %Base.Get.call.vtable, i32 0), !dbg !33
-// CHECK:STDOUT:   call void %Base.Get.call(ptr sret({ i32, i32 }) %.loc12_23.1.temp, ptr %object, i32 1), !dbg !33
+// CHECK:STDOUT:   %Base.Get.call = getelementptr i8, ptr %Base.Get.call.vtable, i64 8, !dbg !33
+// CHECK:STDOUT:   %Base.Get.call.memptr.virtualfn = load ptr, ptr %Base.Get.call, align 8, !dbg !33
+// CHECK:STDOUT:   call void %Base.Get.call.memptr.virtualfn(ptr sret({ i32, i32 }) %.loc12_23.1.temp, ptr %object, i32 1), !dbg !33
 // CHECK:STDOUT:   %.loc12_24.1.a = getelementptr inbounds nuw i8, ptr %.loc12_23.1.temp, i64 0, !dbg !33
 // CHECK:STDOUT:   %.loc12_24.2 = load i32, ptr %.loc12_24.1.a, align 4, !dbg !33
 // CHECK:STDOUT:   ret i32 %.loc12_24.2, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CGet.Base.Main:cpp_entry"()
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #2
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!21}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -117,9 +116,11 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [1 x i32] [i32 trunc (i64 sub (i64 ptrtoint (ptr @_CGet.Base.Main to i64), i64 ptrtoint (ptr @"_CBase.Main.$vtable" to i64)) to i32)]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = unnamed_addr constant [4 x ptr] [ptr null, ptr null, ptr @"_CGet.Base.Main:cpp_entry", ptr @_CGet.Base.Main]
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CGet.Base.Main()
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare extern_weak void @"_CGet.Base.Main:cpp_entry"()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!37}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -151,7 +152,7 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [1 x i32]
+// CHECK:STDOUT: @"_CBase.Main.$vtable" = external unnamed_addr constant [4 x ptr]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %p, ptr %n) #0 !dbg !48 {
@@ -171,8 +172,9 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT:   %temp = alloca { i32 }, align 4, !dbg !76
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !76
 // CHECK:STDOUT:   %vtable = load ptr, ptr %p, align 8, !dbg !76
-// CHECK:STDOUT:   %1 = call ptr @llvm.load.relative.i32(ptr %vtable, i32 0), !dbg !76
-// CHECK:STDOUT:   call void %1(ptr sret({ i32 }) %temp, ptr %p), !dbg !76
+// CHECK:STDOUT:   %1 = getelementptr i8, ptr %vtable, i64 8, !dbg !76
+// CHECK:STDOUT:   %memptr.virtualfn = load ptr, ptr %1, align 8, !dbg !76
+// CHECK:STDOUT:   call void %memptr.virtualfn(ptr sret({ i32 }) %temp, ptr %p), !dbg !76
 // CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %temp, i64 0, !dbg !76
 // CHECK:STDOUT:   %2 = load i32, ptr %a, align 4, !dbg !76
 // CHECK:STDOUT:   ret i32 %2, !dbg !77
@@ -183,12 +185,8 @@ fn Use(p: Base*, n: i32*) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
-// CHECK:STDOUT: declare ptr @llvm.load.relative.i32(ptr, i32) #2
-// CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!45}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}

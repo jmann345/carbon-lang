@@ -12,6 +12,7 @@
 #include "clang/AST/CXXInheritance.h"
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Expr.h"
+#include "clang/Basic/TargetInfo.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/Lookup.h"
@@ -1391,6 +1392,10 @@ struct FunctionInfo {
   // C++ doesn't find anymore.
   bool is_replacement = false;
 
+  // Whether this is the function for calls from C++ in the vtables that Carbon
+  // defines, and not the method.
+  bool is_vtable_entry = false;
+
   // The name and parent scope of the generated Carbon thunk, which its mangled
   // name is built from. These are the function's own by default.
   SemIR::NameId thunk_name_id;
@@ -2070,13 +2075,13 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
 
     // Carbon overriders are non-virtual in C++; only the corresponding thunk is
     // virtual.
+    auto virtual_modifier = target.is_vtable_entry
+                                ? SemIR::Function::VirtualModifier::None
+                                : target.function.virtual_modifier;
     thunk_function_decl->setVirtualAsWritten(
-        target.function.virtual_modifier !=
-            SemIR::Function::VirtualModifier::None &&
-        target.function.virtual_modifier !=
-            SemIR::Function::VirtualModifier::Override);
-    if (target.function.virtual_modifier ==
-        SemIR::Function::VirtualModifier::Abstract) {
+        virtual_modifier != SemIR::Function::VirtualModifier::None &&
+        virtual_modifier != SemIR::Function::VirtualModifier::Override);
+    if (virtual_modifier == SemIR::Function::VirtualModifier::Abstract) {
       cast<clang::CXXMethodDecl>(thunk_function_decl)->setIsPureVirtual(true);
     }
   } else {
@@ -2117,6 +2122,17 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
   }
   thunk_function_decl->setParams(param_var_decls);
   target.decl_context->addHiddenDecl(thunk_function_decl);
+
+  if (target.is_vtable_entry) {
+    // The vtables of other files refer to it. Each file with this class in C++
+    // defines it.
+    thunk_function_decl->addAttr(clang::WeakAttr::CreateImplicit(ast_context));
+    thunk_function_decl->addAttr(clang::AsmLabelAttr::CreateImplicit(
+        ast_context, (ast_context.getTargetInfo().getUserLabelPrefix() +
+                      thunk_name.getAsIdentifierInfo()->getName())
+                         .str()));
+    return thunk_function_decl;
+  }
 
   // Force the thunk to be inlined and discarded.
   thunk_function_decl->addAttr(
@@ -2394,7 +2410,8 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
           .second;
   auto thunk_id =
       context.thunks().Add({.callee_id = target.function.first_decl_id(),
-                            .specific_id = target.specific_id});
+                            .specific_id = target.specific_id,
+                            .is_virtual_call = target.is_vtable_entry});
   context.functions().Get(carbon_thunk_function_id).SetCppThunk(thunk_id);
 
   // The members of an `overload fn` set share a name, and this thunk is a
@@ -2532,6 +2549,59 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
       SemIR::SpecificId::None, callee, method_decl->getDeclContext(),
       /*export_as_constructor=*/false);
   BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl);
+}
+
+// Returns a C++ name that no C++ code can use, for a vtable entry of a
+// function.
+static auto GetVtableEntryName(Context& context, SemIR::FunctionId function_id,
+                               llvm::StringRef suffix)
+    -> clang::IdentifierInfo* {
+  SemIR::Mangler mangler(context.sem_ir(), context.total_ir_count(),
+                         context.mangle_string_fingerprint());
+  return &context.ast_context().Idents.get(
+      mangler.Mangle(function_id, SemIR::SpecificId::None) + suffix.str());
+}
+
+auto DeclareCarbonVtableEntry(Context& context, SemIR::FunctionId function_id,
+                              clang::CXXRecordDecl* class_decl)
+    -> clang::CXXMethodDecl* {
+  auto& ast_context = context.ast_context();
+  auto loc = class_decl->getLocation();
+  auto type = ast_context.getFunctionType(
+      ast_context.VoidTy, {}, clang::FunctionProtoType::ExtProtoInfo());
+  auto* name =
+      GetVtableEntryName(context, function_id, SemIR::CarbonVtableEntrySuffix);
+  auto* method = clang::CXXMethodDecl::Create(
+      ast_context, class_decl, loc, clang::DeclarationNameInfo(name, loc), type,
+      ast_context.getTrivialTypeSourceInfo(type, loc), clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInline=*/true,
+      clang::ConstexprSpecKind::Unspecified, loc);
+  method->setAccess(clang::AS_public);
+  method->setVirtualAsWritten(true);
+  method->setDeletedAsWritten(true);
+  class_decl->addHiddenDecl(method);
+  return method;
+}
+
+auto IsCarbonVtableEntry(const clang::CXXMethodDecl* method) -> bool {
+  return method->getIdentifier() &&
+         method->getName().ends_with(SemIR::CarbonVtableEntrySuffix);
+}
+
+auto DefineCppVtableEntry(Context& context, SemIR::FunctionId function_id,
+                          clang::CXXRecordDecl* class_decl) -> void {
+  const auto& function = context.functions().Get(function_id);
+  SemIR::LocId loc_id(function.first_decl_id());
+  FunctionInfo target(context, function_id, SemIR::SpecificId::None,
+                      SemIR::SpecificId::None, function, class_decl,
+                      /*export_as_constructor=*/false);
+  target.is_vtable_entry = true;
+  auto* entry_decl = BuildCppToCarbonThunkDecl(
+      context, loc_id, target,
+      GetVtableEntryName(context, function_id, SemIR::CppVtableEntrySuffix));
+  if (entry_decl) {
+    BuildCppToCarbonThunk(context, loc_id, target, entry_decl);
+  }
 }
 
 // Creates a `clang::FunctionDecl` that calls the Carbon function in `target`.
@@ -3123,8 +3193,8 @@ auto ExportFunctionToCppPointerConversion(
     return false;
   }
 
-  // C++ calls a virtual function through the vtable of the object, and the
-  // vtable of a Carbon class can have another layout.
+  // TODO: Make the pointer that C++ has to a virtual function, which holds the
+  // position of the vtable entry.
   if (src_ptr_type->isMemberFunctionPointerType() &&
       context.functions().Get(src_type.function_id).virtual_modifier !=
           SemIR::Function::VirtualModifier::None) {

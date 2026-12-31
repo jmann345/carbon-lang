@@ -43,6 +43,7 @@
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/access.h"
 #include "toolchain/check/cpp/custom_type_mapping.h"
+#include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/generate_ast.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/macros.h"
@@ -1365,19 +1366,18 @@ static auto BuildClassDefinition(Context& context,
                      .slice(vtable_layout.getVTableOffset(0),
                             vtable_layout.getVTableSize(0))
                      .drop_front(address_point.AddressPointIndex);
-    vtable.reserve(slots.size());
-    for (const auto& vtable_component : slots) {
+    vtable.resize(slots.size(), SemIR::InstId::None);
+    for (auto [i, vtable_component] : llvm::enumerate(slots)) {
       if (vtable_component.getKind() !=
           clang::VTableComponent::CK_FunctionPointer) {
-        vtable.push_back(SemIR::InstId::None);
         continue;
       }
       const auto* method_decl = vtable_component.getFunctionDecl();
       // An override whose return type needs adjusting also fills the slot of
       // the function it overrides, through a thunk. Keep each function only at
       // its own slot.
-      if (vtable_context.getMethodVTableIndex(method_decl) != vtable.size()) {
-        vtable.push_back(SemIR::InstId::None);
+      if (vtable_context.getMethodVTableIndex(method_decl) != i ||
+          IsCarbonVtableEntry(method_decl)) {
         continue;
       }
       auto fn_decl_id = ImportCppFunctionDecl(
@@ -1385,9 +1385,13 @@ static auto BuildClassDefinition(Context& context,
           const_cast<clang::CXXMethodDecl*>(method_decl),
           MakeVirtualFunctionSignature(context, method_decl));
       // A function that can't be imported was diagnosed. It leaves a hole too.
-      vtable.push_back(fn_decl_id == SemIR::ErrorInst::InstId
-                           ? SemIR::InstId::None
-                           : fn_decl_id);
+      if (auto fn_decl =
+              context.insts().TryGetAs<SemIR::FunctionDecl>(fn_decl_id)) {
+        // A function of a Carbon class can have the index of the entry for
+        // calls from Carbon, which is the next one.
+        vtable[context.functions().Get(fn_decl->function_id).virtual_index] =
+            fn_decl_id;
+      }
     }
     auto vtable_id = context.vtables().Add(
         {{.class_id = class_id,

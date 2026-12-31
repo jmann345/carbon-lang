@@ -515,14 +515,14 @@ programs = [
 ]
 
 [carbon-vtable-in-cpp]
-what = "A Carbon class with virtual functions and no C++ base class has a Carbon vtable, but C++ treats the pointer to it as that of a C++ class: it writes its own when it copies an object, and calls through the slots of its own layout"
-where = "lower/file_context.cpp BuildVtableDecl; check/cpp/export.cpp ExportClassToCppInDeclContext"
+what = "A vtable that Clang makes for a class with a Carbon root has no entry for calls from Carbon: for a C++ class, and for a Carbon class of which C++ makes or copies an object"
+where = "check/cpp/export.cpp DeclareCarbonVtableEntry, ExportFunctionToCppPointerConversion"
 needs = []
 programs = [
     "interop/cpp_copies_class_with_virtual_function.carbon",
     "interop/cpp_default_value_of_class_with_virtual_function.carbon",
     "interop/cpp_member_function_pointer_to_virtual_carbon_method.carbon",
-    "interop/inherit_carbon_root_virtual_from_cpp.carbon",
+    "interop/cpp_overrides_carbon_virtual.carbon",
 ]
 
 [default-value-not-constant]

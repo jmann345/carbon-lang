@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — bi-directional inheritance, hierarchy roots, abstract/final/virtual mapping
-// KNOWN-FAIL: RUN-FAIL a virtual call from C++ on a class whose root is a Carbon class crashes
 // EXPECT-EXIT: 41
 //
 // Through a pointer to a Carbon base class, C++ calls the virtual method of the

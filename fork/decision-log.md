@@ -1199,6 +1199,31 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Upstream at `9a5a45307` has the same defect, by its code. Prune when it
     exports these names, or declares something under them.
 
+### F-056: The vtable of a Carbon class has the layout of C++ (2026-12-23)
+
+-   Decision: the vtable of each class with a virtual function has the layout
+    that C++ gives the class, also if the root of the hierarchy is a Carbon
+    class and if no file of its library has `import Cpp`. A function that a
+    class with a Carbon root introduces has two entries, one for calls and
+    overrides in C++ and one for those in Carbon, because the two have different
+    calling conventions. In each vtable one of them is the implementation, and
+    the other calls it.
+-   `docs/design/README.md`, "Inheritance", promises that classes of both
+    languages can inherit from each other "even with virtual methods", and
+    `docs/project/milestones.md` has "Type hierarchy roots in both C++ and
+    Carbon" for 0.1. No design page has a format. The 32-bit offsets are a
+    choice of upstream's toolchain (its pull requests 5231 and 5308), and C++
+    code that called a virtual function of such a class crashed.
+-   Rejected: methods that are not virtual for C++ (C++ could not derive from
+    the class), and a second table in front of or behind the first. Two more
+    need a patch of Clang, which upstream could make, but the fork would have to
+    carry it: one entry with a calling convention of Carbon that Clang learns,
+    and offsets that Clang reads for a Carbon root.
+-   Not there yet: type information and an entry for the destructor in the
+    vtables that Carbon defines, and two entries for a function that a Carbon
+    class adds to a hierarchy with a C++ root.
+-   Prune when upstream has a format that C++ can read: adopt it.
+
 ### F-057: C++ sees a choice, and an adapter of plain data, as bytes (2026-12-24)
 
 -   Shipping default: the C++ class of a choice has one private member, an array

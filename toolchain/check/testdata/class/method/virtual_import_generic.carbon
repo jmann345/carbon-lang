@@ -164,12 +164,16 @@ class Derived {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.7f2
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.61d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.decl.loc11_44.2
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   constants.%Base.G.specific_fn.31c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -336,12 +340,16 @@ class Derived {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Base.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.7f2
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   imports.%Main.import_ref.61d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: vtable @Derived.vtable {
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Derived.F.specific_fn.loc10_1.1
+// CHECK:STDOUT:   invalid
 // CHECK:STDOUT:   @Derived.%Base.G.specific_fn.loc10_1.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

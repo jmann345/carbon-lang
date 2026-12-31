@@ -17,6 +17,7 @@
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/UnresolvedSet.h"
 #include "clang/AST/VTableBuilder.h"
+#include "clang/Basic/Builtins.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
@@ -2600,6 +2601,27 @@ auto ImportCppThunkFunctionDecl(Context& context, SemIR::LocId loc_id,
   return context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
 }
 
+// Returns whether a call of the builtin `builtin_id` acts on the frame of the
+// function that contains it: memory from `alloca` lives until that function
+// returns, and a returns-twice builtin such as `setjmp` returns to it again.
+// Clang expands a builtin in place, so a call from Carbon would need a thunk,
+// whose frame ends with the call.
+static auto UsesCallerFrame(Context& context, unsigned builtin_id) -> bool {
+  switch (builtin_id) {
+    case clang::Builtin::NotBuiltin:
+      return false;
+    case clang::Builtin::BIalloca:
+    case clang::Builtin::BI_alloca:
+    case clang::Builtin::BI__builtin_alloca:
+    case clang::Builtin::BI__builtin_alloca_uninitialized:
+    case clang::Builtin::BI__builtin_alloca_with_align:
+    case clang::Builtin::BI__builtin_alloca_with_align_uninitialized:
+      return true;
+    default:
+      return context.ast_context().BuiltinInfo.isReturnsTwice(builtin_id);
+  }
+}
+
 static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
                                clang::FunctionDecl* clang_decl,
                                SemIR::ClangDeclSignatureId signature_id)
@@ -2614,6 +2636,17 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
 
   if (clang_decl->isVariadic()) {
     context.TODO(loc_id, "Unsupported: Variadic function");
+    MarkFailedDecl(context, key);
+    return SemIR::ErrorInst::InstId;
+  }
+
+  if (UsesCallerFrame(context, clang_decl->getBuiltinID())) {
+    CARBON_DIAGNOSTIC(CppBuiltinUsesCallerFrame, Error,
+                      "C++ builtin `{0}` acts on the frame of its caller, so "
+                      "it can't be called from Carbon",
+                      std::string);
+    context.emitter().Emit(loc_id, CppBuiltinUsesCallerFrame,
+                           clang_decl->getNameAsString());
     MarkFailedDecl(context, key);
     return SemIR::ErrorInst::InstId;
   }

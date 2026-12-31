@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `CHECK` if a generic function calls a generic function whose result type has an argument from an `eval fn` that returns a class or a tuple
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

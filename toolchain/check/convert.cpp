@@ -77,6 +77,20 @@ static auto ResolveStorageArg(Context& context, SemIR::InstId storage_arg_id)
       return storage_arg_id;
     }
     auto specific = context.delayed_action_specific();
+    // A splice of another generic, such as one in the declaration of a
+    // function that the action calls, has no value in this specific.
+    if (auto splice_const_id =
+            sem_ir.constant_values().Get(splice_inst->inst_id);
+        specific.specific_id.has_value() && splice_const_id.is_symbolic()) {
+      auto generic_id = sem_ir.constant_values()
+                            .GetSymbolicConstant(splice_const_id)
+                            .generic_id;
+      if (generic_id.has_value() &&
+          generic_id !=
+              sem_ir.specifics().Get(specific.specific_id).generic_id) {
+        return storage_arg_id;
+      }
+    }
     auto [const_ir, const_id] = SemIR::GetConstantValueInSpecific(
         sem_ir, specific.specific_id, sem_ir, splice_inst->inst_id,
         specific.pack_index);

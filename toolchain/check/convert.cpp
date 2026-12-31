@@ -23,6 +23,7 @@
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/sum_type.h"
+#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
@@ -3451,6 +3452,17 @@ static auto GetConversionInterfaceName(ConversionTarget::Kind kind)
   }
 }
 
+// Returns whether both types are the same pointer type in C++, so that they
+// differ at most in which pointers can be null.
+static auto IsSameCppPointer(Context& context, SemIR::TypeId lhs_id,
+                             SemIR::TypeId rhs_id) -> bool {
+  auto lhs = MapToCppType(context, lhs_id, /*diagnose=*/false);
+  auto rhs = MapToCppType(context, rhs_id, /*diagnose=*/false);
+  return !lhs.isNull() && !rhs.isNull() && lhs->isObjectPointerType() &&
+         lhs.getCanonicalType().getUnqualifiedType() ==
+             rhs.getCanonicalType().getUnqualifiedType();
+}
+
 // Performs a user-defined conversion of `expr_id` to `target`, by calling a
 // function from a suitable conversion interface.
 static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
@@ -3517,6 +3529,26 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
                                          target.type_id);
         }
       });
+
+  // A C++ conversion function can return an object of a class that is derived
+  // from the target, or a pointer that can be null where the target can't.
+  // `CheckRefBindingConversion` does this for a reference binding.
+  auto result_type_id = context.insts().Get(expr_id).type_id();
+  if (expr_id != SemIR::ErrorInst::InstId && !target.is_ref_binding() &&
+      result_type_id != target.type_id) {
+    if (IsSameCppPointer(context, result_type_id, target.type_id)) {
+      // TODO: A null pointer must not become a Carbon `T*`. See
+      // `interop/cpp_conversion_function_to_null_pointer.carbon` in the
+      // conformance suite.
+      return AddInst<SemIR::AsCompatible>(
+          context, loc_id,
+          {.type_id = target.type_id,
+           .source_id = ConvertToValueExpr(context, expr_id)});
+    }
+    // Convert an object like any other expression of its type.
+    expr_id = PerformBuiltinConversion(context, loc_id, expr_id, target);
+    return PerformUserDefinedConversion(context, loc_id, expr_id, target);
+  }
 
   // Pull a value directly out of the initializer if possible and wanted.
   // TODO: Should this be done as part of category conversion instead?

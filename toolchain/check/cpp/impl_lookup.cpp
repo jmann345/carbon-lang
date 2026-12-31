@@ -564,7 +564,8 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
       // Treat a call that converts an argument ambiguously like an ambiguous
       // one.
       // TODO: The call is valid if the initialization of the parameter finds a
-      // better conversion. See `DiagnoseAmbiguousArgument`.
+      // better conversion. See
+      // `GetPassingModeForAmbiguousArgument`.
       if (llvm::any_of(best_candidate->Conversions,
                        [](const clang::ImplicitConversionSequence& conversion) {
                          return conversion.isAmbiguous();

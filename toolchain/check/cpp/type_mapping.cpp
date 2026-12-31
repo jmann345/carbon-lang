@@ -294,6 +294,11 @@ static auto TryMapClassType(Context& context, SemIR::ClassType class_type,
           CARBON_FATAL("Unexpected invalid numeric type literal");
         }
         case SemIR::NumericTypeLiteralInfo::Float: {
+          if (bit_width == 16) {
+            // Clang would give `__fp16`, which only exists in memory: C++ can't
+            // pass or return it. The importer maps `_Float16` to `f16`.
+            return ast_context.Float16Ty;
+          }
           return ast_context.getRealTypeForBitwidth(
               bit_width, clang::FloatModeKind::NoFloat);
         }

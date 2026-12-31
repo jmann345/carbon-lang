@@ -40,35 +40,45 @@ write yourself.
     **nothing that `trunk` gets right becomes an error, a crash or another
     value, and nothing that it rejects becomes a silent wrong value.** Include
     other value representations, generics and templates with two specifics, two
-    files, C++ on both sides and `--optimize=speed`. The description names the
-    axes. The generated programs stay out of the pull request, except those that
-    show a boundary or a defect.
+    files, C++ on both sides and `--optimize=speed`, and code with an error,
+    such as a misspelled name, in each part that the change looks at. The
+    description names the axes. The generated programs stay out of the pull
+    request, except those that show a boundary or a defect.
 5.  **Open it for review.** The description says why the change exists and what
-    is true afterwards. Mark a draft ready after its push has reached GitHub:
-    a draft runs no jobs.
-6.  **Code Review.** Start it when the lint and `clangd-tidy` jobs are green;
-    the Bazel job can still run. [AGENTS.md](/AGENTS.md) has the message for the
-    reviewer. A pull request that changes only documents, comments or records
-    needs none, with four exceptions that decide what others get away with: the
-    rules (this page, the rulebook, `AGENTS.md`), the review skills
-    (`upstream_maintainer_review`, `review_testdata_changes`), a design page
-    that sets behaviour, and a bullet of the gap analysis that becomes `DONE`. A
-    batch (step 7) needs none either.
-7.  **Merge** with a merge commit when `Gate Result` is green and the review
-    allows it, without asking anyone. But look first for an open pull request
-    from a branch `dev/batch-*`: until it has merged or its job has failed,
-    nothing else lands except a batch whose job started earlier, because each
-    landing makes it start again. Write a comment there: it takes yours in when
-    it has to start again anyway, and otherwise yours is next. When several pull
-    requests are ready, land them with one run: merge their branches with
-    `git merge --no-ff` into a branch `dev/batch-<name>` from `trunk`, run the
-    golden tests and the conformance suite on it, and open a pull request that
-    lists the review records. It needs no review of its own, because
-    `check_pr_policy.py` refuses a batch that holds anything but merges without
-    a conflict. When two of them conflict, or change each other's golden output,
-    merge one into the other, settle it there by the rules below, and make the
-    batch from that. If both together are above the size cap, land one of them
-    first instead, and merge `trunk` into the other.
+    is true afterwards. Mark a draft ready after its push has reached GitHub: a
+    draft runs no jobs. A pull request with code gets lint and `clangd-tidy`,
+    and the full suite runs once, for the batch it lands in. GitHub stopped
+    Actions here on 2026-12-31 because of 195 hours of runs in one day. So
+    collect the findings of a review and the merge of `trunk` in one push, have
+    one run at a time, and never start one to learn what the compiler does.
+6.  **Code Review.** Start it when the lint and `clangd-tidy` jobs are green.
+    [AGENTS.md](/AGENTS.md) has the message for the reviewer. A pull request
+    that changes only documents, comments or records needs none, with four
+    exceptions that decide what others get away with: the rules (this page, the
+    rulebook, `AGENTS.md`), the review skills (`upstream_maintainer_review`,
+    `review_testdata_changes`), a design page that sets behaviour, and a bullet
+    of the gap analysis that becomes `DONE`. A batch (step 7) needs none either.
+7.  **Land it in a batch.** `Gate Result`, which the ruleset of `trunk`
+    requires, exists only for a branch `dev/batch-*`, and for a pull request
+    that changes nothing but documents, which merges by itself if no batch is
+    open. Ready for a batch is a pull request whose lint and `clangd-tidy` jobs
+    are green on its head and whose review allows it: the batch doesn't check
+    the size, the age or the trailers of each one. Merge every ready one with
+    `git merge --no-ff` into a branch `dev/batch-<name>` from `trunk`, also if
+    there is only one. Run the golden tests and the conformance suite on it, and
+    open a pull request that lists the review records. When its `Gate Result` is
+    green, merge it with a merge commit, without asking anyone. It needs no
+    review of its own, because `check_pr_policy.py` refuses a batch that holds
+    anything but merges without a conflict. One batch is open at a time, because
+    each landing makes the others start again. So look first for an open pull
+    request from a branch `dev/batch-*`, and write a comment there: it takes
+    yours in when it has to start again anyway, and otherwise yours is in the
+    next one. A batch whose run failed holds nobody: find the pull request that
+    causes it, say so there, close the batch, and make a new one with another
+    name and without that pull request. When two of them conflict, or change
+    each other's golden output, merge one into the other, settle it there by the
+    rules below, and make the batch from that. If both together are above the
+    size cap, land one of them first instead, and merge `trunk` into the other.
 
 ## What a review allows
 
@@ -126,6 +136,6 @@ These files are for the next agent, so they hold what cannot be computed:
 [gap-analysis.md](/fork/gap-analysis.md) the state of each 0.1 bullet,
 [LESSONS.md](/fork/LESSONS.md) the traps. Change them in the pull request that
 makes them wrong; no pull request follows to refresh them. The tracked
-scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed from the gate
-run of the pull request itself, by each upstream sync and by a pull request that
-withdraws, renames or removes a passing program.
+scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed by each
+upstream sync and by a pull request that withdraws, renames or removes a passing
+program, from a run of `Fork CI` by hand on its branch, with the mode `gate`.

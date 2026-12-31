@@ -123,6 +123,12 @@ auto IsTriviallyCopyable(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
     llvm::SmallVectorImpl<SemIR::TypeId>* unchecked = nullptr) -> bool;
 
+// Returns what `IsTriviallyCopyable` returns, except that a Carbon class in the
+// object can have a `Core.Copy` of its own. So the bytes are all that the
+// object has, and destroying it does nothing.
+auto IsTriviallyCopyableIgnoringCopyImpls(Context& context, SemIR::LocId loc_id,
+                                          SemIR::TypeId type_id) -> bool;
+
 // Looks up the `impl` of a `Core` interface without parameters for `type_id`.
 auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)

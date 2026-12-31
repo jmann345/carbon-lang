@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH C++ sees an empty adapter when the adapted class supplies Core.Copy
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   42

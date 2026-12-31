@@ -353,6 +353,10 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   for (auto [pos, generic_binding_id] : llvm::enumerate(bindings)) {
     auto binding_inst_id =
         context.constant_values().GetConstantInstId(generic_binding_id);
+    if (binding_inst_id == SemIR::ErrorInst::InstId) {
+      // The type of the binding has an error.
+      return nullptr;
+    }
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 
@@ -1083,14 +1087,16 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
           get_size(context.types().GetTypeIdForTypeInstId(field.type_inst_id)));
     }
   } else if (class_info.adapt_id.has_value()) {
+    // C++ also gets an object that has a `Core.Copy` of its own, but that needs
+    // no destruction. As for a class with fields, it copies the bytes then.
     // TODO: Export the object of the other adapters, once C++ copies and
     // destroys a Carbon object as Carbon does. Until then, C++ takes them for
     // empty classes.
     context.inst_block_stack().Push();
-    bool is_trivially_copyable = IsTriviallyCopyable(
+    bool has_trivial_object = IsTriviallyCopyableIgnoringCopyImpls(
         context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
     context.inst_block_stack().PopAndDiscard();
-    if (!is_trivially_copyable) {
+    if (!has_trivial_object) {
       return;
     }
   } else if (!class_info.is_choice) {
@@ -2428,6 +2434,17 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     clang::CXXRecordDecl* parent,
                                     SemIR::FunctionId function_id)
     -> clang::CXXMethodDecl* {
+  // The thunk for an override has the error in place of a pattern with one. So
+  // it has fewer parameters than the function that it overrides has in C++.
+  const auto& function = context.functions().Get(function_id);
+  if (function.thunk_id().has_value() &&
+      llvm::any_of(context.inst_blocks().GetOrEmpty(function.param_patterns_id),
+                   [&](SemIR::InstId pattern_id) {
+                     return context.constant_values().Get(pattern_id) ==
+                            SemIR::ErrorInst::ConstantId;
+                   })) {
+    return nullptr;
+  }
   FunctionInfo target(context, function_id, SemIR::SpecificId::None,
                       SemIR::SpecificId::None,
                       context.functions().Get(function_id), parent,
@@ -3102,6 +3119,19 @@ auto ExportFunctionToCppPointerConversion(
                  src_ptr_type->isMemberFunctionPointerType(), dest_ptr_type)
           .Attach(function.first_decl_id(), ExportedFromFunction, src_ptr_type)
           .Emit();
+    }
+    return false;
+  }
+
+  // C++ calls a virtual function through the vtable of the object, and the
+  // vtable of a Carbon class can have another layout.
+  if (src_ptr_type->isMemberFunctionPointerType() &&
+      context.functions().Get(src_type.function_id).virtual_modifier !=
+          SemIR::Function::VirtualModifier::None) {
+    if (diagnose) {
+      context.TODO(
+          src_id,
+          "can't convert virtual method to a C++ member function pointer");
     }
     return false;
   }

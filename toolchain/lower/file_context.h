@@ -7,6 +7,7 @@
 
 #include <utility>
 
+#include "llvm/IR/ValueHandle.h"
 #include "toolchain/lower/context.h"
 #include "toolchain/lower/specific_coalescer.h"
 #include "toolchain/lower/type.h"
@@ -184,6 +185,9 @@ class FileContext {
     return context().GetLiteralAsValue();
   }
 
+  // Returns the C++ pointer to a Carbon function that `inst` makes.
+  auto GetCppAddrOfFunction(SemIR::CppAddrOfFunction inst) -> llvm::Constant*;
+
   // Returns a value for the given constant. If specified, `use_inst_id` is the
   // instruction that is using this constant.
   auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id)
@@ -272,6 +276,11 @@ class FileContext {
   // Gives the variables of `InstBlockId::ExtraGlobalVariables` their values.
   // These are the default values of the functions that C++ sees.
   auto InitializeDefaultValueVariables() -> void;
+
+  // Makes the functions that C++ pointers to Carbon methods point to visible to
+  // the other files that lower the constants of this one. Clang doesn't need
+  // their names any more when this is called.
+  auto ExportAddressedCppMethods() -> void;
 
   // Notes that a C++ function has been referenced for the first time, so we
   // should ask Clang to generate a definition for it if possible.
@@ -444,6 +453,9 @@ class FileContext {
       specific_vtables_;
 
   SemIR::Mangler mangler_;
+
+  // The functions that C++ pointers to Carbon methods point to.
+  llvm::SmallVector<llvm::WeakTrackingVH> addressed_cpp_methods_;
 };
 
 }  // namespace Carbon::Lower

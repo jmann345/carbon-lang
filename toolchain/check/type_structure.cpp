@@ -383,6 +383,10 @@ auto TypeStructureBuilder::Build(SemIR::TypeIterator type_iter)
         AppendStructuralConcreteOpenParen(class_start.class_id);
         break;
       }
+      case CARBON_KIND(Step::FunctionStart function_start): {
+        AppendStructuralConcreteOpenParen(function_start.function_id);
+        break;
+      }
       case CARBON_KIND(Step::StructStartOnly _): {
         AppendStructuralConcrete(TypeStructure::ConcreteTypeStart::Struct);
         break;

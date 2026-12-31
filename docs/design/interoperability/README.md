@@ -32,6 +32,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Accessing global variables](#accessing-global-variables)
 -   [Using C++ templates](#using-c-templates)
 -   [Using Carbon from C++](#using-carbon-from-c)
+    -   [Tuple and struct patterns as parameters](#tuple-and-struct-patterns-as-parameters)
 -   [Bi-directional type mapping: primitives and core types](#bi-directional-type-mapping-primitives-and-core-types)
     -   [Integers](#integers)
     -   [Literals](#literals)
@@ -1000,6 +1001,33 @@ things are not, as with a C++ class that is only declared:
 -   A C-style cast of such a pointer to a base class reinterprets it, without a
     warning, because the base class isn't known. The result is wrong if the base
     class isn't at the start of the object. `static_cast` is an error.
+
+### Tuple and struct patterns as parameters
+
+A tuple or struct pattern as a parameter is a C++ parameter for each part that
+is no such pattern itself, in the order in which they are written. A pattern
+without parts, such as `()`, is none (fork decision
+[F-085](/fork/decision-log.md)):
+
+```carbon
+import Core library "io";
+import Cpp;
+
+fn Area((width: i32, height: i32), {.scale = scale: i32}) -> i32 {
+  return width * height * scale;
+}
+
+inline Cpp '''c++
+inline int UseArea() { return Carbon::Area(3, 4, 2); }
+''';
+
+fn Run() -> i32 {
+  Core.Print(Cpp.UseArea());
+  return 0;
+}
+```
+
+This prints `24`.
 
 ## Bi-directional type mapping: primitives and core types
 

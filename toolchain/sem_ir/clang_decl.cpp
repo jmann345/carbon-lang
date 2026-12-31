@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 
+#include "clang/AST/ASTContext.h"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclBase.h"
 #include "clang/AST/DeclTemplate.h"
@@ -14,6 +15,7 @@
 #include "clang/AST/Mangle.h"
 #include "clang/AST/TextNodeDumper.h"
 #include "clang/AST/Type.h"
+#include "clang/Basic/TargetCXXABI.h"
 #include "common/hashtable_key_context.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
@@ -291,6 +293,12 @@ auto ClangDeclStore::CollectMemUsage(MemUsage& mem_usage,
   values_.CollectMemUsage(mem_usage, label);
   mem_usage.Collect(MemUsage::ConcatLabel(label, "reverse_lookup_"),
                     reverse_lookup_, KeyContext(this));
+}
+
+auto ClangFunctionPointerTypeInfo::HasThisAdjustment(
+    const clang::ASTContext& ast_context) const -> bool {
+  return clang_type->isMemberFunctionPointerType() &&
+         clang::TargetCXXABI(ast_context.getCXXABIKind()).isItaniumFamily();
 }
 
 }  // namespace Carbon::SemIR

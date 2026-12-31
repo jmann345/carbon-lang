@@ -84,15 +84,7 @@ struct Text { Text(int n); };
 
 // Each element of the tuple is a parameter in C++. The default value of the
 // tuple is converted at run time, so its pattern isn't constant.
-// TODO: Pass the elements on to the Carbon function as a tuple, and export the
-// default value.
-// CHECK:STDERR:        ╭─┤ fail_todo_tuple_param.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: Cpp.Text) = (1, 5), unused c: i32 = 2) {}
-// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                 ┗━━┫ error: 3 arguments passed to function expecting 2 arguments
-// CHECK:STDERR:        ·                    ┃        [CallArgCountMismatch]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
+// TODO: Export the default value.
 fn F((unused a: i32, unused b: Cpp.Text) = (1, 5), unused c: i32 = 2) {}
 
 inline Cpp '''
@@ -113,19 +105,12 @@ void WithDefault() { Carbon::F(1, 5); }
 void WithoutTuple() { Carbon::F(); }
 ''';
 
-// --- fail_todo_struct_param.carbon
+// --- struct_param.carbon
 
 library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR:        ╭─┤ fail_todo_struct_param.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ fn F(unused a: i32,
-// CHECK:STDERR:        · ━━━━━━━━━┳━━━━━━━━━
-// CHECK:STDERR:        ·          ┗━━┫ error: 5 arguments passed to function expecting 3 arguments
-// CHECK:STDERR:        ·             ┃        [CallArgCountMismatch]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F(unused a: i32,
      {.b = unused b: i32, .c = (unused c: i32, var unused d: i32)},
      unused e: i32 = 2) {}
@@ -138,18 +123,10 @@ void G() { Carbon::F(1, 2, 3, 4); }
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_import_tuple_param.carbon [InImport]
-// CHECK:STDERR:        ├─┤ tuple_param_library.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ fn F((unused a: i32, unused b: i32), unused c: i32 = 2) {}
-// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                 ┗━━┫ error: 3 arguments passed to function expecting 2 arguments
-// CHECK:STDERR:        ·                    ┃        [CallArgCountMismatch]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F((unused a: i32, unused b: i32), unused c: i32 = 2) {}
 fn Empty(unused a: i32 = 7, () = ()) {}
 
-// --- fail_todo_import_tuple_param.carbon
+// --- import_tuple_param.carbon
 
 library "[[@TEST_NAME]]";
 

@@ -401,8 +401,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
       case clang::InitializationSequence::SK_StdInitializerListConstructorCall:
       case clang::InitializationSequence::
           SK_ConstructorInitializationFromList: {
-        if (auto* ctor =
-                dyn_cast<clang::CXXConstructorDecl>(step.Function.Function)) {
+        auto* function = GetSelectedCppFunction(
+            context, loc, step.Function.FoundDecl, step.Function.Function);
+        if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(function)) {
           if (ctor->isCopyOrMoveConstructor()) {
             // Skip copy / move constructor calls. They shouldn't be performed
             // this way because they're not considered conversions in Carbon,
@@ -454,11 +455,13 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
           }
         }
 
-        if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc)) {
+        if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc) ||
+            (function->isDeleted() &&
+             sema.DiagnoseUseOfOverloadedDecl(function, loc))) {
           return SemIR::ErrorInst::InstId;
         }
 
-        sema.MarkFunctionReferenced(loc, step.Function.Function);
+        sema.MarkFunctionReferenced(loc, function);
 
         SemIR::ClangDeclSignatureId signature_id =
             GetConversionSignatureToImport(
@@ -467,8 +470,8 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
         if (!signature_id.has_value()) {
           return SemIR::ErrorInst::InstId;
         }
-        auto result_id = ImportCppFunctionDecl(
-            context, loc_id, step.Function.Function, signature_id);
+        auto result_id =
+            ImportCppFunctionDecl(context, loc_id, function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(
                 result_id)) {
           CheckCppOverloadAccess(context, loc_id, step.Function.FoundDecl,

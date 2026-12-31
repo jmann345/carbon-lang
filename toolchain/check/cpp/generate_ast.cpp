@@ -1005,6 +1005,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // The vtable index Carbon gave each exported virtual function.
   llvm::SmallVector<std::pair<clang::CXXMethodDecl*, int32_t>>
       exported_virtual_indexes;
+  // Whether C++ lacks a virtual function of the class, or of a base class, that
+  // it can't have. That is an error.
+  bool lacks_virtual_function = false;
 
   if (auto table_id = LoadClassVtable(*context_, class_info);
       table_id.has_value()) {
@@ -1020,8 +1023,10 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
       const SemIR::Function& function =
           context_->functions().Get(callee_function.function_id);
 
-      // If this is a member of a base class, nothing to do here.
+      // If this is a member of a base class, it was exported with that class.
       if (function.parent_scope_id != class_info.scope_id) {
+        lacks_virtual_function |=
+            !context_->clang_decls().Lookup(function.first_decl_id());
         continue;
       }
       auto* method_decl =
@@ -1029,6 +1034,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
               *context_, SemIR::LocId(vtable_entry_id), class_decl,
               callee_function.function_id));
       if (!method_decl) {
+        lacks_virtual_function = true;
         continue;
       }
       context_->clang_sema().AddOverriddenMethods(class_decl, method_decl);
@@ -1108,7 +1114,8 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // slots lays out the class's vtable now, during check; that is not yet
   // supported with a virtual base.
   if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl) &&
-      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0) {
+      !class_decl->isInvalidDecl() && class_decl->getNumVBases() == 0 &&
+      !lacks_virtual_function) {
     auto& vtable_context = *llvm::cast<clang::ItaniumVTableContext>(
         context_->ast_context().getVTableContext());
     for (auto [method_decl, virtual_index] : exported_virtual_indexes) {

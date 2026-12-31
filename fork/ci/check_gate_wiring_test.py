@@ -54,6 +54,11 @@ import check_gate_wiring as wiring  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 GATE = wiring.GATE_WORKFLOW
+# What names the pull requests that land: a batch, and changes of documents.
+BATCH_CLAUSE = (
+    "(startsWith(github.head_ref, 'dev/batch-') || "
+    "needs.lint.outputs.has_code == 'false')"
+)
 # A second workflow file that exists only in these tests: the checks read
 # the parsed files, and no test may depend on what upstream's workflows hold.
 OTHER_WORKFLOW = ".github/workflows/synthetic.yaml"
@@ -439,6 +444,7 @@ class AggregatorTest(WorkflowTest):
             ("the literal", wiring.REQUIRED_CHECK),
             ("no draft clause", name.replace("draft == false && ", "")),
             ("draft is true", name.replace("== false", "== true")),
+            ("not only a batch", name.replace(BATCH_CLAUSE, "true")),
             (
                 "names exchanged",
                 name.replace(literal, "'X'").replace(other, literal),
@@ -473,6 +479,7 @@ class AggregatorTest(WorkflowTest):
             ("no always", condition.replace("always() && ", "")),
             ("only always", "always()"),
             ("runs on drafts", condition.replace(draft, "")),
+            ("not only a batch", condition.replace(BATCH_CLAUSE, "true")),
             ("text in front", "false && " + condition),
             ("text behind", condition + " && false"),
             ("a boolean", True),

@@ -26,4 +26,3 @@ class Square {
 }
 
 fn MakeSquare(width: i32) -> Square { return {.base = {}, .width = width}; }
-fn SidesOf(shape: Shape*) -> i32 { return shape->Sides(); }

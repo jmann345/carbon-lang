@@ -1685,9 +1685,9 @@ literals.
     Clang looks for the conversion function, but then it uses the result as if
     it had the other type. That gives a wrong value or a crash.
 -   Decision: the whole conversion belongs to C++. A C++ object converts to
-    another type if C++ converts it, and the value is that of C++, also where
-    Carbon has no such implicit conversion, as from `f64` to `i32`. Carbon's own
-    implicit conversions are
+    another type if C++ converts it, and the value is that of C++, except for
+    the limits below, also where Carbon has no such implicit conversion, as from
+    `f64` to `i32`. Carbon's own implicit conversions are
     [lossless](/docs/design/expressions/implicit_conversions.md#lossless), and
     this one isn't.
 -   With Carbon's rules for the result, programs that work would become errors,
@@ -1704,7 +1704,10 @@ literals.
     into a new object, Carbon copies it, as for the result of any C++ function
     (`interop/cpp_moves_base_of_temporary.carbon`). If the base can only be
     moved, that is an error
-    (`interop/cpp_moves_move_only_base_of_temporary.carbon`). Carbon's rules
+    (`interop/cpp_moves_move_only_base_of_temporary.carbon`). If the base has a
+    constructor that takes the derived class, C++ calls it, and Carbon still
+    copies the base, which can give another value
+    (`interop/cpp_constructor_of_base_takes_derived.carbon`). Carbon's rules
     still apply to the argument of a constructor: an `f64` doesn't convert to a
     class with a constructor for `int`.
 -   Prune when upstream says which conversions of C++ objects are implicit.

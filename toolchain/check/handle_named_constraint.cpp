@@ -251,9 +251,7 @@ static auto GetRefusedParamPatternKind(Context& context,
 // of its own beyond the with-self generic's (a parameterized requirement is
 // diagnosed as a TODO by `BuildFunctionDecl` and is not collected). A
 // requirement with a tuple pattern or an expression pattern parameter is
-// diagnosed as a TODO here and is not collected, since the signature comparison
-// fails fatally on an `ExprPattern` pair (merge.cpp `CheckRedeclParam`, as it
-// does for an impl of an interface with such a member).
+// diagnosed as a TODO here and is not collected.
 //
 // TODO: Accept a tuple pattern, which the comparison handles as it does a
 // struct pattern.

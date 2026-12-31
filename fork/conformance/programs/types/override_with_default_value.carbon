@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Virtual dispatch
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `CHECK` if a function that is overridden has a parameter with a default value
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   4

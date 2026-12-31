@@ -1592,6 +1592,10 @@ auto MatchContext::DoPreWork(State state, SemIR::ExprPattern expr_pattern,
     results_stack_.AppendToTop(SemIR::ErrorInst::InstId);
     return;
   }
+  if (scrutinee_id == SemIR::ErrorInst::InstId) {
+    // An earlier error, or a thunk that has no value for the pattern.
+    return;
+  }
   context_.TODO(entry.pattern_id, "expression pattern");
 }
 

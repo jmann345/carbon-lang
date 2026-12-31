@@ -96,6 +96,12 @@ class RegionStack {
     return stack_.PeekArray();
   }
 
+  // Returns the blocks of the region at `index`, counting from the bottom of
+  // the stack.
+  auto PeekRegionAt(int index) const -> llvm::ArrayRef<SemIR::InstBlockId> {
+    return stack_.PeekArrayAt(index);
+  }
+
   // Runs verification that the processing cleanly finished.
   auto VerifyOnFinish() const -> void {
     CARBON_CHECK(stack_.empty(), "region_stack still has {0} entries",

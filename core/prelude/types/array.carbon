@@ -43,3 +43,24 @@ match_first {
     }
   }
 }
+
+// The elements move in the order of their index. The toolchain handles an array
+// whose bytes move it, and one of no elements.
+impl forall [T: CompleteMovableImpl, N: IntLiteral]
+    Array(T, N) as CompleteMovableImpl {
+  fn MoveTo(ref self, ref dest: Self) {
+    let size: i32 = N;
+    var i: i32 = 0;
+    while (i < size) {
+      self[i].(CompleteMovableImpl.MoveTo)(ref dest[i]);
+      i += 1;
+    }
+  }
+  fn EndSource(ref self) {
+    var i: i32 = N;
+    while (i > 0) {
+      i -= 1;
+      self[i].(CompleteMovableImpl.EndSource)();
+    }
+  }
+}

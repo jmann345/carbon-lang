@@ -1493,14 +1493,14 @@ fn Use() {
 // CHECK:STDOUT:   store i32 %x, ptr %tuple.elem0.a6b.tuple.elem, align 4, !dbg !305
 // CHECK:STDOUT:   %tuple.elem1.30b.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !305
 // CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.30b.tuple.elem, align 4, !dbg !305
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !307
-// CHECK:STDOUT:   %.8db = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   %tuple.elem0.a48.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !307
-// CHECK:STDOUT:   store i32 %.8db, ptr %tuple.elem0.a48.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !307
-// CHECK:STDOUT:   %.688 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !307
-// CHECK:STDOUT:   %tuple.elem1.ee9.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !307
-// CHECK:STDOUT:   store i32 %.688, ptr %tuple.elem1.ee9.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem0.c8c.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 0, !dbg !307
+// CHECK:STDOUT:   %.11a = load i32, ptr %tuple.elem0.c8c.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem0.175.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !307
+// CHECK:STDOUT:   store i32 %.11a, ptr %tuple.elem0.175.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem1.7b1.tuple.elem = getelementptr inbounds nuw i8, ptr %p.var, i64 4, !dbg !307
+// CHECK:STDOUT:   %.872 = load i32, ptr %tuple.elem1.7b1.tuple.elem, align 4, !dbg !307
+// CHECK:STDOUT:   %tuple.elem1.021.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !307
+// CHECK:STDOUT:   store i32 %.872, ptr %tuple.elem1.021.tuple.elem, align 4, !dbg !307
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.3c464d2d275945c6(ptr %p.var), !dbg !303
 // CHECK:STDOUT:   ret void, !dbg !308
 // CHECK:STDOUT: }
@@ -1576,14 +1576,14 @@ fn Use() {
 // CHECK:STDOUT:   %tuple.elem1.3f8.tuple.elem = getelementptr inbounds nuw i8, ptr %.417.assign.temp, i64 4, !dbg !340
 // CHECK:STDOUT:   store i32 1, ptr %tuple.elem1.3f8.tuple.elem, align 4, !dbg !340
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %t.var, ptr align 4 %.417.assign.temp, i64 8, i1 false), !dbg !338
-// CHECK:STDOUT:   %tuple.elem0.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !341
-// CHECK:STDOUT:   %.350 = load i32, ptr %tuple.elem0.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   %tuple.elem0.387.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !341
-// CHECK:STDOUT:   store i32 %.350, ptr %tuple.elem0.387.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   %tuple.elem1.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !341
-// CHECK:STDOUT:   %.124 = load i32, ptr %tuple.elem1.tuple.elem, align 4, !dbg !341
-// CHECK:STDOUT:   %tuple.elem1.612.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !341
-// CHECK:STDOUT:   store i32 %.124, ptr %tuple.elem1.612.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem0.239.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 0, !dbg !341
+// CHECK:STDOUT:   %.1bf = load i32, ptr %tuple.elem0.239.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem0.9cd.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !341
+// CHECK:STDOUT:   store i32 %.1bf, ptr %tuple.elem0.9cd.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem1.22d.tuple.elem = getelementptr inbounds nuw i8, ptr %t.var, i64 4, !dbg !341
+// CHECK:STDOUT:   %.1f3 = load i32, ptr %tuple.elem1.22d.tuple.elem, align 4, !dbg !341
+// CHECK:STDOUT:   %tuple.elem1.a65.tuple.elem = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !341
+// CHECK:STDOUT:   store i32 %.1f3, ptr %tuple.elem1.a65.tuple.elem, align 4, !dbg !341
 // CHECK:STDOUT:   call void @_CSelfDestruct.Core.3c464d2d275945c6(ptr %t.var), !dbg !333
 // CHECK:STDOUT:   ret void, !dbg !342
 // CHECK:STDOUT: }

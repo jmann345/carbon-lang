@@ -1181,12 +1181,9 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(ExprPattern inst): {
-      // An imported pattern has no region.
-      if (inst.expr_region_id.has_value()) {
-        for (auto block_id :
-             sem_ir().expr_regions().Get(inst.expr_region_id).block_ids) {
-          PushBlockId(scope_id_, block_id);
-        }
+      for (auto block_id :
+           sem_ir().expr_regions().Get(inst.expr_region_id).block_ids) {
+        PushBlockId(scope_id_, block_id);
       }
       AddInstName("expr_patt");
       return;

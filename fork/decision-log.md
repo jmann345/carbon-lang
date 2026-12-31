@@ -1689,6 +1689,5 @@ literals.
 -   Limits: C++ has no default value for a part of a tuple or struct pattern, or
     for a whole one, so it has to pass them. A `var` in front of a whole
     pattern, `var (a: i32, b: i32)`, is one parameter with a tuple type, which
-    C++ doesn't have. A `ref` part of a struct pattern can't be called, also in
-    Carbon (`functions/struct_pattern_initializes_var.carbon`).
+    C++ doesn't have.
 -   Prune when upstream says how C++ passes a tuple form.

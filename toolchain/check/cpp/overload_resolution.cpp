@@ -146,6 +146,8 @@ auto CheckCppOverloadAccess(
     // C++ checks the access to an inherited constructor as a member of the base
     // class. What can access every member of the derived class can use it if it
     // is protected, but not if it is private.
+    // TODO: Also ask about the classes between the two, and about the friends
+    // of a base class that isn't complete.
     const auto* base_decl =
         cast<clang::CXXRecordDecl>(shadow->getTargetDecl()->getDeclContext());
     auto base_type_id =

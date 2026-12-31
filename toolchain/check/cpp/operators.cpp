@@ -432,7 +432,7 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
           }
         }
 
-        if (sema.DiagnoseUseOfOverloadedDecl(function, loc)) {
+        if (sema.DiagnoseUseOfOverloadedDecl(step.Function.Function, loc)) {
           return SemIR::ErrorInst::InstId;
         }
 

@@ -104,6 +104,36 @@ fn F() {
   let unused a: Cpp.Account = 1;
 }
 
+// --- fail_unavailable.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Id {
+  __attribute__((unavailable("Too old"))) Id(int);
+};
+struct Account : Id {
+  using Id::Id;
+};
+''';
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_unavailable.carbon:[[@LINE+13]]:31
+  // CHECK:STDERR:        │   __attribute__((unavailable("Too old"))) Id(int);
+  // CHECK:STDERR:        ·                                           ┬
+  // CHECK:STDERR:        ·                                           ╰──┤ 'Id' has been explicitly marked
+  // CHECK:STDERR:        ·                                              │ unavailable here
+  // CHECK:STDERR:        ·                                              │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   let unused a: Cpp.Account = 1;
+  // CHECK:STDERR:        ·                               ┳
+  // CHECK:STDERR:        ·                               ┗━━┫ error: 'Id' is unavailable: Too old
+  // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  let unused a: Cpp.Account = 1;
+}
+
 // --- friends.carbon
 
 library "[[@TEST_NAME]]";

@@ -7,20 +7,22 @@
 // EXPECT-STDOUT:
 //   1
 //   1
-//   0
-//   0
 //   1
 //   1
 //   1
-//   0
-//   0
+//   1
+//   1
+//   1
+//   1
 //   1
 //   0
 //   0
 
 // Whether the compiler can prove that a completed value can be transferred into
 // the place of any object that a reference to the type can designate. A base has
-// to keep the dynamic type of the enclosing object. A member doesn't.
+// to keep the dynamic type of the enclosing object, so its fields move one by
+// one. Storage that can be empty can only move by its bytes, and nothing
+// replaces a `const` object.
 
 import Core library "io";
 

@@ -5,9 +5,9 @@
 // CONFORMANCE-BULLET: Generics: Checked generics
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
-//   0
 //   1
-//   0
+//   1
+//   1
 //   1
 //   1
 //   1

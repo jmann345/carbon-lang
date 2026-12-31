@@ -288,9 +288,9 @@ and report what fails:
     -   When the head cannot be built because of the pull request, quote the
         error: that is a `BLOCKER`.
     -   A change of the compiler or the library gets no `PASS` without a
-        program that ran on its head. When `kit.py` cannot build the head, wait
-        for the Bazel job of the head, which packs a kit also after a failed
-        test, and use that (`--pr <n>`).
+        program that ran on its head. When `kit.py` cannot build the head, start
+        `Fork CI` by hand on its branch with the mode `gate`. Its Bazel job
+        packs a kit also after a failed test. Use that (`--pr <n>`).
 
     For an upstream-sync merge the own changes are the resolution and the
     branch's own commits, (a) and (b) of Step 0.

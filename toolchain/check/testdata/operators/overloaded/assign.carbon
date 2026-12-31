@@ -743,8 +743,8 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %pattern_type.966: type = pattern_type %Copy.type [concrete]
 // CHECK:STDOUT:   %T.patt.d0f: %pattern_type.966 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.ceb: %Copy.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type: type = facet_access_type %T.ceb [symbolic]
-// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type [symbolic]
+// CHECK:STDOUT:   %T.as_type.501: type = facet_access_type %T.ceb [symbolic]
+// CHECK:STDOUT:   %pattern_type.e86ed7.2: type = pattern_type %T.as_type.501 [symbolic]
 // CHECK:STDOUT:   %dst.param_patt.5c4: %pattern_type.e86ed7.2 = ref_param_pattern [symbolic]
 // CHECK:STDOUT:   %dst.patt.176: %pattern_type.e86ed7.2 = wrapper_binding_pattern dst, %dst.param_patt.5c4 [symbolic]
 // CHECK:STDOUT:   %src.param_patt.f06: %pattern_type.e86ed7.2 = value_param_pattern [symbolic]
@@ -788,16 +788,16 @@ fn F(ref n: i32) {
 // CHECK:STDOUT:   %impl.elem0.loc10_9.2: @CopyInto.%.loc10_9 (%.544) = impl_witness_access %Copy.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc10_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:   %specific_impl_fn.loc10_9.2: <specific function> = specific_impl_function %impl.elem0.loc10_9.2, @Copy.WithSelf.Op(%T.loc8_14.1) [symbolic = %specific_impl_fn.loc10_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type), %src.param: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type)) {
+// CHECK:STDOUT:   fn(%dst.param: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501), %src.param: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = name_ref dst, %dst
-// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = name_ref src, %src
+// CHECK:STDOUT:     %dst.ref: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = name_ref dst, %dst
+// CHECK:STDOUT:     %src.ref: @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = name_ref src, %src
 // CHECK:STDOUT:     %impl.elem0.loc10_9.1: @CopyInto.%.loc10_9 (%.544) = impl_witness_access constants.%Copy.lookup_impl_witness.765, element0 [symbolic = %impl.elem0.loc10_9.2 (constants.%impl.elem0.cfd)]
 // CHECK:STDOUT:     %bound_method.loc10_9.1: <bound method> = bound_method %src.ref, %impl.elem0.loc10_9.1
 // CHECK:STDOUT:     %specific_impl_fn.loc10_9.1: <specific function> = specific_impl_function %impl.elem0.loc10_9.1, @Copy.WithSelf.Op(constants.%T.ceb) [symbolic = %specific_impl_fn.loc10_9.2 (constants.%specific_impl_fn.a4e)]
 // CHECK:STDOUT:     %bound_method.loc10_9.2: <bound method> = bound_method %src.ref, %specific_impl_fn.loc10_9.1
-// CHECK:STDOUT:     %.loc10_7: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) = assign_storage %dst.ref
-// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc8_36.1 (%T.as_type) to %.loc10_7 = call %bound_method.loc10_9.2(%src.ref)
+// CHECK:STDOUT:     %.loc10_7: ref @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) = assign_storage %dst.ref
+// CHECK:STDOUT:     %Copy.WithSelf.Op.call: init @CopyInto.%T.as_type.loc8_36.1 (%T.as_type.501) to %.loc10_7 = call %bound_method.loc10_9.2(%src.ref)
 // CHECK:STDOUT:     assign %.loc10_7, %Copy.WithSelf.Op.call
 // CHECK:STDOUT:     finish_assign %dst.ref, %.loc10_7
 // CHECK:STDOUT:     <elided>
@@ -807,7 +807,7 @@ fn F(ref n: i32) {
 // CHECK:STDOUT: specific @CopyInto(constants.%T.ceb) {
 // CHECK:STDOUT:   %T.patt.loc8_14.2 => constants.%T.patt.d0f
 // CHECK:STDOUT:   %T.loc8_14.1 => constants.%T.ceb
-// CHECK:STDOUT:   %T.as_type.loc8_36.1 => constants.%T.as_type
+// CHECK:STDOUT:   %T.as_type.loc8_36.1 => constants.%T.as_type.501
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e86ed7.2
 // CHECK:STDOUT:   %dst.param_patt.loc8_34.2 => constants.%dst.param_patt.5c4
 // CHECK:STDOUT:   %dst.patt.loc8_34.2 => constants.%dst.patt.176

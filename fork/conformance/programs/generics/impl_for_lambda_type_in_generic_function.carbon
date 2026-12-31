@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Generics: Checked generics
-// KNOWN-FAIL: COMPILE-FAIL the compiler stops at a `CHECK` if an impl in a generic function has the type of a lambda of this function as an argument
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   3

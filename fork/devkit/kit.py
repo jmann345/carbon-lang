@@ -22,8 +22,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #                          and runs it again with --optimize=none and speed)
 #
 # DIR is the checkout to build, by default the one that holds this file. With
-# `--pr` the kit is the one that the gate packed for the head of that pull
-# request; without it, the newest one of a commit that DIR contains.
+# `--pr` the kit is the one that a run of `Fork CI` by hand (mode `gate`) packed
+# for the head of that pull request; without it, the newest one of a commit that
+# DIR contains.
 #
 # An object that another build in the same cache made from the same files, with
 # a kit of the same build inputs, isn't compiled again. So agents that work side
@@ -87,7 +88,10 @@ def fetch(repo: Path, pull: int | None) -> Path:
         sha = subprocess.check_output(head, text=True).strip()
         kits = [a for a in kits if a["workflow_run"]["head_sha"] == sha]
     if not kits and pull:
-        sys.exit(f"No kit of the head of #{pull} yet: try it without `--pr`.")
+        sys.exit(
+            f"No kit of the head of #{pull}: try it without `--pr`, or run "
+            "`Fork CI` on its branch with mode=gate."
+        )
     if not kits:
         sys.exit("No kit: run `Fork CI` on a branch with mode=gate.")
 

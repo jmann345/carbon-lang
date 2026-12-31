@@ -120,8 +120,8 @@ struct ConvertedReturnExpr {
 }  // namespace
 
 // Returns whether `ref_id` names a local variable or a temporary, possibly
-// through member, element or index accesses. Their objects end when the
-// function returns.
+// through member, element or index accesses, or through a value acquired from
+// one. Their objects end when the function returns.
 static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   while (true) {
     CARBON_KIND_SWITCH(context.insts().Get(ref_id)) {
@@ -153,6 +153,12 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
         ref_id = index.array_id;
         break;
       }
+      case CARBON_KIND(SemIR::AcquireValue acquire): {
+        // An access into the value refers into the storage it was acquired
+        // from.
+        ref_id = acquire.value_id;
+        break;
+      }
       case SemIR::Temporary::Kind:
       case SemIR::TemporaryStorage::Kind:
         return true;
@@ -165,10 +171,42 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   }
 }
 
+// Returns element `index` of the tuple or struct value `aggregate_id` where it
+// was built as a `ValueT` in this function, looking through `let` bindings and
+// conversions. Otherwise returns `aggregate_id`, whose storage holds the
+// element.
+template <typename ValueT>
+static auto GetValueElement(Context& context, SemIR::InstId aggregate_id,
+                            SemIR::ElementIndex index) -> SemIR::InstId {
+  auto inst_id = aggregate_id;
+  while (true) {
+    CARBON_KIND_SWITCH(context.insts().Get(inst_id)) {
+      case CARBON_KIND(SemIR::NameRef name_ref): {
+        inst_id = name_ref.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::WrapperBinding binding): {
+        inst_id = binding.value_id;
+        break;
+      }
+      case CARBON_KIND(SemIR::Converted converted): {
+        inst_id = converted.result_id;
+        break;
+      }
+      case CARBON_KIND(ValueT value): {
+        return context.inst_blocks().Get(value.elements_id)[index.index];
+      }
+      default:
+        return aggregate_id;
+    }
+  }
+}
+
 // Returns whether the value `value_id` is acquired from a local variable or a
-// temporary: directly, through `let` bindings, or in an arm of an `if`
-// expression in the current function. Like `IsLocalStorage`, which it ends in,
-// it follows `NameRef` and `WrapperBinding`; keep the two walks in step.
+// temporary: directly, as an element of a tuple or struct value, through `let`
+// bindings, or in an arm of an `if` expression in the current function. Like
+// `IsLocalStorage`, which it ends in, it follows `NameRef` and
+// `WrapperBinding`; keep the two walks in step.
 static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
     -> bool {
   llvm::SmallVector<SemIR::InstId> worklist = {value_id};
@@ -185,6 +223,30 @@ static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
       }
       case CARBON_KIND(SemIR::WrapperBinding binding): {
         worklist.push_back(binding.value_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::Converted converted): {
+        worklist.push_back(converted.result_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::TupleValue tuple): {
+        llvm::append_range(worklist,
+                           context.inst_blocks().Get(tuple.elements_id));
+        break;
+      }
+      case CARBON_KIND(SemIR::StructValue value): {
+        llvm::append_range(worklist,
+                           context.inst_blocks().Get(value.elements_id));
+        break;
+      }
+      case CARBON_KIND(SemIR::TupleAccess access): {
+        worklist.push_back(GetValueElement<SemIR::TupleValue>(
+            context, access.tuple_id, access.index));
+        break;
+      }
+      case CARBON_KIND(SemIR::StructAccess access): {
+        worklist.push_back(GetValueElement<SemIR::StructValue>(
+            context, access.struct_id, access.index));
         break;
       }
       case CARBON_KIND(SemIR::AcquireValue acquire): {

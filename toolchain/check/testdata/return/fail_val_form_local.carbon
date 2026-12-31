@@ -201,6 +201,86 @@ fn F(e: bool, d: C, ... each b: bool) -> val C {
   return d;
 }
 
+// --- fail_element_of_local.carbon
+library "[[@TEST_NAME]]";
+
+class C { var a: i32; }
+class D { var c: C; var n: i32; }
+
+fn Make() -> C { return {.a = 1}; }
+
+fn TupleOfLocal() -> val (C, i32) {
+  var c: C = {.a = 1};
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return (c, 1);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return (c, 1);
+}
+fn StructOfTemporary() -> val {.c: C, .n: i32} {
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return {.c = Make(), .n = 1};
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return {.c = Make(), .n = 1};
+}
+fn ElementOfLetTuple(n: i32) -> val C {
+  let t: (C, i32) = (Make(), n);
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return t.0;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return t.0;
+}
+fn ElementOfLetStruct(n: i32) -> val C {
+  let s: {.c: C, .n: i32} = {.c = Make(), .n = n};
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return s.c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return s.c;
+}
+fn FieldOfLetClass(n: i32) -> val C {
+  let d: D = {.c = {.a = n}, .n = n};
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return d.c;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return d.c;
+}
+fn NestedElement(n: i32) -> val C {
+  let t: ((C, i32), i32) = ((Make(), n), n);
+  // CHECK:STDERR:        ╭─┤ fail_element_of_local.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   return t.0.0;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: returned value refers to a local object that ends when the
+  // CHECK:STDERR:        ·      ┃        function returns
+  // CHECK:STDERR:        ·      ┃        [ReturnValueOfLocal]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return t.0.0;
+}
+
 // --- todo_fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -219,6 +299,8 @@ library "[[@TEST_NAME]]";
 class C { var a: i32; }
 class D { var c: C; }
 
+fn Make() -> C { return {.a = 1}; }
+
 var g: C = {.a = 1};
 
 fn Global() -> val C { return g; }
@@ -231,6 +313,17 @@ fn IfOfGlobal(b: bool, d: C) -> val C { return if b then g else d; }
 fn NestedIfOfParams(b: bool, e: bool, c: C, d: C) -> val C {
   return if b then (if e then c else d) else c;
 }
+fn ElementOfLetOfParam(c: C, n: i32) -> val C {
+  let t: (C, i32) = (c, n);
+  return t.0;
+}
+fn OtherElementOfLet(c: C) -> val C {
+  // Only the element that is returned counts.
+  let t: (C, C) = (Make(), c);
+  return t.1;
+}
+fn FieldOfParam(d: D) -> val C { return d.c; }
+fn ElementOfTupleParam(t: (C, i32)) -> val C { return t.0; }
 
 // --- copied_value.carbon
 library "[[@TEST_NAME]]";

@@ -50,8 +50,8 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "conversions.h";
 
-// The thunk converts the pointer. After the call, only whether it can be null can
-// differ from the target.
+// The thunk converts the pointer. After the call, it can only differ from the
+// target in whether it can be null.
 fn Pointer(p: Cpp.ToPointer, n: Cpp.ToNonnull) {
   //@dump-sem-ir-begin
   let _: Core.Optional(Cpp.Base*) = p;
@@ -88,6 +88,31 @@ struct ToPrivatePointer {
 ''';
 
 fn Explicit(f: Cpp.ToExplicitFloat) {
+  // CHECK:STDERR:        ╭─┤ fail_rejected_by_cpp.carbon:[[@LINE+25]]:16
+  // CHECK:STDERR: ->     │   let _: i32 = f as i32;
+  // CHECK:STDERR:        ·                ┳━━━━━━━
+  // CHECK:STDERR:        ·                ┗━━┫ error: cannot convert expression of type
+  // CHECK:STDERR:        ·                   ┃        `Cpp.ToExplicitFloat` to `i32` with `as`
+  // CHECK:STDERR:        ·                   ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_rejected_by_cpp.carbon:[[@LINE-13]]:3
+  // CHECK:STDERR:        │ struct PrivateDerived : First, private Base {};
+  // CHECK:STDERR:        ·                                ──────┬─────
+  // CHECK:STDERR:        ·                                      ╰──┤ declared private here
+  // CHECK:STDERR:        ·                                         │ [CppInteropParseNote]
+  // CHECK:STDERR:        │ struct ToPrivatePointer {
+  // CHECK:STDERR: ->     │   operator PrivateDerived* _Nullable() const;
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot cast 'PrivateDerived' to its private base class 'Base'
+  // CHECK:STDERR:        ·      ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   let _: Core.Optional(Cpp.Base*) = p;
+  // CHECK:STDERR:        ·                                     ┬
+  // CHECK:STDERR:        ·                                     ╰──┤ in thunk for C++ function used here
+  // CHECK:STDERR:        ·                                        │ [InCppThunk]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let _: i32 = f as i32;
 }
 
@@ -96,5 +121,459 @@ fn PrivatePointer(p: Cpp.ToPrivatePointer) {
 }
 
 fn PrivateValue(v: Cpp.ToPrivateValue) {
+  // CHECK:STDERR:        ╭─┤ fail_rejected_by_cpp.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR: ->     │   let _: Cpp.Base = v;
+  // CHECK:STDERR:        ·                     ┳
+  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                        ┃        `Cpp.PrivateVirtualDerived` to `Cpp.Base`
+  // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   let _: Cpp.Base = v;
 }
+
+// CHECK:STDOUT: --- scalar.carbon = $scalar
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %ToInt: type = class_type @ToInt [concrete]
+// CHECK:STDOUT:   %ToFloat: type = class_type @ToFloat [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
+// CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
+// CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
+// CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
+// CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
+// CHECK:STDOUT:   %_.patt.126: %pattern_type.d94 = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.1: type = fn_type @__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.1: %__carbon_thunk.type.3ddcc3.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
+// CHECK:STDOUT:   %i64: type = class_type @Int, @Int(%int_64) [concrete]
+// CHECK:STDOUT:   %pattern_type.c0e: type = pattern_type %i64 [concrete]
+// CHECK:STDOUT:   %_.patt.bca: %pattern_type.c0e = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.2: type = fn_type @__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.2: %__carbon_thunk.type.3ddcc3.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
+// CHECK:STDOUT:   %_.patt.599: %pattern_type.831 = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.3: type = fn_type @__carbon_thunk.3 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.3: %__carbon_thunk.type.3ddcc3.3 = struct_value () [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.4: type = fn_type @__carbon_thunk.4 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.4: %__carbon_thunk.type.3ddcc3.4 = struct_value () [concrete]
+// CHECK:STDOUT:   %_.patt.f04: %pattern_type.d94 = ref_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %_.var_patt: %pattern_type.d94 = var_pattern %_.patt.f04 [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.b73: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.40d: %Int.as.Copy.impl.Op.type.b73 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.2b9: <witness> = impl_witness imports.%Copy.impl_witness_table.a42, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.2b9) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.0a9: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.14c: type = fn_type_with_self_type %Copy.WithSelf.Op.type.0a9, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.54f: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.1: %__carbon_thunk.type.3ddcc3.1 = fn_decl @__carbon_thunk.1 [concrete = constants.%__carbon_thunk.30ccc2.1] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.2: %__carbon_thunk.type.3ddcc3.2 = fn_decl @__carbon_thunk.2 [concrete = constants.%__carbon_thunk.30ccc2.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.3: %__carbon_thunk.type.3ddcc3.3 = fn_decl @__carbon_thunk.3 [concrete = constants.%__carbon_thunk.30ccc2.3] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.4: %__carbon_thunk.type.3ddcc3.4 = fn_decl @__carbon_thunk.4 [concrete = constants.%__carbon_thunk.30ccc2.4] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import_ref.ffd: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.b73) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.40d)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.a42 = impl_witness_table (%Core.import_ref.ffd), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Scalar(%i.param: %ToInt, %f.param: %ToFloat) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %i.ref.loc9: %ToInt = name_ref i, %i
+// CHECK:STDOUT:   %__carbon_thunk.call.loc9: init %i32 = call imports.%__carbon_thunk.decl.20b56e.1(%i.ref.loc9)
+// CHECK:STDOUT:   %.loc9_16.1: %i32 = value_of_initializer %__carbon_thunk.call.loc9
+// CHECK:STDOUT:   %.loc9_16.2: %i32 = converted %i.ref.loc9, %.loc9_16.1
+// CHECK:STDOUT:   %i32.loc9: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %_.loc9: %i32 = wrapper_binding _, %.loc9_16.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc9: %pattern_type.d94 = value_binding_pattern _ [concrete = constants.%_.patt.126]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %i.ref.loc10: %ToInt = name_ref i, %i
+// CHECK:STDOUT:   %__carbon_thunk.call.loc10: init %i64 = call imports.%__carbon_thunk.decl.20b56e.2(%i.ref.loc10)
+// CHECK:STDOUT:   %.loc10_16.1: %i64 = value_of_initializer %__carbon_thunk.call.loc10
+// CHECK:STDOUT:   %.loc10_16.2: %i64 = converted %i.ref.loc10, %.loc10_16.1
+// CHECK:STDOUT:   %i64: type = type_literal constants.%i64 [concrete = constants.%i64]
+// CHECK:STDOUT:   %_.loc10: %i64 = wrapper_binding _, %.loc10_16.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc10: %pattern_type.c0e = value_binding_pattern _ [concrete = constants.%_.patt.bca]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %i.ref.loc11: %ToInt = name_ref i, %i
+// CHECK:STDOUT:   %.loc11_17.1: ref bool = temporary_storage
+// CHECK:STDOUT:   %addr: %ptr.bb2 = addr_of %.loc11_17.1
+// CHECK:STDOUT:   %__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%__carbon_thunk.decl.20b56e.3(%i.ref.loc11, %addr)
+// CHECK:STDOUT:   %.loc11_17.2: init bool to %.loc11_17.1 = mark_in_place_init %__carbon_thunk.call.loc11
+// CHECK:STDOUT:   %.loc11_17.3: init bool = converted %i.ref.loc11, %.loc11_17.2
+// CHECK:STDOUT:   %.loc11_17.4: ref bool = temporary %.loc11_17.1, %.loc11_17.3
+// CHECK:STDOUT:   %.loc11_17.5: bool = acquire_value %.loc11_17.4
+// CHECK:STDOUT:   %.loc11_10: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:   %_.loc11: bool = wrapper_binding _, %.loc11_17.5
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc11: %pattern_type.831 = value_binding_pattern _ [concrete = constants.%_.patt.599]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %f.ref.loc12: %ToFloat = name_ref f, %f
+// CHECK:STDOUT:   %__carbon_thunk.call.loc12: init %i32 = call imports.%__carbon_thunk.decl.20b56e.4(%f.ref.loc12)
+// CHECK:STDOUT:   %.loc12_16.1: %i32 = value_of_initializer %__carbon_thunk.call.loc12
+// CHECK:STDOUT:   %.loc12_16.2: %i32 = converted %f.ref.loc12, %.loc12_16.1
+// CHECK:STDOUT:   %i32.loc12: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %_.loc12: %i32 = wrapper_binding _, %.loc12_16.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc12: %pattern_type.d94 = value_binding_pattern _ [concrete = constants.%_.patt.126]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.var: ref %i32 = var_storage %_.var_patt
+// CHECK:STDOUT:   %f.ref.loc13: %ToFloat = name_ref f, %f
+// CHECK:STDOUT:   %i32.loc13_21: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %__carbon_thunk.call.loc13: init %i32 = call imports.%__carbon_thunk.decl.20b56e.4(%f.ref.loc13)
+// CHECK:STDOUT:   %.loc13_18.1: %i32 = value_of_initializer %__carbon_thunk.call.loc13
+// CHECK:STDOUT:   %.loc13_18.2: %i32 = converted %f.ref.loc13, %.loc13_18.1
+// CHECK:STDOUT:   %impl.elem0: %.14c = impl_witness_access constants.%Copy.impl_witness.2b9, element0 [concrete = constants.%Int.as.Copy.impl.Op.429]
+// CHECK:STDOUT:   %bound_method.loc13_18.1: <bound method> = bound_method %.loc13_18.2, %impl.elem0
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc13_18.2: <bound method> = bound_method %.loc13_18.2, %specific_fn
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc13_18.2(%.loc13_18.2)
+// CHECK:STDOUT:   assign %_.var, %Int.as.Copy.impl.Op.call
+// CHECK:STDOUT:   %i32.loc13_10: type = type_literal constants.%i32 [concrete = constants.%i32]
+// CHECK:STDOUT:   %_.loc13: ref %i32 = wrapper_binding _, %_.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc13: %pattern_type.d94 = ref_binding_pattern _ [concrete = constants.%_.patt.f04]
+// CHECK:STDOUT:     %_.var_patt: %pattern_type.d94 = var_pattern %_.patt.loc13 [concrete = constants.%_.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- pointer.carbon = $pointer
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %ToPointer: type = class_type @ToPointer [concrete]
+// CHECK:STDOUT:   %ToNonnull: type = class_type @ToNonnull [concrete]
+// CHECK:STDOUT:   %Optional.type: type = parameterized_class_name_type @Optional [concrete]
+// CHECK:STDOUT:   %Optional.generic: %Optional.type = struct_value () [concrete]
+// CHECK:STDOUT:   %OptionalStorage.type: type = facet_type <@OptionalStorage> [concrete]
+// CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
+// CHECK:STDOUT:   %T.d9f: type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %ptr.4f0: type = ptr_type %T.d9f [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.a84: <witness> = lookup_impl_witness %ptr.4f0, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.753: <witness> = lookup_impl_witness %ptr.4f0, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.e77: %Destroy.type = facet_value %ptr.4f0, (%SubobjectDestroy.lookup_impl_witness.a84, %DestroyImpl.lookup_impl_witness.753) [symbolic]
+// CHECK:STDOUT:   %MaybeUnformed.923: type = class_type @MaybeUnformed, @MaybeUnformed(%Destroy.facet.e77) [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f09: <witness> = lookup_impl_witness %MaybeUnformed.923, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.6c3: <witness> = lookup_impl_witness %MaybeUnformed.923, @DestroyImpl [symbolic]
+// CHECK:STDOUT:   %Destroy.facet.001: %Destroy.type = facet_value %MaybeUnformed.923, (%SubobjectDestroy.lookup_impl_witness.f09, %DestroyImpl.lookup_impl_witness.6c3) [symbolic]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %ptr.0e0: type = ptr_type %Base [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
+// CHECK:STDOUT:   %pattern_type.cb0: type = pattern_type %ptr.0e0 [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.f1f: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.c1b, @ptr.as.OptionalStorage.impl(%Base) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.2b9: %OptionalStorage.type = facet_value %ptr.0e0, (%OptionalStorage.impl_witness.f1f) [concrete]
+// CHECK:STDOUT:   %Optional.ee5: type = class_type @Optional, @Optional(%OptionalStorage.facet.2b9) [concrete]
+// CHECK:STDOUT:   %pattern_type.b5e: type = pattern_type %Optional.ee5 [concrete]
+// CHECK:STDOUT:   %_.patt.29c: %pattern_type.b5e = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.1: type = fn_type @__carbon_thunk.1 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.1: %__carbon_thunk.type.3ddcc3.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %_.patt.298: %pattern_type.cb0 = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.2: type = fn_type @__carbon_thunk.2 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.2: %__carbon_thunk.type.3ddcc3.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.976: type = ptr_type %Derived [concrete]
+// CHECK:STDOUT:   %OptionalStorage.impl_witness.598: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.c1b, @ptr.as.OptionalStorage.impl(%Derived) [concrete]
+// CHECK:STDOUT:   %OptionalStorage.facet.35d: %OptionalStorage.type = facet_value %ptr.976, (%OptionalStorage.impl_witness.598) [concrete]
+// CHECK:STDOUT:   %Optional.398: type = class_type @Optional, @Optional(%OptionalStorage.facet.35d) [concrete]
+// CHECK:STDOUT:   %pattern_type.bce: type = pattern_type %Optional.398 [concrete]
+// CHECK:STDOUT:   %_.patt.7b4: %pattern_type.bce = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type.3ddcc3.3: type = fn_type @__carbon_thunk.3 [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.30ccc2.3: %__carbon_thunk.type.3ddcc3.3 = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .Optional = %Core.Optional
+// CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .ToPointer = %ToPointer.decl
+// CHECK:STDOUT:     .ToNonnull = %ToNonnull.decl
+// CHECK:STDOUT:     .Base = %Base.decl
+// CHECK:STDOUT:     .Derived = %Derived.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %ToPointer.decl: type = class_decl @ToPointer [concrete = constants.%ToPointer] {} {}
+// CHECK:STDOUT:   %ToNonnull.decl: type = class_decl @ToNonnull [concrete = constants.%ToNonnull] {} {}
+// CHECK:STDOUT:   %Core.Optional: %Optional.type = import_ref Core//prelude/types/optional, Optional, loaded [concrete = constants.%Optional.generic]
+// CHECK:STDOUT:   %Core.import_ref.99a: %Destroy.type = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.OptionalStorage.impl.%Destroy.facet.2 (constants.%Destroy.facet.001)]
+// CHECK:STDOUT:   %Core.import_ref.e84 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.48b = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.f17 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.85d = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.969 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %OptionalStorage.impl_witness_table.c1b = impl_witness_table (%Core.import_ref.99a, %Core.import_ref.e84, %Core.import_ref.48b, %Core.import_ref.f17, %Core.import_ref.85d, %Core.import_ref.969), @ptr.as.OptionalStorage.impl [concrete]
+// CHECK:STDOUT:   %Base.decl: type = class_decl @Base [concrete = constants.%Base] {} {}
+// CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
+// CHECK:STDOUT:   %Derived.decl: type = class_decl @Derived [concrete = constants.%Derived] {} {}
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.1: %__carbon_thunk.type.3ddcc3.1 = fn_decl @__carbon_thunk.1 [concrete = constants.%__carbon_thunk.30ccc2.1] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.0e0, (constants.%OptionalStorage.impl_witness.f1f) [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %.loc10: %OptionalStorage.type = converted constants.%ptr.0e0, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.2b9) [concrete = constants.%Optional.ee5]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.2: %__carbon_thunk.type.3ddcc3.2 = fn_decl @__carbon_thunk.2 [concrete = constants.%__carbon_thunk.30ccc2.2] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %OptionalStorage.facet: %OptionalStorage.type = facet_value constants.%ptr.0e0, (constants.%OptionalStorage.impl_witness.f1f) [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %.loc11: %OptionalStorage.type = converted constants.%ptr.0e0, %OptionalStorage.facet [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %Optional: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.2b9) [concrete = constants.%Optional.ee5]
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %__carbon_thunk.decl.20b56e.3: %__carbon_thunk.type.3ddcc3.3 = fn_decl @__carbon_thunk.3 [concrete = constants.%__carbon_thunk.30ccc2.3] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Pointer(%p.param: %ToPointer, %n.param: %ToNonnull) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %p.ref: %ToPointer = name_ref p, %p
+// CHECK:STDOUT:   %__carbon_thunk.call.loc10: init %Optional.ee5 = call imports.%__carbon_thunk.decl.20b56e.1(%p.ref)
+// CHECK:STDOUT:   %.loc10_37.1: init %Optional.ee5 = converted %p.ref, %__carbon_thunk.call.loc10
+// CHECK:STDOUT:   %.loc10_37.2: ref %Optional.ee5 = temporary_storage
+// CHECK:STDOUT:   %.loc10_37.3: ref %Optional.ee5 = temporary %.loc10_37.2, %.loc10_37.1
+// CHECK:STDOUT:   %.loc10_37.4: %Optional.ee5 = acquire_value %.loc10_37.3
+// CHECK:STDOUT:   %.loc10_33.1: type = splice_block %Optional.loc10 [concrete = constants.%Optional.ee5] {
+// CHECK:STDOUT:     %Core.ref.loc10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %Optional.ref.loc10: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
+// CHECK:STDOUT:     %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Base.ref.loc10: type = name_ref Base, imports.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:     %ptr.loc10: type = ptr_type %Base.ref.loc10 [concrete = constants.%ptr.0e0]
+// CHECK:STDOUT:     %OptionalStorage.facet.loc10: %OptionalStorage.type = facet_value %ptr.loc10, (constants.%OptionalStorage.impl_witness.f1f) [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %.loc10_33.2: %OptionalStorage.type = converted %ptr.loc10, %OptionalStorage.facet.loc10 [concrete = constants.%OptionalStorage.facet.2b9]
+// CHECK:STDOUT:     %Optional.loc10: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.2b9) [concrete = constants.%Optional.ee5]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc10: %Optional.ee5 = wrapper_binding _, %.loc10_37.4
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc10: %pattern_type.b5e = value_binding_pattern _ [concrete = constants.%_.patt.29c]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %n.ref.loc11: %ToNonnull = name_ref n, %n
+// CHECK:STDOUT:   %__carbon_thunk.call.loc11: init %Optional.ee5 = call imports.%__carbon_thunk.decl.20b56e.2(%n.ref.loc11)
+// CHECK:STDOUT:   %.loc11_22.1: ref %Optional.ee5 = temporary_storage
+// CHECK:STDOUT:   %.loc11_22.2: ref %Optional.ee5 = temporary %.loc11_22.1, %__carbon_thunk.call.loc11
+// CHECK:STDOUT:   %.loc11_22.3: %Optional.ee5 = acquire_value %.loc11_22.2
+// CHECK:STDOUT:   %.loc11_22.4: %ptr.0e0 = as_compatible %.loc11_22.3
+// CHECK:STDOUT:   %.loc11_22.5: %ptr.0e0 = converted %n.ref.loc11, %.loc11_22.4
+// CHECK:STDOUT:   %.loc11_18: type = splice_block %ptr.loc11 [concrete = constants.%ptr.0e0] {
+// CHECK:STDOUT:     %Cpp.ref.loc11: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Base.ref.loc11: type = name_ref Base, imports.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:     %ptr.loc11: type = ptr_type %Base.ref.loc11 [concrete = constants.%ptr.0e0]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc11: %ptr.0e0 = wrapper_binding _, %.loc11_22.5
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc11: %pattern_type.cb0 = value_binding_pattern _ [concrete = constants.%_.patt.298]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %n.ref.loc12: %ToNonnull = name_ref n, %n
+// CHECK:STDOUT:   %__carbon_thunk.call.loc12: init %ptr.976 = call imports.%__carbon_thunk.decl.20b56e.3(%n.ref.loc12)
+// CHECK:STDOUT:   %.loc12_40.1: %ptr.976 = value_of_initializer %__carbon_thunk.call.loc12
+// CHECK:STDOUT:   %.loc12_40.2: %ptr.976 = converted %__carbon_thunk.call.loc12, %.loc12_40.1
+// CHECK:STDOUT:   %.loc12_40.3: %Optional.398 = as_compatible %.loc12_40.2
+// CHECK:STDOUT:   %.loc12_40.4: %Optional.398 = converted %n.ref.loc12, %.loc12_40.3
+// CHECK:STDOUT:   %.loc12_36.1: type = splice_block %Optional.loc12 [concrete = constants.%Optional.398] {
+// CHECK:STDOUT:     %Core.ref.loc12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %Optional.ref.loc12: %Optional.type = name_ref Optional, imports.%Core.Optional [concrete = constants.%Optional.generic]
+// CHECK:STDOUT:     %Cpp.ref.loc12: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Derived.ref: type = name_ref Derived, imports.%Derived.decl [concrete = constants.%Derived]
+// CHECK:STDOUT:     %ptr.loc12: type = ptr_type %Derived.ref [concrete = constants.%ptr.976]
+// CHECK:STDOUT:     %OptionalStorage.facet.loc12: %OptionalStorage.type = facet_value %ptr.loc12, (constants.%OptionalStorage.impl_witness.598) [concrete = constants.%OptionalStorage.facet.35d]
+// CHECK:STDOUT:     %.loc12_36.2: %OptionalStorage.type = converted %ptr.loc12, %OptionalStorage.facet.loc12 [concrete = constants.%OptionalStorage.facet.35d]
+// CHECK:STDOUT:     %Optional.loc12: type = class_type @Optional, @Optional(constants.%OptionalStorage.facet.35d) [concrete = constants.%Optional.398]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc12: %Optional.398 = wrapper_binding _, %.loc12_40.4
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc12: %pattern_type.bce = value_binding_pattern _ [concrete = constants.%_.patt.7b4]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %Optional.ee5) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %Optional.ee5) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- class.carbon = $class
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %ToRef: type = class_type @ToRef [concrete]
+// CHECK:STDOUT:   %ToValue: type = class_type @ToValue [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %Base: type = class_type @Base [concrete]
+// CHECK:STDOUT:   %pattern_type.23c: type = pattern_type %Base [concrete]
+// CHECK:STDOUT:   %_.patt.079: %pattern_type.23c = value_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %Derived: type = class_type @Derived [concrete]
+// CHECK:STDOUT:   %__carbon_thunk.type: type = fn_type @__carbon_thunk [concrete]
+// CHECK:STDOUT:   %__carbon_thunk: %__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %ptr.976: type = ptr_type %Derived [concrete]
+// CHECK:STDOUT:   %Derived__carbon_thunk.type: type = fn_type @Derived__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Derived__carbon_thunk: %Derived__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %_.patt.1b4: %pattern_type.23c = ref_binding_pattern _ [concrete]
+// CHECK:STDOUT:   %_.var_patt: %pattern_type.23c = var_pattern %_.patt.1b4 [concrete]
+// CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
+// CHECK:STDOUT:   %Base.Base.type: type = fn_type @Base.Base [concrete]
+// CHECK:STDOUT:   %Base.Base: %Base.Base.type = struct_value () [concrete]
+// CHECK:STDOUT:   %const.afe: type = const_type %Base [concrete]
+// CHECK:STDOUT:   %ptr.749: type = ptr_type %const.afe [concrete]
+// CHECK:STDOUT:   %ptr.0e0: type = ptr_type %Base [concrete]
+// CHECK:STDOUT:   %Base__carbon_thunk.type: type = fn_type @Base__carbon_thunk [concrete]
+// CHECK:STDOUT:   %Base__carbon_thunk: %Base__carbon_thunk.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Base.Op.type: type = fn_type @Base.Op [concrete]
+// CHECK:STDOUT:   %Base.Op: %Base.Op.type = struct_value () [concrete]
+// CHECK:STDOUT:   %custom_witness.a6e: <witness> = custom_witness (%Base.Op), @Copy [concrete]
+// CHECK:STDOUT:   %Copy.facet.a19: %Copy.type = facet_value %Base, (%custom_witness.a6e) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.431: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet.a19) [concrete]
+// CHECK:STDOUT:   %.9bc: type = fn_type_with_self_type %Copy.WithSelf.Op.type.431, %Copy.facet.a19 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Cpp: <namespace> = namespace file.%Cpp.import_cpp, [concrete] {
+// CHECK:STDOUT:     .ToRef = %ToRef.decl
+// CHECK:STDOUT:     .ToValue = %ToValue.decl
+// CHECK:STDOUT:     .Base = %Base.decl
+// CHECK:STDOUT:     import Cpp//...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %ToRef.decl: type = class_decl @ToRef [concrete = constants.%ToRef] {} {}
+// CHECK:STDOUT:   %ToValue.decl: type = class_decl @ToValue [concrete = constants.%ToValue] {} {}
+// CHECK:STDOUT:   %Base.decl: type = class_decl @Base [concrete = constants.%Base] {} {}
+// CHECK:STDOUT:   %__carbon_thunk.decl: %__carbon_thunk.type = fn_decl @__carbon_thunk [concrete = constants.%__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Derived__carbon_thunk.decl: %Derived__carbon_thunk.type = fn_decl @Derived__carbon_thunk [concrete = constants.%Derived__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Base.Base.decl: %Base.Base.type = fn_decl @Base.Base [concrete = constants.%Base.Base] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Base__carbon_thunk.decl: %Base__carbon_thunk.type = fn_decl @Base__carbon_thunk [concrete = constants.%Base__carbon_thunk] {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     <elided>
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Class(%r.param: %ToRef, %v.param: %ToValue) {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %r.ref: %ToRef = name_ref r, %r
+// CHECK:STDOUT:   %__carbon_thunk.call: ref %Derived = call imports.%__carbon_thunk.decl(%r.ref)
+// CHECK:STDOUT:   %.loc9_21.1: ref %Base = class_element_access %__carbon_thunk.call, element1
+// CHECK:STDOUT:   %.loc9_21.2: ref %Base = converted %r.ref, %.loc9_21.1
+// CHECK:STDOUT:   %.loc9_21.3: %Base = acquire_value %.loc9_21.2
+// CHECK:STDOUT:   %.loc9_13: type = splice_block %Base.ref.loc9 [concrete = constants.%Base] {
+// CHECK:STDOUT:     %Cpp.ref.loc9: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Base.ref.loc9: type = name_ref Base, imports.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc9: %Base = wrapper_binding _, %.loc9_21.3
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc9: %pattern_type.23c = value_binding_pattern _ [concrete = constants.%_.patt.079]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %v.ref.loc10: %ToValue = name_ref v, %v
+// CHECK:STDOUT:   %.loc10_21.1: ref %Derived = temporary_storage
+// CHECK:STDOUT:   %addr.loc10: %ptr.976 = addr_of %.loc10_21.1
+// CHECK:STDOUT:   %Derived__carbon_thunk.call.loc10: init %empty_tuple.type = call imports.%Derived__carbon_thunk.decl(%v.ref.loc10, %addr.loc10)
+// CHECK:STDOUT:   %.loc10_21.2: init %Derived to %.loc10_21.1 = mark_in_place_init %Derived__carbon_thunk.call.loc10
+// CHECK:STDOUT:   %.loc10_21.3: ref %Derived = temporary %.loc10_21.1, %.loc10_21.2
+// CHECK:STDOUT:   %.loc10_21.4: ref %Base = class_element_access %.loc10_21.3, element1
+// CHECK:STDOUT:   %.loc10_21.5: ref %Base = converted %v.ref.loc10, %.loc10_21.4
+// CHECK:STDOUT:   %.loc10_21.6: %Base = acquire_value %.loc10_21.5
+// CHECK:STDOUT:   %.loc10_13: type = splice_block %Base.ref.loc10 [concrete = constants.%Base] {
+// CHECK:STDOUT:     %Cpp.ref.loc10: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Base.ref.loc10: type = name_ref Base, imports.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc10: %Base = wrapper_binding _, %.loc10_21.6
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc10: %pattern_type.23c = value_binding_pattern _ [concrete = constants.%_.patt.079]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.var: ref %Base = var_storage %_.var_patt
+// CHECK:STDOUT:   %v.ref.loc11: %ToValue = name_ref v, %v
+// CHECK:STDOUT:   %.loc11_3.1: ref %Derived = temporary_storage
+// CHECK:STDOUT:   %addr.loc11_3.1: %ptr.976 = addr_of %.loc11_3.1
+// CHECK:STDOUT:   %Derived__carbon_thunk.call.loc11: init %empty_tuple.type = call imports.%Derived__carbon_thunk.decl(%v.ref.loc11, %addr.loc11_3.1)
+// CHECK:STDOUT:   %.loc11_3.2: init %Derived to %.loc11_3.1 = mark_in_place_init %Derived__carbon_thunk.call.loc11
+// CHECK:STDOUT:   %.loc11_3.3: ref %Derived = temporary %.loc11_3.1, %.loc11_3.2
+// CHECK:STDOUT:   %.loc11_3.4: ref %Base = class_element_access %.loc11_3.3, element1
+// CHECK:STDOUT:   %.loc11_3.5: ref %Base = converted %v.ref.loc11, %.loc11_3.4
+// CHECK:STDOUT:   %.loc11_3.6: %Base = acquire_value %.loc11_3.5
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %impl.elem0: %.9bc = impl_witness_access constants.%custom_witness.a6e, element0 [concrete = constants.%Base.Op]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc11_3.6, %impl.elem0
+// CHECK:STDOUT:   %.loc11_3.7: ref %Base = temporary_storage
+// CHECK:STDOUT:   %Op.ref: %Base.Base.type = name_ref Op, imports.%Base.Base.decl [concrete = constants.%Base.Base]
+// CHECK:STDOUT:   %.loc11_3.8: ref %Base = splice_block %_.var {}
+// CHECK:STDOUT:   %.loc11_3.9: ref %Base = value_as_ref %.loc11_3.6
+// CHECK:STDOUT:   %addr.loc11_3.2: %ptr.0e0 = addr_of %.loc11_3.9
+// CHECK:STDOUT:   %.loc11_3.10: %ptr.749 = as_compatible %addr.loc11_3.2
+// CHECK:STDOUT:   %.loc11_3.11: %ptr.749 = converted %addr.loc11_3.2, %.loc11_3.10
+// CHECK:STDOUT:   %addr.loc11_3.3: %ptr.0e0 = addr_of %.loc11_3.8
+// CHECK:STDOUT:   %Base__carbon_thunk.call: init %empty_tuple.type = call imports.%Base__carbon_thunk.decl(%.loc11_3.11, %addr.loc11_3.3)
+// CHECK:STDOUT:   %.loc11_3.12: init %Base to %.loc11_3.8 = mark_in_place_init %Base__carbon_thunk.call
+// CHECK:STDOUT:   assign %_.var, %.loc11_3.12
+// CHECK:STDOUT:   %.loc11_13: type = splice_block %Base.ref.loc11 [concrete = constants.%Base] {
+// CHECK:STDOUT:     %Cpp.ref.loc11: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %Base.ref.loc11: type = name_ref Base, imports.%Base.decl [concrete = constants.%Base]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %_.loc11: ref %Base = wrapper_binding _, %_.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %_.patt.loc11: %pattern_type.23c = ref_binding_pattern _ [concrete = constants.%_.patt.1b4]
+// CHECK:STDOUT:     %_.var_patt: %pattern_type.23c = var_pattern %_.patt.loc11 [concrete = constants.%_.var_patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11_3.1(%self.param: ref %Derived) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11_3.2(%self.param: ref %Base) = "no_op";
+// CHECK:STDOUT:

@@ -188,8 +188,12 @@ fn ToBase(a: Cpp.A) -> Cpp.Base* {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CToBase.Main(ptr %a) #0 !dbg !61 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc15_11.1.temp = alloca ptr, align 8, !dbg !67
 // CHECK:STDOUT:   %__carbon_thunk.call = call ptr @_ZNK1AcvP7DerivedEv.carbon_thunk._.to._ZTSP4Base(ptr %a), !dbg !67
-// CHECK:STDOUT:   ret ptr %__carbon_thunk.call, !dbg !67
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc15_11.1.temp), !dbg !67
+// CHECK:STDOUT:   store ptr %__carbon_thunk.call, ptr %.loc15_11.1.temp, align 8, !dbg !67
+// CHECK:STDOUT:   %.loc15_11.3 = load ptr, ptr %.loc15_11.1.temp, align 8, !dbg !67
+// CHECK:STDOUT:   ret ptr %.loc15_11.3, !dbg !67
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
@@ -211,11 +215,15 @@ fn ToBase(a: Cpp.A) -> Cpp.Base* {
 // CHECK:STDOUT:   ret ptr %cast.result
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare noundef ptr @_ZNK1AcvP7DerivedEv(ptr noundef nonnull align 1 dereferenceable(1)) #2
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare noundef ptr @_ZNK1AcvP7DerivedEv(ptr noundef nonnull align 1 dereferenceable(1)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #3 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!60}
 // CHECK:STDOUT: !llvm.module.flags = !{!52, !53, !54, !55, !2, !3}

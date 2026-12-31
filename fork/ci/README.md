@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Google Cloud Build CI Fallback
 
 Primary CI for this fork is GitHub-hosted `.github/workflows/fork_ci.yaml`
-(free, unlimited 4 vCPU / 16 GB RAM runners on public repositories). This
+(free 4 vCPU / 16 GB RAM runners on public repositories, within limits). This
 directory provides an **optional, untested Google Cloud Build backup** funded by
 Cloud Build's 2,500 free `e2-standard-2` build-minutes/month and the owner's
 monthly Google Developer Program Cloud credits ($10/month with Google AI Pro).

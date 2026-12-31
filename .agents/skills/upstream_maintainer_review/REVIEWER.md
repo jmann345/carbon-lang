@@ -84,9 +84,10 @@ gh api repos/jmann345/carbon-lang/actions/jobs/<job id>/logs
 
 For the holdout test, build the reviewed head outside the repository, with the
 script as it is on `trunk` (its header has every command). The golden tests of
-the head can be run the same way. Do not wait for the Bazel job, unless `kit.py`
-cannot build the head and you need the kit that this job packs: `Gate Result`
-holds the merge by itself. Other builds may hold the lock of the shared cache;
+the head can be run the same way. The Bazel job runs only for the batch in which
+the change lands. If `kit.py` cannot build the head, and not because of the
+change, start `Fork CI` by hand on its branch with the mode `gate`: its Bazel
+job packs a kit. Other builds may hold the lock of the shared cache;
 set `CARBON_DEVKIT` to a directory of your own when you would wait long.
 
 <!-- google-doc-style-ignore -->

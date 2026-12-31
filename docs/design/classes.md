@@ -2271,12 +2271,14 @@ C++ cannot name what is in a `choice`, nor the object that an adapter has. It
 sees a class with one private member that covers the whole object, and copies,
 passes and stores an object of it by its bytes.
 
-There is an exception, which is a defect of the toolchain. C++ takes an adapter
-for an empty class if its object cannot be copied by its bytes, because it or a
-part of it has a destructor or a copy operation. C++ then neither copies nor
-destroys the object, and can place a member over it. If that destructor or copy
-operation is an `impl` for a tuple, struct or array type itself, or an `impl` in
-Carbon for a C++ class, C++ copies the bytes, but does not use the `impl`.
+There are two exceptions, which are defects of the toolchain. C++ takes an
+adapter for an empty class if it or a part of it has a destructor, or is a C++
+class that cannot be copied by its bytes. C++ then neither copies nor destroys
+the object, and can place a member over it. And if a copy operation is all that
+it has, C++ copies the bytes, but does not use the operation, as for a class
+with fields. That is also so for a destructor or a copy operation that is an
+`impl` for a tuple, struct or array type itself, or an `impl` in Carbon for a
+C++ class.
 
 These rules are fork decisions [F-050](/fork/decision-log.md) and
 [F-057](/fork/decision-log.md).

@@ -55,11 +55,7 @@ union NestedPrivatePadding {
   var b: array(i32, 3);
 }
 
-// These are not copied as bytes. TODO: C++ has to know their bytes too.
-class OwnDestroy {
-  adapt Data;
-  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
-}
+// C++ copies the bytes of these. TODO: It has to use their `Core.Copy`.
 class OwnCopy {
   adapt Data;
   impl as Core.Copy {
@@ -67,6 +63,14 @@ class OwnCopy {
       return ({.a = (self as Data).a, .b = 1} as Data) as OwnCopy;
     }
   }
+}
+class Number { adapt i32; }
+impl Number as Core.Copy { fn Op(self) -> Self = "primitive_copy"; }
+
+// These are not copied as bytes. TODO: C++ has to know their bytes too.
+class OwnDestroy {
+  adapt Data;
+  impl as Core.DestroyImpl { fn Op(unused ref self) {} }
 }
 class OfOwnDestroy { adapt OwnDestroy; }
 class OfOwnCopy { adapt (OwnCopy, i32); }
@@ -123,9 +127,10 @@ static_assert(!IsShared<Carbon::NestedPrivatePadding>());
 static_assert(__is_aggregate(Carbon::NestedPrivatePadding));
 
 static_assert(__is_empty(Carbon::OwnDestroy));
-static_assert(__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::Number));
 static_assert(__is_empty(Carbon::OfOwnDestroy));
-static_assert(__is_empty(Carbon::OfOwnCopy));
+static_assert(!__is_empty(Carbon::OfOwnCopy));
 static_assert(__is_empty(Carbon::OfCppCopy));
 ''';
 
@@ -142,7 +147,8 @@ static_assert(!__is_empty(Carbon::OfLeaf));
 static_assert(!__is_empty(Carbon::OfTuple));
 static_assert(!__is_empty(Carbon::OfAdapter));
 static_assert(__is_empty(Carbon::OwnDestroy));
-static_assert(__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::OwnCopy));
+static_assert(!__is_empty(Carbon::Number));
 ''';
 
 // --- fail_name_member.carbon

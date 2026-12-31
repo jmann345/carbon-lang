@@ -1390,11 +1390,14 @@ static auto IsTriviallyCopyableInCpp(Context& context,
   return cpp_type.isTriviallyCopyableType(ast_context);
 }
 
-auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId type_id,
-                         llvm::SmallVectorImpl<SemIR::TypeId>* unchecked)
-    -> bool {
-  llvm::SmallVector<SemIR::ClassType> classes;
+// Returns whether each built-in type and C++ class in an object of the given
+// concrete, complete type is copied by its bytes and needs no destruction. Adds
+// the Carbon classes in it to `classes`: for these, the caller has to look at
+// the impls.
+static auto HasOnlyTrivialParts(
+    Context& context, SemIR::TypeId type_id,
+    llvm::SmallVectorImpl<SemIR::ClassType>& classes,
+    llvm::SmallVectorImpl<SemIR::TypeId>* unchecked) -> bool {
   llvm::SmallVector<SemIR::TypeId> worklist = {type_id};
   while (!worklist.empty()) {
     auto current_id = worklist.pop_back_val();
@@ -1448,15 +1451,40 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
     }
   }
 
+  return true;
+}
+
+// Returns whether an object of the Carbon class is destroyed by an impl.
+static auto IsObjectDestroyedByImpl(Context& context, SemIR::LocId loc_id,
+                                    SemIR::ClassType class_type) -> bool {
+  // The impls of `Core.Array` in the prelude only destroy the elements.
+  auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, class_type);
+  return !context.types().Is<SemIR::ArrayType>(object_repr_id) &&
+         IsDestroyedByImpl(context, loc_id, class_type);
+}
+
+auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
+                         SemIR::TypeId type_id,
+                         llvm::SmallVectorImpl<SemIR::TypeId>* unchecked)
+    -> bool {
+  llvm::SmallVector<SemIR::ClassType> classes;
   // Ask about impls only if all parts are trivially copyable: this looks up the
   // destructors of C++ classes.
-  return llvm::none_of(classes, [&](SemIR::ClassType class_type) {
-    // The impls of `Core.Array` in the prelude only destroy the elements.
-    auto object_repr_id = GetAdaptedTypeOrObjectRepr(context, class_type);
-    return (!context.types().Is<SemIR::ArrayType>(object_repr_id) &&
-            IsDestroyedByImpl(context, loc_id, class_type)) ||
-           IsCopiedByUserImpl(context, loc_id, class_type);
-  });
+  return HasOnlyTrivialParts(context, type_id, classes, unchecked) &&
+         llvm::none_of(classes, [&](SemIR::ClassType class_type) {
+           return IsObjectDestroyedByImpl(context, loc_id, class_type) ||
+                  IsCopiedByUserImpl(context, loc_id, class_type);
+         });
+}
+
+auto IsDestroyedWithoutCode(Context& context, SemIR::LocId loc_id,
+                            SemIR::TypeId type_id) -> bool {
+  llvm::SmallVector<SemIR::ClassType> classes;
+  return HasOnlyTrivialParts(context, type_id, classes,
+                             /*unchecked=*/nullptr) &&
+         llvm::none_of(classes, [&](SemIR::ClassType class_type) {
+           return IsObjectDestroyedByImpl(context, loc_id, class_type);
+         });
 }
 
 static auto AreTrivialChoiceParts(Context& context, SemIR::LocId loc_id,

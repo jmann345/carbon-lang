@@ -364,6 +364,7 @@ programs = [
     "types/assign_in_generic_destroys_old_value.carbon",
     "types/assign_through_adapter.carbon",
     "types/assign_through_base.carbon",
+    "types/assign_through_base_in_generic.carbon",
     "types/clear_owning_choice.carbon",
 ]
 

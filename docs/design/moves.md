@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [What the definition must establish](#what-the-definition-must-establish)
 -   [A complete object and a base](#a-complete-object-and-a-base)
 -   [How to transfer an object](#how-to-transfer-an-object)
+-   [One transfer operation for each type](#one-transfer-operation-for-each-type)
 -   [Storage that may be empty](#storage-that-may-be-empty)
 -   [Changes to existing programs](#changes-to-existing-programs)
 
@@ -23,7 +24,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The proposed constraint `Core.Movable` is not available yet.
+part of it. The constraint `Core.Movable` only accepts a type whose bytes move
+its value. A direct replacement in a checked definition follows the steps below
+where the constraint is proven for the destination type. Without the proof there
+is no error yet, and if the layout of that type depends on a parameter, the old
+object is not destroyed. The error waits until the types that such definitions
+replace today can have the proof: C++ objects that a constructor has to move, a
+base with virtual functions, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -59,10 +66,13 @@ before writing either one.
 
 `Core.Movable` is the compiler-provided constraint for this operation. The
 name comes from [the generics design](generics/overview.md). It entails
-`Core.Destroy`. There is no method a program can call or implement. The
-source is one whole, exclusively owned temporary. The destination can be
-any live object that a `ref T` or `T*` can designate. This does not permit
-extracting a single field from a live owner.
+`Core.Destroy`. It gives a program no method to call, and a program cannot
+implement it. The source is one whole, exclusively owned temporary. The
+destination can be any live object that a `ref T` or `T*` can designate. This
+does not permit
+extracting a single field from a live owner. `const T` by itself has no proof,
+because nothing replaces a `const` object. As a part of another object it moves
+as `T` does.
 
 A checked definition must prove `Core.Movable` for the **destination type**
 where it selects direct replacement. Check the initializer separately.
@@ -143,7 +153,8 @@ a local variable.
     destination. Padding of a base or an overlapping member can contain
     another live field. A transfer of base data skips the virtual table
     pointer. Never copy dispatch state from the temporary over that of
-    the enclosing object.
+    the enclosing object. A C++ class that is trivially copyable qualifies,
+    also if its move constructor is deleted: no constructor runs.
 -   Otherwise move the owned parts of a Carbon object in declaration order,
     starting with its base. Include the adapted object of an adapter. Move
     array elements in index order. An array of known length zero needs no
@@ -179,6 +190,70 @@ A deleted, inaccessible or ambiguous required operation prevents the proof
 for that role. If the toolchain cannot implement a safe operation yet,
 diagnose the unsupported use. Never fall back to copying the bytes of an
 owner.
+
+## One transfer operation for each type
+
+This section is the plan for the toolchain. Today an assignment to a concrete
+class, tuple, struct or array calls the generated functions. A `choice`, which
+needs a test of its discriminant, and a checked generic with a type whose bytes
+don't move its value can't use them yet. In `Core` the interfaces are
+`CompleteMovableImpl` and `MovableImpl`. Every destination so far is an object
+that was just destroyed, so the complete transfer doesn't write a virtual table
+pointer yet, and it doesn't accept a C++ base that a constructor has to move.
+
+Destruction has none of these limits, because each type has its own generated
+operation behind an `impl` witness, and the loop over an array is in `Core`.
+Transfer gets the same shape. Two interfaces in `Core` stand for the two
+[roles](#a-complete-object-and-a-base):
+
+-   **The complete transfer** builds an object in storage that has no live
+    object, from a source of exactly the same type. After the bases are built,
+    it writes the virtual table pointer of the complete object, because the
+    constructor of a C++ base writes its own. A C++ base with virtual bases or
+    several such pointers has no transfer until that is designed.
+-   **The base transfer** replaces the value of any object that a `T*` can
+    designate, whose old value was just destroyed. It never writes a virtual
+    table pointer, because the object can be the base of another one.
+
+If every object that a `T*` can designate is complete, the base transfer is the
+complete transfer. This holds for a final class that is not an adapter, a tuple,
+a struct, an array and a `choice`. The bases of such a class are then parts of a
+complete object too.
+
+The parts of an object use the complete transfer, except a base, which uses the
+base transfer when the enclosing operation does. An abstract class has no
+complete objects, but the complete transfer of a derived object moves an
+abstract Carbon base field by field, as a part. An abstract C++ base that a
+constructor has to move has no transfer until that is designed.
+
+`Core.Movable` requires both. A `T*` can designate either kind of object, and a
+class with a field of type `T` needs the complete transfer of that field.
+
+The compiler rejects an `impl` of these interfaces outside `Core`. The
+constraint requires them without extending them, so `a.MoveTo` and `a.EndSource`
+don't name their functions. They can't be `private`, because the `impl` for
+arrays is in another library of `Core`. So a program can still write a qualified
+call, as it can for `Core.SubobjectDestroy.Op`. Such a call is unsupported:
+`EndSource` on a live object ends it, and its owner destroys it again.
+
+Each interface has two functions:
+
+-   `MoveTo` moves the parts of the source in declaration order or index order,
+    and leaves the moved-from C++ objects alive.
+-   `EndSource` destroys these C++ objects in the reverse order and does nothing
+    else.
+
+There are two functions because the moved-from objects end only after the whole
+replacement is built. One function that did both for each part would print
+`move3 end0 move4 end0` for an array of two objects instead of
+`move3 move4 end0 end0`. Moving doesn't change the discriminant of a `choice`,
+so `EndSource` finds the same alternative as `MoveTo`.
+
+A type whose bytes move its value in a role has a trivial witness for that role:
+`MoveTo` copies the data extent, `EndSource` does nothing, and no function is
+generated. The bytes of a class with a virtual table pointer can move a complete
+object, but not the base of another one. A type without a witness for a role
+can't be transferred in that role.
 
 ## Storage that may be empty
 
@@ -224,6 +299,14 @@ this rule. They leave first initialization available.
     itself is already live. Initialize a new Optional instead, for example
     `var next: Core.Optional(T) = Core.Optional(T).Some(x);`. This constructs
     the copy in its final storage.
+-   A first write to raw storage through a pointer, `*p = value` with
+    `p = &slot unsafe as C(T)*`, already counts as replacement where the layout
+    of `C(T)` is fixed. In a checked definition it now also does where the
+    layout depends on a parameter and the proof holds without a constraint, for
+    example if `C(T)` only has a `T` in an `array(T, 0)`. The same goes for a
+    concrete type with a C++ part that a constructor has to move, which was
+    built in place before. The destructor then runs on uninitialized storage.
+    Use `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

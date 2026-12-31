@@ -401,6 +401,8 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %Copyable) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %Copyable) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- ref_non_copyable.carbon = $ref_non_copyable
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -673,4 +675,6 @@ fn F() -> ref NonCopyable {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc8(%self.param: ref %Copyable) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc8(%self.param: ref %Copyable) = "no_op";
 // CHECK:STDOUT:

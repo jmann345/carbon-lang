@@ -157,7 +157,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %b.param_patt.5a6: %pattern_type.33a = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.1c6: %pattern_type.33a = wrapper_binding_pattern b, %b.param_patt.5a6 [concrete]
 // CHECK:STDOUT:   %.6d5: %pattern_type.33a = pack_expansion_pattern %b.patt.1c6, %arity.patt [symbolic]
-// CHECK:STDOUT:   %complete_type.a78: <witness> = complete_type_witness %pack_type.e2a [concrete]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %pack_type.e2a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -234,6 +234,8 @@ let b: bool = ...and true;
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc6(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc6(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @All(constants.%arity) {
 // CHECK:STDOUT:   %arity.patt.loc6_8.2 => constants.%arity.patt
 // CHECK:STDOUT:   %arity.loc6_8.1 => constants.%arity
@@ -254,7 +256,7 @@ let b: bool = ...and true;
 // CHECK:STDOUT:   %.loc6_8.2 => constants.%.6d5
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.a78
+// CHECK:STDOUT:   %require_complete => constants.%complete_type
 // CHECK:STDOUT:   %.loc6_56.3 => constants.%.4ee
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

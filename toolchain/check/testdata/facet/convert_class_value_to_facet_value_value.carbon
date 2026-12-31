@@ -177,6 +177,8 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23(%self.param: ref %Goat) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc23(%self.param: ref %Goat) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Animal.WithSelf(constants.%Self.d8b) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }

@@ -218,6 +218,33 @@ class C {
 fn Test() -> C { return (C as HasMake).Make(); }
 //@dump-sem-ir-end
 
+// --- struct_pattern_param.carbon
+library "[[@TEST_NAME]]";
+
+template constraint HasAdd {
+  fn Add(self, {.a = a: i32, .b = b: i32}, var {.c = c: i32}) -> i32;
+}
+
+class C {
+  // CHECK:STDERR:        ╭─┤ struct_pattern_param.carbon:[[@LINE+7]]:42
+  // CHECK:STDERR: ->     │   fn Add(unused self, {.a = a: i32, .b = b: i32}, var {.c = unused c: i32})
+  // CHECK:STDERR:        ·                                          ━━━┳━━
+  // CHECK:STDERR:        ·                                             ┗━━┫ warning: binding `b` unused
+  // CHECK:STDERR:        ·                                                ┃          [UnusedBinding]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn Add(unused self, {.a = a: i32, .b = b: i32}, var {.c = unused c: i32})
+      -> i32 {
+    return a;
+  }
+}
+
+fn CallAdd[template T: HasAdd](x: T) -> i32 {
+  return x.Add({.a = 1, .b = 2}, {.c = 3});
+}
+
+fn Test(c: C) -> i32 { return CallAdd(c); }
+
 // --- fail_todo_ambiguous_with_interface.carbon
 library "[[@TEST_NAME]]";
 
@@ -560,15 +587,17 @@ fn Test() -> C { return ViaT(C); }
 // CHECK:STDOUT:   %.loc20_11: %Box.Call.type.e84 = specific_constant @Box.%Box.Call.decl, @Box(constants.%HasGet.facet) [concrete = constants.%Box.Call.0c8]
 // CHECK:STDOUT:   %Call.ref: %Box.Call.type.e84 = name_ref Call, %.loc20_11 [concrete = constants.%Box.Call.0c8]
 // CHECK:STDOUT:   %Box.Call.bound: <bound method> = bound_method %b.ref, %Call.ref
+// CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref
 // CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   %Box.Call.specific_fn: <specific function> = specific_function %Call.ref, @Box.Call(constants.%HasGet.facet) [concrete = constants.%Box.Call.specific_fn]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %b.ref, %Box.Call.specific_fn
-// CHECK:STDOUT:   %.loc20_10: %Box.c60 = acquire_value %b.ref
 // CHECK:STDOUT:   %Box.Call.call: init %i32 = call %bound_method(%.loc20_10, %c.ref)
 // CHECK:STDOUT:   return %Box.Call.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc19(%self.param: ref %Box.c60) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc19(%self.param: ref %Box.c60) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- as_facet.carbon = $as_facet
 // CHECK:STDOUT:

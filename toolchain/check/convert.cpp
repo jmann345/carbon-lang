@@ -1456,9 +1456,11 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
 
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
-// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`.
-static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
-    -> SemIR::TypeId {
+// this vptr. Otherwise, or if `type_id` is no adapter, returns `None`. The
+// object in an adapter of a `partial` type stays partial, unless
+// `complete_adapted` is set.
+static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id,
+                                    bool complete_adapted) -> SemIR::TypeId {
   auto adapted_type_id = SemIR::TypeId::None;
   while (true) {
     auto next_type_id = context.types().GetAdaptedType(type_id);
@@ -1467,8 +1469,8 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
     }
     auto [unqual_type_id, quals] =
         context.types().GetUnqualifiedTypeAndQualifiers(next_type_id);
-    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial |
-                       SemIR::TypeQualifiers::MaybeUnformed)) {
+    if ((!complete_adapted && quals.HasAnyOf(SemIR::TypeQualifiers::Partial)) ||
+        quals.HasAnyOf(SemIR::TypeQualifiers::MaybeUnformed)) {
       // The adapted object stays partial, or doesn't have to exist.
       return SemIR::TypeId::None;
     }
@@ -1510,14 +1512,14 @@ static auto GetAdaptedClassWithVptr(Context& context, SemIR::TypeId type_id)
 
 // Completes the object of type `type_id` that `init_id` initializes, if the
 // type is an adapter: stores the vptr of the object that it holds.
-// `get_storage` returns the object of the adapter. Returns `init_id` if nothing
-// is stored.
+// `complete_adapted` is as for `GetAdaptedClassWithVptr`. `get_storage` returns
+// the object of the adapter. Returns `init_id` if nothing is stored.
 static auto InitAdaptedVptr(
     Context& context, SemIR::LocId loc_id, SemIR::TypeId type_id,
-    SemIR::InstId init_id,
+    bool complete_adapted, SemIR::InstId init_id,
     llvm::function_ref<auto()->SemIR::InstId> get_storage) -> SemIR::InstId {
   auto adapted_type_id = GetAdaptedClassWithVptr(
-      context, context.types().GetUnqualifiedType(type_id));
+      context, context.types().GetUnqualifiedType(type_id), complete_adapted);
   if (!adapted_type_id.has_value()) {
     return init_id;
   }
@@ -1534,11 +1536,12 @@ static auto InitAdaptedVptr(
 // Converts an initializer for a type `partial T` to an initializer for `T` by
 // initializing the vptr if necessary. When the initializer's own storage is of
 // a class derived from `T`, the result is an initializer for that class, which
-// the caller converts to `T`.
+// the caller converts to `T`. `complete_adapted` is as for
+// `GetAdaptedClassWithVptr`.
 static auto ConvertPartialInitializerToNonPartial(
     Context& context, SemIR::LocId loc_id, ConversionTarget target,
-    SemIR::ClassType vtable_class_type, SemIR::InstId result_id)
-    -> SemIR::InstId {
+    SemIR::ClassType vtable_class_type, bool complete_adapted,
+    SemIR::InstId result_id) -> SemIR::InstId {
   // The vptr is stored in the object that the initializer initializes. When
   // the initializer already refers to its storage, as a call's return slot
   // that an element of an aggregate placed, that storage is used, because the
@@ -1564,13 +1567,14 @@ static auto ConvertPartialInitializerToNonPartial(
   if (!vptr_id.has_value()) {
     // No vtable pointer in this class. If it is an adapter, the object that it
     // holds can need one.
-    return InitAdaptedVptr(context, loc_id, result_type_id, result_id, [&] {
-      if (storage_id.has_value()) {
-        return storage_id;
-      }
-      target.storage_access_block->InsertHere();
-      return target.storage_id;
-    });
+    return InitAdaptedVptr(context, loc_id, result_type_id, complete_adapted,
+                           result_id, [&] {
+                             if (storage_id.has_value()) {
+                               return storage_id;
+                             }
+                             target.storage_access_block->InsertHere();
+                             return target.storage_id;
+                           });
   }
 
   CARBON_CHECK(
@@ -1837,12 +1841,13 @@ static auto ConvertStructToStructOrClass(
       // No derived class stores to the object of an adapter, so if the base
       // class is one, its object is complete already.
       init_id =
-          InitAdaptedVptr(context, value_loc_id, base_type_id, init_id, [&] {
-            target.storage_access_block->InsertHere();
-            return MakeElementAccessInst<TargetAccessInstT>(
-                context, value_loc_id, target.storage_id, base_type_id, context,
-                dest_field_index);
-          });
+          InitAdaptedVptr(context, value_loc_id, base_type_id,
+                          /*complete_adapted=*/false, init_id, [&] {
+                            target.storage_access_block->InsertHere();
+                            return MakeElementAccessInst<TargetAccessInstT>(
+                                context, value_loc_id, target.storage_id,
+                                base_type_id, context, dest_field_index);
+                          });
       init_id = AddInst<SemIR::AsCompatible>(
           context, value_loc_id,
           {.type_id = base_type_id, .source_id = init_id});
@@ -1862,7 +1867,8 @@ static auto ConvertStructToStructOrClass(
                                                 .dest_id = target.storage_id});
     if (vtable_class_type) {
       result_id = ConvertPartialInitializerToNonPartial(
-          context, value_loc_id, target, *vtable_class_type, result_id);
+          context, value_loc_id, target, *vtable_class_type,
+          /*complete_adapted=*/false, result_id);
     }
     return result_id;
   } else if (is_init) {
@@ -1900,9 +1906,9 @@ static auto ConvertStructToStruct(Context& context, SemIR::LocId loc_id,
 // fields are diagnosed. The other fields are deliberately not covered: at
 // offset zero a cover's store would clobber the designated value, and the
 // element-count convention exists for the constant fold, which
-// `EvalConstantInst` for `ClassInit` never performs for a union. This function
-// only converts the type, and does not perform a final conversion to the
-// requested expression category.
+// `EvalConstantInst` for `ClassInit` never performs for a designated union
+// member. This function only converts the type, and does not perform a final
+// conversion to the requested expression category.
 static auto ConvertStructToUnion(Context& context, SemIR::StructType src_type,
                                  SemIR::CustomLayoutType dest_repr,
                                  SemIR::InstId value_id,
@@ -2121,33 +2127,39 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
   if (object_repr_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
+  bool use_empty_fields = false;
   if (auto custom_layout_type =
           context.types().TryGetAs<SemIR::CustomLayoutType>(object_repr_id)) {
-    if (dest_class_info.is_union) {
-      // A union initializes exactly one designated field. An imported C++
-      // union takes this path only when it is a C++ aggregate, so Carbon never
-      // bypasses a user-provided constructor (docs/design/unions.md,
-      // "Importing C++ unions": Carbon code is never more permitted than C++
-      // code); the `{}` initialization of an empty imported class is gated the
-      // same way at import (`ImportClassObjectRepr`).
-      bool is_cpp_class =
-          dest_class_info.scope_id.has_value() &&
-          context.name_scopes().Get(dest_class_info.scope_id).is_cpp_scope();
-      if (!is_cpp_class || IsImportedCppAggregate(context, dest_class_info)) {
-        if (!CheckSuppliedFieldAccess(
-                context, value_loc_id, src_type,
-                context.name_scopes().Get(dest_class_info.scope_id), target)) {
-          return SemIR::ErrorInst::InstId;
-        }
-        return ConvertStructToUnion(context, src_type, *custom_layout_type,
-                                    value_id, target);
+    bool is_cpp =
+        dest_class_info.scope_id.has_value() &&
+        context.name_scopes().Get(dest_class_info.scope_id).is_cpp_scope();
+    if (is_cpp &&
+        (!dest_class_info.is_union ||
+         src_type.fields_id == SemIR::StructTypeFieldsId::Empty) &&
+        IsFieldlessCppAggregate(context, dest_class_info)) {
+      // Keep the native layout. For a union, let the union path handle
+      // any designated member.
+      use_empty_fields = true;
+    } else if (dest_class_info.is_union &&
+               (!is_cpp || IsImportedCppAggregate(context, dest_class_info))) {
+      // A union with fields initializes one designated member. As above,
+      // never bypass a C++ constructor.
+      if (!CheckSuppliedFieldAccess(
+              context, value_loc_id, src_type,
+              context.name_scopes().Get(dest_class_info.scope_id), target)) {
+        return SemIR::ErrorInst::InstId;
       }
+      return ConvertStructToUnion(context, src_type, *custom_layout_type,
+                                  value_id, target);
+    } else {
+      return value_id;
     }
-    // Builtin conversion does not apply.
-    return value_id;
   }
   auto dest_struct_type =
-      context.types().GetAs<SemIR::StructType>(object_repr_id);
+      use_empty_fields
+          ? SemIR::StructType{.type_id = SemIR::TypeType::TypeId,
+                              .fields_id = SemIR::StructTypeFieldsId::Empty}
+          : context.types().GetAs<SemIR::StructType>(object_repr_id);
   const auto& dest_class_scope =
       context.name_scopes().Get(dest_class_info.scope_id);
   if (!CheckSuppliedFieldAccess(context, value_loc_id, src_type,
@@ -2653,6 +2665,22 @@ static auto CanRemoveQualifiers(SemIR::TypeQualifiers quals,
   return true;
 }
 
+// Returns whether an object of type `type_id` is one of a type `partial T`, or
+// an adapter holds one, where only a specific tells what kind of type `T` is.
+static auto IsPartialOfUnknownKind(Context& context, SemIR::TypeId type_id)
+    -> bool {
+  while (type_id.has_value()) {
+    auto [unqual_type_id, quals] =
+        context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+    if (quals.HasAnyOf(SemIR::TypeQualifiers::Partial) &&
+        IsTypeOfUnknownKind(context, unqual_type_id)) {
+      return true;
+    }
+    type_id = context.types().GetAdaptedType(unqual_type_id);
+  }
+  return false;
+}
+
 // Diagnoses a failed conversion of `expr_id` to the facet type
 // `target_type_id`. `query_self_const_id` is the self that impl lookup was
 // queried with. The error carries notes explaining the first unsatisfied
@@ -2856,7 +2884,13 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       auto category = SemIR::GetExprCategory(context.sem_ir(), value_id);
       auto added_quals = target_quals & ~value_quals;
       auto removed_quals = value_quals & ~target_quals;
-      if (CanAddQualifiers(added_quals, category) &&
+      // An object of type `partial T` stays one if only a specific tells
+      // whether `T` has a vptr.
+      // TODO: Store the vptr in each specific.
+      bool cannot_complete = SemIR::IsInitializerCategory(category) &&
+                             IsPartialOfUnknownKind(context, value_type_id) &&
+                             !IsPartialOfUnknownKind(context, target.type_id);
+      if (!cannot_complete && CanAddQualifiers(added_quals, category) &&
           CanRemoveQualifiers(removed_quals, category, target.kind)) {
         // A struct or tuple literal still initializes each element directly
         // when the destination adds const. Converting it to a value first
@@ -2936,9 +2970,15 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
               vtable_class_type = context.types().GetAs<SemIR::ClassType>(
                   partial_target.type_id);
             }
+            // The object can be in the storage of an adapter of a `partial`
+            // type. It is completed unless the target holds a `partial` object.
+            bool complete_adapted =
+                !context.types()
+                     .GetTransitiveUnqualifiedAdaptedType(target.type_id)
+                     .second.HasAnyOf(SemIR::TypeQualifiers::Partial);
             value_id = ConvertPartialInitializerToNonPartial(
                 context, GetInstLocationOrFallback(context, value_id, loc_id),
-                partial_target, vtable_class_type, value_id);
+                partial_target, vtable_class_type, complete_adapted, value_id);
           }
         }
 
@@ -2985,10 +3025,20 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       !sem_ir.insts().IsOneOf<SemIR::StructLiteral, SemIR::TupleLiteral>(
           value_id)) {
     auto category = SemIR::GetExprCategory(sem_ir, value_id);
-    if ((category == SemIR::ExprCategory::Value ||
-         category == SemIR::ExprCategory::DurableRef ||
-         category == SemIR::ExprCategory::EphemeralRef) &&
-        IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
+    bool is_copy = category == SemIR::ExprCategory::Value ||
+                   category == SemIR::ExprCategory::DurableRef ||
+                   category == SemIR::ExprCategory::EphemeralRef;
+    // For a template-dependent type, the `impl` that copies it is known only
+    // in each instantiation, so the copy is left to the deferred action that
+    // `Convert` adds for the target's storage.
+    if (is_copy && target.storage_id.has_value() &&
+        context.types().IsOneOf<SemIR::StructType, SemIR::TupleType>(
+            value_type_id) &&
+        context.constant_values().GetDependence(context.types().GetConstantId(
+            value_type_id)) == SemIR::ConstantDependence::Template) {
+      return value_id;
+    }
+    if (is_copy && IsAggregateCopiedByCopyOp(context, loc_id, value_type_id)) {
       auto copy_id = PerformCopy(context, loc_id, value_id, target);
       // An ill-formed `Op` was diagnosed at the `impl`.
       if (sem_ir.insts().Get(copy_id).type_id() != target.type_id) {

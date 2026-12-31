@@ -450,19 +450,21 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %.loc29_11: %Class.GetNoDeduce.type.cb1 = specific_constant @Class.%Class.GetNoDeduce.decl, @Class(constants.%A) [concrete = constants.%Class.GetNoDeduce.d64]
 // CHECK:STDOUT:   %GetNoDeduce.ref: %Class.GetNoDeduce.type.cb1 = name_ref GetNoDeduce, %.loc29_11 [concrete = constants.%Class.GetNoDeduce.d64]
 // CHECK:STDOUT:   %.loc29_25.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %B.ref.loc29: type = name_ref B, file.%B.decl [concrete = constants.%B]
-// CHECK:STDOUT:   %Class.GetNoDeduce.specific_fn: <specific function> = specific_function %GetNoDeduce.ref, @Class.GetNoDeduce(constants.%A, constants.%B) [concrete = constants.%Class.GetNoDeduce.specific_fn.cb3]
-// CHECK:STDOUT:   %.loc28_62.1: ref %tuple.type.1e7 = splice_block %return.param {}
 // CHECK:STDOUT:   %.loc29_25.2: ref %A = temporary_storage
 // CHECK:STDOUT:   %.loc29_25.3: init %A to %.loc29_25.2 = class_init () [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc29_25.4: init %A = converted %.loc29_25.1, %.loc29_25.3 [concrete = constants.%A.val]
 // CHECK:STDOUT:   %.loc29_25.5: ref %A = temporary %.loc29_25.2, %.loc29_25.4 [concrete = constants.%.367]
 // CHECK:STDOUT:   %.loc29_25.6: %A = acquire_value %.loc29_25.5 [concrete = constants.%A.val]
+// CHECK:STDOUT:   %B.ref.loc29: type = name_ref B, file.%B.decl [concrete = constants.%B]
+// CHECK:STDOUT:   %Class.GetNoDeduce.specific_fn: <specific function> = specific_function %GetNoDeduce.ref, @Class.GetNoDeduce(constants.%A, constants.%B) [concrete = constants.%Class.GetNoDeduce.specific_fn.cb3]
+// CHECK:STDOUT:   %.loc28_62.1: ref %tuple.type.1e7 = splice_block %return.param {}
 // CHECK:STDOUT:   %Class.GetNoDeduce.call: init %tuple.type.1e7 to %.loc28_62.1 = call %Class.GetNoDeduce.specific_fn(%.loc29_25.6)
 // CHECK:STDOUT:   return %Class.GetNoDeduce.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc29(%self.param: ref %A) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc29(%self.param: ref %A) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @CallMethodSelfDeduce(%c.param: %Class.f8f) -> out %return.param: %A {
 // CHECK:STDOUT: !entry:

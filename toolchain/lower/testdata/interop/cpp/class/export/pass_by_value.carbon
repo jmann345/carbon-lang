@@ -172,14 +172,14 @@ void Call() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %named.var)
 // CHECK:STDOUT:   call void @_CMakeNamed.Main(ptr %named.var)
 // CHECK:STDOUT:   call void @_Z9TakeNamedN6Carbon4Main5NamedE.carbon_thunk.v(ptr %named.var)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.770f4214f22147e9(ptr %named.var)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.733970c38b61261d(ptr %named.var)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %any.var)
 // CHECK:STDOUT:   call void @_CMakeAny.Main(ptr %any.var)
 // CHECK:STDOUT:   call void @_Z7TakeAnyN6Carbon4Main6HasAnyE.carbon_thunk.v(ptr %any.var)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %generic.var.1)
 // CHECK:STDOUT:   call void @_CMakeGeneric.Main(ptr %generic.var.1)
 // CHECK:STDOUT:   call void @_Z11TakeGenericN6Carbon4Main7GenericI6StringEE.carbon_thunk.v(ptr %generic.var.1)
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.33b15aa24d19b4b4(ptr %generic.var.1)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.7e92de73987bf698(ptr %generic.var.1)
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %generic.var.2)
 // CHECK:STDOUT:   call void @_CMakeGenericAny.Main(ptr %generic.var.2)
 // CHECK:STDOUT:   call void @_Z14TakeGenericAnyN6Carbon4Main7GenericI3AnyEE.carbon_thunk.v(ptr %generic.var.2)
@@ -242,7 +242,7 @@ void Call() {
 // CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.name)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a6ddf5c8863e024b(ptr %.1.name)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -276,7 +276,7 @@ void Call() {
 // CHECK:STDOUT: define weak_odr void @"_COp.f3f9a0d858065cbc:core.SubobjectDestroy.Core"(ptr %self) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.1.t = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.1.t)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a6ddf5c8863e024b(ptr %.1.t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -327,13 +327,13 @@ void Call() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.770f4214f22147e9(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.733970c38b61261d(ptr %t) #0 {
 // CHECK:STDOUT:   call void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.33b15aa24d19b4b4(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.7e92de73987bf698(ptr %t) #0 {
 // CHECK:STDOUT:   call void @"_COp.f3f9a0d858065cbc:core.SubobjectDestroy.Core"(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -345,7 +345,7 @@ void Call() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %t) #0 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a6ddf5c8863e024b(ptr %t) #0 {
 // CHECK:STDOUT:   call void @_ZN6StringD1Ev(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -464,7 +464,7 @@ void Call() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 6, 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.ab0bb2dcefe56ca3, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a6ddf5c8863e024b, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -667,12 +667,12 @@ void Call() {
 // CHECK:STDOUT: define weak_odr void @"_COp.c7f11f7ea46fa7a6:core.SubobjectDestroy.Core"(ptr %self) #6 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_13.1.name = getelementptr inbounds nuw i8, ptr %self, i64 0
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %.loc7_13.1.name)
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a6ddf5c8863e024b(ptr %.loc7_13.1.name)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ab0bb2dcefe56ca3(ptr %t) #6 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a6ddf5c8863e024b(ptr %t) #6 {
 // CHECK:STDOUT:   call void @_ZN6StringD1Ev(ptr %t)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

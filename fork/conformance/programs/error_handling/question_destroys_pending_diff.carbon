@@ -175,8 +175,7 @@ fn Common(id: i32) {
 fn Run() -> i32 {
   Common(5);
   Common(2);
-  // An assignment does not destroy the old value yet
-  // (types/class_assign_destroys_old_value.carbon).
+  // types/class_assign_destroys_old_value.carbon has assignments that complete.
   Core.Print(111);
   Assigned(2);
   return 0;

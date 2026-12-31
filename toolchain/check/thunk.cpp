@@ -135,11 +135,22 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
       .pattern_id;
 }
 
+static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
+                              SemIR::InstBlockId inst_block_id,
+                              SemIR::LocId outer_loc_id = SemIR::LocId::None)
+    -> SemIR::InstBlockId;
+
 // Makes a copy of the given pattern instruction, substituting values from a
 // specific as needed. The resulting pattern behaves like a newly-created
 // pattern, so is suitable for running `CalleePatternMatch` against.
+//
+// The recursion goes through the elements of tuple and struct patterns. If they
+// have no location, they get `outer_loc_id`, that of the pattern around them.
+// NOLINTNEXTLINE(misc-no-recursion)
 static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
-                         SemIR::InstId pattern_id) -> SemIR::InstId {
+                         SemIR::InstId pattern_id,
+                         SemIR::LocId outer_loc_id = SemIR::LocId::None)
+    -> SemIR::InstId {
   if (!pattern_id.has_value()) {
     return SemIR::InstId::None;
   }
@@ -148,6 +159,16 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
     return SemIR::GetTypeOfInstInSpecific(context.sem_ir(), specific_id,
                                           inst_id);
   };
+
+  // An error about an argument can be at a tuple or struct pattern. Its
+  // constant value has no location, so this keeps the pattern as declared.
+  auto declared_id = pattern_id;
+  if (auto var = context.insts().TryGetAs<SemIR::VarParamPattern>(pattern_id)) {
+    declared_id = var->subpattern_id;
+  }
+  auto loc_id = context.insts().GetCanonicalLocId(declared_id).has_value()
+                    ? SemIR::LocId(declared_id)
+                    : outer_loc_id;
 
   auto pattern_const_id = SemIR::GetConstantValueInSpecific(
       context.sem_ir(), specific_id, pattern_id);
@@ -160,12 +181,40 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   auto [var_param, var_param_id] = context.insts().TryUnwrap(
       pattern, pattern_id, &SemIR::VarParamPattern::subpattern_id);
 
-  // Finally, either a binding pattern or a return slot pattern.
+  // Clones the elements of a tuple or struct pattern, and then the pattern
+  // itself.
+  // NOLINTNEXTLINE(misc-no-recursion)
+  auto clone_aggregate = [&](auto aggregate) -> SemIR::InstId {
+    aggregate.type_id = get_type(pattern_id);
+    // An imported pattern has no elements as declared here, only those of its
+    // constant value, which already are the ones of the specific.
+    if (auto declared =
+            context.insts().TryGetAs<decltype(aggregate)>(declared_id)) {
+      aggregate.elements_id = declared->elements_id;
+    }
+    aggregate.elements_id =
+        ClonePatternBlock(context, specific_id, aggregate.elements_id, loc_id);
+    if (aggregate.type_id == SemIR::ErrorInst::TypeId ||
+        llvm::is_contained(context.inst_blocks().Get(aggregate.elements_id),
+                           SemIR::ErrorInst::InstId)) {
+      return SemIR::ErrorInst::InstId;
+    }
+    return AddInst(
+        context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(), loc_id,
+                                                      SemIR::Inst(aggregate)));
+  };
+
+  // Finally, a binding pattern, a tuple or struct pattern, or a return slot
+  // pattern.
   auto new_pattern_id = SemIR::InstId::None;
   if (auto binding = pattern.TryAs<SemIR::AnyBindingPattern>()) {
     auto type_id = get_type(pattern_id);
     new_pattern_id = CloneBindingPattern(context, pattern_id, *binding, type_id,
                                          specific_id);
+  } else if (auto tuple = pattern.TryAs<SemIR::TuplePattern>()) {
+    new_pattern_id = clone_aggregate(*tuple);
+  } else if (auto struct_pattern = pattern.TryAs<SemIR::StructPattern>()) {
+    new_pattern_id = clone_aggregate(*struct_pattern);
   } else if (auto return_slot = pattern.TryAs<SemIR::ReturnSlotPattern>()) {
     new_pattern_id = CloneInstId(context, specific_id, pattern_id);
   } else {
@@ -185,15 +234,16 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   return new_pattern_id;
 }
 
+// NOLINTNEXTLINE(misc-no-recursion)
 static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
-                              SemIR::InstBlockId inst_block_id)
-    -> SemIR::InstBlockId {
+                              SemIR::InstBlockId inst_block_id,
+                              SemIR::LocId outer_loc_id) -> SemIR::InstBlockId {
   if (!inst_block_id.has_value()) {
     return SemIR::InstBlockId::None;
   }
   return context.inst_blocks().Transform(
       inst_block_id, [&](SemIR::InstId inst_id) {
-        return ClonePattern(context, specific_id, inst_id);
+        return ClonePattern(context, specific_id, inst_id, outer_loc_id);
       });
 }
 
@@ -381,14 +431,15 @@ auto CallerConvertsThunkValueResult(Context& context,
 
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
+                      SemIR::SpecificId specific_id,
                       llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                       llvm::ArrayRef<SemIR::InstId> call_arg_ids,
                       SemIR::InstId callee_id,
                       SemIR::TypeId override_self_type_id) -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
-  auto [args_vec, ignored_call_args] =
-      ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
+  auto [args_vec, ignored_call_args] = ThunkPatternMatch(
+      context, loc_id, specific_id, param_pattern_ids, call_arg_ids);
   if (auto specific_fn =
           context.insts().TryGetAs<SemIR::SpecificFunction>(callee_id)) {
     // The callee's generic parameters are not deduced, so pass the specific's
@@ -406,17 +457,33 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
         context.specifics().Get(specific_fn->specific_id).args_id);
     llvm::SmallVector<SemIR::InstId> all_args;
     auto runtime_args = llvm::ArrayRef(args_vec);
-    for (auto pattern_id : callee_param_patterns) {
+    for (auto param_pattern_id : callee_param_patterns) {
+      auto pattern_id = LookThroughDefaultValue(context, param_pattern_id);
       auto const_id = context.constant_values().GetConstantInstId(pattern_id);
       auto binding = context.insts().TryGetAs<SemIR::SymbolicBindingPattern>(
           const_id.has_value() ? const_id : pattern_id);
       if (binding) {
         auto entity_name = context.entity_names().Get(binding->entity_name_id);
         all_args.push_back(specific_args[entity_name.bind_index().index]);
-      } else if (!runtime_args.empty()) {
-        all_args.push_back(runtime_args.consume_front());
+        continue;
       }
+      // The call leaves out this parameter and those after it. They have
+      // default values, and the specific has the compile-time ones among them.
+      if (runtime_args.empty()) {
+        break;
+      }
+      // C++ has no parameter for a pattern without elements, such as `()`.
+      auto default_value_id =
+          CountCallParams(context, param_pattern_id) == 0
+              ? ExtractParameterDefault(context, param_pattern_id)
+              : SemIR::ConstantId::None;
+      all_args.push_back(
+          default_value_id.has_value()
+              ? context.constant_values().GetInstId(default_value_id)
+              : runtime_args.consume_front());
     }
+    // Too many arguments, for the parts of a tuple pattern, are an error.
+    llvm::append_range(all_args, runtime_args);
     args_vec = std::move(all_args);
   }
   llvm::ArrayRef<SemIR::InstId> args = args_vec;
@@ -503,8 +570,9 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
          .specific_id = callee_specific_id});
   }
 
-  return PerformThunkCall(context, loc_id, function_id, param_pattern_ids,
-                          call_arg_ids, callee_id, override_self_type_id);
+  return PerformThunkCall(context, loc_id, function_id, SemIR::SpecificId::None,
+                          param_pattern_ids, call_arg_ids, callee_id,
+                          override_self_type_id);
 }
 
 static auto StartThunkFunctionDefinition(Context& context,
@@ -732,8 +800,17 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   // TODO: Check the other kinds of impl thunks that copy parameters.
   if (adapt_result_form) {
     const auto& impl = context.functions().Get(callee.function_id);
-    for (auto pattern_id :
-         context.inst_blocks().GetOrEmpty(impl.param_patterns_id)) {
+    llvm::SmallVector<SemIR::InstId> worklist;
+    auto add_patterns = [&](SemIR::InstBlockId patterns_id) {
+      llvm::append_range(
+          worklist,
+          llvm::reverse(context.inst_blocks().GetOrEmpty(patterns_id)));
+    };
+    add_patterns(impl.param_patterns_id);
+    while (!worklist.empty()) {
+      auto pattern_id =
+          LookThroughDefaultValue(context, worklist.pop_back_val());
+      add_patterns(GetAggregatePatternElements(context, pattern_id));
       if (GetFullParamPatternKind(context, pattern_id) ==
           ParamPatternKind::Var) {
         CARBON_DIAGNOSTIC(ImplThunkVarParam, Error,

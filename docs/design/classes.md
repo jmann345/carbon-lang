@@ -80,6 +80,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
             -   [Virtual base classes](#virtual-base-classes)
     -   [Mixins](#mixins-1)
     -   [Memory layout](#memory-layout)
+        -   [Empty Carbon classes](#empty-carbon-classes)
     -   [No `static` variables](#no-static-variables)
     -   [Computed properties](#computed-properties)
     -   [Interfaces implemented for data classes](#interfaces-implemented-for-data-classes)
@@ -369,9 +370,11 @@ some cases where this is done in C++ but would be done differently in Carbon:
 
 -   For implementation reuse without subtyping, Carbon code should use mixins or
     composition. Carbon won't support private inheritance.
--   Carbon will allow data members to have size zero, so the
-    [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo) is
-    unnecessary.
+-   Upstream allows data members of size zero. In this fork an ordinary field of
+    an [empty Carbon class](#empty-carbon-classes) takes space. On Linux x86-64,
+    such a field followed by an `i32` takes 8 bytes. Using the empty class as a
+    base instead can keep the size at 4 with the
+    [empty-base optimization](https://en.cppreference.com/w/cpp/language/ebo).
 -   For cases where the derived type does not add any data members, in Carbon
     you can potentially use adapter types instead of inheritance.
 
@@ -1602,6 +1605,9 @@ The partial class type for a base class type like `MyBaseType` is written
     conversion is an error.
     -   _Fork note (F-053):_ for an [adapter](#adapters), that is the vptr of
         the class that it adapts.
+    -   _Fork note (F-047):_ a checked generic can't convert an object of type
+        `partial T` to `T`, because only a specific tells whether `T` has a
+        vptr. A template can.
 -   `partial MyBaseClass` is considered final. This is despite the fact that
     from a data layout perspective, `partial MyDerivedClass` will have
     `partial MyBaseClass` as a prefix if `MyDerivedClass` extends `MyBaseClass`.
@@ -1611,6 +1617,9 @@ The partial class type for a base class type like `MyBaseType` is written
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
 -   The keyword `partial` is only valid for a `base` or `abstract` class. For
     final classes, there is no need for a second type.
+    -   _Fork note (F-047):_ `partial T` is also valid for a type parameter `T`,
+        because only a specific tells whether `T` is such a class. If it isn't,
+        `partial T` has the representation and the destructor of `T`.
 
 ##### Usage
 
@@ -2248,12 +2257,14 @@ class Labeled {
 `Item` is aligned to 8 bytes and has 16, the last 4 of which are tail padding.
 Struct and tuple types follow the same rule.
 
-Nothing is placed in the tail padding of an object, so all `sizeof` bytes of it
-can be written. Carbon starts the next field, or the fields of a derived class,
-after the padding: `Labeled.label` is at offset 16 and `Labeled` has 24 bytes.
-In C++, the padding is part of the data of the class, so C++ places no member
-there either, neither in a class that is derived from the Carbon class nor after
-a `[[no_unique_address]]` member. The tail padding of a C++ class follows the
+An [empty Carbon class](#empty-carbon-classes) can occupy zero bytes as a base
+or a C++ `[[no_unique_address]]` member. Otherwise, nothing is placed in the
+tail padding of an object, so all `sizeof` bytes of it can be written. Carbon
+starts the next field, or the fields of a derived class, after the padding.
+`Labeled.label` is at offset 16 and `Labeled` has 24 bytes. In C++, the padding
+is part of the data of the class, so C++ places no member there either, neither
+in a class that is derived from the Carbon class nor after a
+`[[no_unique_address]]` member. The tail padding of a C++ class follows the
 rules of its ABI.
 
 C++ cannot name what is in a `choice`, nor the object that an adapter has. It
@@ -2310,6 +2321,83 @@ base class. In C++, that happens only due to virtual base classes getting
 initialized early and laid out at the end of the object; if we disallow virtual
 base classes then we can guarantee that initialization order is address order,
 removing most of the downside of tail-padding reuse.
+
+#### Empty Carbon classes
+
+Upstream allows [data members of size zero](#non-polymorphic-inheritance). No
+accepted proposal specifies
+[how C++ sees Carbon classes](interoperability/README.md#using-carbon-from-c).
+This fork makes the following choice for a Carbon class that declares no
+fields or virtual functions and has either no base or a base that is itself
+an empty Carbon class under this rule.
+
+Adapters have the representation of the type they adapt. An adapter of `Tag`
+below therefore gets the positive size of `Tag`. The size of an adapter of `{}`
+or `()` is still open. For C++ to destroy every element of an
+[array of these adapters](/fork/conformance/programs/interop/cpp_adapter_empty_array_destruction.carbon),
+their stride must be positive. Giving the adapted type a positive size would
+preserve the shared representation. Giving only the adapter a positive size
+would change that rule. An imported C++ base depends on the separate layout of
+C++ records.
+
+A complete object of such a class occupies at least one byte. Its size is a
+multiple of its alignment. An ordinary field and each array element occupy that
+much space. The layout is the same in all files, even in a file that never
+imports C++. This applies to nested classes and to each instantiation of a
+generic class.
+
+```carbon
+base class Tag {}
+
+class Tagged {
+  extend base: Tag;
+  var value: i32;
+}
+
+class Box { var tag: Tag; }
+
+class Both {
+  extend base: Tag;
+  var box: Box;
+}
+```
+
+In C++, `std::is_empty_v<Carbon::Tag>` is true. Under the
+[C++ object model](https://eel.is/c++draft/intro.object), an empty base or a
+`[[no_unique_address]]` member can occupy zero bytes.
+[`sizeof`](https://eel.is/c++draft/expr.sizeof) still gives the size of a
+complete object. A copy or move of such a subobject must leave any other live
+data at its address intact.
+
+`Box` has an ordinary field, so it is nonempty even though its only field
+has no data to copy. A derived class starts its own fields after `Box`.
+On Linux x86-64 an ordinary `Tag` field followed by an `i32` increases the
+size from 4 to 8 bytes. A C++ caller can write a whole `Tag` to that field
+without touching the integer. Carbon does not mark ordinary fields
+`[[no_unique_address]]`.
+
+For example, `Carbon::Tagged` is a
+[standard-layout class](https://eel.is/c++draft/class.mem.general). Its base and
+its first member, `value`, both have offset zero. An assignment through a
+pointer to the base must preserve `value`. In `Both`, the base and `box.tag`
+have the same type and must have distinct addresses. If the first member is an
+array of `Tag`, the base must have a different address from every element.
+
+When C++ walks an array of three `Tag` objects, it visits three addresses,
+`sizeof(Carbon::Tag)` bytes apart, whether Carbon or C++ made the array. Adding
+a nonvirtual destructor to `Tag` leaves this layout unchanged. The local array
+then needs three destructor calls at scope exit. For `new Carbon::Tag[n]`,
+`delete[]` runs the destructor `n` times, including zero times for `n == 0`.
+
+Suppose `fn Make() -> Tag { return {}; }` returns a `Tag` with that destructor.
+A C++ caller passes `Carbon::Make()` twice to a function with an empty body and
+two `Tag` parameters by value. Each result initializes its parameter directly.
+The two parameters have distinct addresses and the call runs exactly two
+destructors. The same holds when Carbon calls the C++ function.
+
+The toolchain still gives a complete `Tag` size zero. The
+[known failures](/fork/causes.toml) under `empty-class-layout` cover the
+parameter addresses and the three array cases.
 
 ### No `static` variables
 

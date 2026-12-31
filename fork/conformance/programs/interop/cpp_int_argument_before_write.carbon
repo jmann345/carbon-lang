@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Functions: C++ interop — importing/calling C++ functions and methods
-// KNOWN-FAIL: OUTPUT-MISMATCH the first int argument is read after the second changes its source
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2003

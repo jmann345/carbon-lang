@@ -5,6 +5,10 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_
 #define CARBON_TOOLCHAIN_CHECK_CUSTOM_WITNESS_H_
 
+#include <optional>
+#include <utility>
+
+#include "llvm/ADT/SmallVector.h"
 #include "toolchain/check/context.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/class.h"
@@ -86,8 +90,8 @@ auto IsTriviallyDestructible(Context& context, SemIR::LocId loc_id,
 // `i32`, `T*`, `Core.String` and `Core.Optional(T*)` fields all answer false.
 // Non-class kinds answer false; the destructible half
 // (`IsTriviallyDestructible`) already rejects the kinds this walk does not
-// know. Consumer: the union field rule (`ComputeUnionObjectRepr`,
-// check/class.cpp).
+// know. A concrete miss for an admitted field is rechecked at the end of
+// the file in case a later declaration would change this result.
 auto HasNonTrivialUserCopyImpl(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> bool;
 
@@ -124,6 +128,21 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError;
 
+// Returns whether an assignment to an object of `type_id` moves the new value
+// from a temporary with `MoveObjectByParts` (docs/design/moves.md, "How to
+// transfer an object"). The type is concrete, it has a C++ object that a
+// constructor has to move, and each part can be moved. If a reference to the
+// type can designate the base part of another object, that works for it too.
+auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
+                    SemIR::TypeId type_id) -> bool;
+
+// Moves the object in the temporary storage `source_id` to `dest_id`, whose old
+// value was destroyed, and destroys the C++ objects that a constructor moved
+// from. That ends the lifetime of the source. Its type satisfies
+// `IsMovedByParts`.
+auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
+                       SemIR::InstId dest_id, SemIR::InstId source_id) -> void;
+
 // Whether a deferred part of a nested choice has trivial operations.
 auto IsTrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
                             SemIR::TypeId type_id) -> bool;
@@ -137,6 +156,14 @@ auto FindNontrivialUncheckedPart(Context& context, SemIR::LocId loc_id,
 // of a `choice`, and no type in it has an `impl` that the TODO above names.
 auto HasOnlyTrivialPayloads(Context& context, SemIR::LocId loc_id,
                             SemIR::ClassType class_type) -> bool;
+
+// For structs with the same field names, append corresponding field types
+// in left-hand order and return the matching right-hand indices. Otherwise
+// return nullopt without appending anything.
+auto AppendStructFieldTypes(
+    Context& context, SemIR::TypeId lhs, SemIR::TypeId rhs,
+    llvm::SmallVectorImpl<std::pair<SemIR::TypeId, SemIR::TypeId>>& pairs)
+    -> std::optional<llvm::SmallVector<int>>;
 
 // Given an interface, returns the corresponding enum if it's covered by
 // `CoreInterface`, or `Unknown` if it's some other interface.

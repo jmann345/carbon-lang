@@ -174,6 +174,43 @@ fn Test() {
   partial Derived as Core.TrivialDestroy;
 }
 
+// --- fail_partial_of_other_types.carbon
+library "[[@TEST_NAME]]";
+
+base class C {}
+
+// `partial` can only be applied to a class. After the error, the types are used
+// as if it could.
+
+// CHECK:STDERR:        ╭─┤ fail_partial_of_other_types.carbon:[[@LINE+7]]:19
+// CHECK:STDERR: ->     │ fn MakeConst() -> partial (const C);
+// CHECK:STDERR:        ·                   ━━━━━━━━┳━━━━━━━━
+// CHECK:STDERR:        ·                           ┗━━┫ error: `partial` applied to final type `const C`
+// CHECK:STDERR:        ·                              ┃        [PartialOnFinal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn MakeConst() -> partial (const C);
+
+// CHECK:STDERR:        ╭─┤ fail_partial_of_other_types.carbon:[[@LINE+7]]:19
+// CHECK:STDERR: ->     │ fn MakeTuple() -> partial (C, C);
+// CHECK:STDERR:        ·                   ━━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·                          ┗━━┫ error: `partial` applied to final type `(C, C)`
+// CHECK:STDERR:        ·                             ┃        [PartialOnFinal]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn MakeTuple() -> partial (C, C);
+
+class Holder(T: type) {
+  var x: partial T;
+}
+fn MakeHolder() -> Holder(C*);
+
+fn Test() {
+  MakeConst();
+  MakeTuple();
+  MakeHolder();
+}
+
 // CHECK:STDOUT: --- trivial_empty_partial_class.carbon = $trivial_empty_partial_class
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -282,7 +319,11 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.1(%self.param: ref %HasTrivalDestruction) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_15.1(%self.param: ref %HasTrivalDestruction) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.2(%self.param: ref %AlsoHasTrivalDestruction) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc16_15.2(%self.param: ref %AlsoHasTrivalDestruction) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_15.3(%self.param: ref %.edf) = "no_op";
 // CHECK:STDOUT:

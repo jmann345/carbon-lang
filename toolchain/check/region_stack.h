@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "common/array_stack.h"
+#include "llvm/ADT/STLExtras.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -65,6 +66,30 @@ class RegionStack {
 
   // Pops a region, and does not return its contents.
   auto PopAndDiscardRegion() -> void { stack_.PopArray(); }
+
+  // Removes the blocks after the first `num_blocks` from the most recently
+  // pushed region, and returns them.
+  auto TakeBlocksSince(size_t num_blocks)
+      -> llvm::SmallVector<SemIR::InstBlockId> {
+    auto blocks = PopRegion();
+    llvm::SmallVector<SemIR::InstBlockId> taken(
+        llvm::drop_begin(blocks, num_blocks));
+    blocks.truncate(num_blocks);
+    stack_.PushArray();
+    stack_.AppendToTop(blocks);
+    return taken;
+  }
+
+  // Adds blocks after `block_id` in the most recently pushed region.
+  auto InsertAfter(SemIR::InstBlockId block_id,
+                   llvm::ArrayRef<SemIR::InstBlockId> block_ids) -> void {
+    auto blocks = PopRegion();
+    auto* it = llvm::find(blocks, block_id);
+    CARBON_CHECK(it != blocks.end(), "{0} is not in the region", block_id);
+    blocks.insert(it + 1, block_ids.begin(), block_ids.end());
+    stack_.PushArray();
+    stack_.AppendToTop(blocks);
+  }
 
   // Returns the top-most region.
   auto PeekRegion() -> llvm::ArrayRef<SemIR::InstBlockId> {

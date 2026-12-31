@@ -82,8 +82,11 @@ static auto FindAssociatedImportIRs(
   };
 
   VisitNamesInTypeStructure(
-      context, context.constant_values().GetInstId(query_self_const_id),
-      query_specific_interface, [&](const SemIR::EntityWithParamsBase* entity) {
+      context.sem_ir(),
+      context.constant_values().GetInstId(query_self_const_id),
+      query_specific_interface,
+      [&](const SemIR::EntityWithParamsBase* entity,
+          SemIR::ClangFunctionPointerTypeId /*type_id*/) {
         if (entity) {
           add_entity(*entity);
         } else {
@@ -1326,6 +1329,34 @@ static auto FindFinalWitnessFromFacetValue(
   return SemIR::InstId::None;
 }
 
+// Returns whether one of the sources witnesses that `self_const_id` implements
+// `specific_interface`. `self_const_id` is in the canonical form of
+// `GetCanonicalQuerySelfForLookupImplWitness`.
+static auto HasWitnessSource(Context& context,
+                             llvm::ArrayRef<FacetWitnessSource> sources,
+                             SemIR::ConstantId self_const_id,
+                             SemIR::SpecificInterface specific_interface)
+    -> bool {
+  return llvm::any_of(sources, [&](const FacetWitnessSource& source) {
+    return GetCanonicalQuerySelfForLookupImplWitness(
+               context, source.witnessed_self) == self_const_id &&
+           source.witnessed_interface == specific_interface;
+  });
+}
+
+auto IsWitnessedByFacetInSelf(Context& context, SemIR::LocId loc_id,
+                              SemIR::ConstantId self_const_id,
+                              SemIR::SpecificInterface specific_interface)
+    -> bool {
+  self_const_id =
+      GetCanonicalQuerySelfForLookupImplWitness(context, self_const_id);
+  return HasWitnessSource(
+      context,
+      CollectFacetWitnessSources(context, loc_id, self_const_id,
+                                 SemIR::ConstantId::None),
+      self_const_id, specific_interface);
+}
+
 static auto FindNonFinalWitness(
     Context& context, SemIR::LocId loc_id,
     llvm::ArrayRef<FacetWitnessSource> query_witness_sources,
@@ -1335,14 +1366,8 @@ static auto FindNonFinalWitness(
   // rewritten to `.Self`, so the selves are compared in their canonical forms.
   req_self_const_id =
       GetCanonicalQuerySelfForLookupImplWitness(context, req_self_const_id);
-  auto has_source = [&](llvm::ArrayRef<FacetWitnessSource> sources) {
-    return llvm::any_of(sources, [&](const FacetWitnessSource& source) {
-      return GetCanonicalQuerySelfForLookupImplWitness(
-                 context, source.witnessed_self) == req_self_const_id &&
-             source.witnessed_interface == req_specific_interface;
-    });
-  };
-  if (has_source(query_witness_sources)) {
+  if (HasWitnessSource(context, query_witness_sources, req_self_const_id,
+                       req_specific_interface)) {
     return true;
   }
   // A rewrite can also make the required self a facet that the query doesn't
@@ -1353,7 +1378,8 @@ static auto FindNonFinalWitness(
   // `.Result impls X`, so this doesn't depend on the self alone.
   auto self_sources = CollectFacetWitnessSources(
       context, loc_id, req_self_const_id, SemIR::ConstantId::None);
-  if (has_source(self_sources)) {
+  if (HasWitnessSource(context, self_sources, req_self_const_id,
+                       req_specific_interface)) {
     return true;
   }
   llvm::SmallVector<FacetWitnessSource> witness_sources(query_witness_sources);
@@ -2051,11 +2077,25 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
     // An `impl` declared later that matches the query would be more specific
     // than the fallback witness, and would change this result, so the query
     // is poisoned.
-    bool used_fallback_custom_witness = is_fallback_custom_witness &&
-                                        !lookup_result.witness_id.has_value() &&
-                                        try_custom_witness();
+    //
+    // A lookup that found a cycle or a growing query ends with that error,
+    // without the fallback. The fallback is no consideration of the `impl`
+    // that was considered last, so the termination rule forgets it.
+    auto& stack = context.impl_lookup_stack();
+    bool used_fallback_custom_witness = false;
+    if (is_fallback_custom_witness && !lookup_result.witness_id.has_value() &&
+        (stack.empty() || !stack.back().diagnosed_cycle)) {
+      if (!stack.empty()) {
+        stack.back().impl_loc = SemIR::InstId::None;
+        stack.back().impl_id = SemIR::ImplId::None;
+        stack.back().impl_query_self_const_id = SemIR::ConstantId::None;
+        stack.back().impl_query_interface = SemIR::SpecificInterface::None;
+      }
+      used_fallback_custom_witness = try_custom_witness();
+    }
     if (used_fallback_custom_witness && query_is_concrete &&
-        mode != EvalImplLookupMode::RecheckPoisonedLookup) {
+        mode != EvalImplLookupMode::RecheckPoisonedLookup &&
+        (stack.empty() || !stack.back().diagnosed_cycle)) {
       context.poisoned_concrete_impl_lookup_queries().push_back(
           {.loc_id = loc_id,
            .query = eval_query,

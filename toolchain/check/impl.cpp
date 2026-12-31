@@ -11,6 +11,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/deduce.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
@@ -1392,6 +1393,17 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
   }
   auto interface = impl_as_target.target();
   if (context.specifics().HasError(interface.specific_id)) {
+    return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
+  }
+  auto core_interface = GetCoreInterface(context, interface.interface_id);
+  // `Core` has the impl for arrays of `Core.CompleteMovableImpl`.
+  if (core_interface == SemIR::CoreInterface::MovableImpl ||
+      (core_interface == SemIR::CoreInterface::CompleteMovableImpl &&
+       context.sem_ir().package_id() != PackageNameId::Core)) {
+    CARBON_DIAGNOSTIC(ImplOfToolchainInterface, Error,
+                      "only the toolchain can implement `{0}`",
+                      SemIR::SpecificInterface);
+    context.emitter().Emit(loc_id, ImplOfToolchainInterface, interface);
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
   }
   return {identified_id, interface};

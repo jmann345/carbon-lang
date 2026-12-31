@@ -94,9 +94,9 @@ fn Get() -> i32 {
 // CHECK:STDOUT: !28 = !DILocation(line: 22, column: 24, scope: !19)
 // CHECK:STDOUT: !30 = !DILocation(line: 23, column: 3, scope: !19)
 // CHECK:STDOUT: !31 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.aa396fb4b24e00c9", scope: null, file: !31, line: 32, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
+// CHECK:STDOUT: !32 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.aa396fb4b24e00c9", scope: null, file: !31, line: 29, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
 // CHECK:STDOUT: !33 = !DILocalVariable(arg: 1, scope: !32, type: !7)
-// CHECK:STDOUT: !35 = !DILocation(line: 33, column: 5, scope: !32)
-// CHECK:STDOUT: !37 = !DILocation(line: 32, column: 1, scope: !32)
+// CHECK:STDOUT: !35 = !DILocation(line: 30, column: 5, scope: !32)
+// CHECK:STDOUT: !37 = !DILocation(line: 29, column: 1, scope: !32)
 // CHECK:STDOUT: !38 = !{!33}
 // CHECK:STDOUT:

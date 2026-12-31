@@ -24,23 +24,18 @@ import Cpp;
 class C { var n: i32; }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_class.carbon:[[@LINE+19]]:23
+// CHECK:STDERR:        ╭─┤ fail_class.carbon:[[@LINE+14]]:23
 // CHECK:STDERR: ->     │ int Take(Carbon::C c) { return c.n; }
 // CHECK:STDERR:        ·                       ┳
 // CHECK:STDERR:        ·                       ┗━━┫ error: found `impl` that would change the result of
-// CHECK:STDERR:        ·                          ┃        an earlier use of `C as DestroyImpl`
-// CHECK:STDERR:        ·                          ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·                          ┃        an earlier use of `C as DestroyImpl`, which
+// CHECK:STDERR:        ·                          ┃        used the language's own implementation
+// CHECK:STDERR:        ·                          ┃        [PoisonedImplLookupFallbackResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl C as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDERR:        · ──────────────┬─────────────
 // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
-// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-// CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int Take(Carbon::C c) { return c.n; }
@@ -55,23 +50,17 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class Inner { var n: i32; }
-// CHECK:STDERR:        ╭─┤ fail_field.carbon:[[@LINE+19]]:1
+// CHECK:STDERR:        ╭─┤ fail_field.carbon:[[@LINE+13]]:1
 // CHECK:STDERR: ->     │ class Adapter { adapt Inner; }
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: found `impl` that would change the result of an earlier use of
-// CHECK:STDERR:        ·    ┃        `Inner as DestroyImpl`
-// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·    ┃        `Inner as DestroyImpl`, which used the language's own implementation
+// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupFallbackResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl Inner as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDERR:        · ──────────────┬─────────────────
 // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
-// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-// CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Adapter { adapt Inner; }
@@ -93,24 +82,19 @@ class Generic(T: type) { var t: T; }
 class Outer { var member: Generic(i32); }
 
 inline Cpp '''
-// CHECK:STDERR:        ╭─┤ fail_generic_field.carbon:[[@LINE+20]]:31
+// CHECK:STDERR:        ╭─┤ fail_generic_field.carbon:[[@LINE+15]]:31
 // CHECK:STDERR: ->     │ int Take(Carbon::Outer outer) { return outer.member.t; }
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        ·                               ┗━━┫ error: found `impl` that would change the
 // CHECK:STDERR:        ·                                  ┃        result of an earlier use of
-// CHECK:STDERR:        ·                                  ┃        `Generic(i32) as DestroyImpl`
-// CHECK:STDERR:        ·                                  ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·                                  ┃        `Generic(i32) as DestroyImpl`, which
+// CHECK:STDERR:        ·                                  ┃        used the language's own implementation
+// CHECK:STDERR:        ·                                  ┃        [PoisonedImplLookupFallbackResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl forall [T: type] Generic(T) as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDERR:        · ──────────────┬───────────────────────────────────────
 // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
-// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-// CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 int Take(Carbon::Outer outer) { return outer.member.t; }
@@ -167,23 +151,17 @@ import Cpp inline '''
 template <typename T> int Take(T t) { return t.n; }
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_call_from_carbon.carbon:[[@LINE+19]]:1
+// CHECK:STDERR:        ╭─┤ fail_call_from_carbon.carbon:[[@LINE+13]]:1
 // CHECK:STDERR: ->     │ class C { var n: i32; }
 // CHECK:STDERR:        · ┳━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: found `impl` that would change the result of an earlier use of
-// CHECK:STDERR:        ·    ┃        `C as DestroyImpl`
-// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·    ┃        `C as DestroyImpl`, which used the language's own implementation
+// CHECK:STDERR:        ·    ┃        [PoisonedImplLookupFallbackResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl C as Core.DestroyImpl { fn Op(ref self); }
 // CHECK:STDERR:        · ──────────────┬─────────────
 // CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
-// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ {{.*}}/prelude/destroy.carbon
-// CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-// CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-// CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-// CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupFallbackResultNoteBadImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class C { var n: i32; }

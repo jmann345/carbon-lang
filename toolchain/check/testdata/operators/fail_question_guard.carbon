@@ -585,7 +585,11 @@ fn SecondGuard(r: MyResult(i32, i32)) -> MyResult(i32, i32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_24(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc9_24(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9_23(%self.param: ref %MyResult.0b0) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc9_23(%self.param: ref %MyResult.0b0) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @DefaultBody(%n.param: %i32) -> out %return.param: %MyResult.0b0 {
 // CHECK:STDOUT: !entry:

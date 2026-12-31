@@ -9,6 +9,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 #include "common/check.h"
 #include "common/growing_range.h"
@@ -1471,7 +1472,8 @@ static auto GetLocalConstantId(ImportRefResolver& resolver,
   if (import_decl_inst.IsOneOf<SemIR::ImplDecl, SemIR::InterfaceWithSelfDecl,
                                SemIR::NamedConstraintWithSelfDecl,
                                SemIR::RequireImplsDecl>() ||
-      (import_decl_inst.Is<SemIR::ClassDecl>() &&
+      (import_decl_inst.IsOneOf<SemIR::ClassDecl, SemIR::InterfaceDecl,
+                                SemIR::NamedConstraintDecl>() &&
        import_decl_inst.type_id() == SemIR::TypeType::TypeId)) {
     // For these decl types, the imported entity can be found via the
     // declaration's operands.
@@ -1502,6 +1504,24 @@ static auto GetLocalGenericId(ImportContext& context,
     }
     case CARBON_KIND(SemIR::ParameterizedClassType class_type): {
       return context.local_classes().Get(class_type.class_id).generic_id;
+    }
+    case CARBON_KIND(SemIR::FacetType facet): {
+      // An interface or named constraint without its own parameters can
+      // still be generic when it is nested in a generic.
+      auto single = context.local_facet_types()
+                        .Get(facet.declared_facet_type_id)
+                        .TryAsSingleExtend();
+      CARBON_CHECK(single);
+      if (const auto* interface =
+              std::get_if<SemIR::SpecificInterface>(&*single)) {
+        return context.local_interfaces()
+            .Get(interface->interface_id)
+            .generic_id;
+      }
+      auto constraint = std::get<SemIR::SpecificNamedConstraint>(*single);
+      return context.local_named_constraints()
+          .Get(constraint.named_constraint_id)
+          .generic_id;
     }
     case CARBON_KIND(SemIR::GenericInterfaceType interface_type): {
       return context.local_interfaces()
@@ -1767,25 +1787,24 @@ static auto GetLocalSpecificInterface(
   if (!interface_data.interface_const_id.has_value()) {
     return SemIR::SpecificInterface::None;
   }
-  // Find the corresponding interface type. For a non-generic interface,
-  // this is the type of the interface declaration. For a generic interface,
-  // build a interface type referencing this specialization of the generic
-  // interface.
+  // Even an interface without its own parameters can have different
+  // enclosing arguments at each use. Take only the ID from its declaration.
+  auto specific_id =
+      GetOrAddLocalSpecific(resolver, import_specific_interface.specific_id,
+                            interface_data.specific_data);
   auto interface_const_inst =
       resolver.local_insts().Get(resolver.local_constant_values().GetInstId(
           interface_data.interface_const_id));
   if (auto facet_type = interface_const_inst.TryAs<SemIR::FacetType>()) {
     const SemIR::DeclaredFacetType& new_declared_facet_type =
         resolver.local_facet_types().Get(facet_type->declared_facet_type_id);
-    return std::get<SemIR::SpecificInterface>(
+    auto interface = std::get<SemIR::SpecificInterface>(
         *new_declared_facet_type.TryAsSingleExtend());
+    return {interface.interface_id, specific_id};
   } else {
     auto generic_interface_type =
         resolver.local_types().GetAs<SemIR::GenericInterfaceType>(
             interface_const_inst.type_id());
-    auto specific_id =
-        GetOrAddLocalSpecific(resolver, import_specific_interface.specific_id,
-                              interface_data.specific_data);
     return {generic_interface_type.interface_id, specific_id};
   }
 }
@@ -1821,25 +1840,23 @@ static auto GetLocalSpecificNamedConstraint(
   if (!constraint_data.constraint_const_id.has_value()) {
     return SemIR::SpecificNamedConstraint::None;
   }
-  // Find the corresponding named constraint type. For a non-generic constraint,
-  // this is the type of the named constraint declaration. For a generic
-  // constraint, build a named constraint type referencing this specialization
-  // of the generic named constraint.
+  // Keep the enclosing arguments, as in GetLocalSpecificInterface.
+  auto specific_id =
+      GetOrAddLocalSpecific(resolver, import_specific_constraint.specific_id,
+                            constraint_data.specific_data);
   auto constraint_const_inst =
       resolver.local_insts().Get(resolver.local_constant_values().GetInstId(
           constraint_data.constraint_const_id));
   if (auto facet_type = constraint_const_inst.TryAs<SemIR::FacetType>()) {
     const SemIR::DeclaredFacetType& new_declared_facet_type =
         resolver.local_facet_types().Get(facet_type->declared_facet_type_id);
-    return std::get<SemIR::SpecificNamedConstraint>(
+    auto constraint = std::get<SemIR::SpecificNamedConstraint>(
         *new_declared_facet_type.TryAsSingleExtend());
+    return {constraint.named_constraint_id, specific_id};
   } else {
     auto generic_constraint_type =
         resolver.local_types().GetAs<SemIR::GenericNamedConstraintType>(
             constraint_const_inst.type_id());
-    auto specific_id =
-        GetOrAddLocalSpecific(resolver, import_specific_constraint.specific_id,
-                              constraint_data.specific_data);
     return {generic_constraint_type.named_constraint_id, specific_id};
   }
 }
@@ -2919,8 +2936,16 @@ static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::CppFunctionPointerType inst)
-    -> ResolveResult {
+                                SemIR::CppFunctionPointerType inst,
+                                SemIR::InstId inst_id) -> ResolveResult {
+  // The import of the type can be an error. Only import the constant itself, so
+  // that there is one error for all instructions that have this value.
+  auto type_inst_id =
+      resolver.import_constant_values().GetConstantInstId(inst_id);
+  if (type_inst_id != inst_id) {
+    return ResolveResult::RetryOrDone(
+        resolver, GetLocalConstantId(resolver, type_inst_id));
+  }
   return ResolveResult::Done(ImportCppFunctionPointerTypeFromFile(
       resolver.local_context(), SemIR::LocId::None, resolver.import_ir(),
       inst.clang_type_id));
@@ -4228,11 +4253,41 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   return ResolveResult::RetryOrDone(resolver, new_constant_id);
 }
 
+// As for a class, a declaration with parameters needs the enclosing
+// specific. One without parameters needs its own self-specific, whose
+// generic we cannot import until we have created the declaration.
+template <typename GenericTypeT>
+static auto GetFacetDeclSpecificData(ImportRefResolver& resolver,
+                                     SemIR::TypeId type_id,
+                                     SemIR::GenericId generic_id)
+    -> std::pair<SemIR::SpecificId, SpecificData> {
+  if (auto type = resolver.import_types().TryGetAs<GenericTypeT>(type_id)) {
+    auto id = type->enclosing_specific_id;
+    return {id, GetLocalSpecificData(resolver, id)};
+  }
+  auto id = resolver.import_generics().GetSelfSpecific(generic_id);
+  return {id, GetLocalIncompleteSpecificData(resolver, id)};
+}
+
+// Evaluating the declaration would read the generic's self-specific before
+// TryFinishGeneric has set it. Build its constant from the same arguments.
+static auto SetImportedFacetDecl(ImportContext& context, SemIR::InstId decl_id,
+                                 SemIR::Inst decl, SemIR::FacetType facet)
+    -> SemIR::ConstantId {
+  context.local_insts().Set(decl_id, decl);
+  CARBON_CHECK(context.local_constant_values().Get(decl_id) ==
+               SemIR::ConstantId::None);
+  auto const_id = AddImportedConstant(context.local_context(), facet);
+  context.local_constant_values().Set(decl_id, const_id);
+  return const_id;
+}
+
 // Make a declaration of an interface. This is done as a separate step from
 // importing the interface definition in order to resolve cycles.
-static auto ImportInterfaceDecl(ImportContext& context,
+static auto ImportInterfaceDecl(ImportRefResolver& context,
                                 const SemIR::Interface& import_interface,
-                                SemIR::SpecificId enclosing_specific_id)
+                                SemIR::SpecificId import_specific_id,
+                                const SpecificData& specific_data)
     -> std::pair<SemIR::InterfaceId, SemIR::ConstantId> {
   SemIR::InterfaceDecl interface_decl = {
       .type_id = SemIR::TypeType::TypeId,
@@ -4257,9 +4312,20 @@ static auto ImportInterfaceDecl(ImportContext& context,
         .core_interface = import_interface.core_interface}});
 
   if (import_interface.has_parameters()) {
+    auto enclosing_specific_id =
+        GetOrAddLocalSpecific(context, import_specific_id, specific_data);
     interface_decl.type_id = GetGenericInterfaceType(
         context.local_context(), interface_decl.interface_id,
         enclosing_specific_id);
+  } else if (import_specific_id.has_value()) {
+    auto interface_id = interface_decl.interface_id;
+    auto generic_id = context.local_interfaces().Get(interface_id).generic_id;
+    auto specific_id = GetOrAddLocalSpecific(context, import_specific_id,
+                                             specific_data, generic_id);
+    auto facet = FacetTypeFromInterface(context.local_context(), interface_id,
+                                        specific_id);
+    return {interface_id, SetImportedFacetDecl(context, interface_decl_id,
+                                               interface_decl, facet)};
   }
 
   // Write the interface ID into the InterfaceDecl.
@@ -4305,13 +4371,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       DiagnoseResolvedPerInstantiation(resolver);
       return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
     }
-    auto import_specific_id = SemIR::SpecificId::None;
-    if (auto import_generic_interface_type =
-            resolver.import_types().TryGetAs<SemIR::GenericInterfaceType>(
-                inst.type_id)) {
-      import_specific_id = import_generic_interface_type->enclosing_specific_id;
-    }
-    auto specific_data = GetLocalSpecificData(resolver, import_specific_id);
+    auto [import_specific_id, specific_data] =
+        GetFacetDeclSpecificData<SemIR::GenericInterfaceType>(
+            resolver, inst.type_id, import_interface.generic_id);
     if (resolver.HasNewWork()) {
       // This is the end of the first phase. Don't make a new interface yet if
       // we already have new work.
@@ -4319,10 +4381,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     }
 
     // On the second phase, create a forward declaration of the interface.
-    auto enclosing_specific_id =
-        GetOrAddLocalSpecific(resolver, import_specific_id, specific_data);
-    std::tie(interface_id, interface_const_id) =
-        ImportInterfaceDecl(resolver, import_interface, enclosing_specific_id);
+    std::tie(interface_id, interface_const_id) = ImportInterfaceDecl(
+        resolver, import_interface, import_specific_id, specific_data);
   } else {
     // On the third phase, compute the interface ID from the constant value of
     // the declaration.
@@ -4521,9 +4581,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 // Make a declaration of a named constraint. This is done as a separate step
 // from importing the constraint definition in order to resolve cycles.
 static auto ImportNamedConstraintDecl(
-    ImportContext& context,
+    ImportRefResolver& context,
     const SemIR::NamedConstraint& import_named_constraint,
-    SemIR::SpecificId enclosing_specific_id)
+    SemIR::SpecificId import_specific_id, const SpecificData& specific_data)
     -> std::pair<SemIR::NamedConstraintId, SemIR::ConstantId> {
   SemIR::NamedConstraintDecl named_constraint_decl = {
       .type_id = SemIR::TypeType::TypeId,
@@ -4550,9 +4610,22 @@ static auto ImportNamedConstraintDecl(
             .is_template = import_named_constraint.is_template}});
 
   if (import_named_constraint.has_parameters()) {
+    auto enclosing_specific_id =
+        GetOrAddLocalSpecific(context, import_specific_id, specific_data);
     named_constraint_decl.type_id = GetGenericNamedConstraintType(
         context.local_context(), named_constraint_decl.named_constraint_id,
         enclosing_specific_id);
+  } else if (import_specific_id.has_value()) {
+    auto constraint_id = named_constraint_decl.named_constraint_id;
+    auto generic_id =
+        context.local_named_constraints().Get(constraint_id).generic_id;
+    auto specific_id = GetOrAddLocalSpecific(context, import_specific_id,
+                                             specific_data, generic_id);
+    auto facet = FacetTypeFromNamedConstraint(context.local_context(),
+                                              constraint_id, specific_id);
+    return {constraint_id,
+            SetImportedFacetDecl(context, named_constraint_decl_id,
+                                 named_constraint_decl, facet)};
   }
 
   // Write the named constraint ID into the NameConstraintDecl.
@@ -4622,14 +4695,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       DiagnoseResolvedPerInstantiation(resolver);
       return ResolveResult::Done(SemIR::ErrorInst::ConstantId);
     }
-    auto import_specific_id = SemIR::SpecificId::None;
-    if (auto import_generic_named_constraint_type =
-            resolver.import_types().TryGetAs<SemIR::GenericNamedConstraintType>(
-                inst.type_id)) {
-      import_specific_id =
-          import_generic_named_constraint_type->enclosing_specific_id;
-    }
-    auto specific_data = GetLocalSpecificData(resolver, import_specific_id);
+    auto [import_specific_id, specific_data] =
+        GetFacetDeclSpecificData<SemIR::GenericNamedConstraintType>(
+            resolver, inst.type_id, import_named_constraint.generic_id);
     if (resolver.HasNewWork()) {
       // This is the end of the first phase. Don't make a new interface yet if
       // we already have new work.
@@ -4637,11 +4705,9 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     }
 
     // On the second phase, create a forward declaration of the interface.
-    auto enclosing_specific_id =
-        GetOrAddLocalSpecific(resolver, import_specific_id, specific_data);
     std::tie(named_constraint_id, named_constraint_const_id) =
         ImportNamedConstraintDecl(resolver, import_named_constraint,
-                                  enclosing_specific_id);
+                                  import_specific_id, specific_data);
   } else {
     // On the third phase, compute the interface ID from the constant value of
     // the declaration.
@@ -5473,6 +5539,21 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::StructPattern inst) -> ResolveResult {
+  auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
+  auto elements = GetLocalBlockImportRefInfo(resolver, inst.elements_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  return ResolveResult::Deduplicated<SemIR::StructPattern>(
+      resolver, {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(
+                     type_const_id),
+                 .elements_id = AddLoadedImportRefBlock(resolver, elements),
+                 .has_trailing_discard = inst.has_trailing_discard});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::StructType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
   auto field_type_inst_ids =
@@ -5889,7 +5970,7 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CppFunctionPointerType inst): {
-      return TryResolveTypedInst(resolver, inst);
+      return TryResolveTypedInst(resolver, inst, inst_id);
     }
     case CARBON_KIND(SemIR::CppOverloadSetType inst): {
       return TryResolveTypedInst(resolver, inst);
@@ -6081,6 +6162,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::StructAccess inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::StructPattern inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::StructType inst): {

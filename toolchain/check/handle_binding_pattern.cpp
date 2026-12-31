@@ -693,8 +693,13 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
       }
 
       // Using `AsConcreteType` here causes `fn F[var self: Self]();`
-      // to fail since `Self` is an incomplete type.
-      if (is_var) {
+      // to fail since `Self` is an incomplete type. `x:? form(var T)` is
+      // `var x: T` when the form is known here.
+      bool is_var_form =
+          form_id.has_value() &&
+          context.insts().Is<SemIR::InitForm>(
+              context.constant_values().GetConstantInstId(form_id));
+      if (is_var || is_var_form) {
         auto [unqualified_type_id, qualifiers] =
             context.types().GetUnqualifiedTypeAndQualifiers(
                 type_expr.type_component_id);
@@ -729,6 +734,19 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
             param_pattern_id = AddInst<SemIR::RefParamPattern>(
                 context, node_id,
                 {.type_id = pattern_type_id, .pretty_name_id = name_id});
+          } else if (is_var_form &&
+                     type_expr.type_component_id == SemIR::ErrorInst::TypeId) {
+            // What the action builds for `form(var T)`, with the error type
+            // that the check above gave the binding.
+            param_pattern_id = AddInst<SemIR::VarPattern>(
+                context,
+                context.parse_tree()
+                    .As<Parse::NodeIdForKind<
+                        Parse::NodeKind::FormBindingPattern>>(node_id),
+                {.type_id = pattern_type_id,
+                 .subpattern_id = AddInst<SemIR::RefParamPattern>(
+                     context, node_id,
+                     {.type_id = pattern_type_id, .pretty_name_id = name_id})});
           } else if (node_kind == Parse::NodeKind::FormBindingPattern) {
             auto pattern_type_inst_id =
                 context.types().GetTypeInstId(pattern_type_id);

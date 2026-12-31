@@ -357,6 +357,8 @@ fn F(o: OptInt) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc11(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc11(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- payload_var.carbon = $payload_var
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -830,4 +832,6 @@ fn F(o: OptInt) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20(%self.param: ref %tuple.type.294) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc20(%self.param: ref %tuple.type.294) = "no_op";
 // CHECK:STDOUT:

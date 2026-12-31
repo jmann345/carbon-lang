@@ -255,36 +255,19 @@ fn Run() -> i32 {
   return Cpp.AddInCpp();
 }
 
-// --- fail_impl_in_operand_library.carbon
+// --- impl_in_operand_library.carbon
 library "[[@TEST_NAME]]";
 
 import library "meters";
 import library "feet";
 import Cpp;
 
-// Only impls in this library or in the library that defines `Meters` are
-// exported, so the impl in the `Feet` library is not.
+// The impl is in the `Feet` library, so C++ has it here only for operands of
+// exactly these types.
 inline Cpp '''
 inline int AddInCpp() {
   Carbon::Meters a = Carbon::Meters::Make(30);
   Carbon::Feet f = Carbon::Feet::Make(12);
-  // CHECK:STDERR:        ╭─┤ fail_impl_in_operand_library.carbon:[[@LINE+17]]:13
-  // CHECK:STDERR: ->     │   return (a + f).value;
-  // CHECK:STDERR:        ·           ━ ┳ ━
-  // CHECK:STDERR:        ·             ┗━━┫ error: invalid operands to binary expression ('Carbon::Meters'
-  // CHECK:STDERR:        ·                ┃        (aka 'Carbon::Main::Meters') and 'Carbon::Feet' (aka
-  // CHECK:STDERR:        ·                ┃        'Carbon::Main::Feet'))
-  // CHECK:STDERR:        ·                ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ meters.carbon
-  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Meters) where .Result = Meters {
-  // CHECK:STDERR:        ·                                                            ┬
-  // CHECK:STDERR:        · ╭──────────────────────────────────────────────────────────╯
-  // CHECK:STDERR:        · │ candidate function not viable: no known conversion from 'Carbon::Feet' (aka
-  // CHECK:STDERR:        · │ 'Carbon::Main::Feet') to 'const Carbon::Main::Meters' for 1st argument
-  // CHECK:STDERR:        · │ [CppInteropParseNote]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return (a + f).value;
 }
 ''';
@@ -1473,6 +1456,48 @@ inline int AddPointerInCpp(Num* p) {
 ''';
 
 
+// --- fail_same_signature_no_cpp_result.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+struct Num { int v; };
+''';
+
+class Meters { var value: i32; }
+
+impl Meters as Core.AddWith(Cpp.Num*) where .Result = (i32, i32) {
+  fn Op(self, unused p: Cpp.Num*) -> (i32, i32) { return (self.value, 1); }
+}
+
+impl Meters as Core.AddWith(Core.Optional(Cpp.Num*)) where .Result = (i32, i32) {
+  fn Op(self, unused p: Core.Optional(Cpp.Num*)) -> (i32, i32) {
+    return (self.value, 2);
+  }
+}
+
+// C++ has no tuples, so it can't call either of them. They share one deleted
+// function, so the use isn't ambiguous.
+inline Cpp '''
+inline void AddPointerInCpp(const Carbon::Meters& a, Num* p) {
+  // CHECK:STDERR:        ╭─┤ fail_same_signature_no_cpp_result.carbon:[[@LINE+15]]:5
+  // CHECK:STDERR:        │ impl Meters as Core.AddWith(Cpp.Num*) where .Result = (i32, i32) {
+  // CHECK:STDERR:        ·                                                                  ┬
+  // CHECK:STDERR:        · ╭────────────────────────────────────────────────────────────────╯
+  // CHECK:STDERR:        · │ candidate function [with Ts = <Carbon::Main::Meters, Num *>] has been
+  // CHECK:STDERR:        · │ explicitly deleted
+  // CHECK:STDERR:        · │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   a + p;
+  // CHECK:STDERR:        ·   ━ ┳ ━
+  // CHECK:STDERR:        ·     ┗━━┫ error: overload resolution selected deleted operator '+': C++ can't
+  // CHECK:STDERR:        ·        ┃        call this operator of a Carbon impl
+  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  a + p;
+}
+''';
+
 // --- generic_impl_loses_to_converted_export.carbon
 library "[[@TEST_NAME]]";
 
@@ -2019,6 +2044,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- nested_check_during_carbon_lookup.carbon = $nested_check_during_carbon_lookup
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2341,6 +2368,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- converting_constructor.carbon = $converting_constructor
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2409,6 +2438,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc37(%self.param: ref %Num) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- export_beats_template_by_conversion.carbon = $export_beats_template_by_conversion
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2476,6 +2507,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc39(%self.param: ref %Num) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- derived_class_operand.carbon = $derived_class_operand
 // CHECK:STDOUT:
@@ -2723,6 +2756,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc45(%self.param: ref %Other.1a4) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_const_left_operand.carbon = $fail_const_left_operand
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -2898,6 +2933,8 @@ fn F(a: Meters, n: Cpp.Num) -> (i32, i32) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc35(%self.param: ref %Num) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- late_impl_beats_converted_export.carbon = $late_impl_beats_converted_export
 // CHECK:STDOUT:

@@ -593,6 +593,27 @@ auto CorrespondingDeclFinder::TryFind(Importer& importer,
   return it != candidates.end() ? *it : nullptr;
 }
 
+// Returns the declaration in this file's C++ AST that is the same as `decl` in
+// that of `file`, or null if there is none.
+static auto FindCorrespondingDecl(Context& context, const SemIR::File& file,
+                                  clang::Decl* decl) -> clang::Decl* {
+  // Easy case: files are from the same domain. We can just reuse the decl
+  // pointer.
+  if (context.sem_ir().cpp_file() && file.cpp_file() &&
+      context.sem_ir().cpp_file()->cpp_domain() ==
+          file.cpp_file()->cpp_domain()) {
+    return decl;
+  }
+  return CorrespondingDeclFinder(context, file).Find(decl);
+}
+
+auto HasCorrespondingClangDecl(Context& context, const SemIR::File& file,
+                               SemIR::ClangDeclId clang_decl_id) -> bool {
+  return context.cpp_context() &&
+         FindCorrespondingDecl(context, file,
+                               file.clang_decls().Get(clang_decl_id).key.decl);
+}
+
 auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    const SemIR::File& file,
                                    SemIR::ClangDeclId clang_decl_id)
@@ -603,11 +624,8 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(clang_decl_id.has_value());
   auto key = file.clang_decls().Get(clang_decl_id).key;
 
-  // Easy case: files are from the same domain. We can just reuse the decl
-  // pointer.
-  if (context.sem_ir().cpp_file() && file.cpp_file() &&
-      context.sem_ir().cpp_file()->cpp_domain() ==
-          file.cpp_file()->cpp_domain()) {
+  auto* corresponding = FindCorrespondingDecl(context, file, key.decl);
+  if (corresponding == key.decl) {
     if (key.signature_id.has_value()) {
       key.signature_id = context.sem_ir().clang_decl_signatures().Add(
           file.clang_decl_signatures().Get(key.signature_id));
@@ -618,7 +636,6 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
     return std::nullopt;
   }
 
-  auto* corresponding = CorrespondingDeclFinder(context, file).Find(key.decl);
   if (!corresponding) {
     // TODO: This needs a proper diagnostic.
     context.TODO(
@@ -631,11 +648,8 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   return key;
 }
 
-// Returns the type that this file's C++ code has for `type` in that of `file`,
-// or a null type if a declaration for it is missing, or if it is not known how
-// to translate it.
-static auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
-                                     clang::QualType type) -> clang::QualType {
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type) -> clang::QualType {
   auto* cpp_domain = file.cpp_file()->cpp_domain();
   if (context.sem_ir().cpp_file()->cpp_domain() == cpp_domain) {
     return type;
@@ -1000,6 +1014,15 @@ static auto GetInheritanceKind(clang::CXXRecordDecl* class_def)
   return SemIR::Class::Base;
 }
 
+// A zero-width bit-field only separates other fields. An unnamed bit-field
+// with positive width still occupies storage.
+static auto HasFieldsOtherThanSeparators(const clang::CXXRecordDecl& record)
+    -> bool {
+  return llvm::any_of(record.fields(), [](const clang::FieldDecl* field) {
+    return !field->isZeroLengthBitField();
+  });
+}
+
 // Checks that the specified finished class definition is valid and builds and
 // returns a corresponding complete type witness instruction.
 static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
@@ -1012,14 +1035,11 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
     return SemIR::ErrorInst::TypeInstId;
   }
 
-  // For now, if the class is empty and an aggregate, produce an empty struct as
-  // the object representation. This allows our tests to continue to pass while
-  // we don't properly support initializing imported C++ classes. We only do
-  // this for aggregates so that non-aggregate classes are not incorrectly
-  // initializable from `{}`.
-  // TODO: Remove this.
+  // TODO: An empty aggregate can still have a [[no_unique_address]] member.
+  // Keep its existing representation until we can initialize the member
+  // and represent its value. Fieldless aggregates use Clang's layout below.
   if (clang_def->isEmpty() && !clang_def->getNumBases() &&
-      clang_def->isAggregate()) {
+      clang_def->isAggregate() && HasFieldsOtherThanSeparators(*clang_def)) {
     return context.types().GetAsTypeInstId(AddInst(
         context,
         SemIR::LocIdAndInst::RuntimeVerified(
@@ -3554,14 +3574,24 @@ static auto GetImportedCppRecordDecl(Context& context,
   return dyn_cast<clang::CXXRecordDecl>(clang_decl->decl());
 }
 
+static auto GetImportedCppAggregate(Context& context,
+                                    const SemIR::Class& class_info)
+    -> const clang::CXXRecordDecl* {
+  auto* record_decl = GetImportedCppRecordDecl(context, class_info);
+  auto* record_def = record_decl ? record_decl->getDefinition() : nullptr;
+  return record_def && record_def->isAggregate() ? record_def : nullptr;
+}
+
 auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
     -> bool {
-  auto* record_decl = GetImportedCppRecordDecl(context, class_info);
-  if (!record_decl) {
-    return false;
-  }
-  auto* record_def = record_decl->getDefinition();
-  return record_def && record_def->isAggregate();
+  return GetImportedCppAggregate(context, class_info) != nullptr;
+}
+
+auto IsFieldlessCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool {
+  const auto* record = GetImportedCppAggregate(context, class_info);
+  return record && record->isEmpty() && record->getNumBases() == 0 &&
+         !HasFieldsOtherThanSeparators(*record);
 }
 
 auto AddImportedCppRecordLayout(Context& context,

@@ -510,8 +510,8 @@ deliberations are archived in git history at commit `cb7821735`.
     each lookup, so C++ sees every impl above the code, as with functions. A
     template is instantiated at the end of the file, or at the first use that
     needs its result. A concept keeps its first answer for the same arguments.
--   Only impls of the current IR and the class's IR are scanned. An impl
-    elsewhere (an operand type's library, or the API file of an `.impl.carbon`),
+-   Members are only the impls of the current IR and the class's IR. An impl
+    elsewhere (such as the API file of an `.impl.carbon`),
     generic, or with an operand with no C++ type is not seen, with no
     diagnostic. Of impls whose members would have the same canonical unqualified
     C++ parameter types (`Cpp.T` and `const Cpp.T`, `Cpp.Num*` and
@@ -527,11 +527,11 @@ deliberations are archived in git history at commit `cb7821735`.
     function is a template in the namespace of the class. So it hides nothing,
     and any other operator that is as good for these types wins. A concept or a
     `requires` that asks for such an operator is false, with no message.
--   If Carbon's own C++ lookup finds this function, Carbon calls the impl if it
-    is for exactly these Carbon types, and otherwise ignores the function. That
-    is also so where C++ has no best operator for these types, or a deleted one:
-    another template that is only a pack, two operators that are ambiguous, or
-    one that is `= delete` itself. In C++, each of these is an error.
+-   Impls with the same C++ signature share this function. If Carbon's own C++
+    lookup finds it, Carbon calls the impl that is for exactly these Carbon
+    types, and ignores the function if none is. That is also so if the function
+    is ambiguous with another template that is only a pack. In C++, this is an
+    error.
 -   Limits of that: for other operands, C++ doesn't know the impl. It can still
     convert them for another operator where this impl would be the better one
     (`interop/cpp_operator_converted_for_another.carbon`). `[]` has no such
@@ -540,6 +540,63 @@ deliberations are archived in git history at commit `cb7821735`.
     function if its parameters are only a pack, or if both have a first
     parameter and a pack, as for `+=`. Then the use is ambiguous. One with a
     `volatile` parameter or operand can lose.
+-   A file's C++ code may not declare a type that an impl in the file of the
+    class needs, such as its result. C++ then finds the same operators as in a
+    file that declares it, but it is an error to use this one. Limits, which
+    `interop/cpp_operator_with_missing_*` has: each use of the operator is an
+    error if the type is that of the operand, because C++ can't know here what
+    converts to it. That needs one C++ syntax tree (`cpp-ast-per-file` in
+    `fork/causes.toml`). The same is so if the type is in the interface of a
+    constraint, in a field of type `T.(J.A)*`, in a class around the impl, in a
+    method of a generic class that the result points to, or in a virtual
+    function of an operand that is a class by value. If C++ can't call
+    the impl in any file, a use with an operand that converts is only an error
+    in the file without the type.
+-   This file can't tell whether C++ can call such an impl in a file that
+    declares the type: it can't if the result is a tuple. If another impl has
+    the same C++ signature, and it depends on this which one C++ has, each use
+    of the operator is an error
+    (`interop/cpp_operator_with_missing_type_and_same_signature`). That is also
+    so if C++ could call both, and would convert the operand for a third impl
+    (`interop/cpp_operator_with_missing_result_and_same_signature`). In a
+    `requires` or a concept, the answer is false instead, with no message
+    (`interop/cpp_operator_with_missing_result_in_requires`). All of these need
+    one C++ syntax tree, too. So does a result such as `Core.Optional(Cpp.Num)`,
+    a generic class with a constraint. Its import is an error also in a file
+    that declares `Num`
+    (`interop/cpp_operator_with_generic_result_of_cpp_type`).
+-   Limit: a result such as `str` only has a C++ type in a file that includes
+    `<string_view>`. In another file, C++ doesn't know this impl for operands
+    that convert, and can use another operator for them
+    (`interop/cpp_operator_with_result_of_unincluded_header`).
+-   Another file can have an impl for the class `X`, because the class `Own` of
+    the other operand is there. That file has a member for it, as above. Each
+    other file gets the template for operands of exactly these types, and it
+    calls the impl. So it loses to each other operator that is as good, and a
+    use only changes if C++ had none for these types. Where a template with a
+    pack or a `volatile` parameter loses against it, as above, it also loses in
+    the file of the impl, and both files call the impl. Such an impl is only
+    looked for if C++ knows all classes that it names. A call of the function by
+    its name, such as `operator+(x, own)`, only finds it after an operator `+`
+    with an `X`.
+-   Limits of that: only the file of the impl finds the operator for an object
+    of a class derived from `X` or `Own`
+    (`interop/cpp_operator_in_third_file_derived`), and only that file finds
+    `[]` (`interop/cpp_subscript_in_third_file`). For an operator with
+    `ref self`, a use is ambiguous if C++ can also convert the other operand for
+    another operator (`interop/cpp_operator_in_third_file_ambiguous`).
+-   If an impl is in the file of neither class, only this file finds the
+    operator, as a member (F-052). C++ keeps one definition of a template from a
+    header. If two such files use it with the same types, both get the operator
+    of one of them (`interop/cpp_operator_of_one_file`).
+-   The approved design (pull request 513) had a friend of `Own` there, which
+    also takes such an object, and a member template for `[]`. A friend is as
+    good as an operator that C++ code has for `X` and `Own`, or for a class
+    derived from one of them. A program that uses such an operator would become
+    ambiguous when the file of `Own` gets the impl. A member template hides the
+    `[]` of a base class. In the design, the operator of the point above is a
+    function that templates from headers don't find. This would be an error in
+    programs that `trunk` gets right, with only one such file.
 -   Carbon's C++ operator lookups (`FindClangOperator`) see the exports. When
     an export wins and C++ would pass every argument as is, Carbon uses its own
     impl lookup; otherwise it calls the winner. Ambiguities are diagnosed as in
@@ -599,18 +656,21 @@ deliberations are archived in git history at commit `cb7821735`.
     ordered operator that an impl does not write is not exported either.
 -   An impl that writes `NotEqual` exports `operator!=` beside `operator==`, so
     C++20 uses that `operator==` neither reversed nor rewritten, for C++ callers
-    and for Carbon's own C++ operator lookups alike. With only `Equal` written,
-    C++ uses the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`)
-    and rewritten (`x != m`). Carbon's `x == m` and `x != m` then drop the
-    reversed winner, which needs no conversion, and Carbon's own lookup on
-    `Cpp.X` finds no impl; for `d == m` with `d` of a class derived from `X`,
-    the reversed winner needs a conversion and Carbon reports the TODO
-    `Rewriting operator== using operator== is not supported`. A reversed export
-    can also beat a C++ `operator==(const X&, const Meters&)` that Carbon called
-    before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as with F-035's
-    identity winners, Carbon then uses its own lookup, which is on the other
-    operand and can never find the export's impl. With equal conversions, the
-    C++ operator wins over the reversed export. Pinned in
+    and for Carbon's own C++ operator lookups alike. That is also so for the
+    functions that other files get (F-035). With only `Equal` written, C++ uses
+    the export reversed (`x == m` for `impl Meters as EqWith(Cpp.X)`) and
+    rewritten (`x != m`). In a file that has neither class, this can win over
+    the function for `x == m`, because it is a member
+    (`interop/cpp_operator_in_third_file_equal_for_both`). Carbon's `x == m` and
+    `x != m` then drop the reversed winner, which needs no conversion, and
+    Carbon's own lookup on `Cpp.X` finds no impl; for `d == m` with `d` of a
+    class derived from `X`, the reversed winner needs a conversion and Carbon
+    reports the TODO `Rewriting operator== using operator== is not supported`. A
+    reversed export can also beat a C++ `operator==(const X&, const Meters&)`
+    that Carbon called before for `d == m` (`impl Meters as EqWith(Cpp.D)`); as
+    with F-035's identity winners, Carbon then uses its own lookup, which is on
+    the other operand and can never find the export's impl. With equal
+    conversions, the C++ operator wins over the reversed export. Pinned in
     `export_comparison.carbon`.
 -   Prune when upstream exports operators: adopt upstream's form.
 
@@ -843,11 +903,41 @@ deliberations are archived in git history at commit `cb7821735`.
 -   The completion order of two arguments is that of
     [evaluation order](/docs/design/pattern_matching.md#evaluation-order): the
     earlier argument is converted before the later one is evaluated. The checker
-    converts all of them after the last one, so what this entry says about a
-    late conversion describes a defect (`operand-conversions` in
-    `fork/causes.toml`) and not a rule.
+    still converts the elements of a literal, the operands of an operator and
+    what a `?` follows after the last one, and so do delayed actions. What this
+    entry says about a late conversion describes that defect
+    (`operand-conversions` in `fork/causes.toml`) and not a rule.
 -   `docs/design/values.md` leaves temporary lifetimes open. Prune this entry
     and adopt upstream's order when upstream specifies it.
+
+### F-047: `partial T` of a type parameter (2026-12-30)
+
+-   Shipping default: `partial` can be applied to a type if only a specific
+    tells what kind of type it is, such as a type parameter `T` or `T.Elem`
+    (`CanBePartial` in `toolchain/check/handle_operator.cpp`). A specific in
+    which that type is no `base` or `abstract` class isn't an error: `partial T`
+    then has the representation and the destructor of `T`.
+-   In a checked generic, the result of an expression that creates an object of
+    type `partial T` doesn't convert to `T` or to an adapter of `T`, not even
+    with `unsafe as`: only a specific tells whether a vtable pointer has to be
+    stored. A template converts in each specific. A pointer, or an object that
+    a variable holds, still converts with `unsafe as`.
+-   For an adapter `Wrap` of `T`, a `partial Wrap(T)` still converts to
+    `Wrap(T)`, and no vtable pointer is stored
+    (`types/partial_completed_in_checked_generic`, and
+    `types/partial_adapter_made_by_interface` for the result of an interface
+    function).
+-   A type has each qualifier once and in one order. `partial (partial C)`,
+    which a specific can form, is `partial C`, and `partial (const C)` is
+    `const (partial C)`, the only order that can be written (`EvalConstantInst`
+    in `toolchain/check/eval_inst.cpp`). Limit: an `impl` for each `partial T`
+    isn't found for that type in a specific
+    (`generics/impl_for_partial_of_const_argument`).
+-   `docs/design/classes.md` allows `partial` for a `base` or `abstract` class
+    only. Proposal 7362 intends to relax that, and upstream's prelude has an
+    impl for `partial T` as a comment, "uncomment when `partial` can be applied
+    to all types".
+-   Prune when upstream uncomments its impl: adopt upstream's rule.
 
 ### F-048: Objects of a file-scope declaration live until the end of the program (2026-12-23)
 
@@ -913,6 +1003,13 @@ deliberations are archived in git history at commit `cb7821735`.
     (`ExportTailPaddingToCpp` in `toolchain/check/cpp/export.cpp`), which is no
     member, but data that C++ doesn't share. One type trait sees it: a class
     without fields over a C++ class with tail padding has no standard layout.
+-   [Empty Carbon classes](/docs/design/classes.md#empty-carbon-classes)
+    (PR 620) have positive complete size and array stride. An empty base or
+    a C++ `[[no_unique_address]]` member can overlap other data, which a copy
+    must preserve. An ordinary field reserves its full size because C++ can
+    write that many bytes. Exporting it as `[[no_unique_address]]` would lose
+    that guarantee. On Linux x86-64 an empty field before an `i32` costs
+    4 bytes including padding. The toolchain still gives the class size zero.
 -   Not covered: C++ takes some adapters for empty classes, and can place a
     member over them (F-057).
 -   **This overrides a choice of upstream.** Its pull request 7066 says: "We
@@ -932,6 +1029,18 @@ deliberations are archived in git history at commit `cb7821735`.
     stops the compiler.
 -   Cost: a class with a padded field or base class can be larger, and golden
     output differs from upstream's where a type has padding at its end.
+-   On Linux x86-64 this fork proposes that an
+    [empty C++ base](/docs/design/interoperability/README.md#empty-c-bases-in-carbon-classes)
+    retain its alignment and be allowed to overlap a field. Always
+    reserving its complete size would put padding before the first member of
+    some standard-layout classes. Always sharing would give distinct bases of
+    the same type the same address. The choice depends on the subobjects at
+    that address, including those reached through imports. Under this
+    proposal the compiler would record the empty types at offset zero,
+    check every field and protect a live field against a full-width C++
+    return into the overlapping base. The
+    [comparison with native C++](https://github.com/jmann345/carbon-lang/actions/runs/52737126605/job/163221264818)
+    exposed both errors.
 -   Prune when upstream makes `sizeof` of an exported class agree with the
     distance between the elements of an array: adopt its layout.
 
@@ -1012,7 +1121,9 @@ deliberations are archived in git history at commit `cb7821735`.
     in "Adapters" that the virtual functions are a part of the representation
     that an adapter shares. It does not name this case. If an adapter in the
     chain adapts a `partial` type or a `Core.MaybeUnformed(T)`, its object holds
-    no complete object, and nothing is stored.
+    no complete object, and nothing is stored. The conversion from an adapter of
+    `partial C` to `C` completes the object and stores the pointer, also in two
+    steps through `partial C`.
 -   Not done yet. The object then has the pointer that it had before, which is
     right if it was complete once, and otherwise null or that of a C++ class:
     -   a class that extends a C++ class. Clang emits its vtable, for which the
@@ -1026,8 +1137,6 @@ deliberations are archived in git history at commit `cb7821735`.
     -   a checked generic in which only a specific tells at which class the
         chain ends (`types/partial_completed_in_checked_generic`). That needs a
         store in each specific;
-    -   a conversion from an adapter of `partial C` to `C`
-        (`types/adapter_of_partial_class_completed`);
     -   a constant, if the class inherits its pointer
         (`types/constant_object_of_derived_adapter_dispatches`). With the
         pointer, a virtual call would get the constant for the object of the
@@ -1495,9 +1604,11 @@ literals.
     enforcing the proof for types with an untagged slot, including today's
     Optional, only with that switch. An empty Optional is a live object.
     Keep the nullable pointer ABI.
--   This is a design decision. The toolchain still has
-    [known assignment failures](/fork/causes.toml), and the constraint is
-    not yet implemented. No syntax for a move expression is added.
+-   The toolchain follows this in checked definitions that prove the
+    constraint. It does not enforce the proof yet, because C++ objects that a
+    constructor has to move and today's Optional cannot have it, and it still
+    has [known assignment failures](/fork/causes.toml). No syntax for a move
+    expression is added.
 -   Replace this decision when upstream specifies the transfer in default
     replacement and the requirements on checked definitions.
 
@@ -1518,3 +1629,41 @@ literals.
     `virtual fn Get`, or `virtual fn Shape.Get` for a function without a
     keyword, is an error, which no text allows.
 -   Prune when upstream checks it.
+
+### F-083: A Carbon class with a constructor has a user-declared one in C++ (2026-12-30)
+
+-   A function with the name of its class that returns `Self` is a constructor
+    for C++. Upstream exports it when C++ looks for a constructor, and says
+    nothing about the class before that. So `Carbon::Pair{1}` set the first
+    field, or called `fn Pair(a: i32)`, depending on whether C++ code above it
+    had used a constructor of the class.
+-   Decision: for C++, such a class has a user-declared constructor from its
+    first use on, also if C++ can't call it. It is no aggregate, and it has no
+    implicit default constructor. A class without a constructor stays an
+    aggregate with an implicit default constructor.
+-   A class with a field or a base of such a class has a default constructor
+    only if that one has, as in C++.
+-   This breaks C++ code on purpose:
+    `Carbon::Pair pair; pair = Carbon::Pair(1);` was accepted for a class
+    without a constructor that can be called without arguments. The object had
+    no value until the assignment.
+-   Exported constructors stay `explicit`, as upstream has them. So
+    `return {1};` is an error for a function that returns a `Carbon::Pair`.
+-   A constructor that takes `ref Self`, and nothing else that needs an
+    argument, is a copy constructor for C++, and there is no implicit one. So
+    C++ can't copy a `const` object or a temporary, unless the constructor takes
+    `ref` to a `const Self`. It is `explicit`: `Carbon::Pair b = a;` is an
+    error.
+-   Limits: C++ still learns of some constructors only when it looks for one,
+    and the class is an aggregate before that. This is so for a constructor
+    whose result depends on a template parameter and isn't written as `Self`
+    (`interop/cpp_asks_before_constructor_of_template.carbon`), for one that can
+    be a copy constructor, because its first parameter is a `ref` to a type that
+    depends on a template parameter
+    (`interop/cpp_asks_before_constructor_with_template_parameter.carbon`), or
+    to `partial Self`, and for one with the result `auto`, if the class is
+    generic
+    (`interop/cpp_asks_before_deduced_constructor_of_generic.carbon`) or if C++
+    uses the class before the function is defined
+    (`interop/cpp_asks_before_deduced_constructor.carbon`).
+-   Prune when upstream settles how C++ sees the constructors of a class.

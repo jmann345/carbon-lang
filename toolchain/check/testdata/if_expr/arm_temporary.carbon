@@ -24,17 +24,17 @@ class C {
 
 fn Make(x: i32) -> C { return {.x = x}; }
 
-// Each arm's `Make(...)` temporary is destroyed at the end of that arm, after
-// its member has been read, rather than in the `if.expr.result` block: only
-// the taken arm's temporary exists there, and neither arm's creation of it
-// dominates that block.
+// Only the selected arm calls `Make`. It reads `x` and saves the address
+// of its temporary before branching to `if.expr.result`. Each cleanup
+// checks its arm's live flag before using that address, so the return
+// destroys exactly the temporary that supplied the result.
 //@dump-sem-ir-begin
 fn F(c: bool) -> i32 {
   return if c then Make(1).x else Make(2).x;
 }
 //@dump-sem-ir-end
 
-// --- fail_todo_by_ref_result.carbon
+// --- by_ref_result.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -51,18 +51,8 @@ fn Make(x: i32) -> C { return {.x = x}; }
 fn Use(c: C);
 
 fn G(c: bool) {
-  // A class value refers to the object it was formed from, here the arm's own
-  // temporary, which the arm would destroy before the `if` expression's value
-  // is used; the arm is diagnosed instead.
-  // CHECK:STDERR:        ╭─┤ fail_todo_by_ref_result.carbon:[[@LINE+9]]:12
-  // CHECK:STDERR: ->     │   Use(if c then Make(1) else Make(2));
-  // CHECK:STDERR:        ·            ━━━━━━┳━━━━━
-  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: semantics TODO:
-  // CHECK:STDERR:        · ┃        `destroying temporaries of a conditionally evaluated operand whose value is not passed by copy`
-  // CHECK:STDERR:        · ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
+  // The selected temporary must still exist while Use borrows it. The
+  // caller destroys it once after the call.
   Use(if c then Make(1) else Make(2));
 }
 
@@ -154,11 +144,14 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.2cb159.3: type = fn_type @SubobjectDestroy.WithSelf.Op.loc20_26.3 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.8f27e7.3: %SubobjectDestroy.WithSelf.Op.type.2cb159.3 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d60edf.3: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.8f27e7.3), @SubobjectDestroy [concrete]
-// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.2bd, %custom_witness.d60edf.3) [concrete]
+// CHECK:STDOUT:   %ptr.6b6: type = ptr_type %C [concrete]
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
 // CHECK:STDOUT:   %int_2.ecc: Core.IntLiteral = int_value 2 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.d60 [concrete]
 // CHECK:STDOUT:   %bound_method.7df: <bound method> = bound_method %int_2.ecc, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_2.2e0: %i32 = int_value 2 [concrete]
+// CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %C, (%DestroyImpl.impl_witness.2bd, %custom_witness.d60edf.3) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -188,12 +181,20 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT: fn @F(%c.param: bool) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %c.ref: bool = name_ref c, %c
+// CHECK:STDOUT:   %.loc20_26.1: ref bool = temporary_storage
+// CHECK:STDOUT:   %.loc20_26.2: ref %ptr.6b6 = temporary_storage
+// CHECK:STDOUT:   %false.loc20_26: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   assign %.loc20_26.1, %false.loc20_26
+// CHECK:STDOUT:   %.loc20_41.1: ref bool = temporary_storage
+// CHECK:STDOUT:   %.loc20_41.2: ref %ptr.6b6 = temporary_storage
+// CHECK:STDOUT:   %false.loc20_41: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT:   assign %.loc20_41.1, %false.loc20_41
 // CHECK:STDOUT:   if %c.ref br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.expr.then:
 // CHECK:STDOUT:   %Make.ref.loc20_20: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %.loc20_26.1: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc20_26.3: ref %C = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc20_25: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc20_25.1: <bound method> = bound_method %int_1, %impl.elem0.loc20_25 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f21]
 // CHECK:STDOUT:   %specific_fn.loc20_25: <specific function> = specific_function %impl.elem0.loc20_25, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -201,23 +202,21 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_25: init %i32 = call %bound_method.loc20_25.2(%int_1) [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc20_25.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_25 [concrete = constants.%int_1.68a]
 // CHECK:STDOUT:   %.loc20_25.2: %i32 = converted %int_1, %.loc20_25.1 [concrete = constants.%int_1.68a]
-// CHECK:STDOUT:   %Make.call.loc20_26: init %C to %.loc20_26.1 = call %Make.ref.loc20_20(%.loc20_25.2)
+// CHECK:STDOUT:   %Make.call.loc20_26: init %C to %.loc20_26.3 = call %Make.ref.loc20_20(%.loc20_25.2)
 // CHECK:STDOUT:   %x.ref.loc20_27: %C.elem = name_ref x, @C.%field_decl [concrete = @C.%field_decl]
-// CHECK:STDOUT:   %.loc20_26.2: ref %C = temporary %.loc20_26.1, %Make.call.loc20_26
-// CHECK:STDOUT:   %.loc20_27.1: ref %i32 = class_element_access %.loc20_26.2, element0
+// CHECK:STDOUT:   %.loc20_26.4: ref %C = temporary %.loc20_26.3, %Make.call.loc20_26
+// CHECK:STDOUT:   %.loc20_27.1: ref %i32 = class_element_access %.loc20_26.4, element0
 // CHECK:STDOUT:   %.loc20_27.2: %i32 = acquire_value %.loc20_27.1
-// CHECK:STDOUT:   %Destroy.facet.loc20_26.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_26.3: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc20_26.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_26.4: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc20_26: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc20_26.2)
+// CHECK:STDOUT:   %addr.loc20_26: %ptr.6b6 = addr_of %.loc20_26.4
+// CHECK:STDOUT:   assign %.loc20_26.2, %addr.loc20_26
+// CHECK:STDOUT:   %true.loc20_26: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   assign %.loc20_26.1, %true.loc20_26
 // CHECK:STDOUT:   br !if.expr.result(%.loc20_27.2)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.expr.else:
 // CHECK:STDOUT:   %Make.ref.loc20_35: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %.loc20_41.1: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc20_41.3: ref %C = temporary_storage
 // CHECK:STDOUT:   %impl.elem0.loc20_40: %.be9 = impl_witness_access constants.%ImplicitAs.impl_witness.196, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.d60]
 // CHECK:STDOUT:   %bound_method.loc20_40.1: <bound method> = bound_method %int_2, %impl.elem0.loc20_40 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.93f]
 // CHECK:STDOUT:   %specific_fn.loc20_40: <specific function> = specific_function %impl.elem0.loc20_40, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
@@ -225,17 +224,15 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_40: init %i32 = call %bound_method.loc20_40.2(%int_2) [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc20_40.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc20_40 [concrete = constants.%int_2.2e0]
 // CHECK:STDOUT:   %.loc20_40.2: %i32 = converted %int_2, %.loc20_40.1 [concrete = constants.%int_2.2e0]
-// CHECK:STDOUT:   %Make.call.loc20_41: init %C to %.loc20_41.1 = call %Make.ref.loc20_35(%.loc20_40.2)
+// CHECK:STDOUT:   %Make.call.loc20_41: init %C to %.loc20_41.3 = call %Make.ref.loc20_35(%.loc20_40.2)
 // CHECK:STDOUT:   %x.ref.loc20_42: %C.elem = name_ref x, @C.%field_decl [concrete = @C.%field_decl]
-// CHECK:STDOUT:   %.loc20_41.2: ref %C = temporary %.loc20_41.1, %Make.call.loc20_41
-// CHECK:STDOUT:   %.loc20_42.1: ref %i32 = class_element_access %.loc20_41.2, element0
+// CHECK:STDOUT:   %.loc20_41.4: ref %C = temporary %.loc20_41.3, %Make.call.loc20_41
+// CHECK:STDOUT:   %.loc20_42.1: ref %i32 = class_element_access %.loc20_41.4, element0
 // CHECK:STDOUT:   %.loc20_42.2: %i32 = acquire_value %.loc20_42.1
-// CHECK:STDOUT:   %Destroy.facet.loc20_41.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_41.3: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc20_41.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc20_41.4: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.2 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc20_41: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc20_41.2)
+// CHECK:STDOUT:   %addr.loc20_41: %ptr.6b6 = addr_of %.loc20_41.4
+// CHECK:STDOUT:   assign %.loc20_41.2, %addr.loc20_41
+// CHECK:STDOUT:   %true.loc20_41: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   assign %.loc20_41.1, %true.loc20_41
 // CHECK:STDOUT:   br !if.expr.result(%.loc20_42.2)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.expr.result:
@@ -245,12 +242,46 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:   %specific_fn.loc20_10: <specific function> = specific_function %impl.elem0.loc20_10, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:   %bound_method.loc20_10.2: <bound method> = bound_method %.loc20_10, %specific_fn.loc20_10
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.loc20_10.2(%.loc20_10)
+// CHECK:STDOUT:   %.loc20_30.1: bool = acquire_value %.loc20_41.1
+// CHECK:STDOUT:   if %.loc20_30.1 br !.loc20_30.1 else br !.loc20_30.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc20_30.1:
+// CHECK:STDOUT:   %.loc20_30.2: %ptr.6b6 = acquire_value %.loc20_41.2
+// CHECK:STDOUT:   %.loc20_41.5: ref %C = deref %.loc20_30.2
+// CHECK:STDOUT:   %Destroy.facet.loc20_41.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_41.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc20_41.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_41.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_41.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc20_41: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%.loc20_41.5)
+// CHECK:STDOUT:   br !.loc20_30.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc20_30.2:
+// CHECK:STDOUT:   %.loc20_15.1: bool = acquire_value %.loc20_26.1
+// CHECK:STDOUT:   if %.loc20_15.1 br !.loc20_15.1 else br !.loc20_15.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc20_15.1:
+// CHECK:STDOUT:   %.loc20_15.2: %ptr.6b6 = acquire_value %.loc20_26.2
+// CHECK:STDOUT:   %.loc20_26.5: ref %C = deref %.loc20_15.2
+// CHECK:STDOUT:   %Destroy.facet.loc20_26.1: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_26.6: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc20_26.2: %Destroy.type = facet_value constants.%C, (constants.%DestroyImpl.impl_witness.2bd, constants.%custom_witness.d60edf.3) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc20_26.7: %Destroy.type = converted constants.%C, %Destroy.facet.loc20_26.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc20_26: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%.loc20_26.5)
+// CHECK:STDOUT:   br !.loc20_15.2
+// CHECK:STDOUT:
+// CHECK:STDOUT: !.loc20_15.2:
 // CHECK:STDOUT:   return %Int.as.Copy.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_26.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc20_26.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_26.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc20_26.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc20_26.3(%self.param: ref %C) = "no_op";
 // CHECK:STDOUT:
@@ -449,7 +480,11 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc21_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%c.param: bool) -> out %return.param: bool {
 // CHECK:STDOUT: !entry:
@@ -499,6 +534,8 @@ fn H(c: bool) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc26(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc26(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @H(%c.param: bool) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:

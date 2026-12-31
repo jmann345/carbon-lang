@@ -56,6 +56,12 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
                                    SemIR::ClangDeclId clang_decl_id)
     -> std::optional<SemIR::ClangDeclKey>;
 
+// Returns the type that this file's C++ code has for `type` in that of `file`,
+// or a null type if a declaration for it is missing, or if it is not known how
+// to translate it.
+auto FindCorrespondingCppType(Context& context, const SemIR::File& file,
+                              clang::QualType type) -> clang::QualType;
+
 // Imports a C++ function pointer type into the current context that was
 // previously imported into another file. The declarations that it names have to
 // be in the C++ code of this file.
@@ -189,6 +195,11 @@ auto GetClangIdentifierInfo(Context& context, SemIR::NameId name_id)
 auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
     -> clang::VarDecl*;
 
+// Returns whether this file's C++ code has the declaration that `clang_decl_id`
+// is in `file`. If not, an import of it from there is an error.
+auto HasCorrespondingClangDecl(Context& context, const SemIR::File& file,
+                               SemIR::ClangDeclId clang_decl_id) -> bool;
+
 // Maps a Clang name to a Carbon `NameId`.
 auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 
@@ -197,6 +208,11 @@ auto AddIdentifierName(Context& context, llvm::StringRef name) -> SemIR::NameId;
 // without bypassing a user-provided constructor. Returns false for a class not
 // imported from C++, for an import with no definition, and for a non-aggregate.
 auto IsImportedCppAggregate(Context& context, const SemIR::Class& class_info)
+    -> bool;
+
+// Returns whether an imported C++ aggregate has no bases or fields to
+// initialize. Unnamed zero-width bit-fields need no initialization.
+auto IsFieldlessCppAggregate(Context& context, const SemIR::Class& class_info)
     -> bool;
 
 // If `class_info` is a class, struct or union imported from C++, adds to its

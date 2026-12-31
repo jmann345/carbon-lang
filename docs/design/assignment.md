@@ -244,19 +244,26 @@ approach is more efficient. No proposal incorporates that answer yet (proposal
 [issue 2489](https://github.com/carbon-language/carbon-lang/issues/2489) tracks
 one). The 0.1 toolchain differs in two ways. It destroys the old value of the
 destination when its layout is known and a copy of its bytes moves the object,
-including in a checked generic with a fixed layout. Assignment to a bare type
-parameter still skips destruction (fork work item W-160). An object with a C++
-subobject whose class is not trivially relocatable, such as a tuple of
-`Cpp.std.string`, is not moved from a temporary: the right-hand side initializes
-it in place, and so must not read it, and its old value is not destroyed.
+including in a checked generic with a fixed layout. If the layout depends on a
+parameter, a checked generic destroys the old value only where `Core.Movable` is
+[proven](moves.md#replacement) for the type of the destination (fork work item
+W-160). A class, tuple or struct with a C++ subobject whose class is not
+trivially relocatable, such as a tuple of `Cpp.std.string`, is
+[moved by its parts](moves.md#how-to-transfer-an-object) where its type is
+concrete. This is not done yet in a checked generic whose layout depends on a
+parameter, if such a subobject is in an array, in a choice or in
+`Core.Optional`, if it is itself the base of a Carbon class, if it has no usable
+constructor for the move, or if the destination is an adapter of a C++ class.
+There, the right-hand side initializes the object in place, and so must not read
+it, and its old value is not destroyed.
 
 For the first write to `s: Core.MaybeUnformed(T)`, use the direct form
 `s unsafe as T = value;`. The toolchain recognizes this as initialization
 when deciding whether to destroy an old value. A write through a pointer,
 `*(&s unsafe as T*) = value;`, counts as replacement. This also applies in a
-checked generic when the layout is fixed. If `T` has a destructor, that
-write can run it on uninitialized storage. Only use the pointer form once
-the object exists.
+checked generic when the layout is fixed or `Core.Movable` is proven. If `T`
+has a destructor, that write can run it on uninitialized storage. Only use the
+pointer form once the object exists.
 
 See leads issue
 [#686: Operation order in struct/class assignment/initialization](https://github.com/carbon-language/carbon-lang/issues/686)
@@ -293,12 +300,15 @@ Given `var x: T` and `y: U`:
 > An assignment to a live class, struct or union imported from C++ calls
 > the `operator=` that C++ overload resolution selects
 > ([operator interoperability](interoperability/README.md#the-operator-interoperability-model)).
-> C++ decides which right operands that assignment accepts, except as described
-> below for a right operand that C++ accepts only as a value: a conversion to
-> the class that only a Carbon `ImplicitAs` impl provides is not applied, and `x
-> = y as Cpp.C` applies it. Such a class also implements `AssignWith(U)` through
-> impl lookup, by the `operator=` that C++ selects for a non-const lvalue of the
-> class and a value of type `U`, so a checked generic that requires `Assign` or
+> That includes an object of type `partial C` for such a class `C`: C++
+> constructed it, so it is complete. Only a Carbon impl of `AssignWith(U)` for
+> `partial C` itself is called ahead of `operator=`. C++ decides which right
+> operands that assignment accepts, except as described below for a right
+> operand that C++ accepts only as a value: a conversion to the class that only
+> a Carbon `ImplicitAs` impl provides is not applied, and `x = y as Cpp.C`
+> applies it. Such a class also implements `AssignWith(U)` through impl lookup,
+> by the `operator=` that C++ selects for a non-const lvalue of the class and a
+> value of type `U`, so a checked generic that requires `Assign` or
 > `AssignWith(U)` accepts it and calls that `operator=`, also for a temporary
 > argument. A Carbon value is a `const` object to C++, so for a class that
 > declares the usual copy and move assignments this is copy assignment, and a
@@ -314,20 +324,21 @@ Given `var x: T` and `y: U`:
 > rules applied to the specific's operands. Every other assignment is performed
 > directly: the right operand, converted to the type of the left operand,
 > initializes a temporary, which is then moved to the left operand, with the two
-> differences [described above](#tuples-structs-choice-types-and-data-classes).
-> `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `Core.Char`, `bool`
-> and every pointer type implement `AssignWith(Self)`, with a `final` impl, and
+> differences
+> [described above](#tuples-structs-choice-types-and-data-classes).
+> `Core.Int(N)`, `Core.UInt(N)`, `Core.Float(N)`, `Core.Char`, `bool` and every
+> pointer type implement `AssignWith(Self)`, with a `final` impl, and
 > `AssignWith(U)` for every `U` that implicitly converts to them, so they
-> satisfy `Assign`. Other built-in types, such as the literal types, and
-> tuples, structs and choice types have no impl and are assigned directly.
-> Three consequences differ from the rule above and are pinned by tests: a
-> type with an impl for one `U` is still assigned directly from any other
-> right-hand type that converts to it; a checked generic that does not
-> require `AssignWith` assigns directly whatever type it is given; and an
-> assignment above the declaration of its impl in the same file is direct and is
-> not diagnosed. The first includes a right operand of type `const C` where the
-> impl is for `AssignWith(C)`: `U` is `const C`, as it is for the other
-> operators, and no test pins that instance yet. See fork decisions
+> satisfy `Assign`. Other built-in types, such as the literal types, and tuples,
+> structs and choice types have no impl and are assigned directly. Three
+> consequences differ from the rule above and are pinned by tests: a type with
+> an impl for one `U` is still assigned directly from any other right-hand type
+> that converts to it; a checked generic that does not require `AssignWith`
+> assigns directly whatever type it is given; and an assignment above the
+> declaration of its impl in the same file is direct and is not diagnosed. The
+> first includes a right operand of type `const C` where the impl is for
+> `AssignWith(C)`: `U` is `const C`, as it is for the other operators, and no
+> test pins that instance yet. See fork decisions
 > [F-022, F-023 and F-024](/fork/decision-log.md).
 
 ### Arithmetic

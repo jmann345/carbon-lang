@@ -183,11 +183,6 @@ inline int CallOne() { return Carbon::F(1); }
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @__global_init() {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   <elided>
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: --- divergence_omitted.carbon = $divergence_omitted
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -292,10 +287,5 @@ inline int CallOne() { return Carbon::F(1); }
 // CHECK:STDOUT:   %.loc18_45.2: %i32 = converted %CallOne__carbon_thunk.call, %.loc18_45.1
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call: init %i32 = call %bound_method.loc18_31.2(%.loc18_29.2, %.loc18_45.2)
 // CHECK:STDOUT:   return %Int.as.AddWith.impl.Op.call
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: fn @__global_init() {
-// CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

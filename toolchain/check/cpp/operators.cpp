@@ -245,7 +245,8 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns information about the Carbon signature to import when importing a C++
-// constructor or conversion operator.
+// constructor or conversion operator. If the conversion of an argument is
+// ambiguous, diagnoses that and returns `None`.
 static auto GetConversionSignatureToImport(
     Context& context, SemIR::InstId source_id,
     clang::InitializationSequence::StepKind step_kind,
@@ -309,7 +310,8 @@ static auto GetConversionSignatureToImport(
                result == clang::OverloadingResult::OR_Deleted);
 
   return ComputeClangDeclSignatureFromBestViableFunction(
-      context, best, self_expr, arg_exprs, signature_kind);
+      context, arg_expr->getBeginLoc(), best, self_expr, arg_exprs,
+      signature_kind);
 }
 
 static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
@@ -436,6 +438,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
             GetConversionSignatureToImport(context, source_id, step.Kind,
                                            step.Function.Function,
                                            step.Function.FoundDecl, arg_expr);
+        if (!signature_id.has_value()) {
+          return SemIR::ErrorInst::InstId;
+        }
         auto result_id = ImportCppFunctionDecl(
             context, loc_id, step.Function.Function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(
@@ -832,20 +837,13 @@ static auto IsCarbonExport(Context& context,
              .has_value();
 }
 
-// Returns whether an operator `impl` is for operands of exactly these types.
-static auto IsImplForOperands(Context& context, SemIR::ImplId impl_id,
-                              llvm::ArrayRef<SemIR::TypeId> type_ids) -> bool {
-  const auto& impl = context.impls().Get(impl_id);
-  llvm::SmallVector<SemIR::InstId> impl_type_ids = {impl.self_id};
-  llvm::append_range(
-      impl_type_ids,
-      context.inst_blocks().Get(
-          context.specifics().GetArgsOrEmpty(impl.interface.specific_id)));
-  return llvm::equal(impl_type_ids, type_ids,
-                     [&](SemIR::InstId inst_id, SemIR::TypeId type_id) {
-                       return context.types().GetTypeIdForTypeInstId(inst_id) ==
-                              type_id;
-                     });
+// Returns whether C++ passes every argument to `candidate` as is.
+static auto HasIdentityConversions(const clang::OverloadCandidate& candidate)
+    -> bool {
+  return llvm::all_of(
+      candidate.Conversions, [](const clang::ImplicitConversionSequence& conv) {
+        return conv.isStandard() && conv.Standard.isIdentityConversion();
+      });
 }
 
 static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
@@ -868,23 +866,29 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
   clang::OverloadCandidateSet::iterator best_viable_fn;
   auto result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
   if (result == clang::OverloadingResult::OR_Deleted ||
-      result == clang::OverloadingResult::OR_Ambiguous) {
-    // Only C++ can't call the operator of a Carbon impl. If the impl is for
-    // these operands, Carbon finds it itself. Otherwise, ignore the function.
-    bool has_uncallable = false;
+      result == clang::OverloadingResult::OR_Ambiguous ||
+      (result == clang::OverloadingResult::OR_Success &&
+       !GetOperandsOfOperatorTemplate(context, best_viable_fn->Function)
+            .empty())) {
+    // This can be the operator of Carbon impls for exactly these C++ types. If
+    // one of them is also for these Carbon types, Carbon finds it itself.
+    // Otherwise, ignore the function.
+    bool has_template = false;
     for (auto& candidate : candidate_set) {
-      auto impl_id = GetImplOfDeletedOperator(context, candidate.Function);
-      if (candidate.Viable && impl_id.has_value()) {
-        if (IsImplForOperands(context, impl_id, arg_type_ids)) {
+      auto operands =
+          GetOperandsOfOperatorTemplate(context, candidate.Function);
+      if (candidate.Viable && !operands.empty()) {
+        // If the function lost against another one, C++ decides as without it.
+        if (candidate.Best && llvm::is_contained(operands, arg_type_ids)) {
           return SemIR::InstId::None;
         }
         candidate.Viable = false;
         // Any reason that has no message of its own will do.
         candidate.FailureKind = clang::ovl_non_default_multiversion_function;
-        has_uncallable = true;
+        has_template = true;
       }
     }
-    if (has_uncallable) {
+    if (has_template) {
       result = candidate_set.BestViableFunction(sema, loc, best_viable_fn);
     }
   }
@@ -907,11 +911,7 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
       // identity, so Carbon may find another impl or none. Otherwise Carbon
       // calls the export, as C++ does.
       if (IsCarbonExport(context, best_viable_fn->Function) &&
-          llvm::all_of(best_viable_fn->Conversions,
-                       [](const clang::ImplicitConversionSequence& conv) {
-                         return conv.isStandard() &&
-                                conv.Standard.isIdentityConversion();
-                       })) {
+          HasIdentityConversions(*best_viable_fn)) {
         return SemIR::InstId::None;
       }
       if (best_viable_fn->RewriteKind) {
@@ -934,7 +934,10 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 
       SemIR::ClangDeclSignatureId signature_id =
           ComputeClangDeclSignatureFromBestViableFunction(
-              context, best_viable_fn, self_expr, arg_exprs_for_signature);
+              context, loc, best_viable_fn, self_expr, arg_exprs_for_signature);
+      if (!signature_id.has_value()) {
+        return SemIR::ErrorInst::InstId;
+      }
 
       auto result_id = ImportCppFunctionDecl(
           context, loc_id, best_viable_fn->Function, signature_id);
@@ -970,6 +973,11 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
     case clang::OverloadingResult::OR_Deleted:
       const char* spelling = clang::getOperatorSpelling(op_kind);
       auto* message = best_viable_fn->Function->getDeletedMessage();
+      if (message && IsCarbonExport(context, best_viable_fn->Function) &&
+          HasIdentityConversions(*best_viable_fn)) {
+        // C++ can't call this one, because this file doesn't declare a type.
+        return SemIR::InstId::None;
+      }
       // The best viable function might be a different operator if the best
       // candidate is a rewritten candidate, so use the operator kind of the
       // candidate itself in the diagnostic.

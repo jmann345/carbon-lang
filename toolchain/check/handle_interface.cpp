@@ -333,12 +333,14 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::AddAssignWith:
       case SemIR::CoreInterface::AddWith:
       case SemIR::CoreInterface::AssignWith:
+      case SemIR::CoreInterface::CompleteMovableImpl:
       case SemIR::CoreInterface::Copy:
       case SemIR::CoreInterface::CppContiguousRange:
       case SemIR::CoreInterface::CppRangeForIterate:
       case SemIR::CoreInterface::CppUnsafeDeref:
       case SemIR::CoreInterface::Dec:
       case SemIR::CoreInterface::Default:
+      case SemIR::CoreInterface::DestroyImpl:
       case SemIR::CoreInterface::FloatFitsIn:
       case SemIR::CoreInterface::DivAssignWith:
       case SemIR::CoreInterface::DivWith:
@@ -347,6 +349,7 @@ auto HandleParseNode(Context& context, Parse::InterfaceDefinitionId node_id)
       case SemIR::CoreInterface::IntFitsIn:
       case SemIR::CoreInterface::ModAssignWith:
       case SemIR::CoreInterface::ModWith:
+      case SemIR::CoreInterface::MovableImpl:
       case SemIR::CoreInterface::MulAssignWith:
       case SemIR::CoreInterface::MulWith:
       case SemIR::CoreInterface::Negate:

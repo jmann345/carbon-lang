@@ -567,7 +567,11 @@ fn Read(r: Core.Result(i32, i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_23(%self.param: ref %ControlFlow.dfc) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_23(%self.param: ref %ControlFlow.dfc) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_22(%self.param: ref %Result.355) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_22(%self.param: ref %Result.355) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Statement(%n.param: %i32) -> out %return.param: %Result.355 {
 // CHECK:STDOUT: !entry:
@@ -1105,7 +1109,11 @@ fn Read(r: Core.Result(i32, i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36_24(%self.param: ref %ControlFlow.0ce) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc36_24(%self.param: ref %ControlFlow.0ce) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36_23(%self.param: ref %Result.d9f) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc36_23(%self.param: ref %Result.d9f) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- unit_success.carbon = $unit_success
 // CHECK:STDOUT:
@@ -1445,7 +1453,11 @@ fn Read(r: Core.Result(i32, i32)) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_11(%self.param: ref %ControlFlow.794) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_11(%self.param: ref %ControlFlow.794) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc13_10(%self.param: ref %Result.1fb) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc13_10(%self.param: ref %Result.1fb) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic.carbon = $generic
 // CHECK:STDOUT:
@@ -1533,8 +1545,8 @@ fn Read(r: Core.Result(i32, i32)) -> i32 {
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.b4f: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.124: <witness> = lookup_impl_witness %ControlFlow.19597f.2, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %ControlFlow.19597f.2, (%DestroyImpl.lookup_impl_witness.124, %SubobjectDestroy.lookup_impl_witness.b4f) [symbolic]
 // CHECK:STDOUT:   %Result.Success.specific_fn: <specific function> = specific_function %Result.Success, @Result.Success(%T.d9f, %E) [symbolic]
 // CHECK:STDOUT: }

@@ -22,11 +22,14 @@ class Array(T: type, N: IntLiteral) {
 impl forall [T: UnformedInit, N: IntLiteral] Array(T, N) as UnformedInit {}
 
 match_first {
-  impl forall [T: TrivialDestroy, N: IntLiteral] Array(T, N) as DestroyImpl {
+  // An array of no elements has nothing to destroy, whatever `T` is. This is the
+  // first `impl`, so that nothing looks up how a `T` is destroyed: for a C++
+  // class whose destructor can't be called, that is an error.
+  impl forall [T: type] Array(T, 0) as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 
-  impl forall [T: Destroy] Array(T, 0) as DestroyImpl {
+  impl forall [T: TrivialDestroy, N: IntLiteral] Array(T, N) as DestroyImpl {
     fn Op(ref self) = "no_op";
   }
 
@@ -37,6 +40,27 @@ match_first {
         i -= 1;
         SelfDestruct(ref self[i]);
       }
+    }
+  }
+}
+
+// The elements move in the order of their index. The toolchain handles an array
+// whose bytes move it, and one of no elements.
+impl forall [T: CompleteMovableImpl, N: IntLiteral]
+    Array(T, N) as CompleteMovableImpl {
+  fn MoveTo(ref self, ref dest: Self) {
+    let size: i32 = N;
+    var i: i32 = 0;
+    while (i < size) {
+      self[i].(CompleteMovableImpl.MoveTo)(ref dest[i]);
+      i += 1;
+    }
+  }
+  fn EndSource(ref self) {
+    var i: i32 = N;
+    while (i > 0) {
+      i -= 1;
+      self[i].(CompleteMovableImpl.EndSource)();
     }
   }
 }

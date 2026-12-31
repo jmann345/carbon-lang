@@ -819,6 +819,14 @@ static auto UsefulnessKeyIsUseful(
   return false;
 }
 
+// If a wildcard would be redundant, these arms cover every possible value.
+static auto ArmsCoverEveryValue(
+    llvm::ArrayRef<Context::MatchStatementContext::UsefulArm> arms) -> bool {
+  using Node = Context::MatchStatementContext::UsefulnessKeyNode;
+  Node wildcard = {.kind = Node::Kind::Wildcard};
+  return !UsefulnessKeyIsUseful(arms, wildcard);
+}
+
 // Returns whether the unguarded arms recorded so far cover the scrutinee's
 // whole closed value domain. Only the finite root domains answer true:
 // `unqualified_scrutinee_type_id` must be plain `bool` — whose domain is the
@@ -1158,14 +1166,7 @@ auto HandleParseNode(Context& context, Parse::MatchCaseGuardStartId node_id)
   return true;
 }
 
-// Branches on a guard condition: into a new dominated body block on success,
-// and to `else_block_id` on failure, destroying the arm's objects on the
-// failure edge (which leaves the arm's scope). Destroy insts cannot sit inside
-// a block's `BranchIf` + `Branch` terminator sequence, so when the arm owns
-// cleanups — on-demand `var` case-binding storage is the first such object —
-// the failure edge gets its own block; a cleanup-free failure edge ends in the
-// two-terminator `BranchIf` + `Branch` sequence. Pops the current block and
-// leaves the body block pushed.
+// A failed guard also leaves the arm, with all its bindings live.
 static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
                           SemIR::LocId guard_loc_id, SemIR::InstId cond_id,
                           SemIR::InstBlockId else_block_id) -> void {
@@ -1175,18 +1176,9 @@ static auto BranchOnGuard(Context& context, Parse::NodeId node_id,
       (!match.useful_arms.empty() || !match.covered_alternatives.empty())) {
     MarkCoverageMaybeInvalidated(match);
   }
-  auto body_block_id = AddDominatedBlockAndBranchIf(context, node_id, cond_id);
-  auto depth = context.scope_stack().enclosing_cleanup_scope_depth();
-  if (!context.scope_stack().GetCleanupsSince(depth).empty()) {
-    auto fail_block_id = AddDominatedBlockAndBranch(context, node_id);
-    context.inst_block_stack().Pop();
-    context.inst_block_stack().Push(fail_block_id);
-    context.region_stack().AddToRegion(fail_block_id, node_id);
-  }
-  AddBranchWithCleanups(context, guard_loc_id, else_block_id, depth);
-  context.inst_block_stack().Pop();
-  context.inst_block_stack().Push(body_block_id);
-  context.region_stack().AddToRegion(body_block_id, node_id);
+  BranchOnRefutableTest(context, node_id, guard_loc_id, cond_id,
+                        context.scope_stack().enclosing_cleanup_scope_depth(),
+                        else_block_id);
 }
 
 auto HandleParseNode(Context& context, Parse::MatchCaseGuardId node_id)
@@ -1385,9 +1377,7 @@ static auto DiagnoseDeadDefault(Context& context,
   // `bool` or choice position inside their patterns, such as `(_: u8, true)`
   // and `(_: u8, false)` on a `(u8, bool)` scrutinee
   // (`UsefulnessKeyIsUseful`).
-  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
-      default_key_node};
-  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
+  if (ArmsCoverEveryValue(match_context.useful_arms)) {
     CARBON_DIAGNOSTIC_LABEL(MatchDefaultNeverMatchesPriorArms,
                             "the prior arms together match every value of {0}",
                             SemIR::TypeId);
@@ -1547,10 +1537,7 @@ static auto CheckMatchExhaustiveness(
   // choice position inside their patterns, on any scrutinee lane, such as
   // `.Set(true)`, `.Set(false)` and `.Unset`, or `(_: u8, true)` and
   // `(_: u8, false)` (`UsefulnessKeyIsUseful`).
-  Context::MatchStatementContext::UsefulnessKeyNode wildcard_key[] = {
-      {.kind =
-           Context::MatchStatementContext::UsefulnessKeyNode::Kind::Wildcard}};
-  if (!UsefulnessKeyIsUseful(match_context.useful_arms, wildcard_key)) {
+  if (ArmsCoverEveryValue(match_context.useful_arms)) {
     return true;
   }
 

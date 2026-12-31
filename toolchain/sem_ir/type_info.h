@@ -188,21 +188,33 @@ struct ObjectLayout {
                 count != 0 && element_layout.has_nontrivial_move};
   }
 
-  // Returns the offset that a field with the given layout would have if
-  // appended to this struct.
-  auto FieldOffset(ObjectLayout field) -> ObjectSize {
-    CARBON_CHECK(field.has_value());
-    return size.AlignedTo(field.alignment);
-  }
+  // The placement of a field in an aggregate.
+  struct FieldPlacement {
+    ObjectSize offset;
 
-  // Updates this aggregate layout by concatenating naturally-aligned space for
-  // the given field layout, which is required to be valid. Call
+    // End of the aggregate's data, in bytes, for C++ layout. The padding of
+    // a base can be padding of the derived class if no field follows it.
+    // An ordinary field contributes its entire size, including its padding.
+    int64_t data_end_bytes;
+  };
+
+  // Append a field with a valid layout and return its placement. Use
+  // `NameId::None` for unnamed elements such as those of a tuple. Call
   // `AddTailPadding` after the last field.
-  auto AppendField(ObjectLayout field) -> void {
-    size = FieldOffset(field) + field.size;
+  auto AppendField(ObjectLayout field, NameId name_id = NameId::None)
+      -> FieldPlacement {
+    CARBON_CHECK(field.has_value());
+    auto offset = size.AlignedTo(field.alignment);
+    size = offset + field.size;
     alignment = std::max(alignment, field.alignment);
     tail_padding = field.tail_padding;
     has_nontrivial_move |= field.has_nontrivial_move;
+
+    auto data_end_bytes = size.bytes();
+    if (name_id == NameId::Base) {
+      data_end_bytes -= tail_padding.bytes();
+    }
+    return {.offset = offset, .data_end_bytes = data_end_bytes};
   }
 
   // Updates this aggregate layout by concatenating naturally-aligned space for
@@ -212,10 +224,11 @@ struct ObjectLayout {
   // An invalid layout for a field with a complete type indicates that its
   // layout is dependent on a generic parameter; this causes the layout of the
   // enclosing aggregate to also be dependent on that parameter.
-  auto TryAppendField(ObjectLayout field) -> void {
+  auto TryAppendField(ObjectLayout field, NameId name_id = NameId::None)
+      -> void {
     if (has_value()) {
       if (field.has_value()) {
-        AppendField(field);
+        AppendField(field, name_id);
       } else {
         *this = ObjectLayout();
       }

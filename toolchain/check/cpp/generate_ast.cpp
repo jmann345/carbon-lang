@@ -626,17 +626,10 @@ auto CarbonExternalASTSource::ExportOperatorsForName(
     clang::CXXRecordDecl* record_decl, clang::DeclarationName decl_name)
     -> bool {
   auto* primary_context = record_decl->getPrimaryContext();
-  auto class_info =
-      SemIR::GetAsCarbonOwnedClass(context_->sem_ir(), record_decl);
-  if (!class_info) {
-    SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-    return false;
-  }
   // An export can look for the same operator, and finds what there is so far.
   SetNoExternalVisibleDeclsForName(primary_context, decl_name);
-  auto op_decls =
-      ExportOperatorsToCpp(*context_, record_decl, class_info->second,
-                           decl_name.getCXXOverloadedOperator());
+  auto op_decls = ExportOperatorsToCpp(*context_, record_decl,
+                                       decl_name.getCXXOverloadedOperator());
 
   // Only change what is different. Clang can be in the middle of a list that an
   // earlier lookup gave it.
@@ -680,6 +673,14 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(decl_context);
       record_decl &&
       !GetCoreOperatorMembers(decl_name.getCXXOverloadedOperator()).empty()) {
+    if (decl_name.getCXXOverloadedOperator() == clang::OO_EqualEqual) {
+      // The `==` can be a function. Without its `!=`, C++ would also use it
+      // with the operands exchanged.
+      ExportOperatorsForName(
+          record_decl,
+          context_->ast_context().DeclarationNames.getCXXOperatorName(
+              clang::OO_ExclaimEqual));
+    }
     return ExportOperatorsForName(record_decl, decl_name);
   }
 
@@ -808,9 +809,19 @@ auto CarbonExternalASTSource::ExportDeclsForName(
   }
 
   // Map the found Carbon entity to a Clang NamedDecl.
-  CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result, decl_context,
-                                                clang_decl->inst_id,
-                                                identifier)) {
+  auto mapped = MapInstIdToClangDeclOrType(result, decl_context,
+                                           clang_decl->inst_id, identifier);
+  if (decl_name.getNameKind() == clang::DeclarationName::CXXConstructorName) {
+    // An alias can have the name of the class, but what it names isn't a
+    // constructor. In C++, that is a type, or has a name of its own.
+    auto* decl = std::get_if<clang::NamedDecl*>(&mapped);
+    auto* decls = std::get_if<NamedDeclList>(&mapped);
+    auto* first_decl = decl ? *decl : decls ? decls->front() : nullptr;
+    if (!first_decl || first_decl->getDeclName() != decl_name) {
+      mapped = static_cast<clang::NamedDecl*>(nullptr);
+    }
+  }
+  CARBON_KIND_SWITCH(std::move(mapped)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
       if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
           mapped_decl->getDeclContext()->getPrimaryContext() !=
@@ -1039,6 +1050,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
     }
   }
   ExportTailPaddingToCpp(*context_, class_type, class_decl);
+  DeclareUserDeclaredConstructorsInCpp(*context_, class_decl, class_type);
 
   // A generic specialization still uses Clang's implicit destructor.
   // Declare it before a derived class looks for its nearest override. The
@@ -1076,8 +1088,9 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   // right, because both sides of a call ask the same question here.
   //
   // This is not the whole rule of the C++ ABI, which also asks what the copy
-  // and move constructors do. They are not declared yet, and declaring them can
-  // need any member of any class. So a class whose C++ field is trivial to copy
+  // and move constructors do. They are not declared yet, apart from a mark that
+  // the class has a copy constructor in Carbon, and declaring them can need any
+  // member of any class. So a class whose C++ field is trivial to copy
   // goes by address too, and a class with a copy constructor in Carbon, a
   // function `fn C(ref other: Self)`, can go in registers.
   //

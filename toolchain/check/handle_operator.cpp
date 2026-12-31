@@ -3,18 +3,23 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include "toolchain/check/action.h"
+#include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pending_block.h"
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
+#include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/parse/typed_nodes.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -98,6 +103,22 @@ auto HandleParseNode(Context& context, Parse::InfixOperatorCaretEqualId node_id)
                               CoreIdentifier::BitXorAssignWith);
 }
 
+// C++ has no `partial`: an object whose type is `partial` for an imported C++
+// class was constructed by C++, so it is complete, and it is assigned as an
+// object of the class. Returns the type without `partial` for such a type, and
+// `type_id` for any other.
+static auto GetCppAssignmentType(Context& context, SemIR::TypeId type_id)
+    -> SemIR::TypeId {
+  auto [unqual_type_id, quals] =
+      context.types().GetUnqualifiedTypeAndQualifiers(type_id);
+  if (!quals.HasAnyOf(SemIR::TypeQualifiers::Partial) ||
+      !IsImportedCppRecord(context, unqual_type_id)) {
+    return type_id;
+  }
+  quals.Remove(SemIR::TypeQualifiers::Partial);
+  return GetQualifiedType(context, unqual_type_id, quals);
+}
+
 // Returns whether the simple assignment `lhs_id = rhs_id` is performed by
 // `Core.AssignWith`. Per the assignment design (docs/design/assignment.md,
 // "Simple assignment"), `x = y` with `y: U` is `x.(Core.AssignWith(U).Op)(y)`,
@@ -143,7 +164,8 @@ static auto IsAssignedWithInterface(Context& context, SemIR::LocId loc_id,
     return false;
   }
   if (!lhs_type_id.is_symbolic() && !rhs_type_id.is_symbolic() &&
-      IsImportedCppRecord(context, lhs_type_id)) {
+      IsImportedCppRecord(context,
+                          GetCppAssignmentType(context, lhs_type_id))) {
     return true;
   }
   return ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
@@ -177,6 +199,31 @@ static auto CheckAssignable(Context& context, SemIR::LocId lhs_loc_id,
 static auto BuildAssignWithCall(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId lhs_id, SemIR::InstId rhs_id)
     -> SemIR::InstId {
+  auto lhs_type_id = context.insts().Get(lhs_id).type_id();
+  auto rhs_type_id = context.insts().Get(rhs_id).type_id();
+  auto cpp_lhs_type_id = GetCppAssignmentType(context, lhs_type_id);
+  auto cpp_rhs_type_id = GetCppAssignmentType(context, rhs_type_id);
+  bool is_partial =
+      cpp_lhs_type_id != lhs_type_id || cpp_rhs_type_id != rhs_type_id;
+  // An `impl` that names the `partial` type is called with it.
+  if (is_partial &&
+      (IsImportedCppRecord(context, lhs_type_id) ||
+       ProbeBinaryOperatorImpl(context, loc_id, CoreIdentifier::AssignWith,
+                               lhs_type_id,
+                               rhs_type_id) != OperatorImplProbe::Found)) {
+    auto convert = [&](SemIR::InstId operand_id, SemIR::TypeId type_id) {
+      return context.insts().Get(operand_id).type_id() == type_id
+                 ? operand_id
+                 : Convert(context, loc_id, operand_id,
+                           {.kind = ConversionTarget::Kind::ExplicitUnsafeAs,
+                            .type_id = type_id});
+    };
+    lhs_id = convert(lhs_id, cpp_lhs_type_id);
+    if (lhs_id == SemIR::ErrorInst::InstId) {
+      return lhs_id;
+    }
+    rhs_id = convert(rhs_id, cpp_rhs_type_id);
+  }
   SemIR::InstId args[] = {
       context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
   return BuildBinaryOperator(context, loc_id,
@@ -231,14 +278,36 @@ static auto AddAssignAction(Context& context, SemIR::LocId loc_id,
 // left operand: after the right operand is evaluated and while the old value is
 // still there.
 enum class DestroyOldValue : int8_t {
-  // The layout depends on a specific or the right operand initializes the
-  // left operand in place.
+  // The definition does not prove that the object can be transferred, or the
+  // right operand initializes the left operand in place.
   Never,
   // Before the `Assign`, for a by-copy initializer or an empty value.
   BeforeAssign,
   // Before the `FinishAssign`, which moves the object from a temporary.
   BeforeFinishAssign,
 };
+
+// Returns whether `type_id` is known to implement `Core.Movable`: a completed
+// value of it can be transferred into the place of a live object
+// (docs/design/moves.md). For a symbolic type, that is known for each specific.
+static auto IsMovable(Context& context, SemIR::LocId loc_id,
+                      SemIR::TypeId type_id) -> bool {
+  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::MovableImpl)
+           .has_value()) {
+    return false;
+  }
+  auto interface_id =
+      GetCoreInterfaceId(context, loc_id, CoreIdentifier::MovableImpl);
+  if (!interface_id.has_value()) {
+    return false;
+  }
+  auto witnesses_id = LookupImplWitness(
+      context, loc_id, context.types().GetConstantId(type_id),
+      GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+          .AsConstantId(),
+      /*diagnose=*/false);
+  return witnesses_id.has_value() && !witnesses_id.has_error_value();
+}
 
 // Returns where an assignment to an object of `type_id` destroys the old value.
 // This is called after the right operand is converted, so the type is complete
@@ -247,6 +316,10 @@ static auto GetDestroyOldValue(Context& context, SemIR::LocId loc_id,
                                SemIR::TypeId type_id) -> DestroyOldValue {
   // A symbolic type can already have a fixed layout, for example a class
   // containing a T*. An unknown layout cannot tell us how the object moves.
+  // `AssignDirectly` handles a type whose constraints do.
+  // TODO: Diagnose a type that is not known to be movable, once C++ objects
+  // that a constructor has to move and `Core.Optional` can be. Until then the
+  // old value is not destroyed.
   if (!context.types().GetCompleteTypeInfo(type_id).object_layout.has_value()) {
     return DestroyOldValue::Never;
   }
@@ -285,8 +358,23 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), type_id);
   bool needs_storage = init_repr.MightBeInPlace() ||
                        init_repr.kind == SemIR::InitRepr::Incomplete;
+  bool is_raw = IsRawStorage(context, lhs_id);
+  // The constructor of a C++ object is chosen here, so how such an object moves
+  // can't be left to lowering, as for an `AssignStorage`.
+  bool moves_parts = !is_raw && IsMovedByParts(context, loc_id, type_id);
+  // How an object of a dependent layout moves is known in each specific, so the
+  // witness of its constraint has to do it.
+  bool moves_by_witness =
+      !is_raw && !moves_parts &&
+      context.types().GetConstantId(type_id).is_symbolic() &&
+      TryToCompleteType(context, type_id, loc_id) &&
+      !context.types().GetCompleteTypeInfo(type_id).object_layout.has_value() &&
+      IsMovable(context, loc_id, type_id);
   auto storage_id = lhs_id;
-  if (needs_storage) {
+  if (moves_parts || moves_by_witness) {
+    storage_id = lhs_block.AddInst<SemIR::TemporaryStorage>(
+        loc_id, {.type_id = type_id});
+  } else if (needs_storage) {
     storage_id = lhs_block.AddInst<SemIR::AssignStorage>(
         loc_id, {.type_id = type_id, .lhs_id = lhs_id});
   }
@@ -297,18 +385,34 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   if (init.init_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
+  if (moves_parts) {
+    AddInst<SemIR::Assign>(context, loc_id,
+                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    BuildSelfDestructCall(context, lhs_id);
+    MoveObjectByParts(context, loc_id, lhs_id, init.storage_id);
+    return lhs_id;
+  }
+  if (moves_by_witness) {
+    AddInst<SemIR::Assign>(context, loc_id,
+                           {.lhs_id = init.storage_id, .rhs_id = init.init_id});
+    BuildSelfDestructCall(context, lhs_id);
+    PerformCall(
+        context, loc_id,
+        LookupNameInCore(context, loc_id, CoreIdentifier::MoveIntoPlace),
+        {init.storage_id, lhs_id}, /*is_desugared=*/true);
+    return lhs_id;
+  }
   // The old value of the left operand is destroyed after the right operand is
   // evaluated and before the new value is stored (docs/design/assignment.md).
   // If the right operand initialized the left operand in place, the old value
   // is gone already.
-  // TODO: Handle a dependent layout or a move that cannot copy the bytes.
-  // Before handling dependent layouts, `Core.Buf(T).Make` has to initialize
-  // its elements rather than assign to uninitialized memory.
+  // TODO: Handle the moves that `IsMovedByParts` doesn't. Before every
+  // dependent layout is handled, `Core.Buf(T).Make` has to initialize its
+  // elements rather than assign to uninitialized memory.
   // The initializing representation is decided now: the type can have been
   // incomplete when `needs_storage` was computed.
-  auto destroy = IsRawStorage(context, lhs_id)
-                     ? DestroyOldValue::Never
-                     : GetDestroyOldValue(context, loc_id, type_id);
+  auto destroy = is_raw ? DestroyOldValue::Never
+                        : GetDestroyOldValue(context, loc_id, type_id);
   if (destroy == DestroyOldValue::BeforeAssign) {
     BuildSelfDestructCall(context, lhs_id);
   }
@@ -641,12 +745,10 @@ static auto CanBePartial(Context& context, SemIR::TypeId type_id) -> bool {
     return context.classes().Get(class_type->class_id).inheritance_kind !=
            SemIR::Class::InheritanceKind::Final;
   }
-  // The impls for `partial T` in the prelude match a `partial` class, so `T` is
-  // that class.
-  // TODO: Allow this in every package. An object of the type `partial T` then
-  // needs its vtable pointer when it is converted to `T` in a specific.
-  return context.sem_ir().package_id() == PackageNameId::Core &&
-         context.types().Is<SemIR::FacetAccessType>(type_id);
+  // If a specific gives a type parameter another type, `partial T` has the
+  // representation and the destructor of `T`. An error was diagnosed already.
+  return IsTypeOfUnknownKind(context, type_id) ||
+         type_id == SemIR::ErrorInst::TypeId;
 }
 
 auto HandleParseNode(Context& context, Parse::PrefixOperatorPartialId node_id)
@@ -722,7 +824,7 @@ static auto HandleShortCircuitOperand(Context& context, Parse::NodeId node_id,
   // Push the resumption and the right-hand side blocks, and start emitting the
   // right-hand operand, which owns the cleanups registered within it; see
   // `BeginConditionalExprOperand`.
-  context.inst_block_stack().Pop();
+  BeginConditionalExpr(context, context.inst_block_stack().Pop());
   context.inst_block_stack().Push(end_block_id);
   context.inst_block_stack().Push(rhs_block_id);
   context.region_stack().AddToRegion(rhs_block_id, node_id);
@@ -759,7 +861,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
   // The first operand is wrapped in a ShortCircuitOperand, which we
   // already handled by creating a RHS block and a resumption block, which
   // are the current block and its enclosing block. Finish the right-hand
-  // operand by destroying its temporaries.
+  // operand and set its cleanups aside.
   rhs_id = ConvertToBoolValue(context, node_id, rhs_id);
   if (!EndConditionalExprOperand(context, node_id, rhs_id)) {
     return false;
@@ -780,6 +882,7 @@ static auto HandleShortCircuitOperator(Context& context, Parse::NodeId node_id)
        .block_id = resume_block_id});
   SetBlockArgResultBeforeConstantUse(context, result_id, branch_value_id,
                                      rhs_id, short_circuit_result_id);
+  FinishConditionalExpr(context);
   context.node_stack().Push(node_id, result_id);
   return true;
 }

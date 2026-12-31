@@ -1038,6 +1038,8 @@ fn G() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %WithNontype.e5d) = "no_op";
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc9(%self.param: ref %WithNontype.e5d) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @WithNontype(constants.%N.ff0) {
 // CHECK:STDOUT:   %N.patt.loc4_20.2 => constants.%N.patt.0d4
 // CHECK:STDOUT:   %N.loc4_20.1 => constants.%N.ff0

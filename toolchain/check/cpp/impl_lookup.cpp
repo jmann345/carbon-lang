@@ -513,9 +513,9 @@ static auto LookupCppMethod(Context& context, clang::Sema& clang_sema,
 // Resolves the unqualified call `name(arg, ..., arg)`, with `num_args` lvalues
 // of the type `query_self_const_id`, over the candidates that
 // argument-dependent lookup alone finds. Returns the imported function, or
-// `InstId::None` when no candidate is viable or the call is ambiguous. A
-// deleted best candidate is diagnosed, and then `ErrorInst::InstId` is
-// returned.
+// `InstId::None` when no candidate is viable, or the call or the conversion of
+// an argument is ambiguous. A deleted best candidate is diagnosed, and then
+// `ErrorInst::InstId` is returned.
 static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
                              SemIR::LocId loc_id,
                              const clang::DeclarationNameInfo& name_info,
@@ -561,11 +561,21 @@ static auto LookupCppAdlCall(Context& context, clang::Sema& clang_sema,
       return SemIR::ErrorInst::InstId;
     }
     case clang::OR_Success: {
+      // Treat a call that converts an argument ambiguously like an ambiguous
+      // one.
+      // TODO: The call is valid if the initialization of the parameter finds a
+      // better conversion. See `DiagnoseAmbiguousArgument`.
+      if (llvm::any_of(best_candidate->Conversions,
+                       [](const clang::ImplicitConversionSequence& conversion) {
+                         return conversion.isAmbiguous();
+                       })) {
+        return SemIR::InstId::None;
+      }
       using enum SemIR::ClangDeclSignature::PassingMode;
       auto decl_info = DeclInfo{
           .decl = best_candidate->Function,
           .signature_id = ComputeClangDeclSignatureFromBestViableFunction(
-              context, best_candidate, nullptr, args),
+              context, loc, best_candidate, nullptr, args),
       };
       return GetFunctionId(context, loc_id, decl_info);
     }
@@ -813,6 +823,44 @@ static auto BuildCppAssignWithWitness(
                             query_specific_interface, {fn_id});
 }
 
+auto LookupCppMoveConstructor(Context& context, SemIR::TypeId type_id)
+    -> clang::CXXConstructorDecl* {
+  auto* class_decl =
+      TypeAsClassDecl(context, context.types().GetConstantId(type_id));
+  if (!class_decl) {
+    return nullptr;
+  }
+  auto is_usable = [](const clang::CXXMethodDecl* decl) {
+    return decl && !decl->isDeleted() && !decl->isUnavailable() &&
+           decl->getAccess() == clang::AS_public;
+  };
+  auto& clang_sema = context.clang_sema();
+  auto* ctor = clang_sema.LookupMovingConstructor(class_decl, /*Quals=*/0);
+  if (!is_usable(ctor) || ctor->isVariadic() ||
+      ctor->getParamDecl(0)
+          ->getType()
+          .getNonReferenceType()
+          .isVolatileQualified() ||
+      !is_usable(clang_sema.LookupDestructor(class_decl))) {
+    return nullptr;
+  }
+  return ctor;
+}
+
+auto ImportCppMoveConstructor(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> SemIR::InstId {
+  auto* ctor = LookupCppMoveConstructor(context, type_id);
+  CARBON_CHECK(ctor);
+  using enum SemIR::ClangDeclSignature::PassingMode;
+  auto mode =
+      ctor->getParamDecl(0)->getType().getNonReferenceType().isConstQualified()
+          ? ByValue
+          : ByRef;
+  return GetFunctionId(
+      context, loc_id,
+      {.decl = ctor, .signature_id = MakeSignature(context, {mode})});
+}
+
 auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
                    SemIR::CoreInterface core_interface,
                    SemIR::ConstantId query_self_const_id,
@@ -880,10 +928,21 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
       return BuildCppSubobjectDestroyWitness(
           context, loc_id, query_self_const_id, query_specific_interface);
 
+    case SemIR::CoreInterface::DestroyImpl:
+      // A C++ destructor runs through `SubobjectDestroy`, so the default
+      // `DestroyImpl` applies.
+      return SemIR::InstId::None;
+
     case SemIR::CoreInterface::TrivialDestroyImpl:
       // MakeTrivialDestroyWitness checks both SubobjectDestroy (provided
       // above) and the selected DestroyImpl, which can be user-defined even
       // for a C++ enum.
+      return SemIR::InstId::None;
+
+    case SemIR::CoreInterface::CompleteMovableImpl:
+    case SemIR::CoreInterface::MovableImpl:
+      // The custom witnesses ask Clang about a C++ class wherever it occurs in
+      // a type.
       return SemIR::InstId::None;
 
     case SemIR::CoreInterface::CppRangeForIterate:

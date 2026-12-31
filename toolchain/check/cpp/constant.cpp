@@ -92,8 +92,10 @@ static auto MapLValueToConstant(Context& context, SemIR::LocId loc_id,
     if (!field_decl->getIdentifier() ||
         field_decl->getAccess() != clang::AS_public ||
         !can_import_type(field_decl->getType())) {
-      return unsupported("unsupported field in lvalue path: " +
-                         ap_value.getAsString(context.ast_context(), type));
+      return unsupported(
+          diagnose ? "unsupported field in lvalue path: " +
+                         ap_value.getAsString(context.ast_context(), type)
+                   : "");
     }
 
     auto field_inst_id =
@@ -259,13 +261,6 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
   const auto& args = context.inst_blocks().Get(args_id);
 
   auto* function_decl = cast<clang::FunctionDecl>(clang_decl.decl());
-  if (auto* method = dyn_cast<clang::CXXMethodDecl>(function_decl);
-      method && !method->isStatic() &&
-      !isa<clang::CXXConstructorDecl>(method)) {
-    // TODO: Create a member access. This needs the object, which `args` can
-    // lack.
-    return SemIR::ConstantId::NotConstant;
-  }
   auto loc = GetCppLocation(context, loc_id);
 
   // Convert the arguments to exprs.
@@ -280,28 +275,10 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  // The call can leave out arguments that have a default. A constructor that a
-  // class inherits doesn't have them, but that of the base class does. Each
-  // declaration has those of the ones before it.
-  const clang::FunctionDecl* default_args_decl = function_decl;
-  if (auto* ctor = dyn_cast<clang::CXXConstructorDecl>(function_decl)) {
-    if (auto inherited = ctor->getInheritedConstructor()) {
-      default_args_decl = inherited.getConstructor();
-    }
-  }
-  default_args_decl = default_args_decl->getMostRecentDecl();
-  for (auto* parm_var_decl :
-       default_args_decl->parameters().drop_front(arg_exprs.size())) {
-    // The thunk for the call uses the default argument, too. If that failed, it
-    // is diagnosed.
-    if (!parm_var_decl->hasDefaultArg() ||
-        parm_var_decl->hasUnparsedDefaultArg() ||
-        parm_var_decl->hasUninstantiatedDefaultArg()) {
-      return SemIR::ConstantId::NotConstant;
-    }
-    arg_exprs.push_back(clang::CXXDefaultArgExpr::Create(
-        context.ast_context(), loc, parm_var_decl, /*RewrittenExpr=*/nullptr,
-        context.clang_sema().CurContext));
+  if (arg_exprs.size() < function_decl->getNumParams()) {
+    // TODO: Evaluate the default arguments that the call uses. They depend on
+    // the scope of the declaration that it found.
+    return SemIR::ConstantId::NotConstant;
   }
 
   // Create an expr to call the function.
@@ -323,6 +300,7 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
         /*NameLoc=*/loc, function_decl->getType(), clang::VK_LValue);
 
     // Cast to a function pointer type.
+    // TODO: For a non-static member function, we should create a member access.
     auto function_ptr_type =
         context.ast_context().getPointerType(function_decl->getType());
     auto* implicit_cast_expr = clang::ImplicitCastExpr::Create(
@@ -333,11 +311,6 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
         context.ast_context(), implicit_cast_expr, arg_exprs,
         function_decl->getCallResultType(), clang::VK_PRValue,
         /*RParenLoc=*/loc, clang::FPOptionsOverride());
-  }
-
-  if (call_expr->isValueDependent()) {
-    // A default argument has an error.
-    return SemIR::ConstantId::NotConstant;
   }
 
   // Evaluate the expr as a constant and map that to Carbon constant.

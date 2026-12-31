@@ -18,6 +18,7 @@
 //   85
 //   6
 //   1
+//   4
 //
 // A call of a `constexpr` C++ function with constant arguments has the value of
 // C++, whatever the function returns, and whether or not the call leaves out
@@ -65,12 +66,19 @@ constexpr const void* First(int a, int b = 1) {
   return a == b ? &vector : &vector + 1;
 }
 inline int Read(const void* number) { return *static_cast<const int*>(number); }
+
+constexpr int Next(int a, int b = 3) { return a + b; }
+inline int InBlock() {
+  // Another default argument, which only holds in this block.
+  constexpr int Next(int a, int b = 5);
+  return Next(1);
+}
 ''';
 
 fn Print(p: Cpp.Point) { Core.Print(p.x * 10 + p.y); }
 
 fn Run() {
-  let bound: array(i32, Cpp.Sum(1)) = (1, 2, 3, 4, 5);
+  let bound: array(i32, Cpp.Sum(1, 3, 1)) = (1, 2, 3, 4, 5);
   Core.Print(bound[4]);
   Cpp.Count(7);
   Cpp.Count(8, false);
@@ -87,4 +95,5 @@ fn Run() {
   Core.Print(Cpp.Scale(5.0) unsafe as i32);
   Core.Print(Cpp.Read(Cpp.Pick(1)));
   Core.Print(Cpp.Read(Cpp.First(1)));
+  Core.Print(Cpp.Next(1));
 }

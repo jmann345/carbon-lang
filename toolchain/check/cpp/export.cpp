@@ -1089,10 +1089,10 @@ auto ExportObjectBytesToCpp(Context& context, SemIR::TypeId class_type_id,
     // destroys a Carbon object as Carbon does. Until then, C++ takes them for
     // empty classes.
     context.inst_block_stack().Push();
-    bool is_destroyed_without_code = IsDestroyedWithoutCode(
+    bool has_trivial_object = IsTriviallyCopyableIgnoringCopyImpls(
         context, SemIR::LocId(class_info.first_decl_id()), class_type_id);
     context.inst_block_stack().PopAndDiscard();
-    if (!is_destroyed_without_code) {
+    if (!has_trivial_object) {
       return;
     }
   } else if (!class_info.is_choice) {

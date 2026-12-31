@@ -1477,8 +1477,8 @@ auto IsTriviallyCopyable(Context& context, SemIR::LocId loc_id,
          });
 }
 
-auto IsDestroyedWithoutCode(Context& context, SemIR::LocId loc_id,
-                            SemIR::TypeId type_id) -> bool {
+auto IsTriviallyCopyableIgnoringCopyImpls(Context& context, SemIR::LocId loc_id,
+                                          SemIR::TypeId type_id) -> bool {
   llvm::SmallVector<SemIR::ClassType> classes;
   return HasOnlyTrivialParts(context, type_id, classes,
                              /*unchecked=*/nullptr) &&

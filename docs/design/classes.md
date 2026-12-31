@@ -2273,7 +2273,9 @@ passes and stores an object of it by its bytes.
 
 There are two exceptions, which are defects of the toolchain. C++ takes an
 adapter for an empty class if it or a part of it has a destructor, or is a C++
-class that cannot be copied by its bytes. C++ then neither copies nor destroys
+class that cannot be copied by its bytes. So it does if the toolchain doesn't
+find out that the destruction does nothing, such as for an adapter of
+`Core.Optional(i32)`. C++ then neither copies nor destroys
 the object, and can place a member over it. And if a copy operation is all that
 it has, C++ copies the bytes, but does not use the operation, as for a class
 with fields. That is also so for a destructor or a copy operation that is an

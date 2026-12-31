@@ -11,7 +11,8 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/class/export/object_bytes.carbon
 
 // C++ cannot name what is in a choice or in an adapter. It sees one member that
-// covers the whole object, if copying the bytes of the object copies it.
+// covers the whole object, unless the object needs destruction or has a C++ class
+// that can't be copied by its bytes.
 
 // --- classes.carbon
 library "[[@TEST_NAME]]";
@@ -64,6 +65,7 @@ class OwnCopy {
     }
   }
 }
+class OfOwnCopy { adapt (OwnCopy, i32); }
 class Number { adapt i32; }
 impl Number as Core.Copy { fn Op(self) -> Self = "primitive_copy"; }
 
@@ -73,7 +75,6 @@ class OwnDestroy {
   impl as Core.DestroyImpl { fn Op(unused ref self) {} }
 }
 class OfOwnDestroy { adapt OwnDestroy; }
-class OfOwnCopy { adapt (OwnCopy, i32); }
 class OfCppCopy { adapt Cpp.CppCopy; }
 
 inline Cpp '''c++

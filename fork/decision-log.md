@@ -1205,10 +1205,12 @@ deliberations are archived in git history at commit `cb7821735`.
     that covers the whole object. So has that of an adapter whose destruction
     does nothing, whatever type it adapts, unless that is a C++ class that can't
     be copied by its bytes (`ExportObjectBytesToCpp` in
-    `toolchain/check/cpp/export.cpp`). C++ copies, passes and returns the bytes
-    of such an object, also if it has a `Core.Copy` of its own. An `impl` of
-    `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type itself,
-    or for a C++ class, is not looked at, so C++ does not use it.
+    `toolchain/check/cpp/export.cpp`), or a type for which the toolchain doesn't
+    find out that the destruction does nothing, such as `Core.Optional(i32)`
+    (`interop/cpp_adapter_of_optional`). C++ copies, passes and returns the
+    bytes of such an object, also if it has a `Core.Copy` of its own. An `impl`
+    of `Core.DestroyImpl` or `Core.Copy` for a tuple, struct or array type
+    itself, or for a C++ class, is not looked at, so C++ does not use it.
 -   Before, both were classes without data for C++. So every use by value was
     wrong, and nothing reported it: C++ got another alternative than the one
     that a Carbon function returned.
@@ -1225,10 +1227,9 @@ deliberations are archived in git history at commit `cb7821735`.
 -   Until 2026-12-31, an adapter with a `Core.Copy` of its own was an empty
     class, too. An adapter of a number needs one to be copied at all, and C++
     got another number than the one that a Carbon function returned.
--   What C++ sees of an adapter depends on `Core.Copy` for the type that it
-    adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
-    completes an adapter of `Box(i32)`; after it, it is an error, as it already
-    was for `Core.DestroyImpl`.
+-   What C++ sees of an adapter depends on `Core.DestroyImpl` for the type that
+    it adapts. So an `impl` of that for `Box(i32)` has to be declared before C++
+    completes an adapter of `Box(i32)`; after it, it is an error.
 -   Why bytes, also if the adapted type has a C++ type: a member of that type
     takes operations away from the adapter that it has today, such as the
     default constructor if a C++ class has none.
@@ -1248,7 +1249,8 @@ deliberations are archived in git history at commit `cb7821735`.
         (`interop/cpp_adapter_of_cpp_string`).
     2.  Copies in C++ of a Carbon object with a destructor or a `Core.Copy`, of
         an adapter or of a class with fields
-        (`interop/cpp_copies_class_with_own_copy`).
+        (`interop/cpp_copies_adapter_with_own_copy` and
+        `cpp_copies_class_with_own_copy`).
     3.  The remaining adapters (`interop/cpp_destroys_adapter_field`,
         `cpp_adapter_of_destructible_abstract_base`,
         `cpp_adapter_of_tuple_with_destructor`,

@@ -93,6 +93,11 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
   // TODO: Generalize this to be parameter info, not just passing mode.
   llvm::SmallVector<PassingMode, 4> passing_modes;
 
+  // The canonical type that C++ converts the result of a conversion function
+  // to, or null to use the result as it is. It belongs to the same AST as the
+  // function.
+  clang::QualType converted_result_type;
+
   // Convenience function to make a fixed signature.
   static auto Make(
       std::initializer_list<SemIR::ClangDeclSignature::PassingMode> modes,
@@ -125,7 +130,8 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
     Hasher hasher;
     hasher.Hash(value.kind, value.num_params,
                 static_cast<int8_t>(value.self_passing_mode),
-                llvm::ArrayRef(value.passing_modes));
+                llvm::ArrayRef(value.passing_modes),
+                value.converted_result_type.getAsOpaquePtr());
     return static_cast<HashCode>(hasher);
   }
 };

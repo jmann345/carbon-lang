@@ -245,14 +245,17 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns information about the Carbon signature to import when importing a C++
-// constructor or conversion operator. If the conversion of an argument is
-// ambiguous, diagnoses that and returns `None`.
+// constructor or conversion operator, to convert `source_id` to `dest_type`. If
+// the conversion of an argument is ambiguous, diagnoses that and returns
+// `None`.
 static auto GetConversionSignatureToImport(
     Context& context, SemIR::InstId source_id,
     clang::InitializationSequence::StepKind step_kind,
     clang::FunctionDecl* function_decl, clang::DeclAccessPair found_decl,
-    clang::Expr* arg_expr) -> SemIR::ClangDeclSignatureId {
+    clang::Expr* arg_expr, clang::QualType dest_type)
+    -> SemIR::ClangDeclSignatureId {
   auto signature_kind = SemIR::ClangDeclSignature::Normal;
+  clang::QualType converted_result_type;
   clang::Expr* self_expr = nullptr;
   llvm::ArrayRef<clang::Expr*> arg_exprs(arg_expr);
 
@@ -301,6 +304,17 @@ static auto GetConversionSignatureToImport(
         conversion_decl, found_decl, conversion_decl->getParent(),
         self_expr->getType(), self_expr->Classify(context.ast_context()),
         arg_exprs, candidates);
+
+    // C++ can apply a standard conversion to the result, so import a function
+    // that does this too. For a class, that is a conversion to a base class,
+    // which `PerformUserDefinedConversion` does: the object that the conversion
+    // function returned has to live as long as references to its base.
+    auto result_type =
+        conversion_decl->getConversionType().getNonReferenceType();
+    if (!dest_type->isRecordType() &&
+        !clang::ASTContext::hasSameUnqualifiedType(result_type, dest_type)) {
+      converted_result_type = dest_type.getCanonicalType().getUnqualifiedType();
+    }
   }
 
   clang::OverloadCandidateSet::iterator best;
@@ -309,9 +323,15 @@ static auto GetConversionSignatureToImport(
   CARBON_CHECK(result == clang::OverloadingResult::OR_Success ||
                result == clang::OverloadingResult::OR_Deleted);
 
-  return ComputeClangDeclSignatureFromBestViableFunction(
+  auto signature_id = ComputeClangDeclSignatureFromBestViableFunction(
       context, arg_expr->getBeginLoc(), best, self_expr, arg_exprs,
       signature_kind);
+  if (!signature_id.has_value() || converted_result_type.isNull()) {
+    return signature_id;
+  }
+  auto signature = context.clang_decl_signatures().Get(signature_id);
+  signature.converted_result_type = converted_result_type;
+  return context.clang_decl_signatures().Add(std::move(signature));
 }
 
 static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
@@ -366,8 +386,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
 
   // Scan the steps looking for user-defined conversions. For now we just find
   // and return the first such conversion function. We skip over standard
-  // conversions; we'll perform those using the Carbon rules as part of calling
-  // the C++ conversion function.
+  // conversions. That of an argument is performed using the Carbon rules as
+  // part of calling the constructor, and that of the result of a conversion
+  // function is part of the function that we return.
   for (const auto& step : init.steps()) {
     switch (step.Kind) {
       case clang::InitializationSequence::SK_UserConversion:
@@ -438,9 +459,9 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
         sema.MarkFunctionReferenced(loc, function);
 
         SemIR::ClangDeclSignatureId signature_id =
-            GetConversionSignatureToImport(context, source_id, step.Kind,
-                                           step.Function.Function,
-                                           step.Function.FoundDecl, arg_expr);
+            GetConversionSignatureToImport(
+                context, source_id, step.Kind, step.Function.Function,
+                step.Function.FoundDecl, arg_expr, dest_type);
         if (!signature_id.has_value()) {
           return SemIR::ErrorInst::InstId;
         }

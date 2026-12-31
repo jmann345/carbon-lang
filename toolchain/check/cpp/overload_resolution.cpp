@@ -4,6 +4,7 @@
 
 #include "toolchain/check/cpp/overload_resolution.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "clang/AST/ASTContext.h"
@@ -140,11 +141,42 @@ auto CheckCppOverloadAccess(
       context.name_scopes().Get(parent_scope_id).inst_id());
   SemIR::AccessKind allowed_access_kind =
       GetHighestAllowedAccess(context, name_scope_const_id);
+  if (const auto* shadow =
+          dyn_cast<clang::ConstructorUsingShadowDecl>(overload.getDecl())) {
+    // C++ checks the access to an inherited constructor as a member of the base
+    // class. What can access every member of the derived class can use it if it
+    // is protected, but not if it is private.
+    const auto* base_decl =
+        cast<clang::CXXRecordDecl>(shadow->getTargetDecl()->getDeclContext());
+    auto base_type_id =
+        ImportCppType(context, loc_id,
+                      context.ast_context().getCanonicalTagType(base_decl))
+            .type_id;
+    allowed_access_kind =
+        std::max(std::min(allowed_access_kind, SemIR::AccessKind::Protected),
+                 GetHighestAllowedAccess(
+                     context, context.types().GetConstantId(base_type_id)));
+  }
   CheckAccess(context, loc_id, SemIR::LocId(overload_inst_id), function.name_id,
               member_access_kind,
               /*is_parent_access=*/false,
               {.constant_id = name_scope_const_id,
                .highest_allowed_access = allowed_access_kind});
+}
+
+auto GetSelectedCppFunction(Context& context, clang::SourceLocation loc,
+                            clang::DeclAccessPair found_decl,
+                            clang::FunctionDecl* function)
+    -> clang::FunctionDecl* {
+  auto* shadow =
+      dyn_cast<clang::ConstructorUsingShadowDecl>(found_decl.getDecl());
+  if (!shadow) {
+    return function;
+  }
+  auto& sema = context.clang_sema();
+  auto* ctor = sema.findInheritingConstructor(
+      loc, cast<clang::CXXConstructorDecl>(function), shadow);
+  return sema.DiagnoseUseOfOverloadedDecl(ctor, loc) ? nullptr : ctor;
 }
 
 // Computes the passing mode for a C++ function parameter that is a reference.
@@ -689,8 +721,13 @@ auto PerformCppOverloadResolution(
                                             arg_exprs, signature_id);
       }
 
-      SemIR::InstId result_id = ImportCppFunctionDecl(
-          context, loc_id, best_viable_fn->Function, signature_id);
+      auto* function = GetSelectedCppFunction(
+          context, loc, best_viable_fn->FoundDecl, best_viable_fn->Function);
+      if (!function) {
+        return SemIR::ErrorInst::InstId;
+      }
+      SemIR::InstId result_id =
+          ImportCppFunctionDecl(context, loc_id, function, signature_id);
       if (result_id != SemIR::ErrorInst::InstId) {
         CheckCppOverloadAccess(
             context, loc_id, best_viable_fn->FoundDecl,

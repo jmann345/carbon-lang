@@ -35,8 +35,10 @@ static auto MapLValueToConstant(Context& context, SemIR::LocId loc_id,
     context.TODO(loc_id, message);
     return SemIR::ErrorInst::ConstantId;
   };
+  // Importing a variable or a field diagnoses an unsupported type.
   auto can_import_type = [&](clang::QualType qual_type) -> bool {
-    return ImportCppType(context, loc_id, qual_type).type_id.has_value();
+    return diagnose ||
+           ImportCppType(context, loc_id, qual_type).type_id.has_value();
   };
 
   if (!ap_value.hasLValuePath()) {

@@ -64,6 +64,19 @@ fn CallFfs(n: i32) -> i32 {
   return Cpp.__builtin_ffs(n);
 }
 
+// --- noexcept_returns_twice.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''
+extern "C" int vfork() noexcept;
+''';
+
+// A `noexcept` library function is called directly, so returning twice is
+// fine.
+fn CallVfork() -> i32 {
+  return Cpp.vfork();
+}
+
 // --- fail_target_feature.carbon
 library "[[@TEST_NAME]]";
 
@@ -263,4 +276,47 @@ fn CallTargetBuiltin() {
 // CHECK:STDOUT: !95 = !DILocation(line: 8, column: 3, scope: !88)
 // CHECK:STDOUT: !96 = !{!89}
 // CHECK:STDOUT: !97 = !{!61, !61, i64 0}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'noexcept_returns_twice.carbon'
+// CHECK:STDOUT: source_filename = "noexcept_returns_twice.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @_CCallVfork.Main() #0 !dbg !102 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %vfork.call = call i32 @vfork(), !dbg !105
+// CHECK:STDOUT:   ret i32 %vfork.call, !dbg !106
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind returns_twice
+// CHECK:STDOUT: declare i32 @vfork() #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nounwind returns_twice "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!99}
+// CHECK:STDOUT: !llvm.module.flags = !{!67, !68, !69, !70, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!72}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !22 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !59 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !60 = !{!"omnipotent char", !59, i64 0}
+// CHECK:STDOUT: !61 = !{!"int", !60, i64 0}
+// CHECK:STDOUT: !67 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !68 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !69 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !70 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !71 = !{!"__libc_errno", !61, i64 0}
+// CHECK:STDOUT: !72 = !{!71, !61, i64 0}
+// CHECK:STDOUT: !98 = !DIFile(filename: "noexcept_returns_twice.carbon", directory: "")
+// CHECK:STDOUT: !99 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !98, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !100 = !{!22}
+// CHECK:STDOUT: !101 = !DISubroutineType(types: !100)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "CallVfork", linkageName: "_CCallVfork.Main", scope: null, file: !98, line: 9, type: !101, spFlags: DISPFlagDefinition, unit: !99)
+// CHECK:STDOUT: !105 = !DILocation(line: 10, column: 10, scope: !102)
+// CHECK:STDOUT: !106 = !DILocation(line: 10, column: 3, scope: !102)
 // CHECK:STDOUT:

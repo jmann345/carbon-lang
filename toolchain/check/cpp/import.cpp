@@ -2604,8 +2604,7 @@ auto ImportCppThunkFunctionDecl(Context& context, SemIR::LocId loc_id,
 // Returns whether a call of the builtin `builtin_id` acts on the frame of the
 // function that contains it: memory from `alloca` lives until that function
 // returns, and a returns-twice builtin such as `setjmp` returns to it again.
-// Clang expands a builtin in place, so a call from Carbon would need a thunk,
-// whose frame ends with the call.
+// Such a call can't go through a thunk, whose frame ends with the call.
 static auto UsesCallerFrame(Context& context, unsigned builtin_id) -> bool {
   switch (builtin_id) {
     case clang::Builtin::NotBuiltin:
@@ -2640,17 +2639,6 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  if (UsesCallerFrame(context, clang_decl->getBuiltinID())) {
-    CARBON_DIAGNOSTIC(CppBuiltinUsesCallerFrame, Error,
-                      "C++ builtin `{0}` acts on the frame of its caller, so "
-                      "it can't be called from Carbon",
-                      std::string);
-    context.emitter().Emit(loc_id, CppBuiltinUsesCallerFrame,
-                           clang_decl->getNameAsString());
-    MarkFailedDecl(context, key);
-    return SemIR::ErrorInst::InstId;
-  }
-
   if (clang_decl->getTemplatedKind() ==
       clang::FunctionDecl::TK_FunctionTemplate) {
     context.TODO(loc_id, "Unsupported: Template function");
@@ -2673,6 +2661,16 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
       context.insts().GetAs<SemIR::FunctionDecl>(*function_decl_id).function_id;
   SemIR::Function& imported_function = context.functions().Get(function_id);
   if (IsCppThunkRequired(context, callee_info)) {
+    if (UsesCallerFrame(context, clang_decl->getBuiltinID())) {
+      CARBON_DIAGNOSTIC(CppBuiltinUsesCallerFrame, Error,
+                        "`{0}` acts on the frame of its caller, but this call "
+                        "would go through a C++ thunk, whose frame ends with "
+                        "the call",
+                        std::string);
+      context.emitter().Emit(loc_id, CppBuiltinUsesCallerFrame,
+                             clang_decl->getNameAsString());
+      return SemIR::ErrorInst::InstId;
+    }
     Diagnostics::ContextScope diagnostic_context(
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });

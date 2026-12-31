@@ -8,7 +8,6 @@
 #include <variant>
 
 #include "clang/AST/ASTContext.h"
-#include "clang/Sema/Sema.h"
 #include "common/concepts.h"
 #include "common/increment_scope.h"
 #include "llvm/ADT/SmallVector.h"
@@ -917,14 +916,14 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
 auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
                                      SemIR::CppFunctionPointerType inst) const
     -> SemIR::CompleteTypeInfo {
-  // A pointer to a member function is larger than a pointer to a function.
-  clang::QualType pointer_type(context_->clang_function_pointer_types()
-                                   .Get(inst.clang_type_id)
-                                   .clang_type,
-                               /*Quals=*/0);
-  // In the Microsoft C++ ABI, this chooses the layout.
-  context_->clang_sema().isCompleteType(clang::SourceLocation(), pointer_type);
-  auto layout = context_->ast_context().getTypeInfoInChars(pointer_type);
+  const auto& pointer_info =
+      context_->clang_function_pointer_types().Get(inst.clang_type_id);
+  if (!pointer_info.HasThisAdjustment(context_->ast_context())) {
+    return {.value_repr = MakeCopyValueRepr(type_id),
+            .object_layout = context_->sem_ir().GetPointerLayout()};
+  }
+  auto layout = context_->ast_context().getTypeInfoInChars(
+      clang::QualType(pointer_info.clang_type, /*Quals=*/0));
   return {
       .value_repr = MakeCopyValueRepr(type_id),
       .object_layout = {

@@ -360,6 +360,8 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:   %a.patt: %pattern_type.c0e = wrapper_binding_pattern a, %a.param_patt [symbolic]
 // CHECK:STDOUT:   %b.param_patt: %pattern_type.c0e = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %b.patt: %pattern_type.c0e = wrapper_binding_pattern b, %b.param_patt [symbolic]
+// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.86e: <witness> = lookup_impl_witness %T.446, @SubobjectDestroy [symbolic]
+// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.f55: <witness> = lookup_impl_witness %T.446, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %MovableImpl.lookup_impl_witness.f12: <witness> = lookup_impl_witness %T.446, @MovableImpl [symbolic]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.f32: <witness> = lookup_impl_witness %T.446, @Copy [symbolic]
 // CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %T.as_type.987, (%Copy.lookup_impl_witness.f32) [symbolic]
@@ -367,8 +369,6 @@ fn Init[T: Core.Copy & Core.Movable](ref m: Core.MaybeUnformed(T), b: T) {
 // CHECK:STDOUT:   %.496: type = fn_type_with_self_type %Copy.WithSelf.Op.type.1d5, %Copy.facet [symbolic]
 // CHECK:STDOUT:   %impl.elem0.188: %.496 = impl_witness_access %Copy.lookup_impl_witness.f32, element0 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.5fa: <specific function> = specific_impl_function %impl.elem0.188, @Copy.WithSelf.Op(%Copy.facet) [symbolic]
-// CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.86e: <witness> = lookup_impl_witness %T.446, @SubobjectDestroy [symbolic]
-// CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.f55: <witness> = lookup_impl_witness %T.446, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet: %Destroy.type = facet_value %T.as_type.987, (%DestroyImpl.lookup_impl_witness.f55, %SubobjectDestroy.lookup_impl_witness.86e) [symbolic]
 // CHECK:STDOUT:   %Movable.facet: %Movable.type = facet_value %T.as_type.987, (%DestroyImpl.lookup_impl_witness.f55, %SubobjectDestroy.lookup_impl_witness.86e, %MovableImpl.lookup_impl_witness.f12) [symbolic]
 // CHECK:STDOUT: }

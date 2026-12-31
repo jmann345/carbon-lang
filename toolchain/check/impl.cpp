@@ -1384,7 +1384,28 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
   const auto& identified = context.identified_facet_types().Get(identified_id);
   auto impl_as_target =
       identified.EvaluateImplWitnessesToGetImplAsTarget(context, loc_id);
+  auto diagnose_toolchain_interface = [&](SemIR::SpecificInterface interface) {
+    CARBON_DIAGNOSTIC(ImplOfToolchainInterface, Error,
+                      "only the toolchain can implement `{0}`",
+                      SemIR::SpecificInterface);
+    context.emitter().Emit(loc_id, ImplOfToolchainInterface, interface);
+  };
   if (!impl_as_target.is_valid()) {
+    if (impl_as_target.num_interfaces() == 0) {
+      // `Core.Movable` requires its interface without extending it. This copies
+      // the requirements because evaluating them can add facet types.
+      llvm::SmallVector<IdentifiedFacetType::RequiredImpl> required_impls(
+          identified.required_impls());
+      for (const auto& required : required_impls) {
+        auto interface =
+            required.interface.EvaluateIdentifiedWitnesses(context, loc_id);
+        if (GetCoreInterface(context, interface.interface_id) ==
+            SemIR::CoreInterface::MovableImpl) {
+          diagnose_toolchain_interface(interface);
+          return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
+        }
+      }
+    }
     CARBON_DIAGNOSTIC(ImplOfNotOneInterface, Error,
                       "impl as {0} interfaces, expected 1", int);
     context.emitter().Emit(loc_id, ImplOfNotOneInterface,
@@ -1400,10 +1421,7 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
   if (core_interface == SemIR::CoreInterface::MovableImpl ||
       (core_interface == SemIR::CoreInterface::CompleteMovableImpl &&
        context.sem_ir().package_id() != PackageNameId::Core)) {
-    CARBON_DIAGNOSTIC(ImplOfToolchainInterface, Error,
-                      "only the toolchain can implement `{0}`",
-                      SemIR::SpecificInterface);
-    context.emitter().Emit(loc_id, ImplOfToolchainInterface, interface);
+    diagnose_toolchain_interface(interface);
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
   }
   return {identified_id, interface};

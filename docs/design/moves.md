@@ -24,13 +24,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 This is the fork's design for the move in
 [ownership rule 5](ownership.md#the-rules). The 0.1 toolchain only implements
-part of it. The constraint `Core.Movable` only accepts a type whose bytes move
-its value. A direct replacement in a checked definition follows the steps below
-where the constraint is proven for the destination type. Without the proof there
-is no error yet, and if the layout of that type depends on a parameter, the old
-object is not destroyed. The error waits until the types that such definitions
-replace today can have the proof: C++ objects that a constructor has to move, a
-base with virtual functions, and `Core.Optional`.
+part of it. [Below](#one-transfer-operation-for-each-type) is what the
+constraint `Core.Movable` doesn't accept yet. A direct replacement in a checked
+definition follows the steps below where the constraint is proven for the
+destination type. Without the proof there is no error yet, and if the layout of
+that type depends on a parameter, the old object is not destroyed. The error
+waits until the types that such definitions replace today can have the proof: a
+C++ object by itself that a constructor has to move, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -193,13 +193,21 @@ owner.
 
 ## One transfer operation for each type
 
-This section is the plan for the toolchain. Today an assignment to a concrete
-class, tuple, struct or array calls the generated functions. A `choice`, which
-needs a test of its discriminant, and a checked generic with a type whose bytes
-don't move its value can't use them yet. In `Core` the interfaces are
-`CompleteMovableImpl` and `MovableImpl`. Every destination so far is an object
-that was just destroyed, so the complete transfer doesn't write a virtual table
-pointer yet, and it doesn't accept a C++ base that a constructor has to move.
+This section is the plan for the toolchain. Today an assignment to a class,
+tuple, struct or array calls the generated functions, also in a checked generic
+with the proof. In `Core` the interfaces are `CompleteMovableImpl` and
+`MovableImpl`. Every destination so far is an object that was just destroyed, so
+the complete transfer doesn't write a virtual table pointer yet, and it doesn't
+accept a C++ base that a constructor has to move.
+
+A `choice` can't use the functions yet, because that needs a test of its
+discriminant. It moves by its bytes, and only accepts a payload that C++ can
+pass in registers. `T: Core.Movable` also proves the constraint for a `choice`
+that holds a `T`, so the constraint doesn't accept a type that a `choice` can
+hold but can't move: one with a C++ object that a constructor has to move
+although C++ can pass it in registers. Examples are a class with
+`[[clang::trivial_abi]]`, and one that only defines its assignment operator. An
+assignment to a concrete type with such a part does use the constructor.
 
 Destruction has none of these limits, because each type has its own generated
 operation behind an `impl` witness, and the loop over an array is in `Core`.
@@ -304,9 +312,9 @@ this rule. They leave first initialization available.
     of `C(T)` is fixed. In a checked definition it now also does where the
     layout depends on a parameter and the proof holds without a constraint, for
     example if `C(T)` only has a `T` in an `array(T, 0)`. The same goes for a
-    concrete type with a C++ part that a constructor has to move, which was
-    built in place before. The destructor then runs on uninitialized storage.
-    Use `slot unsafe as C(T) = value;` instead.
+    type with a C++ part that a constructor has to move, also in a checked
+    definition, which was built in place before. The destructor then runs on
+    uninitialized storage. Use `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

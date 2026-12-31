@@ -73,6 +73,79 @@ fn F() {
   Box(Cpp.Plain) as Core.Movable;
   Core.MaybeUnformed(Cpp.Plain) as Core.Movable;
   Derived as Core.Movable;
+  // A constructor moves the C++ part of another object.
+  Box(Cpp.SelfPointer) as Core.Movable;
+  (Cpp.SelfPointer, i32) as Core.Movable;
+}
+
+// --- generic.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+fn Require[T: Core.Movable](unused p: T*) {}
+
+// The proof doesn't need a constraint if no part depends on the parameter.
+class Holder(T: type) { var s: Cpp.SelfPointer; }
+fn OfHolder[T: type](p: Holder(T)*) {
+  Require(p);
+}
+
+// --- fail_generic_cannot_move.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp library "types.h";
+
+fn Require[T: Core.Movable](unused p: T*) {}
+
+class OfBase(T: type) { extend base: Cpp.SelfPointer; }
+class OfTrivialAbi(T: type) { var s: Cpp.TrivialAbi; }
+class OfAssignable(T: type) { var s: Cpp.OnlyAssignable; }
+fn F[T: type](p: OfBase(T)*, q: OfTrivialAbi(T)*, r: OfAssignable(T)*) {
+  // CHECK:STDERR:        ╭─┤ fail_generic_cannot_move.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn Require[T: Core.Movable](unused p: T*) {}
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Require(p);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `OfBase(T)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Require(p);
+
+  // CHECK:STDERR:        ╭─┤ fail_generic_cannot_move.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn Require[T: Core.Movable](unused p: T*) {}
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Require(q);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `OfTrivialAbi(T)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Require(q);
+
+  // CHECK:STDERR:        ╭─┤ fail_generic_cannot_move.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn Require[T: Core.Movable](unused p: T*) {}
+  // CHECK:STDERR:        ·    ───┬───
+  // CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Require(r);
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `OfAssignable(T)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Movable`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Require(r);
 }
 
 // --- fail_cannot_move.carbon
@@ -179,16 +252,7 @@ fn F() {
   // CHECK:STDERR:
   Cpp.TemplateOfSelfPointer as Core.Movable;
 
-  // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Box(Cpp.SelfPointer) as Core.Movable;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Box(Cpp.SelfPointer as Core.Destroy)` into
-  // CHECK:STDERR:        ·      ┃        type implementing `Core.Movable`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Box(Cpp.SelfPointer) as Core.Movable;
-
+  // A `choice` could hold this, and moves only bytes.
   // CHECK:STDERR:        ╭─┤ fail_cannot_move.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   Box(Cpp.TrivialAbi) as Core.Movable;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

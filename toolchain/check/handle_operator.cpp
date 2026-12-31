@@ -292,21 +292,39 @@ enum class DestroyOldValue : int8_t {
 // (docs/design/moves.md). For a symbolic type, that is known for each specific.
 static auto IsMovable(Context& context, SemIR::LocId loc_id,
                       SemIR::TypeId type_id) -> bool {
-  if (!TryLookupNameInCore(context, loc_id, CoreIdentifier::MovableImpl)
-           .has_value()) {
+  auto movable_id =
+      TryLookupNameInCore(context, loc_id, CoreIdentifier::Movable);
+  if (!movable_id.has_value()) {
     return false;
   }
-  auto interface_id =
-      GetCoreInterfaceId(context, loc_id, CoreIdentifier::MovableImpl);
-  if (!interface_id.has_value()) {
+  auto facet_type_const_id = context.constant_values().Get(movable_id);
+  if (!context.constant_values().InstIs<SemIR::FacetType>(
+          facet_type_const_id)) {
     return false;
   }
-  auto witnesses_id = LookupImplWitness(
-      context, loc_id, context.types().GetConstantId(type_id),
-      GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
-          .AsConstantId(),
-      /*diagnose=*/false);
+  auto witnesses_id =
+      LookupImplWitness(context, loc_id, context.types().GetConstantId(type_id),
+                        facet_type_const_id, /*diagnose=*/false);
   return witnesses_id.has_value() && !witnesses_id.has_error_value();
+}
+
+// Returns whether an assignment to an object of the symbolic type has to move
+// the new value with the witness of `Core.Movable`, if it has one. How an
+// object of a dependent layout moves is known only in each specific. An object
+// with a fixed layout can have a C++ part that a constructor has to move.
+//
+// This is false for a class with virtual functions, a fixed layout and no such
+// part, although `Core.Movable` accepts it. The assignment then copies the
+// virtual table pointer of the temporary too, which is wrong if the destination
+// is the base of a derived object.
+static auto NeedsMovableWitness(Context& context, SemIR::LocId loc_id,
+                                SemIR::TypeId type_id) -> bool {
+  if (!context.types().GetConstantId(type_id).is_symbolic() ||
+      !TryToCompleteType(context, type_id, loc_id)) {
+    return false;
+  }
+  auto layout = context.types().GetCompleteTypeInfo(type_id).object_layout;
+  return !layout.has_value() || layout.has_nontrivial_move;
 }
 
 // Returns where an assignment to an object of `type_id` destroys the old value.
@@ -362,14 +380,9 @@ static auto AssignDirectly(Context& context, SemIR::LocId loc_id,
   // The constructor of a C++ object is chosen here, so how such an object moves
   // can't be left to lowering, as for an `AssignStorage`.
   bool moves_parts = !is_raw && IsMovedByParts(context, loc_id, type_id);
-  // How an object of a dependent layout moves is known in each specific, so the
-  // witness of its constraint has to do it.
-  bool moves_by_witness =
-      !is_raw && !moves_parts &&
-      context.types().GetConstantId(type_id).is_symbolic() &&
-      TryToCompleteType(context, type_id, loc_id) &&
-      !context.types().GetCompleteTypeInfo(type_id).object_layout.has_value() &&
-      IsMovable(context, loc_id, type_id);
+  bool moves_by_witness = !is_raw && !moves_parts &&
+                          NeedsMovableWitness(context, loc_id, type_id) &&
+                          IsMovable(context, loc_id, type_id);
   auto storage_id = lhs_id;
   if (moves_parts || moves_by_witness) {
     storage_id = lhs_block.AddInst<SemIR::TemporaryStorage>(

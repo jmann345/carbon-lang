@@ -143,7 +143,6 @@ auto TypeIterator::ProcessType(InstId inst_id) -> std::optional<Step> {
     case FloatLiteralType::Kind:
     case FloatType::Kind:
     case FormType::Kind:
-    case FunctionType::Kind:
     case FunctionTypeWithSelfType::Kind:
     case GenericInterfaceType::Kind:
     case GenericNamedConstraintType::Kind:
@@ -188,6 +187,17 @@ auto TypeIterator::ProcessType(InstId inst_id) -> std::optional<Step> {
             .class_id = class_type.class_id,
             .type_id = sem_ir_->types().GetTypeIdForTypeInstId(inst_id)};
       }
+    }
+    case CARBON_KIND(FunctionType function_type): {
+      auto type_id = sem_ir_->types().GetTypeIdForTypeInstId(inst_id);
+      auto args = GetSpecificArgs(function_type.specific_id);
+      if (args.empty()) {
+        return Step::ConcreteType{.type_id = type_id};
+      }
+      Push(EndType());
+      PushArgs(args);
+      return Step::FunctionStart{.function_id = function_type.function_id,
+                                 .type_id = type_id};
     }
     case CARBON_KIND(ConstType const_type): {
       Push(EndType());

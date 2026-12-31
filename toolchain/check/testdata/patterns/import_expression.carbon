@@ -29,21 +29,46 @@ fn F(5, unused b: i32) {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G((unused a: i32, 5)) {}
-// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_parameter.carbon:[[@LINE+6]]:12
+// CHECK:STDERR:        ╭─┤ fail_todo_expression_in_parameter.carbon:[[@LINE+32]]:12
 // CHECK:STDERR: ->     │ fn H({.a = 5}, unused b: i32) {}
 // CHECK:STDERR:        ·            ┳
 // CHECK:STDERR:        ·            ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_import_expression.carbon [InImport]
+// CHECK:STDERR:        ├─┤ fail_todo_expression_in_parameter.carbon:[[@LINE-16]]:6
+// CHECK:STDERR: ->     │ fn F(5, unused b: i32) {}
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ·      ╰────┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_import_expression.carbon [InImport]
+// CHECK:STDERR:        ├─┤ fail_todo_expression_in_parameter.carbon:[[@LINE-16]]:22
+// CHECK:STDERR: ->     │ fn G((unused a: i32, 5)) {}
+// CHECK:STDERR:        ·      ─────────┬──────┳─
+// CHECK:STDERR:        ·               │      ┗━━┫ error: semantics TODO: `expression pattern`
+// CHECK:STDERR:        ·               │         ┃        [SemanticsTodo]
+// CHECK:STDERR:        ·               ╰───────────┤ initializing function parameter
+// CHECK:STDERR:        ·                           │ [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_import_expression.carbon [InImport]
+// CHECK:STDERR:        ├─┤ fail_todo_expression_in_parameter.carbon:[[@LINE+7]]:12
+// CHECK:STDERR: ->     │ fn H({.a = 5}, unused b: i32) {}
+// CHECK:STDERR:        ·      ────┬─┳─
+// CHECK:STDERR:        ·          │ ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ·          ╰──────┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn H({.a = 5}, unused b: i32) {}
 
-// --- import_expression.carbon
+// --- fail_todo_import_expression.carbon
 
 library "[[@TEST_NAME]]";
 
 import library "expression_in_parameter";
 
-// Only the declarations have an error.
 fn Call() {
   F(5, 1);
   G((1, 5));

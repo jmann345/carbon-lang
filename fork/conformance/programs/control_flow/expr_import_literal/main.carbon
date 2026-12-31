@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Control flow: matching — good switch equivalents
-// KNOWN-FAIL: COMPILE-FAIL a literal pattern in an imported generic function cannot be loaded
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   1

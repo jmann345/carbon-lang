@@ -165,6 +165,112 @@ inline void Call() {
 static_assert(sizeof(Carbon::C) > 0);
 ''';
 
+// --- fail_repeated_field.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// The pattern is an error itself, so C++ sees one parameter.
+// CHECK:STDERR:        ╭─┤ fail_repeated_field.carbon:[[@LINE+10]]:28
+// CHECK:STDERR: ->     │ fn F({.a = unused a: i32, .a = unused b: i32}, unused c: i32) {}
+// CHECK:STDERR:        ·        ┬                   ┳
+// CHECK:STDERR:        ·        │                   ┗━━┫ error: duplicated field name `a` in struct
+// CHECK:STDERR:        ·        │                      ┃        pattern
+// CHECK:STDERR:        ·        │                      ┃        [StructNameDuplicate]
+// CHECK:STDERR:        ·        ╰────────────────────────┤ field with the same name here
+// CHECK:STDERR:        ·                                 │ [StructNamePrevious]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F({.a = unused a: i32, .a = unused b: i32}, unused c: i32) {}
+
+inline Cpp '''c++
+inline void Call() { Carbon::F(1); }
+''';
+
+// --- fail_error_in_override.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+base class Base {
+  // CHECK:STDERR:        ╭─┤ fail_error_in_override.carbon:[[@LINE+7]]:34
+  // CHECK:STDERR: ->     │   virtual fn F(self, (a: i32, b: UndefinedInBase), c: i32);
+  // CHECK:STDERR:        ·                                  ━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·                                     ┗━━┫ error: name `UndefinedInBase` not found
+  // CHECK:STDERR:        ·                                        ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn F(self, (a: i32, b: UndefinedInBase), c: i32);
+  // CHECK:STDERR:        ╭─┤ fail_error_in_override.carbon:[[@LINE+9]]:40
+  // CHECK:STDERR: ->     │   virtual fn G(self, (a: i32, b: i32 = true));
+  // CHECK:STDERR:        ·                                        ┳━━━
+  // CHECK:STDERR:        ·                                        ┗━━┫ error: cannot implicitly convert
+  // CHECK:STDERR:        ·                                           ┃        expression of type `bool` to
+  // CHECK:STDERR:        ·                                           ┃        `i32`
+  // CHECK:STDERR:        ·                                           ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn G(self, (a: i32, b: i32 = true));
+  virtual fn H(self);
+}
+
+// The thunks of `F` and `G` don't have the parameters that C++ expects.
+class Derived {
+  extend base: Base;
+  // CHECK:STDERR:        ╭─┤ fail_error_in_override.carbon:[[@LINE+7]]:56
+  // CHECK:STDERR: ->     │   override fn F(unused self, (unused a: i32, unused b: UndefinedInDerived),
+  // CHECK:STDERR:        ·                                                        ━━━━━━━━━┳━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: name `UndefinedInDerived` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  override fn F(unused self, (unused a: i32, unused b: UndefinedInDerived),
+                unused c: i32) {}
+  override fn G(unused self, (unused a: i32, unused b: i32)) {}
+  override fn H(unused self) {}
+}
+
+inline Cpp '''c++
+inline void Call(Carbon::Derived* d) { d->H(); }
+''';
+
+// --- fail_error_in_first_virtual_function.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// C++ doesn't have `F`, so `G` is in another slot there.
+base class Base {
+  // CHECK:STDERR:        ╭─┤ fail_error_in_first_virtual_function.carbon:[[@LINE+14]]:25
+  // CHECK:STDERR: ->     │   virtual fn F(self, a: Undefined);
+  // CHECK:STDERR:        ·                         ━━━━┳━━━━
+  // CHECK:STDERR:        ·                             ┗━━┫ error: name `Undefined` not found
+  // CHECK:STDERR:        ·                                ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_error_in_first_virtual_function.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   virtual fn F(self, a: Undefined);
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: semantics TODO: `failed to map C++ type to Carbon`
+  // CHECK:STDERR:        ·                      ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  virtual fn F(self, a: Undefined);
+  virtual fn G(self);
+}
+
+class Derived {
+  extend base: Base;
+  override fn G(unused self) {}
+}
+
+inline Cpp '''c++
+inline void Call(Carbon::Derived* d) { d->G(); }
+''';
+
 // --- fail_todo_expression_in_pattern.carbon
 
 library "[[@TEST_NAME]]";

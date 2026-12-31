@@ -315,6 +315,10 @@ auto CountCallParams(Context& context, SemIR::InstId pattern_id) -> int {
   llvm::SmallVector<SemIR::InstId> worklist = {pattern_id};
   while (!worklist.empty()) {
     auto inner_id = LookThroughDefaultValue(context, worklist.pop_back_val());
+    if (inner_id == SemIR::ErrorInst::InstId) {
+      // A thunk has this in place of a pattern with an error.
+      continue;
+    }
     auto elements_id = GetAggregatePatternElements(context, inner_id);
     if (elements_id.has_value()) {
       if (context.insts().Get(inner_id).type_id() != SemIR::ErrorInst::TypeId) {

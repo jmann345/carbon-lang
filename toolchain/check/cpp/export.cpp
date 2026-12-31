@@ -353,6 +353,10 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   for (auto [pos, generic_binding_id] : llvm::enumerate(bindings)) {
     auto binding_inst_id =
         context.constant_values().GetConstantInstId(generic_binding_id);
+    if (binding_inst_id == SemIR::ErrorInst::InstId) {
+      // The type of the binding has an error.
+      return nullptr;
+    }
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 

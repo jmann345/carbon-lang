@@ -145,6 +145,10 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
         ref_id = access.tuple_id;
         break;
       }
+      case CARBON_KIND(SemIR::ArrayIndex index): {
+        ref_id = index.array_id;
+        break;
+      }
       case SemIR::Temporary::Kind:
       case SemIR::TemporaryStorage::Kind:
         return true;

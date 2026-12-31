@@ -587,6 +587,16 @@ programs = [
     "types/partial_completed_in_checked_generic.carbon",
 ]
 
+[cpp-object-to-base]
+what = "To convert a C++ object to its base, Carbon copies the base out of it. C++ makes the new object from the whole one: it moves a temporary, and a constructor of the base can take the derived class"
+where = "check/convert.cpp, the conversion of an object to the class of its base, and ConvertDerivedToBase"
+needs = []
+programs = [
+    "interop/cpp_constructor_of_base_takes_derived.carbon",
+    "interop/cpp_moves_base_of_temporary.carbon",
+    "interop/cpp_moves_move_only_base_of_temporary.carbon",
+]
+
 # Known failures that share their cause with no other program, recorded since
 # this list exists. For an older one that no cause names, nobody has shown a
 # shared cause.

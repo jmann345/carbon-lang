@@ -17,6 +17,7 @@
 #include "clang/Basic/Builtins.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
+#include "clang/Sema/Initialization.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
@@ -255,6 +256,12 @@ static auto GenerateThunkMangledName(clang::MangleContext& mangle_context,
     append_mode(mode);
   }
 
+  if (auto type = callee_info.signature->converted_result_type;
+      !type.isNull()) {
+    mangled_name_stream << ".to.";
+    mangle_context.mangleCanonicalTypeName(type, mangled_name_stream);
+  }
+
   return mangled_name_stream.TakeStr();
 }
 
@@ -332,9 +339,14 @@ CppCalleeFunctionInfo::CppCalleeFunctionInfo(
   } else {
     self_param_kind = SelfParamKind::None;
   }
-  effective_return_type =
-      is_ctor ? ast_context.getCanonicalTagType(method_decl->getParent())
-              : decl->getReturnType();
+  if (is_ctor) {
+    effective_return_type =
+        ast_context.getCanonicalTagType(method_decl->getParent());
+  } else if (!signature->converted_result_type.isNull()) {
+    effective_return_type = signature->converted_result_type;
+  } else {
+    effective_return_type = decl->getReturnType();
+  }
   has_simple_return_type = IsSimpleAbiType(ast_context, effective_return_type,
                                            /*for_parameter=*/false);
 }
@@ -428,7 +440,8 @@ auto IsCppThunkRequired(Context& context,
   // (docs/design/error_handling.md#the-fenced-boundary-terminate-semantics),
   // even when its ABI would not need one.
   if (IsCppThunkFenceRequired(context, callee_info.function_type, decl) ||
-      callee_info.signature->has_prepared_value()) {
+      callee_info.signature->has_prepared_value() ||
+      !callee_info.signature->converted_result_type.isNull()) {
     return true;
   }
 
@@ -785,7 +798,8 @@ static auto BuildPreparedArgument(clang::Sema& sema, clang::FunctionDecl* thunk,
 
 // Builds the expression calling the callee function with the thunk's
 // parameters as arguments (or, for a constructor, the corresponding
-// construction). Returns an invalid result on failure.
+// construction), and converting the result if the signature says so. Returns an
+// invalid result on failure.
 static auto BuildCalleeCallExpr(clang::Sema& sema,
                                 clang::SourceLocation clang_loc,
                                 clang::FunctionDecl* thunk_function_decl,
@@ -907,6 +921,12 @@ static auto BuildCalleeCallExpr(clang::Sema& sema,
       }
     }
     *prepared_call = native;
+  }
+  if (auto type = callee_info.signature->converted_result_type;
+      !type.isNull() && call.isUsable()) {
+    return sema.PerformCopyInitialization(
+        clang::InitializedEntity::InitializeResult(clang_loc, type), clang_loc,
+        call);
   }
   return call;
 }

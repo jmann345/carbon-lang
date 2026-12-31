@@ -60,21 +60,24 @@ write yourself.
 7.  **Land it in a batch.** `Gate Result`, which the ruleset of `trunk`
     requires, exists only for a branch `dev/batch-*`, and for a pull request
     that changes nothing but documents, which merges by itself if no batch is
-    open. Merge every pull request that is ready with `git merge --no-ff` into a
-    branch `dev/batch-<name>` from `trunk`, also if there is only one. Run the
-    golden tests and the conformance suite on it, and open a pull request that
-    lists the review records. When its `Gate Result` is green, merge it with a
-    merge commit, without asking anyone. It needs no review of its own, because
-    `check_pr_policy.py` refuses a batch that holds anything but merges without
-    a conflict. One batch is open at a time, because each landing makes the
-    others start again. So look first for an open pull request from a branch
-    `dev/batch-*`, and write a comment there: it takes yours in when it has to
-    start again anyway, and otherwise yours is in the next one. If a batch
-    fails, find the pull request that causes it, say so there, and take it out.
-    When two of them conflict, or change each other's golden output, merge one
-    into the other, settle it there by the rules below, and make the batch from
-    that. If both together are above the size cap, land one of them first
-    instead, and merge `trunk` into the other.
+    open. Ready for a batch is a pull request whose lint and `clangd-tidy` jobs
+    are green on its head and whose review allows it: the batch doesn't check
+    the size, the age or the trailers of each one. Merge every ready one with
+    `git merge --no-ff` into a branch `dev/batch-<name>` from `trunk`, also if
+    there is only one. Run the golden tests and the conformance suite on it, and
+    open a pull request that lists the review records. When its `Gate Result` is
+    green, merge it with a merge commit, without asking anyone. It needs no
+    review of its own, because `check_pr_policy.py` refuses a batch that holds
+    anything but merges without a conflict. One batch is open at a time, because
+    each landing makes the others start again. So look first for an open pull
+    request from a branch `dev/batch-*`, and write a comment there: it takes
+    yours in when it has to start again anyway, and otherwise yours is in the
+    next one. A batch whose run failed holds nobody: find the pull request that
+    causes it, say so there, close the batch, and make a new one with another
+    name and without that pull request. When two of them conflict, or change
+    each other's golden output, merge one into the other, settle it there by the
+    rules below, and make the batch from that. If both together are above the
+    size cap, land one of them first instead, and merge `trunk` into the other.
 
 ## What a review allows
 
@@ -132,6 +135,6 @@ These files are for the next agent, so they hold what cannot be computed:
 [gap-analysis.md](/fork/gap-analysis.md) the state of each 0.1 bullet,
 [LESSONS.md](/fork/LESSONS.md) the traps. Change them in the pull request that
 makes them wrong; no pull request follows to refresh them. The tracked
-scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed from the gate
-run of the pull request itself, by each upstream sync and by a pull request that
-withdraws, renames or removes a passing program.
+scoreboard (`fork/conformance/out/scoreboard.json`) is refreshed by each
+upstream sync and by a pull request that withdraws, renames or removes a passing
+program, from a run of `Fork CI` by hand on its branch, with the mode `gate`.

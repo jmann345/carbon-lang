@@ -311,12 +311,8 @@ static auto IsMovable(Context& context, SemIR::LocId loc_id,
 // Returns whether an assignment to an object of the symbolic type has to move
 // the new value with the witness of `Core.Movable`, if it has one. How an
 // object of a dependent layout moves is known only in each specific. An object
-// with a fixed layout can have a C++ part that a constructor has to move.
-//
-// This is false for a class with virtual functions, a fixed layout and no such
-// part, although `Core.Movable` accepts it. The assignment then copies the
-// virtual table pointer of the temporary too, which is wrong if the destination
-// is the base of a derived object.
+// with a fixed layout can have a C++ part that a constructor has to move, or a
+// virtual table pointer that belongs to the object that it is the base of.
 static auto NeedsMovableWitness(Context& context, SemIR::LocId loc_id,
                                 SemIR::TypeId type_id) -> bool {
   if (!context.types().GetConstantId(type_id).is_symbolic() ||
@@ -324,7 +320,12 @@ static auto NeedsMovableWitness(Context& context, SemIR::LocId loc_id,
     return false;
   }
   auto layout = context.types().GetCompleteTypeInfo(type_id).object_layout;
-  return !layout.has_value() || layout.has_nontrivial_move;
+  if (!layout.has_value() || layout.has_nontrivial_move) {
+    return true;
+  }
+  return SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind ==
+             SemIR::InitRepr::InPlace &&
+         !CanTransferBytes(context, loc_id, type_id, TransferRole::Any);
 }
 
 // Returns where an assignment to an object of `type_id` destroys the old value.

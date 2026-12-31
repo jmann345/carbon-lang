@@ -21,6 +21,17 @@ class Array(T: type, N: IntLiteral) {
 
 impl forall [T: UnformedInit, N: IntLiteral] Array(T, N) as UnformedInit {}
 
+impl forall [T: VtablePtrInit, N: IntLiteral] Array(T, N) as VtablePtrInit {
+  fn Op(ref self) {
+    let size: i32 = N;
+    var i: i32 = 0;
+    while (i < size) {
+      self[i].(VtablePtrInit.Op)();
+      i += 1;
+    }
+  }
+}
+
 match_first {
   // An array of no elements has nothing to destroy, whatever `T` is. This is the
   // first `impl`, so that nothing looks up how a `T` is destroyed: for a C++

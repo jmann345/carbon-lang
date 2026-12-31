@@ -2871,16 +2871,6 @@ static auto MakeTrivialDestroyWitness(
                             query_specific_interface, {});
 }
 
-// The objects that a transfer has to work for.
-enum class TransferRole : uint8_t {
-  // Each object that a reference to the type can designate. That includes the
-  // base part of an object of a derived class, whose dispatch has to survive.
-  Any,
-  // Only an object that isn't the base part of another one, or that is
-  // transferred together with the object that it is a part of.
-  Complete,
-};
-
 // A type whose objects have to be transferred.
 struct TransferredPart {
   SemIR::TypeId type_id;
@@ -2960,12 +2950,8 @@ static auto AddTransferredPartsOfClass(
   return true;
 }
 
-// Returns whether copying the bytes of a completed value of the type transfers
-// it into the place of an object with the given role. For a symbolic type, this
-// has to hold for each specific.
-static auto CanTransferBytes(Context& context, SemIR::LocId loc_id,
-                             SemIR::TypeId self_type_id, TransferRole role)
-    -> bool {
+auto CanTransferBytes(Context& context, SemIR::LocId loc_id,
+                      SemIR::TypeId self_type_id, TransferRole role) -> bool {
   llvm::SmallVector<TransferredPart> worklist = {
       {.type_id = self_type_id, .role = role, .only_bytes = true}};
   while (!worklist.empty()) {
@@ -3060,12 +3046,10 @@ static auto IsCoreArray(Context& context, SemIR::TypeId type_id) -> bool {
 }
 
 // Returns whether the functions that `MakeTransferFunction` generates can move
-// an object of the concrete type.
+// an object of the concrete type of `self`.
 static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
-                         SemIR::TypeId self_type_id, TransferRole role)
-    -> bool {
-  llvm::SmallVector<TransferredPart> worklist = {
-      {.type_id = self_type_id, .role = role}};
+                         TransferredPart self) -> bool {
+  llvm::SmallVector<TransferredPart> worklist = {self};
   while (!worklist.empty()) {
     auto part = worklist.pop_back_val();
     if (IsMovedByBytes(context, loc_id, part.type_id, part.role)) {
@@ -3075,9 +3059,11 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
     if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
       const auto& class_info = context.classes().Get(class_type->class_id);
       if (context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
-        // TODO: Support a C++ object that can be the base part of another one.
-        if (part.role != TransferRole::Complete ||
-            LookupCppMoveConstructor(context, part.type_id) == nullptr) {
+        // TODO: Support a C++ base with virtual functions or virtual bases, and
+        // a C++ object by itself that can be the base part of another one.
+        if (part.role == TransferRole::Complete
+                ? LookupCppMoveConstructor(context, part.type_id) == nullptr
+                : !part.is_base || !CanReplaceCppBase(context, part.type_id)) {
           return false;
         }
         continue;
@@ -3097,18 +3083,20 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
       if (auto adapted_type_id = class_info.GetAdaptedType(
               context.sem_ir(), class_type->specific_id);
           adapted_type_id.has_value()) {
-        worklist.push_back({.type_id = adapted_type_id, .role = part.role});
+        part.type_id = adapted_type_id;
+        worklist.push_back(part);
         continue;
       }
       // The parts are pushed in reverse, to look at them in order.
       for (const auto& field : llvm::reverse(
                ClassFieldsForDestruction(class_info.GetStructTypeFields(
                    context.sem_ir(), class_type->specific_id)))) {
-        worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
-                                field.type_inst_id),
-                            .role = field.name_id == SemIR::NameId::Base
-                                        ? TransferRole::Any
-                                        : TransferRole::Complete});
+        bool is_base = field.name_id == SemIR::NameId::Base;
+        worklist.push_back(
+            {.type_id =
+                 context.types().GetTypeIdForTypeInstId(field.type_inst_id),
+             .role = is_base ? TransferRole::Any : TransferRole::Complete,
+             .is_base = is_base});
       }
       continue;
     }
@@ -3121,9 +3109,10 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
     }
     // The parts of a `partial` object move as those of a base do.
     if (auto partial_type = inst.TryAs<SemIR::PartialType>()) {
-      worklist.push_back({.type_id = context.types().GetTypeIdForTypeInstId(
-                              partial_type->inner_id),
-                          .role = TransferRole::Any});
+      part.type_id =
+          context.types().GetTypeIdForTypeInstId(partial_type->inner_id);
+      part.role = TransferRole::Any;
+      worklist.push_back(part);
       continue;
     }
     if (!inst.IsOneOf<SemIR::StructType, SemIR::TupleType>()) {
@@ -3139,7 +3128,7 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
 }
 
 // Returns whether the witness of `Core.Movable` for a concrete type, or for a
-// part of a symbolic one, can transfer an object with the given role.
+// part of a symbolic one, can transfer the object `part`.
 //
 // A checked generic with `T: Core.Movable` also has the proof for a `choice`
 // that holds a `T`, which moves by its bytes. A `choice` accepts no payload
@@ -3148,17 +3137,17 @@ static auto CanMoveParts(Context& context, SemIR::LocId loc_id,
 // move, but that C++ can pass in registers.
 // TODO: Accept these too once a `choice` moves the payload that it holds.
 static auto CanTransferInGeneric(Context& context, SemIR::LocId loc_id,
-                                 SemIR::TypeId type_id, TransferRole role)
-    -> bool {
-  if (CanTransferBytes(context, loc_id, type_id, role)) {
+                                 TransferredPart part) -> bool {
+  if (CanTransferBytes(context, loc_id, part.type_id, part.role)) {
     return true;
   }
-  return TryToCompleteType(context, type_id, loc_id) &&
+  return TryToCompleteType(context, part.type_id, loc_id) &&
          (context.types()
-              .GetCompleteTypeInfo(type_id)
+              .GetCompleteTypeInfo(part.type_id)
               .object_layout.has_nontrivial_move ||
-          CanTransferBytes(context, loc_id, type_id, TransferRole::Complete)) &&
-         CanMoveParts(context, loc_id, type_id, role);
+          CanTransferBytes(context, loc_id, part.type_id,
+                           TransferRole::Complete)) &&
+         CanMoveParts(context, loc_id, part);
 }
 
 // Returns whether an object of the symbolic type can be transferred into the
@@ -3176,11 +3165,16 @@ static auto CanTransferSymbolic(Context& context, SemIR::LocId loc_id,
     if (const_id.is_concrete()) {
       // In each specific, a base moves as the base of any object if the
       // enclosing object can't move by its bytes.
-      if (part.only_bytes
-              ? !CanTransferBytes(context, loc_id, part.type_id, part.role)
-              : !CanTransferInGeneric(
-                    context, loc_id, part.type_id,
-                    part.is_base ? TransferRole::Any : part.role)) {
+      if (part.only_bytes) {
+        if (!CanTransferBytes(context, loc_id, part.type_id, part.role)) {
+          return false;
+        }
+        continue;
+      }
+      if (part.is_base) {
+        part.role = TransferRole::Any;
+      }
+      if (!CanTransferInGeneric(context, loc_id, part)) {
         return false;
       }
       continue;
@@ -3267,13 +3261,14 @@ auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
   if (!type_id.is_concrete() || !TryToCompleteType(context, type_id, loc_id) ||
       SemIR::InitRepr::ForType(context.sem_ir(), type_id).kind !=
           SemIR::InitRepr::InPlace ||
-      IsMovedByBytes(context, loc_id, type_id, TransferRole::Complete) ||
+      IsMovedByBytes(context, loc_id, type_id, TransferRole::Any) ||
       // A minimal `Core` can lack the interfaces.
       !TryLookupNameInCore(context, loc_id, CoreIdentifier::MovableImpl)
            .has_value() ||
       !TryLookupNameInCore(context, loc_id, CoreIdentifier::CompleteMovableImpl)
            .has_value() ||
-      !CanMoveParts(context, loc_id, type_id, TransferRole::Any)) {
+      !CanMoveParts(context, loc_id,
+                    {.type_id = type_id, .role = TransferRole::Any})) {
     return false;
   }
   // The old value has to be destroyed.
@@ -3461,9 +3456,132 @@ static auto BuildTransferOfParts(Context& context, SemIR::LocId loc_id,
   }
 }
 
+// Returns whether an unformed object of the concrete type holds a complete
+// object with a virtual table pointer that `StoreVtablePtr` might have to
+// store. Raw storage, a `choice` and a union hold none before something is
+// stored in them, and the pointer in a `partial` object is never valid.
+static auto HoldsVtablePtr(Context& context, SemIR::TypeId self_type_id)
+    -> bool {
+  llvm::SmallVector<SemIR::TypeId> worklist = {self_type_id};
+  while (!worklist.empty()) {
+    auto type_id = worklist.pop_back_val();
+    auto inst = context.types().GetAsInst(type_id);
+    if (inst.IsOneOf<SemIR::MaybeUnformedType, SemIR::PartialType>()) {
+      continue;
+    }
+    auto class_type = inst.TryAs<SemIR::ClassType>();
+    if (!class_type) {
+      AddPartsOfAggregate(context, type_id, worklist);
+      continue;
+    }
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    if (class_info.is_choice || class_info.is_union ||
+        context.name_scopes().Get(class_info.scope_id).is_cpp_scope()) {
+      continue;
+    }
+    if (auto adapted_type_id = class_info.GetAdaptedType(
+            context.sem_ir(), class_type->specific_id);
+        adapted_type_id.has_value()) {
+      worklist.push_back(adapted_type_id);
+      continue;
+    }
+    if (class_info.vtable_decl_id.has_value()) {
+      return true;
+    }
+    for (const auto& field : class_info.GetStructTypeFields(
+             context.sem_ir(), class_type->specific_id)) {
+      worklist.push_back(
+          context.types().GetTypeIdForTypeInstId(field.type_inst_id));
+    }
+  }
+  return false;
+}
+
+// Adds the stores of the virtual table pointers in the unformed object
+// `self_id`, for which `HoldsVtablePtr` is true.
+static auto BuildVtablePtrInit(Context& context, SemIR::LocId loc_id,
+                               SemIR::InstId self_id) -> void {
+  auto access_context = llvm::SaveAndRestore(
+      context.access_context(), SemIR::NameScopeId::AllowHighestAccessLevel);
+  // A part with the role `Any` is a base, which has the pointer of the object
+  // that it is a part of.
+  llvm::SmallVector<MovedPart> worklist = {{.dest_id = SemIR::InstId::None,
+                                            .source_id = self_id,
+                                            .role = TransferRole::Complete}};
+  while (!worklist.empty()) {
+    auto part = worklist.pop_back_val();
+    auto object_id = AccessMovedPart(context, loc_id, part, part.source_id);
+    auto type_id = context.insts().Get(object_id).type_id();
+    auto push = [&](const MovedPart& inner, SemIR::TypeId inner_type_id) {
+      if (HoldsVtablePtr(context, inner_type_id)) {
+        worklist.push_back(inner);
+      }
+    };
+    auto push_as = [&](SemIR::TypeId compatible_type_id) {
+      auto compatible_id = AddInst<SemIR::AsCompatible>(
+          context, loc_id,
+          {.type_id = compatible_type_id, .source_id = object_id});
+      push({.dest_id = SemIR::InstId::None,
+            .source_id = compatible_id,
+            .role = part.role},
+           compatible_type_id);
+    };
+
+    auto inst = context.types().GetAsInst(type_id);
+    if (auto const_type = inst.TryAs<SemIR::ConstType>()) {
+      push_as(context.types().GetTypeIdForTypeInstId(const_type->inner_id));
+      continue;
+    }
+    if (auto class_type = inst.TryAs<SemIR::ClassType>()) {
+      if (IsCoreArray(context, type_id)) {
+        BuildUnaryOperator(context, loc_id,
+                           {.interface_name = CoreIdentifier::VtablePtrInit},
+                           object_id);
+        continue;
+      }
+      const auto& class_info = context.classes().Get(class_type->class_id);
+      if (auto adapted_type_id = class_info.GetAdaptedType(
+              context.sem_ir(), class_type->specific_id);
+          adapted_type_id.has_value()) {
+        push_as(adapted_type_id);
+        continue;
+      }
+      // This copies the fields because the stores can add types and classes.
+      llvm::SmallVector<SemIR::StructTypeField> fields(
+          ClassFieldsForDestruction(class_info.GetStructTypeFields(
+              context.sem_ir(), class_type->specific_id)));
+      if (part.role == TransferRole::Complete) {
+        StoreVtablePtr(context, loc_id, object_id);
+      }
+      for (const auto& field : fields) {
+        push({.dest_id = SemIR::InstId::None,
+              .source_id = object_id,
+              .role = field.name_id == SemIR::NameId::Base
+                          ? TransferRole::Any
+                          : TransferRole::Complete,
+              .field_name_id = field.name_id},
+             context.types().GetTypeIdForTypeInstId(field.type_inst_id));
+      }
+      continue;
+    }
+
+    llvm::SmallVector<SemIR::TypeId> type_ids;
+    AddPartsOfAggregate(context, type_id, type_ids);
+    for (auto [i, element_type_id] : llvm::enumerate(type_ids)) {
+      push({.dest_id = SemIR::InstId::None,
+            .source_id = object_id,
+            .role = TransferRole::Complete,
+            .element_type_id = element_type_id,
+            .element_index = static_cast<int32_t>(i)},
+           element_type_id);
+    }
+  }
+}
+
 // Returns the function with the given name, `MoveTo` or `EndSource`, of the
 // interface `movable` for a type that can be transferred in `role`. A builtin
-// does its work if copying the bytes moves the value.
+// does its work if copying the bytes moves the value. This also makes the
+// function `Op` of `Core.VtablePtrInit`.
 static auto MakeTransferFunction(Context& context, SemIR::LocId loc_id,
                                  SemIR::TypeId self_type_id,
                                  SemIR::SpecificInterface movable,
@@ -3502,7 +3620,11 @@ static auto MakeTransferFunction(Context& context, SemIR::LocId loc_id,
       auto dest_id = is_move ? params[1] : SemIR::InstId::None;
       context.inst_block_stack().Push();
       StartFunctionDefinition(context, decl_id, function_id);
-      BuildTransferOfParts(context, loc_id, dest_id, source_id, role);
+      if (name == CoreIdentifier::Op) {
+        BuildVtablePtrInit(context, loc_id, source_id);
+      } else {
+        BuildTransferOfParts(context, loc_id, dest_id, source_id, role);
+      }
       BuildReturnWithNoExpr(context, loc_id);
       FinishFunctionDefinition(context, function_id);
       context.inst_block_stack().Pop();
@@ -3550,6 +3672,34 @@ auto MoveObjectByParts(Context& context, SemIR::LocId loc_id,
   call(CoreIdentifier::EndSource, {});
 }
 
+// Returns a custom witness for `Core.VtablePtrInit`, `InstId::None` if it isn't
+// to be built, and `std::nullopt` if the type has nothing to store or is
+// symbolic, or if the impl for arrays in `Core` does it.
+static auto LookupVtablePtrInitWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface, bool build_witness)
+    -> std::optional<SemIR::InstId> {
+  if (query_self_const_id.is_symbolic()) {
+    return std::nullopt;
+  }
+  auto self_type_id = GetFacetAccessType(
+      context, context.constant_values().GetInstId(query_self_const_id));
+  if (!TryToCompleteType(context, self_type_id, loc_id) ||
+      IsCoreArray(context, self_type_id) ||
+      !HoldsVtablePtr(context, self_type_id)) {
+    return std::nullopt;
+  }
+  if (!build_witness) {
+    return SemIR::InstId::None;
+  }
+  auto op_id = MakeTransferFunction(
+      context, loc_id, self_type_id, query_specific_interface,
+      CoreIdentifier::Op, TransferRole::Complete, /*moves_bytes=*/false);
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {op_id});
+}
+
 // Returns a custom witness for `Core.CompleteMovableImpl`, `InstId::None` if it
 // isn't to be built, and `std::nullopt` if the toolchain can't transfer a
 // complete object of the type, or if the impl for arrays in `Core` does it.
@@ -3569,9 +3719,10 @@ static auto LookupCompleteMovableWitness(
   }
   bool moves_bytes =
       IsMovedByBytes(context, loc_id, self_type_id, TransferRole::Complete);
-  if (!moves_bytes &&
-      (IsCoreArray(context, self_type_id) ||
-       !CanMoveParts(context, loc_id, self_type_id, TransferRole::Complete))) {
+  if (!moves_bytes && (IsCoreArray(context, self_type_id) ||
+                       !CanMoveParts(context, loc_id,
+                                     {.type_id = self_type_id,
+                                      .role = TransferRole::Complete}))) {
     return std::nullopt;
   }
   if (!build_witness) {
@@ -3612,8 +3763,9 @@ static auto LookupMovableWitness(
     if (query_self_const_id.is_symbolic()
             ? !CanTransferSymbolic(context, loc_id, self_type_id,
                                    query_specific_interface)
-            : !CanTransferInGeneric(context, loc_id, self_type_id,
-                                    TransferRole::Any)) {
+            : !CanTransferInGeneric(
+                  context, loc_id,
+                  {.type_id = self_type_id, .role = TransferRole::Any})) {
       return std::nullopt;
     }
     auto destroy_format = witness_prep->GetDestroyFormatForOneType(
@@ -3901,6 +4053,10 @@ auto LookupCustomWitness(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::MovableImpl:
       return LookupMovableWitness(context, loc_id, query_self_const_id,
                                   query_specific_interface, build_witness);
+    case SemIR::CoreInterface::VtablePtrInit:
+      return LookupVtablePtrInitWitness(context, loc_id, query_self_const_id,
+                                        query_specific_interface,
+                                        build_witness);
     case SemIR::CoreInterface::AddAssignWith:
     case SemIR::CoreInterface::AddWith:
     case SemIR::CoreInterface::AssignWith:

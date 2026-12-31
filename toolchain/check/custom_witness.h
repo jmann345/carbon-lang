@@ -128,11 +128,27 @@ auto LookupCoreImplWitness(Context& context, SemIR::LocId loc_id,
                            CoreIdentifier interface_name, SemIR::TypeId type_id)
     -> SemIR::InstBlockIdOrError;
 
+// The objects that a transfer has to work for.
+enum class TransferRole : uint8_t {
+  // Each object that a reference to the type can designate. That includes the
+  // base part of an object of a derived class, whose dispatch has to survive.
+  Any,
+  // Only an object that isn't the base part of another one, or that is
+  // transferred together with the object that it is a part of.
+  Complete,
+};
+
+// Returns whether copying the bytes of a completed value of the type transfers
+// it into the place of an object with the given role. For a symbolic type, this
+// has to hold for each specific.
+auto CanTransferBytes(Context& context, SemIR::LocId loc_id,
+                      SemIR::TypeId self_type_id, TransferRole role) -> bool;
+
 // Returns whether an assignment to an object of `type_id` moves the new value
 // from a temporary with `MoveObjectByParts` (docs/design/moves.md, "How to
-// transfer an object"). The type is concrete, it has a C++ object that a
-// constructor has to move, and each part can be moved. If a reference to the
-// type can designate the base part of another object, that works for it too.
+// transfer an object"). The type is concrete, a copy of its bytes doesn't move
+// it into each object that a reference to the type can designate, and each part
+// can be moved.
 auto IsMovedByParts(Context& context, SemIR::LocId loc_id,
                     SemIR::TypeId type_id) -> bool;
 

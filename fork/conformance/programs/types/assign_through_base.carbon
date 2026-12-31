@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Single inheritance
-// KNOWN-FAIL: OUTPUT-MISMATCH direct replacement of a base installs the temporary's virtual table
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

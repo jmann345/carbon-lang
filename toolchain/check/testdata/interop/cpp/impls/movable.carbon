@@ -91,6 +91,12 @@ fn OfHolder[T: type](p: Holder(T)*) {
   Require(p);
 }
 
+// A constructor also moves a C++ base that has no virtual table pointer.
+base class OfBase(T: type) { extend base: Cpp.SelfPointer; }
+fn OfOfBase[T: type](p: OfBase(T)*) {
+  Require(p);
+}
+
 // --- fail_generic_cannot_move.carbon
 library "[[@TEST_NAME]]";
 
@@ -98,7 +104,7 @@ import Cpp library "types.h";
 
 fn Require[T: Core.Movable](unused p: T*) {}
 
-class OfBase(T: type) { extend base: Cpp.SelfPointer; }
+class OfBase(T: type) { extend base: Cpp.Dynamic; }
 class OfTrivialAbi(T: type) { var s: Cpp.TrivialAbi; }
 class OfAssignable(T: type) { var s: Cpp.OnlyAssignable; }
 fn F[T: type](p: OfBase(T)*, q: OfTrivialAbi(T)*, r: OfAssignable(T)*) {

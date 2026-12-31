@@ -64,6 +64,12 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
 // old object to assign to or destroy.
 auto IsRawStorage(Context& context, SemIR::InstId lhs_id) -> bool;
 
+// Stores the virtual table pointer of the object `object_id`, whose dynamic
+// type is its own class, if it has one that Carbon has to store. The
+// constructor of a C++ class stores the pointers of that class.
+auto StoreVtablePtr(Context& context, SemIR::LocId loc_id,
+                    SemIR::InstId object_id) -> void;
+
 // Performs initialization of `storage_id` from the expression `value_id`, which
 // is converted to an initializing expression of the type of `storage_id` if
 // necessary, and returns the possibly-converted initializing expression.

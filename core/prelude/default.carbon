@@ -47,6 +47,28 @@ final impl forall [T: Default] T as DefaultOrUnformed {
   }
 }
 
-impl forall [T: UnformedInit] T as DefaultOrUnformed {
-  fn Op() -> Self = "make_uninitialized";
+// Stores the virtual table pointer of each complete object in an unformed
+// object of the type. An unformed object can be assigned to through a pointer,
+// and such an assignment doesn't store the pointer, because the object could be
+// the base of another one. The toolchain decides which types implement this:
+// those with such an object. `Core` has the impl for arrays. A program can't
+// have one.
+interface VtablePtrInit {
+  fn Op(ref self);
+}
+
+private fn MakeUninitialized(generic T: type) -> T = "make_uninitialized";
+
+match_first {
+  impl forall [T: UnformedInit & VtablePtrInit] T as DefaultOrUnformed {
+    fn Op() -> Self {
+      returned var result: Self = MakeUninitialized(Self);
+      result.(VtablePtrInit.Op)();
+      return var;
+    }
+  }
+
+  impl forall [T: UnformedInit] T as DefaultOrUnformed {
+    fn Op() -> Self = "make_uninitialized";
+  }
 }

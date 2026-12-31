@@ -462,6 +462,16 @@ class D {}
 // CHECK:STDERR:
 impl D as Named {}
 
+// --- fail_impl_vtable_ptr_init.carbon
+library "[[@TEST_NAME]]";
+
+// Only `Core` can have an impl of this interface. It has the one for arrays.
+class C {}
+
+impl C as Core.VtablePtrInit {
+  fn Op(unused ref self) {}
+}
+
 // --- without_destroy.carbon
 library "[[@TEST_NAME]]";
 

@@ -847,6 +847,22 @@ auto LookupCppMoveConstructor(Context& context, SemIR::TypeId type_id)
   return ctor;
 }
 
+auto CanReplaceCppBase(Context& context, SemIR::TypeId type_id) -> bool {
+  const auto* ctor = LookupCppMoveConstructor(context, type_id);
+  if (!ctor || ctor->getParent()->isDynamicClass()) {
+    return false;
+  }
+  // Clang implements a trivial constructor with a copy of the whole object.
+  // Lowering leaves out the tail padding only for a copy constructor with a
+  // `const` parameter.
+  unsigned quals = 0;
+  return !ctor->isTrivial() ||
+         context.types()
+                 .GetCompleteTypeInfo(type_id)
+                 .object_layout.tail_padding.bytes() == 0 ||
+         (ctor->isCopyConstructor(quals) && quals == clang::Qualifiers::Const);
+}
+
 auto ImportCppMoveConstructor(Context& context, SemIR::LocId loc_id,
                               SemIR::TypeId type_id) -> SemIR::InstId {
   auto* ctor = LookupCppMoveConstructor(context, type_id);
@@ -966,6 +982,10 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     // (`LookupCustomWitness`); an imported C++ class reaches
     // `DefaultOrUnformed` through `Default` (its default constructor).
     case SemIR::CoreInterface::UnformedInit:
+      return SemIR::InstId::None;
+
+    // The constructor of a C++ class stores its virtual table pointers.
+    case SemIR::CoreInterface::VtablePtrInit:
       return SemIR::InstId::None;
 
     case SemIR::CoreInterface::Unknown:

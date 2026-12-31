@@ -1454,6 +1454,31 @@ static auto AddVptrInit(Context& context, SemIR::LocId loc_id,
                                      .update_init_id = vptr_init_id});
 }
 
+auto StoreVtablePtr(Context& context, SemIR::LocId loc_id,
+                    SemIR::InstId object_id) -> void {
+  auto dest_id = PerformVptrAccess(context, loc_id, object_id);
+  auto access =
+      context.insts().TryGetAsIfValid<SemIR::ClassElementAccess>(dest_id);
+  if (!access) {
+    return;
+  }
+  auto class_type_of = [&](SemIR::InstId id) {
+    return context.types().GetAs<SemIR::ClassType>(
+        context.types().GetUnqualifiedType(context.insts().Get(id).type_id()));
+  };
+  const auto& holder =
+      context.classes().Get(class_type_of(access->base_id).class_id);
+  if (context.name_scopes().Get(holder.scope_id).is_cpp_scope()) {
+    return;
+  }
+  // This isn't an `InPlaceInit`, whose value is constant, so that lowering
+  // would leave the store out.
+  AddInst<SemIR::Assign>(context, loc_id,
+                         {.lhs_id = dest_id,
+                          .rhs_id = CreateVtablePtrRef(
+                              context, loc_id, class_type_of(object_id))});
+}
+
 // An adapter has no vptr of its own, but the object of the class at the end of
 // the chain of adapters can have one. Returns that class if Carbon has to store
 // this vptr. Otherwise, or if `type_id` is no adapter, returns `None`. The

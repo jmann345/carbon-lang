@@ -19,3 +19,6 @@ final impl forall [T: Default] T as DefaultOrUnformed {
 impl forall [T: type] T as DefaultOrUnformed {
   fn Op() -> Self = "make_uninitialized";
 }
+
+// The toolchain decides which types implement this. A program can't.
+interface VtablePtrInit { fn Op(ref self); }

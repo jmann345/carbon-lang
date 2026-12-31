@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: C++ interop — importing C++ types / exporting Carbon types
-// KNOWN-FAIL: OUTPUT-MISMATCH a class with a C++ base that copying its bytes does not move is still assigned over the old value, which is not destroyed
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   new1 new2 new3 new4 end2 end1 move3 move4 end0 end0 live2

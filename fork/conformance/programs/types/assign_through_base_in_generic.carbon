@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Single inheritance
-// KNOWN-FAIL: OUTPUT-MISMATCH replacing a base with a fixed layout in a checked generic installs the temporary's virtual table, also with the proof of `Core.Movable`
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   7

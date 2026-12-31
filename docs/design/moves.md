@@ -27,12 +27,10 @@ This is the fork's design for the move in
 part of it. [Below](#one-transfer-operation-for-each-type) is what the
 constraint `Core.Movable` doesn't accept yet. A direct replacement in a checked
 definition follows the steps below where the constraint is proven for the
-destination type, except for a
-[class with virtual functions and a fixed layout](#one-transfer-operation-for-each-type).
-Without the proof there is no error yet, and if the layout of that type depends
-on a parameter, the old object is not destroyed. The error waits until the types
-that such definitions replace today can have the proof: a C++ object by itself
-that a constructor has to move, and `Core.Optional`.
+destination type. Without the proof there is no error yet, and if the layout of
+that type depends on a parameter, the old object is not destroyed. The error
+waits until the types that such definitions replace today can have the proof: a
+C++ object by itself that a constructor has to move, and `Core.Optional`.
 [Upstream's move expression](README.md#move) remains provisional.
 
 Keep the rules for [choosing an assignment](assignment.md#simple-assignment).
@@ -197,19 +195,28 @@ owner.
 
 This section is the plan for the toolchain. Today an assignment to a class,
 tuple, struct or array calls the generated functions if a constructor has to
-move a part of it. In a checked generic with the proof, it also calls them if
-the layout depends on a parameter. In `Core` the interfaces are
-`CompleteMovableImpl` and `MovableImpl`. Every destination so far is an object
-that was just destroyed, so the complete transfer doesn't write a virtual table
-pointer yet, and it doesn't accept a C++ base that a constructor has to move.
+move a part of it, or if the copied bytes would include the virtual table
+pointer of an object that it can be the base of. In a checked generic with the
+proof, it also calls them if the layout depends on a parameter. In `Core` the
+interfaces are `CompleteMovableImpl` and `MovableImpl`.
 
-Any other assignment copies the bytes of the new value. For an extensible class
-with virtual functions that is wrong: the copy includes the virtual table
-pointer of the temporary. After a replacement through a pointer to the base of a
-derived object, a virtual call no longer reaches the derived class.
-`Core.Movable` accepts such a class, and its generated functions keep the
-pointer, but an assignment doesn't call them yet, also not in a checked generic
-with the proof.
+Any other assignment copies the bytes of the new value.
+
+Except for some classes with a C++ base, below, an assignment to an object of an
+extensible class with virtual functions never writes its virtual table pointer,
+because the object can be the base of a derived one. So each object has the
+pointer before the first assignment. An [unformed](README.md#unformed-state)
+object has one too: a variable without an initializer gets the pointer of each
+complete object in it when it is declared, including those in its fields and
+elements. In `Core` the interface for this is `VtablePtrInit`. A function can
+then assign the first value through a pointer to the variable. The unformed
+state of a type isn't recognized by its pointer.
+
+A C++ base that a constructor has to move can only be a part of these transfers
+if its class has no virtual functions and no virtual bases. Its constructor and
+destructor would write the pointer of the enclosing object. An assignment to an
+object with another C++ base still builds the new value over the old one, which
+is not destroyed. That also writes the pointer.
 
 A `choice` can't use the functions yet, because that needs a test of its
 discriminant. It moves by its bytes, and only accepts a payload that C++ can
@@ -325,7 +332,9 @@ this rule. They leave first initialization available.
     example if `C(T)` only has a `T` in an `array(T, 0)`. The same goes for a
     type with a C++ part that a constructor has to move, also in a checked
     definition, which was built in place before. The destructor then runs on
-    uninitialized storage. Use `slot unsafe as C(T) = value;` instead.
+    uninitialized storage. For an extensible class with virtual functions, the
+    virtual table pointer isn't written either. Use
+    `slot unsafe as C(T) = value;` instead.
 -   A user-defined slot containing a flag and `MaybeUnformed(T)` loses
     direct replacement when the bytes cannot transfer a `T`. For example,
     a C++ object may contain a pointer to its own field that its constructor

@@ -52,6 +52,12 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
 auto LookupCppMoveConstructor(Context& context, SemIR::TypeId type_id)
     -> clang::CXXConstructorDecl*;
 
+// Returns whether that constructor can replace an object of the class that is
+// the base part of a Carbon object. It must not write a virtual table pointer,
+// which is that of the enclosing object, or the tail padding, which can hold
+// other fields of this object.
+auto CanReplaceCppBase(Context& context, SemIR::TypeId type_id) -> bool;
+
 // Imports the constructor that `LookupCppMoveConstructor` finds. The function
 // takes the source by address, so a call needs no copy of it.
 auto ImportCppMoveConstructor(Context& context, SemIR::LocId loc_id,

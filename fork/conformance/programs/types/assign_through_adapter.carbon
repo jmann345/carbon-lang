@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 // CONFORMANCE-BULLET: Type system: Single inheritance
-// KNOWN-FAIL: OUTPUT-MISMATCH replacing a base through a final adapter overwrites the derived object's virtual table
 // EXPECT-EXIT: 0
 // EXPECT-STDOUT:
 //   2

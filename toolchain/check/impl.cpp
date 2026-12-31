@@ -1417,9 +1417,11 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
   }
   auto core_interface = GetCoreInterface(context, interface.interface_id);
-  // `Core` has the impl for arrays of `Core.CompleteMovableImpl`.
+  // `Core` has the impls for arrays of `Core.CompleteMovableImpl` and
+  // `Core.VtablePtrInit`.
   if (core_interface == SemIR::CoreInterface::MovableImpl ||
-      (core_interface == SemIR::CoreInterface::CompleteMovableImpl &&
+      ((core_interface == SemIR::CoreInterface::CompleteMovableImpl ||
+        core_interface == SemIR::CoreInterface::VtablePtrInit) &&
        context.sem_ir().package_id() != PackageNameId::Core)) {
     diagnose_toolchain_interface(interface);
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};

@@ -660,6 +660,476 @@ One bug each, newest last. Numbers are never used again. Each entry has:
 
 -   **Where:** not traced.
 
+### BUG-026: `x != x` is false at run time for a NaN
+
+-   **Effect:** `!=` gives another result at run time than during compilation
+    and in C++, so the usual test for a NaN never finds one.
+
+-   **Evidence:** This must print 1 and 1. It prints 0 and 1, at `none` and
+    `speed`. The second line is the same comparison of constants:
+
+    ```carbon
+    import Core library "io";
+    fn Bit(b: bool) -> i32 { if (b) { return 1; } return 0; }
+    fn Run() {
+      var zero: f64 = 0.0;
+      let nan: f64 = zero / zero;
+      Core.Print(Bit(nan != nan));
+      Core.Print(Bit((0.0 as f64) / (0.0 as f64) != (0.0 as f64) / (0.0 as f64)));
+    }
+    ```
+
+    `nan != 1.0` is false too, and so is `!=` for `f32`. A C++ function that
+    returns `x != y` gives 1 for the same `nan`.
+    [Floating-point types](/docs/design/expressions/arithmetic.md#floating-point-types)
+    "have IEEE 754 semantics", where a NaN is unequal to everything. The page on
+    comparisons only says that an implementation of `EqWith` can return `false`
+    from both functions for a NaN.
+
+-   **Where:** `toolchain/lower/handle_call.cpp`, `GetBuiltinFCmpPredicate`
+    (line 64).
+
+### BUG-027: A negative floating-point literal converts to a wrong integer
+
+-   **Effect:** `unsafe as` gives a large positive number for `i64` and
+    `Core.IntLiteral`, and an error for `i32`.
+
+-   **Evidence:** This must print 1. It prints 0, and `n` is about 4.6 * 10^17:
+
+    ```carbon
+    import Core library "io";
+    fn Bit(b: bool) -> i32 { if (b) { return 1; } return 0; }
+    fn Run() {
+      let n: i64 = -3.5 unsafe as i64;
+      Core.Print(Bit(n == -3));
+    }
+    ```
+
+    `-3.5 unsafe as i32` is the error "floating-point value -35*10^-1 too large
+    for integer type `i32`", as are `-0.5`, `-20.0` and `-1.0e3`. `3.5 unsafe as
+    i32` is 3 and `(-3.5 as f64) unsafe as i32` is -3.
+
+-   **Where:** `toolchain/check/eval.cpp`, `EstimateRealLiteralBitWidth` (line
+    1777) and `ConvertRealLiteralToInt` (1825).
+
+### BUG-028: A negative integer constant does not convert to an unsigned type
+
+-   **Effect:** Valid programs are rejected, such as a mask `^4` for a `u32`.
+
+-   **Evidence:** This must print 3. The error is "negative integer value -5
+    converted to unsigned type `u32`":
+
+    ```carbon
+    import Core library "io";
+    fn Run() {
+      var a: u32 = 7;
+      var b: u32 = a & ^4;
+      Core.Print(b as i32);
+    }
+    ```
+
+    `var a: u32 = ^0;` and `(-1 as u8) as i32` have the same error. All three
+    are examples in
+    [Numeric types](/docs/design/expressions/implicit_conversions.md#numeric-types):
+    "a negative integer constant `k` can be implicitly converted to the type
+    `uN` if the value `k` + 2^N can be exactly represented".
+
+-   **Where:** `toolchain/check/eval.cpp`, `PerformCheckedIntConvert` (line
+    1555).
+
+### BUG-029: A shift by a wider integer has the type of the shift count
+
+-   **Effect:** The value has the wrong type, so it is not cut to the width of
+    the first operand, and assigning it to a variable of that type is an error.
+
+-   **Evidence:** `a << b` must be an `i8`, whose value here is -128. This
+    prints 128:
+
+    ```carbon
+    import Core library "io";
+    fn Run() {
+      let a: i8 = 1;
+      let b: i32 = 7;
+      Core.Print((a << b) as i32);
+    }
+    ```
+
+    `let c: i8 = a << b;` is the error "cannot implicitly convert expression of
+    type `i32` to `i8`". The same goes for `>>`, and for a `u8` shifted by a
+    `u32`. A `u8` shifted by an `i32` stays a `u8`.
+    [Integer types](/docs/design/expressions/bitwise.md#integer-types): "The
+    result type is the converted type of the first operand."
+
+-   **Where:** `core/prelude/types/int.carbon`, `T as LeftShiftWith(Int(N))`
+    (line 318) and `T as RightShiftWith(Int(N))` (323), and
+    `core/prelude/types/uint.carbon` (380 and 385).
+
+### BUG-030: An integer constant can be shifted by a variable
+
+-   **Effect:** An invalid program is accepted. The result has the type of the
+    shift count.
+
+-   **Evidence:** This must be an error. It prints 16:
+
+    ```carbon
+    import Core library "io";
+    fn Run() {
+      var n: i32 = 4;
+      Core.Print(1 << n);
+    }
+    ```
+
+    `8 >> n` is accepted too.
+    [Integer constants](/docs/design/expressions/bitwise.md#integer-constants):
+    "`1 << n` is invalid if `n` is an integer variable because we don't know
+    what type to use to compute the result".
+
+-   **Where:** `core/prelude/types/int.carbon`, `T as LeftShiftWith(Int(N))`
+    (line 318) and `T as RightShiftWith(Int(N))` (323).
+
+### BUG-031: Floating-point constants cannot be compared with each other
+
+-   **Effect:** Valid programs are rejected.
+
+-   **Evidence:** This must print 1. The error is "cannot access member of
+    interface `Core.OrderedWith(Core.FloatLiteral)` in type `Core.FloatLiteral`
+    that does not implement that interface":
+
+    ```carbon
+    import Core library "io";
+    fn Bit(b: bool) -> i32 { if (b) { return 1; } return 0; }
+    fn Run() { Core.Print(Bit(1.5 < 2.5)); }
+    ```
+
+    `1.5 == 1.5` and `1 < 2.5` have such an error too, and `1 < 2` works.
+    [Comparisons with constants](/docs/design/expressions/comparison_operators.md#comparisons-with-constants):
+    "Any two constants can be compared, even if there is no type that can
+    represent both."
+
+-   **Where:** `core/prelude/types/float_literal.carbon` has no such `impl`.
+
+### BUG-032: A `bool` does not convert to an integer with `as`
+
+-   **Effect:** Valid programs are rejected.
+
+-   **Evidence:** This must print 1. The error is "cannot convert expression of
+    type `bool` to `i32` with `as`":
+
+    ```carbon
+    import Core library "io";
+    fn Run() {
+      let b: bool = true;
+      Core.Print(b as i32);
+    }
+    ```
+
+    `b as u8` has the same error.
+    [Data types](/docs/design/expressions/as_expressions.md#data-types) lists
+    "`bool` -> `iN` or `uN`. `false` converts to `0` and `true` converts to `1`
+    (or to `-1` for `i1`)" among the conversions of `as`.
+
+-   **Where:** `core/prelude/types/bool.carbon` has no such `impl`.
+
+### BUG-033: `as` accepts an integer conversion that loses the value
+
+-   **Effect:** An invalid program is accepted and silently changes the value.
+
+-   **Evidence:** This must be an error. It prints 44:
+
+    ```carbon
+    import Core library "io";
+    fn Run() {
+      var x: i32 = 300;
+      Core.Print((x as i8) as i32);
+    }
+    ```
+
+    An `i32` of -1 converts to `u32` too.
+    [Data types](/docs/design/expressions/as_expressions.md#data-types): "Lossy
+    conversions between `iN` or `uN` and `iM` or `uM` are not supported with
+    `as`". Programs of the conformance suite use such conversions.
+
+-   **Where:** `core/prelude/types/int.carbon`, `Int(From) as As(Int(To))` (line
+    70).
+
+### BUG-034: A third library can specialize a `final impl` of a class
+
+-   **Effect:** An `impl` that can never be valid is accepted, and a direct call
+    and a checked generic then use different functions for the same type.
+
+-   **Evidence:** The `impl` in `third` must be an error. The program compiles
+    and prints 2 and 1:
+
+    ```carbon
+    // iface.carbon
+    library "iface";
+    interface I(T: type) { let R: type; fn Get() -> i32; }
+
+    // owner.carbon
+    library "owner";
+    import library "iface";
+    class C {}
+    final impl forall [T: type] C as I(T) where .R = i32 {
+      fn Get() -> i32 { return 1; }
+    }
+
+    // third.carbon
+    library "third";
+    import library "iface";
+    import library "owner";
+    class L {}
+    impl C as I(L) where .R = bool { fn Get() -> i32 { return 2; } }
+
+    // main.carbon
+    import Core library "io";
+    import library "iface";
+    import library "owner";
+    import library "third";
+    fn Checked(generic T: type) -> i32 { return C.(I(T).Get)(); }
+    fn Run() {
+      Core.Print(C.(I(L).Get)());
+      Core.Print(Checked(L));
+    }
+    ```
+
+    The error "`impl` will never be used" comes if all is in one file, if
+    `iface` has the `final impl`, or if the file of the second `impl` also calls
+    `C.(I(L).Get)()`.
+    [`final` impl declarations](/docs/design/generics/details.md#final-impl-declarations)
+    calls such an `impl` illegal, and a `final impl`
+    [may be in the library of the root of the `Self` type](/docs/design/generics/details.md#libraries-that-can-contain-a-final-impl).
+
+-   **Where:** `toolchain/check/impl_validation.cpp`,
+    `ImportFinalImplsWithImplInFile` (line 425).
+
+### BUG-035: The place of a `match_first` block changes which `impl` is used
+
+-   **Effect:** The order of unrelated declarations decides which function runs.
+
+-   **Evidence:** This must print 1. It prints 2:
+
+    ```carbon
+    import Core library "io";
+    interface I { fn Get() -> i32; }
+    impl forall [T: type] T* as I { fn Get() -> i32 { return 2; } }
+    match_first {
+      impl forall [T: type] T as I { fn Get() -> i32 { return 1; } }
+      impl i32* as I { fn Get() -> i32 { return 3; } }
+    }
+    fn Run() { Core.Print((i32*).(I.Get)()); }
+    ```
+
+    It prints 1 if the `impl` for `T*` is after the block.
+    [Prioritization rule](/docs/design/generics/details.md#prioritization-rule):
+    "The compiler first picks the `impl` declaration with the type structure
+    most favored for the query, and then picks the highest priority (earliest)
+    matching `impl` declaration in the same prioritization block." The favored
+    one is `i32*`, and the earliest in its block is `T`.
+
+-   **Where:** `toolchain/check/impl_lookup.cpp`,
+    `CollectCandidateImplsForQuery`, `compare` (line 1294).
+
+### BUG-036: A parameter of an interface cannot have a default
+
+-   **Effect:** Valid programs are rejected. The declaration `Right: type = i32`
+    is accepted, but the default is never used.
+
+-   **Evidence:** This must print 7. The error is "0 arguments passed to generic
+    interface expecting 1 argument", for both uses of `Plus()`:
+
+    ```carbon
+    import Core library "io";
+    interface Plus(Right: type = i32) { fn Do(self, right: Right) -> i32; }
+    impl i32 as Plus() {
+      fn Do(self, right: i32) -> i32 { return self + right; }
+    }
+    fn Run() { Core.Print((3 as i32).(Plus().Do)(4)); }
+    ```
+
+    With `Right: type = Self`, the example of
+    [Interface defaults](/docs/design/generics/details.md#interface-defaults),
+    there is also the error "name `Self` not found".
+
+-   **Where:** not traced.
+
+### BUG-037: A function of an interface cannot be called through the interface
+
+-   **Effect:** Valid programs are rejected.
+
+-   **Evidence:** This must print 4 and 45. The error is "value of type
+    `<associated entity in P>` is not callable", for both calls:
+
+    ```carbon
+    import Core library "io";
+    interface P { fn One(self) -> i32; fn Two(a: Self, b: Self) -> i32; }
+    class C { var n: i32; }
+    impl C as P {
+      fn One(self) -> i32 { return self.n; }
+      fn Two(a: C, b: C) -> i32 { return a.n * 10 + b.n; }
+    }
+    fn Run() {
+      let c: C = {.n = 4};
+      let d: C = {.n = 5};
+      Core.Print(P.One(c));
+      Core.Print(P.Two(c, d));
+    }
+    ```
+
+    [Associated functions](/docs/design/generics/details.md#associated-functions):
+    "An associated function of an interface `I` is callable, and in a call to
+    it, the `Self` parameter is treated as a generic parameter that can be
+    deduced." `(C as P).One(d)` in the same program has no error.
+
+-   **Where:** not traced.
+
+### BUG-038: A name of a common base interface is ambiguous in `X & Y`
+
+-   **Effect:** Valid programs are rejected.
+
+-   **Evidence:** This must print 8. The error is "ambiguous use of name `Id`
+    found in multiple extended scopes":
+
+    ```carbon
+    import Core library "io";
+    interface B { fn Id(self) -> i32; }
+    interface X { extend require impls B; }
+    interface Y { extend require impls B; }
+    impl i32 as B { fn Id(self) -> i32 { return self; } }
+    impl i32 as X {}
+    impl i32 as Y {}
+    fn F[T: X & Y](x: T) -> i32 { return x.Id(); }
+    fn Run() { Core.Print(F(8 as i32)); }
+    ```
+
+    `x.(B.Id)()` works, and so does `x.Id()` for `T: X`.
+    [Combining interfaces](/docs/design/generics/details.md#combining-interfaces-by-anding-facet-types):
+    "given two interface extensions of a common base interface, the combination
+    should not conflict on any names in the common base."
+
+-   **Where:** `toolchain/check/name_lookup.cpp`, at the diagnostic
+    `NameAmbiguousDueToExtend` (line 697).
+
+### BUG-039: The constraints of a parameterized type are not implied
+
+-   **Effect:** Valid programs are rejected.
+
+-   **Evidence:** This must print 4. The error is "cannot convert type `K` into
+    type implementing `Hashable`", at `Map(K)`:
+
+    ```carbon
+    import Core library "io";
+    interface Hashable { fn Hash(self) -> i32; }
+    impl i32 as Hashable { fn Hash(self) -> i32 { return self + 1; } }
+    class Map(K: Hashable) { var k: K; }
+    fn Look[K: type](m: Map(K)*) -> i32 { return m->k.(Hashable.Hash)(); }
+    fn Run() { var m: Map(i32) = {.k = 3}; Core.Print(Look(&m)); }
+    ```
+
+    It prints 4 with `[K: Hashable]`.
+    [Implied constraints](/docs/design/generics/details.md#implied-constraints)
+    has such a function: "Carbon will accept the definition and infer the needed
+    constraints on the checked facet parameter."
+
+-   **Where:** not traced.
+
+### BUG-040: A `var` parameter of an `impl` function can have another type
+
+-   **Effect:** An invalid program is accepted.
+
+-   **Evidence:** This must be an error. It prints 5:
+
+    ```carbon
+    import Core library "io";
+    interface I { fn F(self, var x: i32); }
+    class C {}
+    impl C as I { fn F(self, var x: i64) { x += 1; Core.Print(x as i32); } }
+    fn Run() { let c: C = {}; c.(I.F)(4); }
+    ```
+
+    [`impl` members vs `interface` members](/docs/design/generics/details.md#impl-members-vs-interface-members):
+    "It is an error if a thunk is needed to wrap a function declaration with a
+    `var` parameter, because otherwise a copy would always be performed when
+    initializing the parameter."
+
+-   **Where:** `toolchain/check/thunk.cpp` (read only).
+
+### BUG-041: An `impl` of an interface inside another interface crashes the compiler
+
+-   **Effect:** The compiler crashes in the check phase.
+
+-   **Evidence:** "CHECK failure at toolchain/check/generic.cpp:625 [...] Have
+    non-empty eval block", while "Checking ImplDefinitionStart":
+
+    ```carbon
+    interface P(T: type) { interface Key { fn Get() -> i32; } }
+    class Item {}
+    impl Item as P(i32).Key { fn Get() -> i32 { return 3; } }
+    fn Run() {}
+    ```
+
+    It crashes without the parameter `T` and with an empty `Key` too. Without
+    the `impl` it compiles. With `class P(T: type)` the program works.
+
+-   **Where:** `toolchain/check/generic.cpp`, `BuildGeneric` (line 625).
+
+### BUG-042: The compiler crashes after the error for a member of an incomplete class
+
+-   **Effect:** The compiler crashes instead of ending with the error. The
+    program is invalid.
+
+-   **Evidence:** After "member access into incomplete class `Outer(T*)`" comes
+    "CHECK failure at toolchain/sem_ir/generic.cpp:107 [...] Queried
+    generic_inst_in_def0":
+
+    ```carbon
+    class Outer(T: type) {
+      interface Key { fn Use[V: Outer(T*).Key](v: V); }
+    }
+    fn Run() {}
+    ```
+
+    With `Outer(T).Key` there is only the error.
+
+-   **Where:** `toolchain/sem_ir/generic.cpp`, `GetConstantInSpecific` (line 107).
+
+### BUG-043: Assigning to an array of C++ objects that cannot be moved never destroys the old ones
+
+-   **Effect:** The new elements are built over the live ones, whose destructors
+    never run.
+
+-   **Evidence:** This must be an error. It prints `new1 new2 new3 new4 live4`
+    and then `end4 end3 live2`, at `none` and `speed`:
+
+    ```carbon
+    import Core library "io";
+    import Cpp inline '''c++
+    #include <cstdio>
+    inline int live = 0;
+    struct Object {
+      int n;
+      explicit Object(int n) : n(n) { std::printf("new%d ", n); ++live; }
+      Object(const Object&) = delete;
+      ~Object() { std::printf("end%d ", n); --live; }
+    };
+    inline void Line() { std::printf("live%d\\n", live); }
+    ''';
+    fn Replace() {
+      var a: array(Cpp.Object, 2) = (Cpp.Object.Object(1), Cpp.Object.Object(2));
+      a = (Cpp.Object.Object(3), Cpp.Object.Object(4));
+      Cpp.Line();
+    }
+    fn Run() { Replace(); Cpp.Line(); }
+    ```
+
+    [Changes to existing programs](/docs/design/moves.md#changes-to-existing-programs):
+    "If neither byte transfer nor construction from an xvalue is available, the
+    enclosing class loses direct replacement." The page also says that the error
+    is not there yet. By the [ownership rules](/docs/design/ownership.md#overview)
+    "each object that was initialized is destroyed exactly once".
+
+-   **Where:** `toolchain/check/handle_operator.cpp`, `GetDestroyOldValue` (line
+    315).
+
 ## Areas searched
 
 | Date | Area | Entries |
@@ -667,6 +1137,7 @@ One bug each, newest last. Numbers are never used again. Each entry has:
 | 2026-12-28 | Lifetime and category of expressions: `convert.cpp`, `control_flow.cpp`, `pattern_match.cpp`, `scope_stack.h`, `action.cpp` and `handle_question.cpp` in `toolchain/check` | BUG-001 to BUG-007 |
 | 2026-12-29 | Names and imports across files: `import.cpp`, `import_ref.cpp`, `name_lookup.cpp`, `member_access.cpp` and `merge.cpp` in `toolchain/check` | BUG-008 to BUG-018 |
 | 2026-12-29 | Not a search: the ownership report of that day, with programs for leaks, double destruction, lost values and crashes | BUG-019 to BUG-025 |
+| 2026-12-30 | Generics, impl lookup and constant evaluation: `impl_lookup.cpp`, `impl_validation.cpp`, `impl.cpp`, `deduce.cpp`, `type_structure.cpp` and `eval.cpp` in `toolchain/check`, calls of builtins in `toolchain/lower/handle_call.cpp`, and the number types in `core/prelude`. BUG-041 to BUG-043 came from reviews (#644 and #663) | BUG-026 to BUG-043 |
 
 ## Pattern reviews
 

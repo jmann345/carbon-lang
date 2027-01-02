@@ -90,11 +90,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Other: type = symbolic_binding Other, 0 [symbolic]
-// CHECK:STDOUT:   %BitAndWith.type.cb7: type = facet_type <@BitAndWith, @BitAndWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.8b0: %BitAndWith.type.cb7 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %BitAndWith.assoc_type.6f3: type = assoc_entity_type @BitAndWith, @BitAndWith(%Other) [symbolic]
-// CHECK:STDOUT:   %assoc1.33d: %BitAndWith.assoc_type.6f3 = assoc_entity element1, imports.%Core.Op.d39 [symbolic]
-// CHECK:STDOUT:   %BitAndWith.WithSelf.Op.type.0a4: type = fn_type @BitAndWith.WithSelf.Op, @BitAndWith.WithSelf(%Other, %Self.8b0) [symbolic]
+// CHECK:STDOUT:   %BitAndWith.type.cb7225.1: type = facet_type <@BitAndWith, @BitAndWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.8b0370.1: %BitAndWith.type.cb7225.1 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %BitAndWith.assoc_type.6f3f59.1: type = assoc_entity_type @BitAndWith, @BitAndWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.33d185.1: %BitAndWith.assoc_type.6f3f59.1 = assoc_entity element1, imports.%Core.Op.d39 [symbolic]
+// CHECK:STDOUT:   %BitAndWith.WithSelf.Op.type.0a4: type = fn_type @BitAndWith.WithSelf.Op, @BitAndWith.WithSelf(%Other, %Self.8b0370.1) [symbolic]
 // CHECK:STDOUT:   %BitAndWith.WithSelf.Op.9fb: %BitAndWith.WithSelf.Op.type.0a4 = struct_value () [symbolic]
 // CHECK:STDOUT:   %BitAndWith.type.d29: type = facet_type <@BitAndWith, @BitAndWith(%C)> [concrete]
 // CHECK:STDOUT:   %BitAndWith.assoc_type.409: type = assoc_entity_type @BitAndWith, @BitAndWith(%C) [concrete]
@@ -108,11 +108,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %C.as.BitAndWith.impl.Op: %C.as.BitAndWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %BitAndWith.facet.921: %BitAndWith.type.d29 = facet_value %C, (%BitAndWith.impl_witness.17b) [concrete]
 // CHECK:STDOUT:   %BitAndWith.WithSelf.Op.type.3f0: type = fn_type @BitAndWith.WithSelf.Op, @BitAndWith.WithSelf(%C, %BitAndWith.facet.921) [concrete]
-// CHECK:STDOUT:   %BitAndAssignWith.type.fb5: type = facet_type <@BitAndAssignWith, @BitAndAssignWith(%Other)> [symbolic]
-// CHECK:STDOUT:   %Self.5d4: %BitAndAssignWith.type.fb5 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %BitAndAssignWith.type.fb5d00.1: type = facet_type <@BitAndAssignWith, @BitAndAssignWith(%Other)> [symbolic]
+// CHECK:STDOUT:   %Self.5d428c.1: %BitAndAssignWith.type.fb5d00.1 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %BitAndAssignWith.assoc_type.ac0: type = assoc_entity_type @BitAndAssignWith, @BitAndAssignWith(%Other) [symbolic]
 // CHECK:STDOUT:   %assoc0.caf: %BitAndAssignWith.assoc_type.ac0 = assoc_entity element0, imports.%Core.Op.ca4 [symbolic]
-// CHECK:STDOUT:   %BitAndAssignWith.WithSelf.Op.type.48c: type = fn_type @BitAndAssignWith.WithSelf.Op, @BitAndAssignWith.WithSelf(%Other, %Self.5d4) [symbolic]
+// CHECK:STDOUT:   %BitAndAssignWith.WithSelf.Op.type.48c: type = fn_type @BitAndAssignWith.WithSelf.Op, @BitAndAssignWith.WithSelf(%Other, %Self.5d428c.1) [symbolic]
 // CHECK:STDOUT:   %BitAndAssignWith.WithSelf.Op.284: %BitAndAssignWith.WithSelf.Op.type.48c = struct_value () [symbolic]
 // CHECK:STDOUT:   %BitAndAssignWith.type.5ad: type = facet_type <@BitAndAssignWith, @BitAndAssignWith(%C)> [concrete]
 // CHECK:STDOUT:   %BitAndAssignWith.impl_witness.0e7: <witness> = impl_witness @C.as.BitAndAssignWith.impl.%BitAndAssignWith.impl_witness_table [concrete]
@@ -258,7 +258,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.54a: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.883, @From.as_type.as.ImplicitAs.impl(%int_32, %facet_value) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value %i32, (%ImplicitAs.impl_witness.54a) [concrete]
 // CHECK:STDOUT:   %BitAndAssignWith.type.bff: type = facet_type <@BitAndAssignWith, @BitAndAssignWith(%i32)> [concrete]
-// CHECK:STDOUT:   %BitAndAssignWith.impl_witness.a7d: <witness> = impl_witness imports.%BitAndAssignWith.impl_witness_table, @Int.as.BitAndAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %BitAndAssignWith.impl_witness.a7d: <witness> = impl_witness imports.%BitAndAssignWith.impl_witness_table.7d2, @Int.as.BitAndAssignWith.impl(%int_32, %ImplicitAs.facet) [concrete]
 // CHECK:STDOUT:   %BitAndAssign.facet.610: %BitAndAssign.type = facet_value %i32, (%BitAndAssignWith.impl_witness.a7d) [concrete]
 // CHECK:STDOUT:   %a.param_patt.977: %pattern_type.7dc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.b70: %pattern_type.7dc = wrapper_binding_pattern a, %a.param_patt.977 [concrete]
@@ -285,15 +285,15 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.0a8: @BitAndWith.WithSelf.%BitAndWith.assoc_type (%BitAndWith.assoc_type.6f3) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @BitAndWith.WithSelf.%assoc1 (constants.%assoc1.33d)]
+// CHECK:STDOUT:   %Core.import_ref.0a8: @BitAndWith.WithSelf.%BitAndWith.assoc_type (%BitAndWith.assoc_type.6f3f59.1) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @BitAndWith.WithSelf.%assoc1 (constants.%assoc1.33d185.1)]
 // CHECK:STDOUT:   %Core.Op.d39: @BitAndWith.WithSelf.%BitAndWith.WithSelf.Op.type (%BitAndWith.WithSelf.Op.type.0a4) = import_ref Core//prelude/operators/bitwise, Op, loaded [symbolic = @BitAndWith.WithSelf.%BitAndWith.WithSelf.Op (constants.%BitAndWith.WithSelf.Op.9fb)]
-// CHECK:STDOUT:   %Core.import_ref.8ab: @BitAndAssignWith.WithSelf.%BitAndAssignWith.assoc_type (%BitAndAssignWith.assoc_type.ac0) = import_ref Core//prelude/operators/bitwise, loc{{\d+_\d+}}, loaded [symbolic = @BitAndAssignWith.WithSelf.%assoc0 (constants.%assoc0.caf)]
-// CHECK:STDOUT:   %Core.Op.ca4: @BitAndAssignWith.WithSelf.%BitAndAssignWith.WithSelf.Op.type (%BitAndAssignWith.WithSelf.Op.type.48c) = import_ref Core//prelude/operators/bitwise, Op, loaded [symbolic = @BitAndAssignWith.WithSelf.%BitAndAssignWith.WithSelf.Op (constants.%BitAndAssignWith.WithSelf.Op.284)]
+// CHECK:STDOUT:   %Core.import_ref.8ab: @BitAndAssignWith.WithSelf.%BitAndAssignWith.assoc_type (%BitAndAssignWith.assoc_type.ac0) = import_ref Core//prelude/operators/bitwise_assign, loc{{\d+_\d+}}, loaded [symbolic = @BitAndAssignWith.WithSelf.%assoc0 (constants.%assoc0.caf)]
+// CHECK:STDOUT:   %Core.Op.ca4: @BitAndAssignWith.WithSelf.%BitAndAssignWith.WithSelf.Op.type (%BitAndAssignWith.WithSelf.Op.type.48c) = import_ref Core//prelude/operators/bitwise_assign, Op, loaded [symbolic = @BitAndAssignWith.WithSelf.%BitAndAssignWith.WithSelf.Op (constants.%BitAndAssignWith.WithSelf.Op.284)]
 // CHECK:STDOUT:   %Core.import_ref.3f9: type = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.BitAndWith.impl.804.%Int (constants.%Int.f670f2.1)]
 // CHECK:STDOUT:   %Core.import_ref.fba: @Int.as.BitAndWith.impl.804.%Int.as.BitAndWith.impl.Op.type (%Int.as.BitAndWith.impl.Op.type.e84) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.BitAndWith.impl.804.%Int.as.BitAndWith.impl.Op (constants.%Int.as.BitAndWith.impl.Op.662)]
 // CHECK:STDOUT:   %BitAndWith.impl_witness_table.017 = impl_witness_table (%Core.import_ref.3f9, %Core.import_ref.fba), @Int.as.BitAndWith.impl.804 [concrete]
 // CHECK:STDOUT:   %Core.import_ref.dae: @Int.as.BitAndAssignWith.impl.%Int.as.BitAndAssignWith.impl.Op.type.2 (%Int.as.BitAndAssignWith.impl.Op.type.23c4ef.1) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.BitAndAssignWith.impl.%Int.as.BitAndAssignWith.impl.Op.2 (constants.%Int.as.BitAndAssignWith.impl.Op.67788d.1)]
-// CHECK:STDOUT:   %BitAndAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.dae), @Int.as.BitAndAssignWith.impl [concrete]
+// CHECK:STDOUT:   %BitAndAssignWith.impl_witness_table.7d2 = impl_witness_table (%Core.import_ref.dae), @Int.as.BitAndAssignWith.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.043: @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert.type (%From.as_type.as.ImplicitAs.impl.Convert.type.021) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @From.as_type.as.ImplicitAs.impl.%From.as_type.as.ImplicitAs.impl.Convert (constants.%From.as_type.as.ImplicitAs.impl.Convert.c43)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.883 = impl_witness_table (%Core.import_ref.043), @From.as_type.as.ImplicitAs.impl [concrete]
 // CHECK:STDOUT:   %Core.import_ref.f5f: Core.IntLiteral = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AnyInt.impl.%N (constants.%N)]
@@ -366,7 +366,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.c79) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.c79) = name_ref b, %b
 // CHECK:STDOUT:     %BitAndWith.type.loc65_12.1: type = facet_type <@BitAndWith, @BitAndWith(constants.%T.as_type.c79)> [symbolic = %BitAndWith.type.loc65_12.2 (constants.%BitAndWith.type.0cad82.2)]
-// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%BitAndWith.assoc_type (%BitAndWith.assoc_type.928d0e.2) = specific_constant imports.%Core.import_ref.0a8, @BitAndWith.WithSelf(constants.%T.as_type.c79, constants.%Self.8b0) [symbolic = %assoc1 (constants.%assoc1.211dcf.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%BitAndWith.assoc_type (%BitAndWith.assoc_type.928d0e.2) = specific_constant imports.%Core.import_ref.0a8, @BitAndWith.WithSelf(constants.%T.as_type.c79, constants.%Self.8b0370.1) [symbolic = %assoc1 (constants.%assoc1.211dcf.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericOp.%BitAndWith.assoc_type (%BitAndWith.assoc_type.928d0e.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.211dcf.2)]
 // CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.98a) = impl_witness_access constants.%BitAndWith.lookup_impl_witness.750, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.36d)]
 // CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
@@ -400,7 +400,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_48.1 (%T.as_type.bd2) = deref %a.ref
 // CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_48.1 (%T.as_type.bd2) = name_ref b, %b
 // CHECK:STDOUT:     %BitAndAssignWith.type.loc71_6.1: type = facet_type <@BitAndAssignWith, @BitAndAssignWith(constants.%T.as_type.bd2)> [symbolic = %BitAndAssignWith.type.loc71_6.2 (constants.%BitAndAssignWith.type.164672.2)]
-// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%BitAndAssignWith.assoc_type (%BitAndAssignWith.assoc_type.32100a.2) = specific_constant imports.%Core.import_ref.8ab, @BitAndAssignWith.WithSelf(constants.%T.as_type.bd2, constants.%Self.5d4) [symbolic = %assoc0 (constants.%assoc0.0c73f7.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%BitAndAssignWith.assoc_type (%BitAndAssignWith.assoc_type.32100a.2) = specific_constant imports.%Core.import_ref.8ab, @BitAndAssignWith.WithSelf(constants.%T.as_type.bd2, constants.%Self.5d428c.1) [symbolic = %assoc0 (constants.%assoc0.0c73f7.2)]
 // CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%BitAndAssignWith.assoc_type (%BitAndAssignWith.assoc_type.32100a.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.0c73f7.2)]
 // CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.aaa) = impl_witness_access constants.%BitAndAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.edd)]
 // CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1

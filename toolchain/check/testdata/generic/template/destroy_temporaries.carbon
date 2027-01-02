@@ -1016,13 +1016,13 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.429: %Int.as.Copy.impl.Op.type.54f = struct_value () [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.429, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.bfa: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
-// CHECK:STDOUT:       %.642: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
+// CHECK:STDOUT:     %.256: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:       %.4ae: %i32 = specific_inst @Template.%.loc16_10, @Template(%C)
 // CHECK:STDOUT:       %impl.elem0.d40: %.14c = impl_witness_access %Copy.impl_witness.2b9, element0 [concrete = %Int.as.Copy.impl.Op.429]
-// CHECK:STDOUT:       %bound_method.873: <bound method> = bound_method %.642, %impl.elem0.d40
+// CHECK:STDOUT:       %bound_method.ceb: <bound method> = bound_method %.4ae, %impl.elem0.d40
 // CHECK:STDOUT:       %specific_fn.edd: <specific function> = specific_function %impl.elem0.d40, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.e3c: <bound method> = bound_method %.642, %specific_fn.edd
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.e3c(%.642)
+// CHECK:STDOUT:       %bound_method.7c6: <bound method> = bound_method %.4ae, %specific_fn.edd
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.7c6(%.4ae)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
@@ -1854,25 +1854,25 @@ fn F(ref c: Cpp.C) -> i32 {
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.type: type = cpp_overload_set_type @C.Ok.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %C.Ok.cpp_overload_set.value: %C.Ok.cpp_overload_set.type = cpp_overload_set_value @C.Ok.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.7: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.7e8: <bound method> = splice_block %bound_method {
-// CHECK:STDOUT:       %.994: %C = specific_inst @Template.%.loc47_11, @Template(%C)
+// CHECK:STDOUT:     %.16c: <bound method> = splice_block %bound_method {
+// CHECK:STDOUT:       %.e73: %C = specific_inst @Template.%.loc47_11, @Template(%C)
 // CHECK:STDOUT:       %Ok.ref: %C.Ok.cpp_overload_set.type = name_ref Ok, imports.%C.Ok.cpp_overload_set.value [concrete = %C.Ok.cpp_overload_set.value]
-// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.994, %Ok.ref
+// CHECK:STDOUT:       %bound_method: <bound method> = bound_method %.e73, %Ok.ref
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %ptr.bb2: type = ptr_type bool [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk.type: type = fn_type @Ok__carbon_thunk [concrete]
 // CHECK:STDOUT:   %Ok__carbon_thunk: %Ok__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.8: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.8fe: init bool = splice_block %.a46 {
+// CHECK:STDOUT:     %.3cf: init bool = splice_block %.fb7 {
 // CHECK:STDOUT:       %.eed: ref bool = temporary_storage
 // CHECK:STDOUT:       %addr.478: %ptr.bb2 = addr_of %.eed
-// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.994, %addr.478)
-// CHECK:STDOUT:       %.a46: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
+// CHECK:STDOUT:       %Ok__carbon_thunk.call: init %empty_tuple.type = call imports.%Ok__carbon_thunk.decl(%.e73, %addr.478)
+// CHECK:STDOUT:       %.fb7: init bool to %.eed = mark_in_place_init %Ok__carbon_thunk.call
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.d79: init bool = splice_block %.8fe {}
+// CHECK:STDOUT:     %.cf3: init bool = splice_block %.3cf {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %inst.splice_block.426619.10: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.ea2b22.3: %empty_tuple.type = splice_block %empty_tuple [concrete = %empty_tuple] {}

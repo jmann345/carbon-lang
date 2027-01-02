@@ -8,6 +8,7 @@ export import library "prelude/operators/arithmetic";
 export import library "prelude/operators/as";
 export import library "prelude/operators/assign";
 export import library "prelude/operators/bitwise";
+export import library "prelude/operators/bitwise_assign";
 export import library "prelude/operators/comparison";
 export import library "prelude/operators/index";
 export import library "prelude/operators/deref";

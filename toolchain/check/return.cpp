@@ -165,35 +165,113 @@ static auto IsLocalStorage(Context& context, SemIR::InstId ref_id) -> bool {
   }
 }
 
-// Returns whether the value `value_id` is acquired from a local variable or a
-// temporary: directly, through `let` bindings, or in an arm of an `if`
-// expression in the current function. Like `IsLocalStorage`, which it ends in,
-// it follows `NameRef` and `WrapperBinding`; keep the two walks in step.
+// Returns whether the value `value_id` refers to a local variable or a
+// temporary: directly, as an element or field of one, as an element of a tuple
+// or struct value built in the current function, through `let` bindings, or in
+// an arm of an `if` expression in the current function.
+//
+// Each item carries the indices of the accesses that are still to be applied,
+// innermost last, so that only the element that is reached counts. A tuple or
+// struct value applies the last one. Storage holds every element, so an access
+// into a local object is local whatever its indices.
 static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
     -> bool {
-  llvm::SmallVector<SemIR::InstId> worklist = {value_id};
+  struct Item {
+    SemIR::InstId inst_id;
+    llvm::SmallVector<int32_t> path;
+  };
+  llvm::SmallVector<Item> worklist = {{.inst_id = value_id}};
   // The blocks that the arms of `if` expressions branch into, with their
   // values, from every open region. Built on first use.
   std::optional<llvm::SmallVector<std::pair<SemIR::LabelId, SemIR::InstId>>>
       branches;
+  // The `if` results already followed with each path. Values come before the
+  // branches that use them, so this only keeps the walk from repeating itself.
+  llvm::SmallVector<Item> visited_args;
   while (!worklist.empty()) {
-    auto inst_id = worklist.pop_back_val();
+    auto [inst_id, path] = worklist.pop_back_val();
+    auto follow = [&](SemIR::InstId next_id) {
+      worklist.push_back({.inst_id = next_id, .path = path});
+    };
+    auto apply = [&](SemIR::InstBlockId elements_id) {
+      auto elements = context.inst_blocks().Get(elements_id);
+      // An access with no single index, such as an array index, reaches any
+      // element.
+      if (path.empty() || path.back() < 0 ||
+          static_cast<size_t>(path.back()) >= elements.size()) {
+        if (!path.empty()) {
+          path.pop_back();
+        }
+        for (auto element_id : elements) {
+          follow(element_id);
+        }
+        return;
+      }
+      follow(elements[path.pop_back_val()]);
+    };
+    auto access = [&](SemIR::InstId aggregate_id, int32_t index) {
+      path.push_back(index);
+      follow(aggregate_id);
+    };
     CARBON_KIND_SWITCH(context.insts().Get(inst_id)) {
       case CARBON_KIND(SemIR::NameRef name_ref): {
-        worklist.push_back(name_ref.value_id);
+        follow(name_ref.value_id);
         break;
       }
       case CARBON_KIND(SemIR::WrapperBinding binding): {
-        worklist.push_back(binding.value_id);
+        follow(binding.value_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::Converted converted): {
+        follow(converted.result_id);
         break;
       }
       case CARBON_KIND(SemIR::AcquireValue acquire): {
-        if (IsLocalStorage(context, acquire.value_id)) {
+        follow(acquire.value_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::TupleValue tuple): {
+        apply(tuple.elements_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::StructValue value): {
+        apply(value.elements_id);
+        break;
+      }
+      case CARBON_KIND(SemIR::TupleAccess tuple_access): {
+        access(tuple_access.tuple_id, tuple_access.index.index);
+        break;
+      }
+      case CARBON_KIND(SemIR::StructAccess struct_access): {
+        access(struct_access.struct_id, struct_access.index.index);
+        break;
+      }
+      case CARBON_KIND(SemIR::ClassElementAccess class_access): {
+        // A class value is not built from its fields, so this index is never
+        // applied; the walk ends in the object's storage or elsewhere.
+        access(class_access.base_id, class_access.index.index);
+        break;
+      }
+      case CARBON_KIND(SemIR::ArrayIndex index): {
+        access(index.array_id, -1);
+        break;
+      }
+      case SemIR::Temporary::Kind:
+      case SemIR::TemporaryStorage::Kind:
+        return true;
+      case SemIR::VarStorage::Kind:
+        // A global variable's storage is a constant reference.
+        if (!context.constant_values().Get(inst_id).is_constant()) {
           return true;
         }
         break;
-      }
       case CARBON_KIND(SemIR::BlockArg block_arg): {
+        if (llvm::any_of(visited_args, [&](const Item& visited) {
+              return visited.inst_id == inst_id && visited.path == path;
+            })) {
+          break;
+        }
+        visited_args.push_back({.inst_id = inst_id, .path = path});
         if (!branches) {
           branches.emplace();
           auto& regions = context.region_stack();
@@ -210,11 +288,9 @@ static auto IsValueOfLocalStorage(Context& context, SemIR::InstId value_id)
             }
           }
         }
-        // Each branch is followed once, so the walk ends.
-        for (auto& [target_id, arg_id] : *branches) {
+        for (auto [target_id, arg_id] : *branches) {
           if (target_id == block_arg.block_id) {
-            worklist.push_back(arg_id);
-            target_id = SemIR::LabelId::None;
+            follow(arg_id);
           }
         }
         break;

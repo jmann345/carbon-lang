@@ -17,6 +17,7 @@
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/UnresolvedSet.h"
 #include "clang/AST/VTableBuilder.h"
+#include "clang/Basic/Builtins.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
@@ -2600,6 +2601,26 @@ auto ImportCppThunkFunctionDecl(Context& context, SemIR::LocId loc_id,
   return context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
 }
 
+// Returns whether a call of the builtin `builtin_id` acts on the frame of the
+// function that contains it: memory from `alloca` lives until that function
+// returns, and a returns-twice builtin such as `setjmp` returns to it again.
+// Such a call can't go through a thunk, whose frame ends with the call.
+static auto UsesCallerFrame(Context& context, unsigned builtin_id) -> bool {
+  switch (builtin_id) {
+    case clang::Builtin::NotBuiltin:
+      return false;
+    case clang::Builtin::BIalloca:
+    case clang::Builtin::BI_alloca:
+    case clang::Builtin::BI__builtin_alloca:
+    case clang::Builtin::BI__builtin_alloca_uninitialized:
+    case clang::Builtin::BI__builtin_alloca_with_align:
+    case clang::Builtin::BI__builtin_alloca_with_align_uninitialized:
+      return true;
+    default:
+      return context.ast_context().BuiltinInfo.isReturnsTwice(builtin_id);
+  }
+}
+
 static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
                                clang::FunctionDecl* clang_decl,
                                SemIR::ClangDeclSignatureId signature_id)
@@ -2640,6 +2661,16 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
       context.insts().GetAs<SemIR::FunctionDecl>(*function_decl_id).function_id;
   SemIR::Function& imported_function = context.functions().Get(function_id);
   if (IsCppThunkRequired(context, callee_info)) {
+    if (UsesCallerFrame(context, clang_decl->getBuiltinID())) {
+      CARBON_DIAGNOSTIC(CppBuiltinUsesCallerFrame, Error,
+                        "`{0}` acts on the frame of its caller, but this call "
+                        "would go through a C++ thunk, whose frame ends with "
+                        "the call",
+                        std::string);
+      context.emitter().Emit(loc_id, CppBuiltinUsesCallerFrame,
+                             clang_decl->getNameAsString());
+      return SemIR::ErrorInst::InstId;
+    }
     Diagnostics::ContextScope diagnostic_context(
         &context.emitter(),
         [&](auto& builder) { NoteInCppThunk(builder, loc_id); });

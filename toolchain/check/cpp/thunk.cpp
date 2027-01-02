@@ -460,12 +460,14 @@ auto IsCppThunkRequired(Context& context,
 
   auto& ast_context = context.ast_context();
 
-  // Clang expands a call to `std::move`, `std::addressof` and their kind in
-  // place. It does not instantiate a definition of them, which a direct call
-  // would need.
+  // Clang expands a call to a builtin such as `__builtin_popcount`, or
+  // `std::move` and its kind, in place. No function of that name is defined
+  // for a direct call to reach. A predefined library function such as `atoi`
+  // outside `std` is a real function.
   if (auto builtin_id = decl->getBuiltinID();
       builtin_id != clang::Builtin::NotBuiltin &&
-      ast_context.BuiltinInfo.isInStdNamespace(builtin_id)) {
+      (ast_context.BuiltinInfo.isInStdNamespace(builtin_id) ||
+       !ast_context.BuiltinInfo.isPredefinedLibFunction(builtin_id))) {
     return true;
   }
 

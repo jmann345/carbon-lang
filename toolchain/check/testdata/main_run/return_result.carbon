@@ -103,7 +103,7 @@ impl Code as Core.Copy {
   fn Op(self) -> Self = "primitive_copy";
 }
 
-// CHECK:STDERR:        ╭─┤ fail_adapter_success_type.carbon:[[@LINE+9]]:1
+// CHECK:STDERR:        ╭─┤ fail_adapter_success_type.carbon:[[@LINE+27]]:1
 // CHECK:STDERR: ->     │ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: invalid return type for `Main.Run` function; expected `fn (...)`,
@@ -112,8 +112,68 @@ impl Code as Core.Copy {
 // CHECK:STDERR:        ·    ┃        [InvalidMainRunReturnType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ {{.*}}/prelude/types/result.carbon:29:1
+// CHECK:STDERR: ->     │ choice Result(T: type, E: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: choice alternative payload type `Box(E as Core.Copy)` is not
+// CHECK:STDERR:        ·    ┃        trivially copyable and destructible in this specific
+// CHECK:STDERR:        ·    ┃        [ChoicePayloadNotTrivialInSpecific]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_rejected_payload.carbon
+// CHECK:STDERR:        │ fn Run() -> Core.Result(i32, Box(E)) {
+// CHECK:STDERR:        ·          ┬──────────────────────────
+// CHECK:STDERR:        ·          ╰──┤ in monomorphization of `Core.Result(i32, Box(E as Core.Copy))`
+// CHECK:STDERR:        ·          │  │ here
+// CHECK:STDERR:        ·          │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·          ╰────┤ in completion of type `Core.Result(i32, Box(E as Core.Copy))`
+// CHECK:STDERR:        ·               │ here
+// CHECK:STDERR:        ·               │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Run() -> Core.Result(Code, i32) {
   return Core.Result(Code, i32).Failure(1);
+}
+
+// --- destroyed_result.carbon
+library "[[@TEST_NAME]]";
+
+// The result's destruction does something, so check builds
+// `__destroy_result` for lowering to call after it reads the exit code.
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+fn Run() -> Core.Result(i32, E) {
+  return Core.Result(i32, E).Failure((1 as i32) as E);
+}
+
+// --- fail_rejected_payload.carbon
+library "[[@TEST_NAME]]";
+
+// A `Result` whose payload is rejected gets no destroy function, and so no
+// second diagnostic.
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+class Box(T: Core.Copy) {
+  var a: T;
+}
+
+fn Run() -> Core.Result(i32, Box(E)) {
+  return Core.Result(i32, Box(E)).Success(0);
 }
 
 // CHECK:STDOUT: --- unit_success.carbon = $unit_success
@@ -142,6 +202,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   %Run: %Run.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %Result.Success.type.ca3: type = fn_type @Result.Success, @Result(%empty_tuple.type, %i32) [concrete]
 // CHECK:STDOUT:   %Result.Success.619: %Result.Success.type.ca3 = struct_value () [concrete]
 // CHECK:STDOUT:   %Result.Success.specific_fn: <specific function> = specific_function %Result.Success.619, @Result.Success(%empty_tuple.type, %i32) [concrete]
@@ -154,6 +215,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:     .Copy = %Core.Copy
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -163,6 +225,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -201,6 +264,10 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   return %Result.Success.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4(%self.param: ref %Result.1fb) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc4(%self.param: ref %Result.1fb) = "no_op";
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- i32_success.carbon = $i32_success
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -225,6 +292,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   %Run: %Run.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
+// CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %Result.Success.type.a4d: type = fn_type @Result.Success, @Result(%i32, %i32) [concrete]
 // CHECK:STDOUT:   %Result.Success.0c2: %Result.Success.type.a4d = struct_value () [concrete]
 // CHECK:STDOUT:   %int_3.1ba: Core.IntLiteral = int_value 3 [concrete]
@@ -255,6 +323,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
 // CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
+// CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -267,6 +336,7 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/operators/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
 // CHECK:STDOUT:   %Core.import_ref.6f5: @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.536) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.0da.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c07)]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness_table.6f9 = impl_witness_table (%Core.import_ref.6f5), @Core.IntLiteral.as.ImplicitAs.impl.0da [concrete]
+// CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -307,6 +377,10 @@ fn Run() -> Core.Result(Code, i32) {
 // CHECK:STDOUT:   %Result.Success.call: init %Result.355 to %.loc4_33.1 = call %Result.Success.specific_fn(%.loc5_40.2)
 // CHECK:STDOUT:   return %Result.Success.call to %return.param
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc4(%self.param: ref %Result.355) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @DestroyImpl.WithSelf.Op.loc4(%self.param: ref %Result.355) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- with_question.carbon = $with_question
 // CHECK:STDOUT:

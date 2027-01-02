@@ -20,6 +20,8 @@
 // `run.result.failure` (`call i64 @write(i32 2, ptr @main.result.failure.message,
 // i64 <len>)` — `declare i64 @write(i32, ptr, i64)` — then `ret i32 1`). The
 // `?` in `unit_success` adds a second `return` sharing the one message global.
+// When destroying the result does something, as in `destroyed_result`, both
+// branches call `__destroy_result` on the slot after reading the exit code.
 
 // --- unit_success.carbon
 library "[[@TEST_NAME]]";
@@ -38,6 +40,43 @@ library "[[@TEST_NAME]]";
 
 fn Run() -> Core.Result(i32, i32) {
   return Core.Result(i32, i32).Success(3);
+}
+
+// --- destroyed_result.carbon
+library "[[@TEST_NAME]]";
+
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+fn Run() -> Core.Result(i32, E) {
+  return Core.Result(i32, E).Failure((1 as i32) as E);
+}
+
+// --- user_named_destroy_result.carbon
+library "[[@TEST_NAME]]";
+
+// A function the program names `__destroy_result` is not the generated one.
+class E {
+  adapt i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self { return self; }
+  }
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+fn __destroy_result(unused ref r: Core.Result(i32, E)) {}
+
+fn Run() -> Core.Result(i32, E) {
+  return Core.Result(i32, E).Failure((1 as i32) as E);
 }
 
 // CHECK:STDOUT: ; ---
@@ -358,4 +397,350 @@ fn Run() -> Core.Result(i32, i32) {
 // CHECK:STDOUT: !98 = !DILocation(line: 29, column: 1, scope: !96)
 // CHECK:STDOUT: !99 = !DILocation(line: 30, column: 20, scope: !96)
 // CHECK:STDOUT: !100 = !{!97}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'destroyed_result.carbon'
+// CHECK:STDOUT: source_filename = "destroyed_result.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @main.result.failure.message = private unnamed_addr constant [73 x i8] c"carbon: `Main.Run` returned `.Failure` of type `E`; exiting with code 1\0A\00", align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @"_COp.E.Main:Copy.Core"(i32 %self) #0 !dbg !109 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %E.as.Copy.impl.Op.call = call i32 @"_COp.E.Main:Copy.Core"(i32 %self), !dbg !114
+// CHECK:STDOUT:   ret i32 %E.as.Copy.impl.Op.call, !dbg !115
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_COp.E.Main:DestroyImpl.Core"(ptr %self) #0 !dbg !117 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !120
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @main() #0 !dbg !122 {
+// CHECK:STDOUT:   %return = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %return)
+// CHECK:STDOUT:   br label %entry
+// CHECK:STDOUT:
+// CHECK:STDOUT: entry:                                            ; preds = %0
+// CHECK:STDOUT:   call void @_CFailure.Result.Core.edfc1f87f9cebcd1(ptr %return, i32 1), !dbg !125
+// CHECK:STDOUT:   %run.result.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !126
+// CHECK:STDOUT:   %run.result.disc = load i8, ptr %run.result.discriminant, align 1, !dbg !126
+// CHECK:STDOUT:   %run.result.is_success = icmp eq i8 %run.result.disc, 0, !dbg !126
+// CHECK:STDOUT:   br i1 %run.result.is_success, label %run.result.success, label %run.result.failure, !dbg !126
+// CHECK:STDOUT:
+// CHECK:STDOUT: run.result.success:                               ; preds = %entry
+// CHECK:STDOUT:   %run.result.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !126
+// CHECK:STDOUT:   %run.result.code = load i32, ptr %run.result.payload, align 4, !dbg !126
+// CHECK:STDOUT:   call void @"_C:destroy_result.main"(ptr %return), !dbg !126
+// CHECK:STDOUT:   ret i32 %run.result.code, !dbg !126
+// CHECK:STDOUT:
+// CHECK:STDOUT: run.result.failure:                               ; preds = %entry
+// CHECK:STDOUT:   %1 = call i64 @write(i32 2, ptr @main.result.failure.message, i64 72), !dbg !126
+// CHECK:STDOUT:   call void @"_C:destroy_result.main"(ptr %return), !dbg !126
+// CHECK:STDOUT:   ret i32 1, !dbg !126
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.48860a5535dbf146:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !127 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc13_33.3.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !129
+// CHECK:STDOUT:   %.loc13_33.4 = load i8, ptr %.loc13_33.3.discriminant, align 1, !dbg !129
+// CHECK:STDOUT:   %.loc13_33.41 = trunc i8 %.loc13_33.4 to i1, !dbg !129
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc13_33.41, !dbg !129
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc13_33.1, label %.loc13_33.2, !dbg !129
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc13_33.1:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc13_33.7.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !129
+// CHECK:STDOUT:   %.loc13_33.8.Success = getelementptr inbounds nuw i8, ptr %.loc13_33.7.payload, i64 0, !dbg !129
+// CHECK:STDOUT:   %tuple.elem0.loc13_33.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_33.8.Success, i64 0, !dbg !129
+// CHECK:STDOUT:   ret void, !dbg !129
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc13_33.2:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc13_33.9.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !129
+// CHECK:STDOUT:   %.loc13_33.10.Failure = getelementptr inbounds nuw i8, ptr %.loc13_33.9.payload, i64 0, !dbg !129
+// CHECK:STDOUT:   %tuple.elem0.loc13_33.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc13_33.10.Failure, i64 0, !dbg !129
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.6a26b119f0250c35(ptr %tuple.elem0.loc13_33.2.tuple.elem), !dbg !129
+// CHECK:STDOUT:   ret void, !dbg !129
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_C:destroy_result.main"(ptr %self) #0 !dbg !131 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f9b2be5ba097d2d1(ptr %self), !dbg !133
+// CHECK:STDOUT:   ret void, !dbg !133
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CFailure.Result.Core.edfc1f87f9cebcd1(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !135 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !137
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !137
+// CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !137
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !137
+// CHECK:STDOUT:   %1 = call i32 @"_COp.E.Main:Copy.Core"(i32 %_), !dbg !137
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %1, 0, !dbg !137
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !137
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !137
+// CHECK:STDOUT:   ret void, !dbg !137
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare i64 @write(i32, ptr, i64)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.6a26b119f0250c35(ptr %t) #0 !dbg !140 {
+// CHECK:STDOUT:   call void @"_COp.E.Main:DestroyImpl.Core"(ptr %t), !dbg !143
+// CHECK:STDOUT:   ret void, !dbg !145
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f9b2be5ba097d2d1(ptr %t) #0 !dbg !147 {
+// CHECK:STDOUT:   call void @"_COp.48860a5535dbf146:core.SubobjectDestroy.Core"(ptr %t), !dbg !151
+// CHECK:STDOUT:   ret void, !dbg !152
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_C:destroy_result.main", { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!102}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !8 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !9 = !{!8, !6}
+// CHECK:STDOUT: !10 = !DISubroutineType(types: !9)
+// CHECK:STDOUT: !11 = !{!6}
+// CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
+// CHECK:STDOUT: !32 = !DIFile(filename: "{{.*}}/prelude/types/result.carbon", directory: "")
+// CHECK:STDOUT: !101 = !DIFile(filename: "destroyed_result.carbon", directory: "")
+// CHECK:STDOUT: !102 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !101, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !103 = !{!6, !6}
+// CHECK:STDOUT: !104 = !DISubroutineType(types: !103)
+// CHECK:STDOUT: !105 = !{null, !6}
+// CHECK:STDOUT: !106 = !DISubroutineType(types: !105)
+// CHECK:STDOUT: !107 = !{null, !8}
+// CHECK:STDOUT: !108 = !DISubroutineType(types: !107)
+// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Op", linkageName: "_COp.E.Main:Copy.Core", scope: null, file: !101, line: 6, type: !104, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !116)
+// CHECK:STDOUT: !110 = !DILocalVariable(arg: 1, scope: !109, type: !6)
+// CHECK:STDOUT: !114 = !DILocation(line: 6, column: 34, scope: !109)
+// CHECK:STDOUT: !115 = !DILocation(line: 6, column: 27, scope: !109)
+// CHECK:STDOUT: !116 = !{!110}
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "Op", linkageName: "_COp.E.Main:DestroyImpl.Core", scope: null, file: !101, line: 9, type: !106, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !121)
+// CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !6)
+// CHECK:STDOUT: !120 = !DILocation(line: 9, column: 5, scope: !117)
+// CHECK:STDOUT: !121 = !{!118}
+// CHECK:STDOUT: !122 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !101, line: 13, type: !12, spFlags: DISPFlagDefinition, unit: !102)
+// CHECK:STDOUT: !125 = !DILocation(line: 14, column: 10, scope: !122)
+// CHECK:STDOUT: !126 = !DILocation(line: 14, column: 3, scope: !122)
+// CHECK:STDOUT: !127 = distinct !DISubprogram(name: "Op", linkageName: "_COp.48860a5535dbf146:core.SubobjectDestroy.Core", scope: null, file: !101, line: 13, type: !108, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !130)
+// CHECK:STDOUT: !128 = !DILocalVariable(arg: 1, scope: !127, type: !8)
+// CHECK:STDOUT: !129 = !DILocation(line: 13, column: 1, scope: !127)
+// CHECK:STDOUT: !130 = !{!128}
+// CHECK:STDOUT: !131 = distinct !DISubprogram(name: "__destroy_result", linkageName: "_C:destroy_result.main", scope: null, file: !101, line: 13, type: !108, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !134)
+// CHECK:STDOUT: !132 = !DILocalVariable(arg: 1, scope: !131, type: !8)
+// CHECK:STDOUT: !133 = !DILocation(line: 13, column: 1, scope: !131)
+// CHECK:STDOUT: !134 = !{!132}
+// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.Result.Core.edfc1f87f9cebcd1", scope: null, file: !32, line: 29, type: !10, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !138)
+// CHECK:STDOUT: !136 = !DILocalVariable(arg: 1, scope: !135, type: !6)
+// CHECK:STDOUT: !137 = !DILocation(line: 29, column: 1, scope: !135)
+// CHECK:STDOUT: !138 = !{!136}
+// CHECK:STDOUT: !139 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !140 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.6a26b119f0250c35", scope: null, file: !139, line: 29, type: !106, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !146)
+// CHECK:STDOUT: !141 = !DILocalVariable(arg: 1, scope: !140, type: !6)
+// CHECK:STDOUT: !143 = !DILocation(line: 30, column: 5, scope: !140)
+// CHECK:STDOUT: !145 = !DILocation(line: 29, column: 1, scope: !140)
+// CHECK:STDOUT: !146 = !{!141}
+// CHECK:STDOUT: !147 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f9b2be5ba097d2d1", scope: null, file: !139, line: 29, type: !108, spFlags: DISPFlagDefinition, unit: !102, retainedNodes: !153)
+// CHECK:STDOUT: !148 = !DILocalVariable(arg: 1, scope: !147, type: !8)
+// CHECK:STDOUT: !151 = !DILocation(line: 31, column: 5, scope: !147)
+// CHECK:STDOUT: !152 = !DILocation(line: 29, column: 1, scope: !147)
+// CHECK:STDOUT: !153 = !{!148}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'user_named_destroy_result.carbon'
+// CHECK:STDOUT: source_filename = "user_named_destroy_result.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: @main.result.failure.message = private unnamed_addr constant [73 x i8] c"carbon: `Main.Run` returned `.Failure` of type `E`; exiting with code 1\0A\00", align 1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @"_COp.E.Main:Copy.Core"(i32 %self) #0 !dbg !156 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %E.as.Copy.impl.Op.call = call i32 @"_COp.E.Main:Copy.Core"(i32 %self), !dbg !161
+// CHECK:STDOUT:   ret i32 %E.as.Copy.impl.Op.call, !dbg !162
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_COp.E.Main:DestroyImpl.Core"(ptr %self) #0 !dbg !164 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !167
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_C__destroy_result.Main(ptr %r) #0 !dbg !169 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !172
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define i32 @main() #0 !dbg !174 {
+// CHECK:STDOUT:   %return = alloca <{ <{ i1, [3 x i8] }>, [4 x i8] }>, align 4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %return)
+// CHECK:STDOUT:   br label %entry
+// CHECK:STDOUT:
+// CHECK:STDOUT: entry:                                            ; preds = %0
+// CHECK:STDOUT:   call void @_CFailure.Result.Core.edfc1f87f9cebcd1(ptr %return, i32 1), !dbg !177
+// CHECK:STDOUT:   %run.result.discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !178
+// CHECK:STDOUT:   %run.result.disc = load i8, ptr %run.result.discriminant, align 1, !dbg !178
+// CHECK:STDOUT:   %run.result.is_success = icmp eq i8 %run.result.disc, 0, !dbg !178
+// CHECK:STDOUT:   br i1 %run.result.is_success, label %run.result.success, label %run.result.failure, !dbg !178
+// CHECK:STDOUT:
+// CHECK:STDOUT: run.result.success:                               ; preds = %entry
+// CHECK:STDOUT:   %run.result.payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !178
+// CHECK:STDOUT:   %run.result.code = load i32, ptr %run.result.payload, align 4, !dbg !178
+// CHECK:STDOUT:   call void @"_C:destroy_result.main"(ptr %return), !dbg !178
+// CHECK:STDOUT:   ret i32 %run.result.code, !dbg !178
+// CHECK:STDOUT:
+// CHECK:STDOUT: run.result.failure:                               ; preds = %entry
+// CHECK:STDOUT:   %1 = call i64 @write(i32 2, ptr @main.result.failure.message, i64 72), !dbg !178
+// CHECK:STDOUT:   call void @"_C:destroy_result.main"(ptr %return), !dbg !178
+// CHECK:STDOUT:   ret i32 1, !dbg !178
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.48860a5535dbf146:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !179 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16_33.3.discriminant = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !181
+// CHECK:STDOUT:   %.loc16_33.4 = load i8, ptr %.loc16_33.3.discriminant, align 1, !dbg !181
+// CHECK:STDOUT:   %.loc16_33.41 = trunc i8 %.loc16_33.4 to i1, !dbg !181
+// CHECK:STDOUT:   %UInt.as.EqWith.impl.Equal.call = icmp eq i1 false, %.loc16_33.41, !dbg !181
+// CHECK:STDOUT:   br i1 %UInt.as.EqWith.impl.Equal.call, label %.loc16_33.1, label %.loc16_33.2, !dbg !181
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc16_33.1:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc16_33.7.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !181
+// CHECK:STDOUT:   %.loc16_33.8.Success = getelementptr inbounds nuw i8, ptr %.loc16_33.7.payload, i64 0, !dbg !181
+// CHECK:STDOUT:   %tuple.elem0.loc16_33.1.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc16_33.8.Success, i64 0, !dbg !181
+// CHECK:STDOUT:   ret void, !dbg !181
+// CHECK:STDOUT:
+// CHECK:STDOUT: .loc16_33.2:                                      ; preds = %entry
+// CHECK:STDOUT:   %.loc16_33.9.payload = getelementptr inbounds nuw i8, ptr %self, i64 4, !dbg !181
+// CHECK:STDOUT:   %.loc16_33.10.Failure = getelementptr inbounds nuw i8, ptr %.loc16_33.9.payload, i64 0, !dbg !181
+// CHECK:STDOUT:   %tuple.elem0.loc16_33.2.tuple.elem = getelementptr inbounds nuw i8, ptr %.loc16_33.10.Failure, i64 0, !dbg !181
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.6a26b119f0250c35(ptr %tuple.elem0.loc16_33.2.tuple.elem), !dbg !181
+// CHECK:STDOUT:   ret void, !dbg !181
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @"_C:destroy_result.main"(ptr %self) #0 !dbg !183 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f9b2be5ba097d2d1(ptr %self), !dbg !185
+// CHECK:STDOUT:   ret void, !dbg !185
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CFailure.Result.Core.edfc1f87f9cebcd1(ptr sret(<{ <{ i1, [3 x i8] }>, [4 x i8] }>) %return, i32 %_) #0 !dbg !187 {
+// CHECK:STDOUT:   %discriminant = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !189
+// CHECK:STDOUT:   %payload = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !189
+// CHECK:STDOUT:   %Failure = getelementptr inbounds nuw i8, ptr %payload, i64 0, !dbg !189
+// CHECK:STDOUT:   %tuple.elem = getelementptr inbounds nuw i8, ptr %Failure, i64 0, !dbg !189
+// CHECK:STDOUT:   %1 = call i32 @"_COp.E.Main:Copy.Core"(i32 %_), !dbg !189
+// CHECK:STDOUT:   %tuple.init = insertvalue { i32 } poison, i32 %1, 0, !dbg !189
+// CHECK:STDOUT:   store { i32 } %tuple.init, ptr %Failure, align 4, !dbg !189
+// CHECK:STDOUT:   store i8 1, ptr %discriminant, align 1, !dbg !189
+// CHECK:STDOUT:   ret void, !dbg !189
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: declare i64 @write(i32, ptr, i64)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.6a26b119f0250c35(ptr %t) #0 !dbg !191 {
+// CHECK:STDOUT:   call void @"_COp.E.Main:DestroyImpl.Core"(ptr %t), !dbg !194
+// CHECK:STDOUT:   ret void, !dbg !196
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f9b2be5ba097d2d1(ptr %t) #0 !dbg !198 {
+// CHECK:STDOUT:   call void @"_COp.48860a5535dbf146:core.SubobjectDestroy.Core"(ptr %t), !dbg !202
+// CHECK:STDOUT:   ret void, !dbg !203
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @"_C:destroy_result.main", { 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!155}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !8 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !9 = !{!8, !6}
+// CHECK:STDOUT: !10 = !DISubroutineType(types: !9)
+// CHECK:STDOUT: !11 = !{!6}
+// CHECK:STDOUT: !12 = !DISubroutineType(types: !11)
+// CHECK:STDOUT: !32 = !DIFile(filename: "{{.*}}/prelude/types/result.carbon", directory: "")
+// CHECK:STDOUT: !103 = !{!6, !6}
+// CHECK:STDOUT: !104 = !DISubroutineType(types: !103)
+// CHECK:STDOUT: !105 = !{null, !6}
+// CHECK:STDOUT: !106 = !DISubroutineType(types: !105)
+// CHECK:STDOUT: !107 = !{null, !8}
+// CHECK:STDOUT: !108 = !DISubroutineType(types: !107)
+// CHECK:STDOUT: !139 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !154 = !DIFile(filename: "user_named_destroy_result.carbon", directory: "")
+// CHECK:STDOUT: !155 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !154, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !156 = distinct !DISubprogram(name: "Op", linkageName: "_COp.E.Main:Copy.Core", scope: null, file: !154, line: 7, type: !104, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !163)
+// CHECK:STDOUT: !157 = !DILocalVariable(arg: 1, scope: !156, type: !6)
+// CHECK:STDOUT: !161 = !DILocation(line: 7, column: 34, scope: !156)
+// CHECK:STDOUT: !162 = !DILocation(line: 7, column: 27, scope: !156)
+// CHECK:STDOUT: !163 = !{!157}
+// CHECK:STDOUT: !164 = distinct !DISubprogram(name: "Op", linkageName: "_COp.E.Main:DestroyImpl.Core", scope: null, file: !154, line: 10, type: !106, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !168)
+// CHECK:STDOUT: !165 = !DILocalVariable(arg: 1, scope: !164, type: !6)
+// CHECK:STDOUT: !167 = !DILocation(line: 10, column: 5, scope: !164)
+// CHECK:STDOUT: !168 = !{!165}
+// CHECK:STDOUT: !169 = distinct !DISubprogram(name: "__destroy_result", linkageName: "_C__destroy_result.Main", scope: null, file: !154, line: 14, type: !108, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !173)
+// CHECK:STDOUT: !170 = !DILocalVariable(arg: 1, scope: !169, type: !8)
+// CHECK:STDOUT: !172 = !DILocation(line: 14, column: 1, scope: !169)
+// CHECK:STDOUT: !173 = !{!170}
+// CHECK:STDOUT: !174 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !154, line: 16, type: !12, spFlags: DISPFlagDefinition, unit: !155)
+// CHECK:STDOUT: !177 = !DILocation(line: 17, column: 10, scope: !174)
+// CHECK:STDOUT: !178 = !DILocation(line: 17, column: 3, scope: !174)
+// CHECK:STDOUT: !179 = distinct !DISubprogram(name: "Op", linkageName: "_COp.48860a5535dbf146:core.SubobjectDestroy.Core", scope: null, file: !154, line: 16, type: !108, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !182)
+// CHECK:STDOUT: !180 = !DILocalVariable(arg: 1, scope: !179, type: !8)
+// CHECK:STDOUT: !181 = !DILocation(line: 16, column: 1, scope: !179)
+// CHECK:STDOUT: !182 = !{!180}
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "__destroy_result", linkageName: "_C:destroy_result.main", scope: null, file: !154, line: 16, type: !108, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !186)
+// CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !8)
+// CHECK:STDOUT: !185 = !DILocation(line: 16, column: 1, scope: !183)
+// CHECK:STDOUT: !186 = !{!184}
+// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Failure", linkageName: "_CFailure.Result.Core.edfc1f87f9cebcd1", scope: null, file: !32, line: 29, type: !10, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !190)
+// CHECK:STDOUT: !188 = !DILocalVariable(arg: 1, scope: !187, type: !6)
+// CHECK:STDOUT: !189 = !DILocation(line: 29, column: 1, scope: !187)
+// CHECK:STDOUT: !190 = !{!188}
+// CHECK:STDOUT: !191 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.6a26b119f0250c35", scope: null, file: !139, line: 29, type: !106, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !197)
+// CHECK:STDOUT: !192 = !DILocalVariable(arg: 1, scope: !191, type: !6)
+// CHECK:STDOUT: !194 = !DILocation(line: 30, column: 5, scope: !191)
+// CHECK:STDOUT: !196 = !DILocation(line: 29, column: 1, scope: !191)
+// CHECK:STDOUT: !197 = !{!192}
+// CHECK:STDOUT: !198 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f9b2be5ba097d2d1", scope: null, file: !139, line: 29, type: !108, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !204)
+// CHECK:STDOUT: !199 = !DILocalVariable(arg: 1, scope: !198, type: !8)
+// CHECK:STDOUT: !202 = !DILocation(line: 31, column: 5, scope: !198)
+// CHECK:STDOUT: !203 = !DILocation(line: 29, column: 1, scope: !198)
+// CHECK:STDOUT: !204 = !{!199}
 // CHECK:STDOUT:

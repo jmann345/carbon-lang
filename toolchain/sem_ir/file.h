@@ -363,6 +363,15 @@ class File : public Printable<File> {
   auto set_global_ctor_id(FunctionId function_id) -> void {
     global_ctor_id_ = function_id;
   }
+  // The function that destroys the result of a `Result`-returning `Main.Run`
+  // after the entry point has read its exit code, or `None` if the result's
+  // destruction does nothing.
+  auto entry_point_result_destroy_id() const -> FunctionId {
+    return entry_point_result_destroy_id_;
+  }
+  auto set_entry_point_result_destroy_id(FunctionId function_id) -> void {
+    entry_point_result_destroy_id_ = function_id;
+  }
 
   // Returns true if there were errors creating the semantics IR.
   auto has_errors() const -> bool { return has_errors_; }
@@ -512,6 +521,9 @@ class File : public Printable<File> {
 
   // The global constructor function id.
   FunctionId global_ctor_id_ = FunctionId::None;
+
+  // See `entry_point_result_destroy_id()`.
+  FunctionId entry_point_result_destroy_id_ = FunctionId::None;
 
   // Storage for instructions that represent computed global constants, such as
   // types.

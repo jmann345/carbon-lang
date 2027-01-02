@@ -490,7 +490,8 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 // (decision D10 of docs/design/error_handling.md, "Entry point") in place of
 // an in-place return's `ret void`: `.Success(())` exits 0, `.Success(code)`
 // exits `code`, and `.Failure(e)` writes a diagnostic naming `E` to stderr and
-// exits 1. `result_slot` is the local alloca the return slot was bound to
+// exits 1. Once the code is read, the result is destroyed. `result_slot` is the
+// local alloca the return slot was bound to
 // (`FileContext::BuildFunctionBody`), already initialized with the returned
 // value. A choice lowers as `<{ <{ disc, pad }>, [P x i8] }>` with the
 // discriminant stored as an `i8` (`Success` = 0, `Failure` = 1: the declaration
@@ -536,16 +537,33 @@ static auto EmitEntryPointResultEpilogue(
       context.llvm_context(), "run.result.failure", &context.llvm_function());
   builder.CreateCondBr(is_success, success_block, failure_block);
 
+  // The entry point must destroy the result like any other object
+  // (docs/design/values.md, "Object destruction"). Check builds the function
+  // that does so, unless that does nothing (`BuildEntryPointResultDestroy`).
+  auto destroy_result = [&] {
+    auto destroy_id = sem_ir.entry_point_result_destroy_id();
+    if (!destroy_id.has_value()) {
+      return;
+    }
+    const auto& destroy_info =
+        context.specific_file_context().GetOrCreateFunctionInfo(
+            destroy_id, SemIR::SpecificId::None);
+    CARBON_CHECK(destroy_info);
+    builder.CreateCall(destroy_info->type, destroy_info->llvm_function,
+                       {result_slot});
+  };
+
   // `.Success(())` exits 0; `.Success(code)` exits `code`. The checker admits
   // exactly these two success types (`IsValidEntryPointReturnType`).
   builder.SetInsertPoint(success_block);
-  if (sem_ir.types().Is<SemIR::TupleType>(success_type_id)) {
-    builder.CreateRet(builder.getInt32(0));
-  } else {
+  llvm::Value* code = builder.getInt32(0);
+  if (!sem_ir.types().Is<SemIR::TupleType>(success_type_id)) {
     auto* payload = builder.CreateStructGEP(llvm_result_type, result_slot, 1,
                                             "run.result.payload");
-    builder.CreateRet(builder.CreateLoad(i32_type, payload, "run.result.code"));
+    code = builder.CreateLoad(i32_type, payload, "run.result.code");
   }
+  destroy_result();
+  builder.CreateRet(code);
 
   // `.Failure(e)`: `write(2, message, length)` — stderr is unbuffered, and no
   // linkable Carbon runtime object exists to call — then exit 1. The message
@@ -562,6 +580,7 @@ static auto EmitEntryPointResultEpilogue(
       write,
       {builder.getInt32(2), context.entry_point_result_failure_message(message),
        llvm::ConstantInt::get(i64_type, message.size())});
+  destroy_result();
   builder.CreateRet(builder.getInt32(1));
 }
 

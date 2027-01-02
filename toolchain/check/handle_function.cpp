@@ -11,8 +11,10 @@
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/decl_introducer_state.h"
+#include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/interface.h"
 #include "toolchain/check/literal.h"
@@ -20,6 +22,7 @@
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/operator.h"
 #include "toolchain/check/return.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -1429,6 +1432,81 @@ auto HandleFunctionDefinitionResume(
       context, node_id, suspended_fn.function_id, suspended_fn.decl_id);
 }
 
+// Returns whether a complete `type_id` implements both parts of `Core.Destroy`,
+// without diagnosing. A type whose checking failed, such as a `Result` with a
+// rejected payload, does not.
+static auto ImplementsDestroy(Context& context, SemIR::LocId loc_id,
+                              SemIR::TypeId type_id) -> bool {
+  if (!context.types().IsComplete(type_id)) {
+    return false;
+  }
+  auto type_const_id = context.types().GetConstantId(type_id);
+  for (auto name :
+       {CoreIdentifier::DestroyImpl, CoreIdentifier::SubobjectDestroy}) {
+    auto interface_id = GetCoreInterfaceId(context, loc_id, name);
+    if (!interface_id.has_value()) {
+      return false;
+    }
+    auto witness = LookupImplWitness(
+        context, loc_id, type_const_id,
+        GetInterfaceType(context, interface_id, SemIR::SpecificId::None)
+            .AsConstantId(),
+        /*diagnose=*/false);
+    if (!witness.has_value() || witness.has_error_value()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// The entry point reads the exit code from the result of a `Result`-returning
+// `Main.Run` (decision D10 of docs/design/error_handling.md), and then must
+// destroy that object like any other (docs/design/values.md, "Object
+// destruction"). Builds the function that lowering calls on the return slot
+// for that, unless the destruction does nothing.
+static auto BuildEntryPointResultDestroy(Context& context,
+                                         SemIR::FunctionId function_id)
+    -> void {
+  if (!SemIR::IsEntryPoint(context.sem_ir(), function_id)) {
+    return;
+  }
+  const auto& function = context.functions().Get(function_id);
+  auto type_id = function.GetDeclaredReturnType(context.sem_ir());
+  if (!type_id.has_value()) {
+    return;
+  }
+  auto class_type = context.types().TryGetAs<SemIR::ClassType>(type_id);
+  if (!class_type ||
+      SemIR::RecognizedTypeInfo::ForType(context.sem_ir(), *class_type).kind !=
+          SemIR::RecognizedTypeInfo::Result) {
+    return;
+  }
+  SemIR::LocId loc_id(function.latest_decl_id());
+  if (!ImplementsDestroy(context, loc_id, type_id)) {
+    return;
+  }
+  auto trivial = HasTrivialDestruction(context, loc_id, type_id);
+  if (!trivial || *trivial) {
+    return;
+  }
+
+  auto [decl_id, destroy_id] = MakeGeneratedFunctionDecl(
+      context, loc_id,
+      {.parent_scope_id = SemIR::NameScopeId::Package,
+       .name_id = SemIR::NameId::ForIdentifier(
+           context.identifiers().Add("__destroy_result")),
+       .self_type_id = type_id});
+  context.scope_stack().PushForDeclName();
+  StartFunctionDefinition(context, decl_id, destroy_id);
+  auto self_id = context.inst_blocks().Get(
+      context.functions().Get(destroy_id).call_params_id)[0];
+  BuildSelfDestructCall(context, self_id);
+  BuildReturnWithNoExpr(context, loc_id);
+  FinishFunctionDefinition(context, destroy_id);
+  context.scope_stack().Pop();
+  context.sem_ir().set_entry_point_result_destroy_id(destroy_id);
+}
+
 static auto HandleFunctionDefinitionFinish(Context& context,
                                            Parse::AnyFunctionDeclId fn_node_id,
                                            SemIR::FunctionId function_id)
@@ -1443,6 +1521,7 @@ static auto HandleFunctionDefinitionFinish(Context& context,
   }
 
   context.decl_name_stack().PopScope(/*check_unused=*/true);
+  BuildEntryPointResultDestroy(context, function_id);
 }
 
 auto HandleParseNode(Context& context, Parse::FunctionDefinitionStartId node_id)
